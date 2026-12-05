@@ -106,7 +106,14 @@ function createCrtScreenTexture() {
 function enableShadows(root, cast = true, receive = true) {
   root.traverse((obj) => {
     if (obj.isMesh) {
-      obj.castShadow = cast;
+      let shouldCast = cast;
+      if (shouldCast && obj.geometry) {
+        if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere();
+        if (obj.geometry.boundingSphere && obj.geometry.boundingSphere.radius < 0.085) {
+          shouldCast = false;
+        }
+      }
+      obj.castShadow = shouldCast;
       obj.receiveShadow = receive;
     }
   });
@@ -186,15 +193,15 @@ function createLavaLamp(registry, {
   group.add(cordBoot);
 
   // Translucent tinted glass body: y = -0.054 .. +0.138 (height 0.192)
-  const glassMat = new THREE.MeshPhysicalMaterial({
+  // Uses MeshStandardMaterial (no transmission FBO pass) for 100% Xbox Edge / ANGLE compatibility!
+  const glassMat = new THREE.MeshStandardMaterial({
     color: liquidHex,
     emissive: waxHex,
-    emissiveIntensity: 0.22,
+    emissiveIntensity: 0.34,
     transparent: true,
     opacity: 0.34,
-    roughness: 0.1,
-    metalness: 0.05,
-    transmission: 0.45,
+    roughness: 0.14,
+    metalness: 0.06,
     depthWrite: false,
   });
   const glassBody = new THREE.Mesh(
@@ -202,7 +209,7 @@ function createLavaLamp(registry, {
     glassMat
   );
   glassBody.position.y = 0.042;
-  glassBody.castShadow = true;
+  glassBody.castShadow = false;
   group.add(glassBody);
 
   // Warm bottom heating coil glow disc
@@ -235,10 +242,8 @@ function createLavaLamp(registry, {
   capDome.position.y = 0.203;
   group.add(capDome);
 
-  // Internal PointLight (intensity 1.4, distance 3.2)
-  const pointLight = new THREE.PointLight(waxHex, 1.4, 3.2, 1.6);
-  pointLight.position.set(0, 0.035, 0);
-  group.add(pointLight);
+  // Lightweight intensity tracker (avoids extra per-fragment PBR PointLight unroll on Xbox ANGLE)
+  const pointLight = { intensity: 1.4 };
 
   // 5 internal emissive wax blobs that smoothly rise, stretch, bob, and sink asynchronously
   const waxMat = new THREE.MeshStandardMaterial({
@@ -690,7 +695,7 @@ function buildMiniFridgeAndTopProps(registry) {
 
   // Glass Jar of Deluxe Cat Treats on top of Mini-Fridge
   const jarGroup = new THREE.Group();
-  const jarGlassMat = new THREE.MeshPhysicalMaterial({
+  const jarGlassMat = new THREE.MeshStandardMaterial({
     color: 0xeef7ff,
     transparent: true,
     opacity: 0.38,
@@ -1150,7 +1155,7 @@ function populateStorageRacks(registry) {
 
     const clearCase = new THREE.Mesh(
       new THREE.BoxGeometry(w, h, d),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0xdbeafe,
         transparent: true,
         opacity: 0.46,
@@ -1523,7 +1528,7 @@ function populateStorageRacks(registry) {
 
     const wrap = new THREE.Mesh(
       new THREE.CylinderGeometry(r, r, h, 18),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0xe0f2fe,
         transparent: true,
         opacity: 0.58,

@@ -194,18 +194,6 @@ export class VfxSystem {
         baseScale: 0.8 + Math.random() * 0.65,
       });
     }
-
-    // Brief electric flash point light
-    const light = new THREE.PointLight(0xffdd55, 4.8, 4.2, 1.6);
-    light.position.copy(origin);
-    light.position.y = Math.max(0.12, origin.y + 0.06);
-    this.root.add(light);
-    this.flashLights.push({
-      light,
-      age: 0,
-      life: 0.24,
-      initialIntensity: 4.8,
-    });
   }
 
   /**
@@ -410,17 +398,6 @@ export class VfxSystem {
       pulseEmissive: true,
       waxMat,
       blobs,
-    });
-
-    // Brief colored glow flash
-    const flash = new THREE.PointLight(waxHex, 3.4, 3.5, 1.6);
-    flash.position.set(origin.x, Math.max(0.2, origin.y), origin.z);
-    this.root.add(flash);
-    this.flashLights.push({
-      light: flash,
-      age: 0,
-      life: 0.38,
-      initialIntensity: 3.4,
     });
   }
 

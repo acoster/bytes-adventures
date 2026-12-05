@@ -263,7 +263,14 @@ function createCanLabelTexture(bgHex, accentHex, textTop, textSub) {
 function setShadows(obj, cast = true, receive = true) {
   obj.traverse((child) => {
     if (child.isMesh) {
-      child.castShadow = cast;
+      let shouldCast = cast;
+      if (shouldCast && child.geometry) {
+        if (!child.geometry.boundingSphere) child.geometry.computeBoundingSphere();
+        if (child.geometry.boundingSphere && child.geometry.boundingSphere.radius < 0.085) {
+          shouldCast = false;
+        }
+      }
+      child.castShadow = shouldCast;
       child.receiveShadow = receive;
     }
   });
@@ -1021,10 +1028,9 @@ export function buildMakerAndToolZone(registry) {
   p1Nozzle.rotation.x = Math.PI;
   p1Nozzle.position.set(-0.002, -0.036, 0);
 
-  const p1NozzleLight = new THREE.PointLight(0xff7722, 0.65, 0.85, 2);
-  p1NozzleLight.position.set(0.01, -0.042, 0);
+  const p1NozzleLight = { intensity: 0.65 };
 
-  p1Printhead.add(p1Shroud, p1Fan, p1Nozzle, p1NozzleLight);
+  p1Printhead.add(p1Shroud, p1Fan, p1Nozzle);
   p1Gantry.add(p1Printhead);
   p1Root.add(p1Gantry);
   setShadows(p1Root);
@@ -1216,9 +1222,8 @@ export function buildMakerAndToolZone(registry) {
   });
   const p2LedStrip = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.012, 0.36), p2LedMat);
   p2LedStrip.position.set(0.16, ch - 0.046, 0);
-  const p2ChamberLight = new THREE.PointLight(0xffe8b8, 0.95, 1.35, 2);
-  p2ChamberLight.position.set(0.04, ch * 0.62, 0);
-  p2Root.add(p2LedStrip, p2ChamberLight);
+  const p2ChamberLight = { intensity: 0.95 };
+  p2Root.add(p2LedStrip);
 
   // Interior CoreXY Print Bed + active Multi-Color Print Cube + hidden spaghetti
   const p2InteriorBed = new THREE.Mesh(

@@ -45,10 +45,20 @@ class BasementCatastropheGame {
     requestAnimationFrame(this._animate);
   }
 
+  _getSafeRenderScale() {
+    const w = Math.max(1, window.innerWidth || 1280);
+    const h = Math.max(1, window.innerHeight || 720);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Cap internal framebuffer at ~1920x1080 so 4K Xbox TVs stay well within UWP WebGL VRAM limits
+    const maxDim = Math.max(w * dpr, h * dpr);
+    const capScale = maxDim > 1920 ? 1920 / Math.max(w, h) : dpr;
+    return Math.max(0.75, Math.min(dpr, capScale));
+  }
+
   _initRendererAndScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x14171c);
-    this.scene.fog = new THREE.FogExp2(0x181b22, 0.022);
+    this.scene.background = new THREE.Color(0x161920);
+    this.scene.fog = new THREE.FogExp2(0x161920, 0.018);
 
     this.camera = new THREE.PerspectiveCamera(
       58,
@@ -60,15 +70,38 @@ class BasementCatastropheGame {
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
-      powerPreference: 'high-performance',
+      alpha: false,
+      stencil: false,
+      depth: true,
+      powerPreference: 'default',
     });
+    this.renderer.setClearColor(0x161920, 1);
+    this.renderer.setPixelRatio(this._getSafeRenderScale());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
-    this.viewportEl.appendChild(this.renderer.domElement);
+    this.renderer.toneMappingExposure = 0.92;
+
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener(
+      'webglcontextlost',
+      (e) => {
+        e.preventDefault();
+        console.warn('[WebGL] Context lost — attempting automatic restore');
+      },
+      false
+    );
+    canvas.addEventListener(
+      'webglcontextrestored',
+      () => {
+        this.renderer.shadowMap.needsUpdate = true;
+      },
+      false
+    );
+
+    this.viewportEl.appendChild(canvas);
   }
 
   _initPhysics() {
@@ -230,6 +263,7 @@ class BasementCatastropheGame {
     window.addEventListener('resize', () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
+      this.renderer.setPixelRatio(this._getSafeRenderScale());
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
   }

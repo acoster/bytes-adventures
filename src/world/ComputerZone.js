@@ -16,7 +16,14 @@ function makeCanvas(w, h) {
 function enableShadows(root, cast = true, receive = true) {
   root.traverse((child) => {
     if (child.isMesh && !child.userData.noShadow) {
-      child.castShadow = cast;
+      let shouldCast = cast;
+      if (shouldCast && child.geometry) {
+        if (!child.geometry.boundingSphere) child.geometry.computeBoundingSphere();
+        if (child.geometry.boundingSphere && child.geometry.boundingSphere.radius < 0.085) {
+          shouldCast = false;
+        }
+      }
+      child.castShadow = shouldCast;
       child.receiveShadow = receive;
     }
   });
@@ -935,23 +942,20 @@ export function buildComputerZone(registry) {
   // Tinted Tempered Glass Left Side Window (-X)
   const glassWindow = new THREE.Mesh(
     new THREE.BoxGeometry(0.006, pcH - 0.05, pcD - 0.05),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x1a2630,
       transparent: true,
       opacity: 0.32,
-      roughness: 0.08,
+      roughness: 0.12,
       metalness: 0.1,
-      reflectivity: 0.9,
     })
   );
   glassWindow.position.set(-pcW * 0.5 + 0.004, 0.005, 0);
   glassWindow.userData.noShadow = true;
   pcGroup.add(glassWindow);
 
-  // Internal RGB PointLight
-  const pcPointLight = new THREE.PointLight(0x22d3ee, 0.9, 1.8, 2.0);
-  pcPointLight.position.set(-0.04, 0.04, 0.05);
-  pcGroup.add(pcPointLight);
+  // Stub light state (RGB fans & bars already use vivid emissive materials)
+  const pcPointLight = { intensity: 0.9 };
 
   enableShadows(pcGroup);
 
@@ -1770,7 +1774,7 @@ export function buildComputerZone(registry) {
   // Smoked translucent front rack door glass panel
   const rackDoorGlass = new THREE.Mesh(
     new THREE.PlaneGeometry(rackW - 0.14, rackH - 0.18),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x101820,
       transparent: true,
       opacity: 0.22,

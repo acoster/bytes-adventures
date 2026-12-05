@@ -1326,25 +1326,26 @@ export function buildBasementRoom(registry) {
   // =========================================================================
   // 9. WARM COZY-WORKSHOP LIGHTING + 3 HANGING INDUSTRIAL SHOP LIGHTS
   // =========================================================================
-  // Warm hemisphere bounce so no dark corner or Russian Blue fur ever turns pitch-black
-  const hemiLight = new THREE.HemisphereLight(0xfff2de, 0x6f7786, 1.15);
+  // Streamlined 3-light PBR rig (1 Hemisphere + 1 Directional + 1 central Point)
+  // for instant shader compilation and zero blowout on Xbox Edge / TVs!
+  const hemiLight = new THREE.HemisphereLight(0xfff0dc, 0x4b5260, 0.88);
   hemiLight.position.set(0, H, 0);
   scene.add(hemiLight);
 
   // Main shadow-casting overhead key light covering the entire 14 x 11 room cleanly
-  const keyLight = new THREE.DirectionalLight(0xffe9c8, 1.75);
+  const keyLight = new THREE.DirectionalLight(0xffe8c8, 1.35);
   keyLight.position.set(2.1, 6.4, 1.6);
   keyLight.target.position.set(-0.4, 0, 0.2);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.near = 1.0;
   keyLight.shadow.camera.far = 16.5;
   keyLight.shadow.camera.left = -8.2;
   keyLight.shadow.camera.right = 8.2;
   keyLight.shadow.camera.top = 6.8;
   keyLight.shadow.camera.bottom = -6.8;
-  keyLight.shadow.bias = -0.0005;
-  keyLight.shadow.normalBias = 0.022;
+  keyLight.shadow.bias = -0.0006;
+  keyLight.shadow.normalBias = 0.025;
   scene.add(keyLight);
   scene.add(keyLight.target);
 
@@ -1362,7 +1363,7 @@ export function buildBasementRoom(registry) {
   const tubeMat = new THREE.MeshStandardMaterial({
     color: 0xfff8ec,
     emissive: 0xffdfad,
-    emissiveIntensity: 1.5,
+    emissiveIntensity: 1.35,
     roughness: 0.2,
   });
 
@@ -1373,7 +1374,8 @@ export function buildBasementRoom(registry) {
   ];
 
   const shopLights = [];
-  for (const [fx, fy, fz] of fixturePositions) {
+  for (let fi = 0; fi < fixturePositions.length; fi++) {
+    const [fx, fy, fz] = fixturePositions[fi];
     const fGroup = new THREE.Group();
     fGroup.position.set(fx, fy, fz);
 
@@ -1410,24 +1412,18 @@ export function buildBasementRoom(registry) {
 
     root.add(fGroup);
 
-    // Warm workshop PointLight with gentle decay = 1.0 so ceiling isn't blown out while floor glows warmly
-    const pLight = new THREE.PointLight(0xffe1b5, 2.35, 11.5, 1.0);
-    pLight.position.set(fx, fy - 0.12, fz);
-    scene.add(pLight);
-    shopLights.push(pLight);
+    // Single central warm PointLight keeps shader uniform count ultra-light on Xbox ANGLE
+    if (fi === 1) {
+      const pLight = new THREE.PointLight(0xffe1b5, 1.35, 14.0, 1.5);
+      pLight.position.set(fx, fy - 0.14, fz);
+      scene.add(pLight);
+      shopLights.push(pLight);
+    }
   }
 
-  // Cool Blue-Silver Moonbeam SpotLight from Egress Hopper Window (always active, even if room power drops!)
-  const moonSpot = new THREE.SpotLight(0x9ec8ff, 4.2, 10.5, Math.PI * 0.23, 0.58, 1.05);
-  moonSpot.position.set(winX, winY + 0.02, -5.32);
-  moonSpot.target.position.set(-4.05, 0.0, -2.35);
-  scene.add(moonSpot);
-  scene.add(moonSpot.target);
-
-  // Warm Golden Upstairs Hallway Light leaking under the Basement Door (always active!)
-  const doorCrackLight = new THREE.PointLight(0xffad3b, 2.2, 3.8, 1.15);
-  doorCrackLight.position.set(innerX - 0.3, landingTopY + 0.14, landingCenterZ);
-  scene.add(doorCrackLight);
+  const moonSpot = { intensity: 1.0 };
+  const doorCrackLight = { intensity: 1.0 };
+  beamMat.opacity = 0.2;
 
   const lights = {
     hemi: hemiLight,
@@ -1443,30 +1439,27 @@ export function buildBasementRoom(registry) {
     lights.powered = powered;
 
     if (powered) {
-      hemiLight.color.setHex(0xfff2de);
-      hemiLight.groundColor.setHex(0x6f7786);
-      hemiLight.intensity = 1.15;
-      keyLight.color.setHex(0xffe9c8);
-      keyLight.intensity = 1.75;
-      tubeMat.emissiveIntensity = 1.5;
+      hemiLight.color.setHex(0xfff0dc);
+      hemiLight.groundColor.setHex(0x4b5260);
+      hemiLight.intensity = 0.88;
+      keyLight.color.setHex(0xffe8c8);
+      keyLight.intensity = 1.35;
+      tubeMat.emissiveIntensity = 1.35;
       for (const sl of shopLights) {
-        sl.intensity = 2.35;
+        sl.intensity = 1.35;
       }
-      moonSpot.intensity = 4.2;
-      beamMat.opacity = 0.34;
+      beamMat.opacity = 0.2;
     } else {
-      // Cozy emergency/moonlit mode: main shop tubes power off, twilight & upstairs door crack remain readable!
       hemiLight.color.setHex(0x8ba6cc);
       hemiLight.groundColor.setHex(0x3b4352);
-      hemiLight.intensity = 0.62;
+      hemiLight.intensity = 0.55;
       keyLight.color.setHex(0xa8c2e8);
       keyLight.intensity = 0.42;
       tubeMat.emissiveIntensity = 0.04;
       for (const sl of shopLights) {
         sl.intensity = 0.0;
       }
-      moonSpot.intensity = 5.4;
-      beamMat.opacity = 0.48;
+      beamMat.opacity = 0.36;
     }
   }
 

@@ -66,8 +66,8 @@ export function createCinderblockTextures(repeat = [6, 3]) {
   const cacheKey = `cinderblock_${repeat.join('x')}`;
   if (_textureCache.has(cacheKey)) return _textureCache.get(cacheKey);
 
-  const W = 1024;
-  const H = 1024;
+  const W = 512;
+  const H = 512;
   const diffCanvas = makeCanvas(W, H);
   const dCtx = diffCanvas.getContext('2d');
 
@@ -77,7 +77,7 @@ export function createCinderblockTextures(repeat = [6, 3]) {
   const rand = createSeededRandom(90210);
 
   // Mortar base
-  dCtx.fillStyle = '#9c9589';
+  dCtx.fillStyle = '#6f6b63';
   dCtx.fillRect(0, 0, W, H);
 
   bCtx.fillStyle = 'rgb(62,62,62)';
@@ -87,7 +87,7 @@ export function createCinderblockTextures(repeat = [6, 3]) {
   const cols = 4;
   const rowH = H / rows;
   const colW = W / cols;
-  const mortar = 9;
+  const mortar = 5;
 
   for (let r = 0; r < rows; r++) {
     const stagger = (r % 2) * (colW * 0.5);
@@ -100,11 +100,11 @@ export function createCinderblockTextures(repeat = [6, 3]) {
       const bw = colW - mortar;
       const bh = rowH - mortar;
 
-      // Subtle warm putty-slate variation per block
+      // Rich mid-tone basement masonry per block (prevents TV highlight blowout)
       const delta = Math.round((rand() - 0.48) * 12);
-      const baseR = 198 + delta;
-      const baseG = 193 + delta;
-      const baseB = 183 + Math.round(delta * 0.85);
+      const baseR = 148 + delta;
+      const baseG = 144 + delta;
+      const baseB = 136 + Math.round(delta * 0.85);
 
       const grad = dCtx.createLinearGradient(x0, y0, x0, y0 + bh);
       grad.addColorStop(0, `rgb(${baseR + 6}, ${baseG + 6}, ${baseB + 5})`);
@@ -194,8 +194,8 @@ export function createConcreteFloorTextures(repeat = [4, 3.2]) {
   const cacheKey = `concrete_floor_${repeat.join('x')}`;
   if (_textureCache.has(cacheKey)) return _textureCache.get(cacheKey);
 
-  const W = 1024;
-  const H = 1024;
+  const W = 512;
+  const H = 512;
   const diffCanvas = makeCanvas(W, H);
   const dCtx = diffCanvas.getContext('2d');
 
@@ -204,20 +204,20 @@ export function createConcreteFloorTextures(repeat = [4, 3.2]) {
 
   const rand = createSeededRandom(55123);
 
-  // Warm medium sealed concrete slab base
-  dCtx.fillStyle = '#928d85';
+  // Grounded slate-concrete basement slab base so cats & glowing props pop
+  dCtx.fillStyle = '#62605b';
   dCtx.fillRect(0, 0, W, H);
 
   bCtx.fillStyle = 'rgb(192,192,192)';
   bCtx.fillRect(0, 0, W, H);
 
   // Subtle troweled cloudiness (wrapped across edges for seamlessness)
-  for (let i = 0; i < 95; i++) {
+  for (let i = 0; i < 65; i++) {
     const cx = rand() * W;
     const cy = rand() * H;
-    const rad = 60 + rand() * 150;
+    const rad = 35 + rand() * 85;
     const lighter = rand() > 0.5;
-    const col = lighter ? 'rgba(168, 163, 154, 0.08)' : 'rgba(116, 111, 104, 0.08)';
+    const col = lighter ? 'rgba(124, 120, 114, 0.08)' : 'rgba(72, 69, 64, 0.09)';
 
     for (const ox of [-W, 0, W]) {
       for (const oy of [-H, 0, H]) {
@@ -226,7 +226,7 @@ export function createConcreteFloorTextures(repeat = [4, 3.2]) {
         }
         const g = dCtx.createRadialGradient(cx + ox, cy + oy, 4, cx + ox, cy + oy, rad);
         g.addColorStop(0, col);
-        g.addColorStop(1, 'rgba(146, 141, 133, 0)');
+        g.addColorStop(1, 'rgba(98, 96, 91, 0)');
         dCtx.fillStyle = g;
         dCtx.beginPath();
         dCtx.arc(cx + ox, cy + oy, rad, 0, Math.PI * 2);
@@ -236,34 +236,34 @@ export function createConcreteFloorTextures(repeat = [4, 3.2]) {
   }
 
   // Fine mineral aggregate speckle
-  for (let i = 0; i < 2800; i++) {
+  for (let i = 0; i < 1400; i++) {
     const sx = rand() * W;
     const sy = rand() * H;
-    const sr = 0.6 + rand() * 1.7;
+    const sr = 0.6 + rand() * 1.4;
     const pick = rand();
     if (pick < 0.45) {
-      dCtx.fillStyle = `rgba(92, 88, 82, ${0.18 + rand() * 0.22})`;
+      dCtx.fillStyle = `rgba(58, 55, 51, ${0.18 + rand() * 0.22})`;
     } else if (pick < 0.8) {
-      dCtx.fillStyle = `rgba(182, 176, 166, ${0.16 + rand() * 0.22})`;
+      dCtx.fillStyle = `rgba(136, 132, 124, ${0.16 + rand() * 0.2})`;
     } else {
-      dCtx.fillStyle = `rgba(156, 136, 112, ${0.14 + rand() * 0.16})`;
+      dCtx.fillStyle = `rgba(122, 106, 88, ${0.14 + rand() * 0.16})`;
     }
     dCtx.fillRect(sx, sy, sr, sr);
   }
 
   // Subtle workshop scuff arcs
-  dCtx.strokeStyle = 'rgba(104, 99, 92, 0.12)';
-  for (let i = 0; i < 14; i++) {
-    dCtx.lineWidth = 2 + rand() * 4;
-    const x = 80 + rand() * (W - 160);
-    const y = 80 + rand() * (H - 160);
+  dCtx.strokeStyle = 'rgba(72, 68, 63, 0.14)';
+  for (let i = 0; i < 12; i++) {
+    dCtx.lineWidth = 1.5 + rand() * 3;
+    const x = 40 + rand() * (W - 80);
+    const y = 40 + rand() * (H - 80);
     dCtx.beginPath();
-    dCtx.arc(x, y, 24 + rand() * 60, rand() * Math.PI, rand() * Math.PI + 0.9);
+    dCtx.arc(x, y, 16 + rand() * 36, rand() * Math.PI, rand() * Math.PI + 0.9);
     dCtx.stroke();
   }
 
-  // Saw-cut expansion joints at 0 and 512 in X and Y
-  const joints = [0, 512];
+  // Saw-cut expansion joints at 0 and 256 in X and Y
+  const joints = [0, 256];
   for (const j of joints) {
     // Pale chamfer highlight
     dCtx.strokeStyle = 'rgba(176, 171, 162, 0.38)';
@@ -452,12 +452,12 @@ export function createRugTextures() {
   const bumpCanvas = makeCanvas(W, H);
   const bCtx = bumpCanvas.getContext('2d');
 
-  const terracotta = '#bf5231';
-  const deepRust = '#8f361d';
-  const amber = '#da8d2c';
-  const cream = '#eadcc7';
-  const charcoal = '#272624';
-  const sage = '#586d64';
+  const terracotta = '#b84c2c';
+  const deepRust = '#853119';
+  const amber = '#cf8324';
+  const cream = '#c7b59b';
+  const charcoal = '#252422';
+  const sage = '#50645b';
 
   // Warm charcoal-espresso woven ground
   ctx.fillStyle = charcoal;
