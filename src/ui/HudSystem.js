@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { OBJECTIVES } from '../core/constants.js';
+import { OBJECTIVES, LEVELS } from '../core/constants.js';
 import '../styles/main.css';
 
 const COMBO_DECAY_SECONDS = 6.5;
@@ -122,9 +122,12 @@ export class HudSystem {
     this.itemsWrecked = 0;
     this._scoreHasStartedCombo = false;
 
-    // Objective state mapped from constants.js OBJECTIVES
+    // Active level & objective definitions
+    this.selectedLevelId = 'flat';
+    this.currentObjectives = LEVELS.flat.objectives || OBJECTIVES;
+
     this.objectiveState = new Map();
-    for (const obj of OBJECTIVES) {
+    for (const obj of this.currentObjectives) {
       this.objectiveState.set(obj.id, {
         ...obj,
         count: 0,
@@ -153,12 +156,10 @@ export class HudSystem {
     this.showStartScreen();
   }
 
-  _buildDom() {
-    this.root = document.createElement('div');
-    this.root.className = 'bc-hud-root is-start-open';
-
-    const checklistRowsHtml = OBJECTIVES.map(
-      (obj) => `
+  _renderChecklistMarkup(objectivesList) {
+    return objectivesList
+      .map(
+        (obj) => `
         <div class="bc-obj-row" data-obj-id="${obj.id}">
           <div class="bc-obj-top">
             <div class="bc-obj-title-wrap">
@@ -171,7 +172,15 @@ export class HudSystem {
           <div class="bc-obj-bar"><div class="bc-obj-bar-fill"></div></div>
         </div>
       `
-    ).join('');
+      )
+      .join('');
+  }
+
+  _buildDom() {
+    this.root = document.createElement('div');
+    this.root.className = 'bc-hud-root is-start-open';
+
+    const checklistRowsHtml = this._renderChecklistMarkup(this.currentObjectives);
 
     this.root.innerHTML = `
       <!-- Floating 3D -> 2D Score Popups -->
@@ -197,7 +206,7 @@ export class HudSystem {
 
           <div class="bc-panel bc-checklist-panel bc-interactive" id="hud-checklist-panel">
             <button type="button" class="bc-checklist-toggle" id="btn-toggle-checklist" aria-expanded="true">
-              <span id="hud-checklist-heading">Chaos Checklist (0/${OBJECTIVES.length})</span>
+              <span id="hud-checklist-heading">Chaos Checklist (0/${this.currentObjectives.length})</span>
               <span class="bc-checklist-chevron" aria-hidden="true">▾</span>
             </button>
             <div class="bc-checklist-body" id="hud-checklist-body">
@@ -217,10 +226,13 @@ export class HudSystem {
 
         <!-- Top-Right: Quick Workshop Toolbar -->
         <nav class="bc-top-right bc-interactive" aria-label="Game Controls Toolbar">
+          <button type="button" class="bc-tool-btn" id="btn-switch-level" title="Switch between Ground-Floor Flat &amp; Basement Workshop">
+            <span id="lbl-switch-level">Level: Flat &amp; Garden ⇄</span>
+          </button>
           <button type="button" class="bc-tool-btn" id="btn-switch-mode" title="Switch between 3:00 Rush and Endless Sandbox">
             <span id="lbl-switch-mode">Mode: Rush</span>
           </button>
-          <button type="button" class="bc-tool-btn" id="btn-reset-room" title="Restore all basement props">
+          <button type="button" class="bc-tool-btn" id="btn-reset-room" title="Restore all props in current level">
             Reset Room
           </button>
           <button type="button" class="bc-tool-btn" id="btn-toggle-buddy">
@@ -307,10 +319,31 @@ export class HudSystem {
       <div class="bc-modal-backdrop" id="modal-start-screen" role="dialog" aria-modal="true" aria-labelledby="start-modal-title">
         <div class="bc-modal-dialog">
           <div>
-            <h1 class="bc-title-heading" id="start-modal-title">BYTE &amp; ORANGE: BASEMENT CATASTROPHE</h1>
-            <p class="bc-title-subtitle">
-              The human went upstairs. Two mischievous cats have the entire basement workshop to themselves—packed with live 3D printers, blinking servers, groovy lava lamps, tall storage shelves, and a glossy red mechanic's tool chest.
+            <h1 class="bc-title-heading" id="start-modal-title">BYTE &amp; ORANGE: CAT CATASTROPHE</h1>
+            <p class="bc-title-subtitle" id="start-modal-subtitle">
+              ${LEVELS.flat.description}
             </p>
+          </div>
+
+          <div>
+            <p class="bc-section-label">Choose Level</p>
+            <div class="bc-level-picker-grid" role="radiogroup" aria-label="Choose Level">
+              <button type="button" class="bc-level-choice is-selected" data-level="flat" id="select-level-flat" role="radio" aria-checked="true">
+                <div class="bc-level-top-row">
+                  <span class="bc-level-name">Ground-Floor Flat &amp; Garden</span>
+                  <span class="bc-level-badge is-new" id="tag-level-flat">NEW · BLUEPRINT</span>
+                </div>
+                <span class="bc-level-desc">Kitchen Island, 4 Oak Parquet Rooms, 2 Baths, Sitzplatz &amp; Grassy Lawn</span>
+              </button>
+
+              <button type="button" class="bc-level-choice" data-level="basement" id="select-level-basement" role="radio" aria-checked="false">
+                <div class="bc-level-top-row">
+                  <span class="bc-level-name">Basement Workshop</span>
+                  <span class="bc-level-badge" id="tag-level-basement">CLASSIC</span>
+                </div>
+                <span class="bc-level-desc">3D Printers, Blinking Servers, Red Tool Chest, Storage Racks &amp; Lava Lamps</span>
+              </button>
+            </div>
           </div>
 
           <div>
@@ -413,11 +446,14 @@ export class HudSystem {
       comboBadge: this.root.querySelector('#hud-combo-badge'),
       comboFill: this.root.querySelector('#hud-combo-fill'),
       checklistPanel: this.root.querySelector('#hud-checklist-panel'),
+      checklistBody: this.root.querySelector('#hud-checklist-body'),
       btnToggleChecklist: this.root.querySelector('#btn-toggle-checklist'),
       checklistHeading: this.root.querySelector('#hud-checklist-heading'),
       timerCaption: this.root.querySelector('#hud-timer-caption'),
       timerDigits: this.root.querySelector('#hud-timer-digits'),
       sandboxBadge: this.root.querySelector('#hud-sandbox-badge'),
+      btnSwitchLevel: this.root.querySelector('#btn-switch-level'),
+      lblSwitchLevel: this.root.querySelector('#lbl-switch-level'),
       btnSwitchMode: this.root.querySelector('#btn-switch-mode'),
       lblSwitchMode: this.root.querySelector('#lbl-switch-mode'),
       btnResetRoom: this.root.querySelector('#btn-reset-room'),
@@ -446,6 +482,9 @@ export class HudSystem {
       btnActYank: this.root.querySelector('#btn-act-yank'),
       btnActMeow: this.root.querySelector('#btn-act-meow'),
       startModal: this.root.querySelector('#modal-start-screen'),
+      startSubtitle: this.root.querySelector('#start-modal-subtitle'),
+      selectLevelFlat: this.root.querySelector('#select-level-flat'),
+      selectLevelBasement: this.root.querySelector('#select-level-basement'),
       selectByte: this.root.querySelector('#select-cat-byte'),
       selectOrange: this.root.querySelector('#select-cat-orange'),
       tagSelectByte: this.root.querySelector('#tag-select-byte'),
@@ -464,7 +503,12 @@ export class HudSystem {
       objRows: new Map(),
     };
 
-    for (const obj of OBJECTIVES) {
+    this._cacheObjectiveRowRefs();
+  }
+
+  _cacheObjectiveRowRefs() {
+    this.els.objRows.clear();
+    for (const obj of this.currentObjectives) {
       const row = this.root.querySelector(`.bc-obj-row[data-obj-id="${obj.id}"]`);
       if (row) {
         this.els.objRows.set(obj.id, {
@@ -473,6 +517,40 @@ export class HudSystem {
           barFill: row.querySelector('.bc-obj-bar-fill'),
         });
       }
+    }
+  }
+
+  setLevel(levelId) {
+    const cfg = LEVELS[levelId] || LEVELS.flat;
+    this.selectedLevelId = cfg.id;
+    this.currentObjectives = cfg.objectives || OBJECTIVES;
+
+    this.objectiveState.clear();
+    for (const obj of this.currentObjectives) {
+      this.objectiveState.set(obj.id, {
+        ...obj,
+        count: 0,
+        completed: false,
+      });
+    }
+
+    if (this.els.checklistBody) {
+      this.els.checklistBody.innerHTML = this._renderChecklistMarkup(this.currentObjectives);
+      this._cacheObjectiveRowRefs();
+      this._updateChecklistHeader();
+    }
+
+    const isFlat = cfg.id === 'flat';
+    this.els.selectLevelFlat?.classList.toggle('is-selected', isFlat);
+    this.els.selectLevelFlat?.setAttribute('aria-checked', String(isFlat));
+    this.els.selectLevelBasement?.classList.toggle('is-selected', !isFlat);
+    this.els.selectLevelBasement?.setAttribute('aria-checked', String(!isFlat));
+
+    if (this.els.startSubtitle) {
+      this.els.startSubtitle.textContent = cfg.description;
+    }
+    if (this.els.lblSwitchLevel) {
+      this.els.lblSwitchLevel.textContent = `Level: ${cfg.shortName} ⇄`;
     }
   }
 
@@ -487,6 +565,16 @@ export class HudSystem {
         el.addEventListener('pointerdown', stopCanvasClick);
         el.addEventListener('mousedown', stopCanvasClick);
       });
+
+    // Start Screen level selection (previews the chosen 3D level live behind modal!)
+    const chooseLevel = (levelId) => {
+      if (levelId === this.selectedLevelId) return;
+      this.setLevel(levelId);
+      this.callbacks.onSelectLevel?.(levelId);
+    };
+
+    this.els.selectLevelFlat?.addEventListener('click', () => chooseLevel('flat'));
+    this.els.selectLevelBasement?.addEventListener('click', () => chooseLevel('basement'));
 
     // Start Screen character selection
     const chooseStartCat = (catId) => {
@@ -512,7 +600,7 @@ export class HudSystem {
       this.hideStartScreen();
       this._syncModeUi();
       this._syncActiveCatUi();
-      this.callbacks.onStartGame?.('rush', this.selectedStartCat);
+      this.callbacks.onStartGame?.('rush', this.selectedStartCat, this.selectedLevelId);
     });
 
     this.els.btnStartSandbox.addEventListener('click', () => {
@@ -522,7 +610,7 @@ export class HudSystem {
       this.hideStartScreen();
       this._syncModeUi();
       this._syncActiveCatUi();
-      this.callbacks.onStartGame?.('sandbox', this.selectedStartCat);
+      this.callbacks.onStartGame?.('sandbox', this.selectedStartCat, this.selectedLevelId);
     });
 
     // Collapsible Chaos Checklist
@@ -536,11 +624,18 @@ export class HudSystem {
     });
 
     // Top-right toolbar buttons
+    this.els.btnSwitchLevel?.addEventListener('click', () => {
+      const nextLevel = this.selectedLevelId === 'flat' ? 'basement' : 'flat';
+      this.setLevel(nextLevel);
+      this.resetScore();
+      this.callbacks.onSwitchLevel?.(nextLevel);
+    });
+
     this.els.btnSwitchMode.addEventListener('click', () => {
       const nextMode = this.mode === 'rush' ? 'sandbox' : 'rush';
       this.mode = nextMode;
       this._syncModeUi();
-      this.callbacks.onStartGame?.(nextMode, this.activeCatId);
+      this.callbacks.onStartGame?.(nextMode, this.activeCatId, this.selectedLevelId);
     });
 
     this.els.btnResetRoom.addEventListener('click', () => {
@@ -769,7 +864,7 @@ export class HudSystem {
 
   _updateChecklistHeader() {
     const completed = this._countCompletedObjectives();
-    this.els.checklistHeading.textContent = `Chaos Checklist (${completed}/${OBJECTIVES.length})`;
+    this.els.checklistHeading.textContent = `Chaos Checklist (${completed}/${this.currentObjectives.length})`;
   }
 
   _countCompletedObjectives() {
@@ -1137,7 +1232,7 @@ export class HudSystem {
     this.els.summaryRankFlavor.textContent = flavor;
     this.els.summaryFinalScore.textContent = score.toLocaleString();
     this.els.summaryMaxCombo.textContent = `x${maxCombo}`;
-    this.els.summaryObjectives.textContent = `${completedObjectives} / ${OBJECTIVES.length}`;
+    this.els.summaryObjectives.textContent = `${completedObjectives} / ${this.currentObjectives.length}`;
     this.els.summaryItemsWrecked.textContent = itemsWrecked.toLocaleString();
 
     this.els.gameOverModal.classList.remove('is-hidden');

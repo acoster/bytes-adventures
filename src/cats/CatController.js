@@ -113,12 +113,34 @@ export class CatController {
       lastSamplePos: new THREE.Vector3(),
     };
 
+    this.bounds = {
+      minX: -ROOM.halfW,
+      maxX: ROOM.halfW,
+      minZ: -ROOM.halfD,
+      maxZ: ROOM.halfD,
+    };
+    this.startPos = [...spec.startPos];
+
     this.world.addBody(this.body);
     this.reset();
   }
 
+  setLevelConfig(bounds, startPos) {
+    if (bounds) {
+      this.bounds = {
+        minX: bounds.minX,
+        maxX: bounds.maxX,
+        minZ: bounds.minZ,
+        maxZ: bounds.maxZ,
+      };
+    }
+    if (Array.isArray(startPos) && startPos.length >= 3) {
+      this.startPos = [...startPos];
+    }
+  }
+
   reset() {
-    const [sx, sy, sz] = this.spec.startPos;
+    const [sx, sy, sz] = this.startPos;
     this.body.position.set(sx, sy, sz);
     this.body.velocity.set(0, 0, 0);
     this.body.angularVelocity.set(0, 0, 0);
@@ -127,7 +149,7 @@ export class CatController {
     this.body.quaternion.set(0, 0, 0, 1);
     this.body.wakeUp();
 
-    // Face slightly inward toward the basement desk/action (-Z)
+    // Face slightly inward toward the action (-Z)
     this.yaw = Math.PI + (this.id === 'byte' ? -0.18 : 0.18);
     this.turnRate = 0;
     this.position.set(sx, sy, sz);
@@ -684,9 +706,9 @@ export class CatController {
       const sideX = Math.cos(partnerCat.yaw) * 0.65;
       const sideZ = -Math.sin(partnerCat.yaw) * 0.65;
       ai.targetPos.set(
-        THREE.MathUtils.clamp(partnerCat.position.x + sideX, -ROOM.halfW + 0.8, ROOM.halfW - 0.8),
+        THREE.MathUtils.clamp(partnerCat.position.x + sideX, this.bounds.minX + 0.6, this.bounds.maxX - 0.6),
         partnerCat.position.y,
-        THREE.MathUtils.clamp(partnerCat.position.z + sideZ, -ROOM.halfD + 0.8, ROOM.halfD - 0.8)
+        THREE.MathUtils.clamp(partnerCat.position.z + sideZ, this.bounds.minZ + 0.6, this.bounds.maxZ - 0.6)
       );
     } else if (ai.mode === 'stalk_prop' && ai.targetProp) {
       if (ai.targetProp.broken) {
@@ -820,28 +842,20 @@ export class CatController {
       return;
     }
 
-    // Prowl to an open basement spot or near a landmark / partner
-    const zoneList = Object.values(ZONES);
-    if (!forceUnstuck && zoneList.length > 0 && Math.random() < 0.55) {
-      const z = zoneList[Math.floor(Math.random() * zoneList.length)];
-      ai.targetPos.set(
-        THREE.MathUtils.clamp(z.x + (Math.random() - 0.5) * 1.6, -ROOM.halfW + 1.0, ROOM.halfW - 1.0),
-        z.topY || 0.2,
-        THREE.MathUtils.clamp(z.z + (Math.random() - 0.5) * 1.6, -ROOM.halfD + 1.0, ROOM.halfD - 1.0)
-      );
-    } else if (!forceUnstuck && partnerCat && Math.random() < 0.5) {
+    // Prowl near partner or an open spot within current level bounds
+    if (!forceUnstuck && partnerCat && Math.random() < 0.65) {
       const angle = Math.random() * Math.PI * 2;
-      const rad = 1.6 + Math.random() * 2.0;
+      const rad = 1.6 + Math.random() * 2.4;
       ai.targetPos.set(
-        THREE.MathUtils.clamp(partnerCat.position.x + Math.cos(angle) * rad, -ROOM.halfW + 1.0, ROOM.halfW - 1.0),
+        THREE.MathUtils.clamp(partnerCat.position.x + Math.cos(angle) * rad, this.bounds.minX + 0.8, this.bounds.maxX - 0.8),
         partnerCat.position.y,
-        THREE.MathUtils.clamp(partnerCat.position.z + Math.sin(angle) * rad, -ROOM.halfD + 1.0, ROOM.halfD - 1.0)
+        THREE.MathUtils.clamp(partnerCat.position.z + Math.sin(angle) * rad, this.bounds.minZ + 0.8, this.bounds.maxZ - 0.8)
       );
     } else {
       ai.targetPos.set(
-        (Math.random() * 2 - 1) * (ROOM.halfW - 1.4),
+        THREE.MathUtils.lerp(this.bounds.minX + 1.2, this.bounds.maxX - 1.2, Math.random()),
         0.2,
-        (Math.random() * 2 - 1) * (ROOM.halfD - 1.4)
+        THREE.MathUtils.lerp(this.bounds.minZ + 1.2, this.bounds.maxZ - 1.2, Math.random())
       );
     }
 
@@ -937,24 +951,24 @@ export class CatController {
       this.zoomiesEmitTimer = Math.min(this.zoomiesEmitTimer, 0.45);
     }
 
-    // Keep cats safely inside basement bounds if pushed hard by dynamic chaos
+    // Keep cats safely inside level bounds if pushed hard by dynamic chaos
     const margin = 0.28;
-    if (this.body.position.x < -ROOM.halfW + margin) {
-      this.body.position.x = -ROOM.halfW + margin;
+    if (this.body.position.x < this.bounds.minX + margin) {
+      this.body.position.x = this.bounds.minX + margin;
       if (this.body.velocity.x < 0) this.body.velocity.x = 0;
-    } else if (this.body.position.x > ROOM.halfW - margin) {
-      this.body.position.x = ROOM.halfW - margin;
+    } else if (this.body.position.x > this.bounds.maxX - margin) {
+      this.body.position.x = this.bounds.maxX - margin;
       if (this.body.velocity.x > 0) this.body.velocity.x = 0;
     }
-    if (this.body.position.z < -ROOM.halfD + margin) {
-      this.body.position.z = -ROOM.halfD + margin;
+    if (this.body.position.z < this.bounds.minZ + margin) {
+      this.body.position.z = this.bounds.minZ + margin;
       if (this.body.velocity.z < 0) this.body.velocity.z = 0;
-    } else if (this.body.position.z > ROOM.halfD - margin) {
-      this.body.position.z = ROOM.halfD - margin;
+    } else if (this.body.position.z > this.bounds.maxZ - margin) {
+      this.body.position.z = this.bounds.maxZ - margin;
       if (this.body.velocity.z > 0) this.body.velocity.z = 0;
     }
     if (this.body.position.y < -1.0) {
-      const [sx, sy, sz] = this.spec.startPos;
+      const [sx, sy, sz] = this.startPos;
       this.body.position.set(sx, sy, sz);
       this.body.velocity.set(0, 0, 0);
     }

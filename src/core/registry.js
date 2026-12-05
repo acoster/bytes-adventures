@@ -476,4 +476,37 @@ export class WorldRegistry {
       fn();
     }
   }
+
+  clearLevel({ keepBodies = new Set() } = {}) {
+    this._elapsed = 0;
+    this._soundCooldowns.clear();
+
+    // Remove all physics bodies belonging to the level (keep cat bodies)
+    const bodiesCopy = [...this.world.bodies];
+    for (const b of bodiesCopy) {
+      if (!keepBodies.has(b) && !(b.userData && b.userData.isCat)) {
+        this.world.removeBody(b);
+      }
+    }
+
+    // Clear all level 3D objects & lights from the level container group
+    while (this.scene.children.length > 0) {
+      const child = this.scene.children[this.scene.children.length - 1];
+      this.scene.remove(child);
+      child.traverse?.((obj) => {
+        if (obj.geometry) {
+          obj.geometry.dispose();
+        }
+      });
+    }
+
+    this.dynamicProps.length = 0;
+    this.propById.clear();
+    this.staticBodies.length = 0;
+    this.climbables.length = 0;
+    this.interactables.length = 0;
+    this.updatables.length = 0;
+    this.resetCallbacks.length = 0;
+    this.devices.clear();
+  }
 }

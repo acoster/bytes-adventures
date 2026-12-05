@@ -1,14 +1,19 @@
-# Byte & Orange: Basement Catastrophe (`bytes-adventures`)
+# Byte & Orange: Cat Catastrophe (`bytes-adventures`)
 
-A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Russian Blue) and **Orange** (a chonky Orange Tabby) exploring a basement workshop packed with computer gear, 3D printers, a glossy red mechanic's tool chest, glowing lava lamps, unpluggable cables, and multi-tier storage shelves.
+A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Russian Blue) and **Orange** (a chonky Orange Tabby) across **two playable levels**:
 
-## Play on Xbox (Microsoft Edge Browser)
-1. Open **Microsoft Edge** on your Xbox One or Xbox Series X|S and navigate to:
-   **https://acoster.github.io/bytes-adventures/**
-2. Hold the **Menu (`≡`)** button on your Xbox controller and select **"Use game controls"** (switches Edge from virtual cursor mode to native Gamepad mode).
-3. Press **`A`** for **3:00 Catastrophe Rush** or **`Y`** for **Endless Sandbox Mode**—connect a **second controller** anytime for instant **2-Player Couch Co-Op** (Player 1 = Active Cat, Player 2 = Partner Cat)!
+1. **Ground-Floor Flat & Grassy Garden (`Wohnung 1` Swiss Blueprint)**:
+   - Open-plan **`L 0.01 Wohnen / Essen / Küche`** (`Terrazzofino` stone floor, freestanding Kitchen Island with sink & barstools, induction stove, pop-up toaster, espresso machine, dining table, bouclé sofa, and 65" Smart TV)
+   - **`L 0.09 Entrée`**, **`L 0.02 Abstellraum`** (`WM/T` washer/dryer tower), **`L 0.08 Bad / WC`** (bathtub + rubber ducky + unrollable toilet paper!), and **`L 0.03 Dusche / WC`**
+   - **Four Oak Parquet Rooms (`L 0.04–L 0.07 Zimmer 01–04`)**: Master bedroom, dual-monitor home office, hobby/music & lava-lamp room, and garden reading lounge
+   - **`L 0.10 Sitzplatz` & Sunny Grassy Garden**: Open sliding glass wall leading straight outside onto the covered stone patio (`ROR 159mm` columns & `El-Sonnenstoren` awning) and a lush sunlit grassy lawn with flowerbeds, hedges, birch/maple trees, terracotta pots, and a garden gnome!
+2. **Basement Workshop (Classic Level)**:
+   - Dual-monitor computer battlestation, blinking 19" server rack, Cartesian & CoreXY 3D printers (with filament spaghetti sabotage!), glossy **Red Mechanic's Tool Chest** with sliding tool-spilling drawers, glowing **Lava Lamps**, unpluggable 3D cables, and multi-tier storage shelves.
 
-## Play Locally on PC / Mac / Linux
+## Play Live
+- **GitHub Pages**: http://alex.coster.ch/bytes-adventures/
+
+## Run Locally on PC / Mac / Linux
 
 ### Option 1: Zero-Install Single File
 Open `dist/index.html` (or `docs/index.html`) directly in any modern browser—all code (`Three.js` + `cannon-es`), procedural textures, and WebAudio sound effects are bundled inline.
@@ -26,26 +31,12 @@ npm run build
 ```
 
 ## Controls
-
-### Xbox / Gamepad Controls (1P Solo or 2P Couch Co-Op)
-- **Left Stick**: Move (analog sneak / trot)
-- **Right Stick**: Orbit 3D Camera (Controller 1)
-- **`A`**: Jump / Ledge Vault (and Start Game on menus)
-- **`X` or `RT`**: Paw Swipe (with dual-rumble haptics!)
-- **`B` or `Y`**: Yank Cable / Open Red Tool Drawer / Sabotage 3D Print
-- **`LT` or `L3`**: Sprint / Zoomies
-- **`LB` / `RB`**: Swap Active Cat (`Byte <-> Orange` in 1P mode) or Meow (in 2P Co-Op)
-- **`D-Pad Up` / `D-Pad Down`**: Call Partner Cat / Meow
-- **`D-Pad Left` / `Right`**: Camera Zoom Out / In
-- **`View` (`⧉`)**: Reset Room
-
-### Keyboard & Mouse Controls
-- **Move**: `WASD` or `Arrow Keys`
-- **Camera**: Drag mouse to orbit (or press `L` to toggle pointer lock), scroll wheel to zoom
-- **Jump / Ledge Vault**: `Space`
-- **Sprint / Zoomies**: `Shift`
-- **Paw Swipe**: `F` or `Left-Click`
-- **Yank Cable / Open Tool Drawer / Sabotage 3D Print**: `E` or `Right-Click`
-- **Switch Active Cat (Byte <-> Orange)**: `Tab` or `C`
+- **Move**: `WASD` or `Arrow Keys` *(or Gamepad Left Stick)*
+- **Camera**: Drag mouse to orbit, `L` to toggle pointer lock, scroll wheel to zoom *(or Gamepad Right Stick)*
+- **Jump / Ledge Vault**: `Space` *(or `A`)*
+- **Sprint / Zoomies**: `Shift` *(or `LT`)*
+- **Paw Swipe**: `F` or `Left-Click` *(or `X` / `RT`)*
+- **Yank Cable / Open Drawer / Sabotage**: `E` or `Right-Click` *(or `B` / `Y`)*
+- **Switch Active Cat (Byte <-> Orange)**: `Tab` or `C` *(or `LB` / `RB`)*
 - **Summon Partner Cat**: `Q`
 - **Meow**: `M`

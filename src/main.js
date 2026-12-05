@@ -2,13 +2,23 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import './styles/main.css';
 
+import { LEVELS } from './core/constants.js';
 import { EventBus } from './core/events.js';
 import { WorldRegistry } from './core/registry.js';
+
+// Level 1: Classic Basement Workshop
 import { buildBasementRoom } from './world/BasementRoom.js';
 import { buildComputerZone } from './world/ComputerZone.js';
 import { buildMakerAndToolZone } from './world/MakerAndToolZone.js';
 import { buildStorageAndLavaZone } from './world/StorageAndLavaZone.js';
 import { buildCableSystem } from './world/CableSystem.js';
+
+// Level 2: Swiss Blueprint Ground-Floor Flat & Grassy Garden (Wohnung 1)
+import { buildFlatShellAndGarden } from './world/flat/FlatShellAndGarden.js';
+import { buildFlatLivingAndKitchen } from './world/flat/FlatLivingAndKitchen.js';
+import { buildFlatRoomsAndBaths } from './world/flat/FlatRoomsAndBaths.js';
+import { buildFlatCableSystem } from './world/flat/FlatCableSystem.js';
+
 import { CatSystem } from './cats/CatSystem.js';
 import { GamepadManager } from './cats/GamepadManager.js';
 import { VfxSystem } from './fx/VfxSystem.js';
@@ -24,20 +34,27 @@ class BasementCatastropheGame {
 
     this.events = new EventBus();
     this.mode = 'menu'; // 'menu' | 'rush' | 'sandbox' | 'gameover'
+    this.currentLevelId = 'flat';
     this.timeRemaining = RUSH_DURATION_SEC;
     this.buddyAIEnabled = true;
     this.elapsed = 0;
 
     this._initRendererAndScene();
     this._initPhysics();
+
+    // Dedicated container group for level geometry & lights so switching levels is 100% leak-free
+    this.levelSceneGroup = new THREE.Group();
+    this.levelSceneGroup.name = 'ActiveLevelRoot';
+    this.scene.add(this.levelSceneGroup);
+
     this.registry = new WorldRegistry({
-      scene: this.scene,
+      scene: this.levelSceneGroup,
       world: this.world,
       events: this.events,
     });
 
-    this._buildWorld();
     this._initSystems();
+    this.loadLevel(this.currentLevelId);
     this._bindResize();
 
     this.clock = new THREE.Clock();
@@ -49,7 +66,6 @@ class BasementCatastropheGame {
     const w = Math.max(1, window.innerWidth || 1280);
     const h = Math.max(1, window.innerHeight || 720);
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    // Cap internal framebuffer at ~1920x1080 so 4K Xbox TVs stay well within UWP WebGL VRAM limits
     const maxDim = Math.max(w * dpr, h * dpr);
     const capScale = maxDim > 1920 ? 1920 / Math.max(w, h) : dpr;
     return Math.max(0.75, Math.min(dpr, capScale));
@@ -57,16 +73,16 @@ class BasementCatastropheGame {
 
   _initRendererAndScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x161920);
-    this.scene.fog = new THREE.FogExp2(0x161920, 0.018);
+    this.scene.background = new THREE.Color(LEVELS.flat.skyColor);
+    this.scene.fog = new THREE.FogExp2(LEVELS.flat.fogColor, LEVELS.flat.fogDensity);
 
     this.camera = new THREE.PerspectiveCamera(
       58,
       window.innerWidth / window.innerHeight,
       0.1,
-      45
+      65
     );
-    this.camera.position.set(0, 2.3, 3.8);
+    this.camera.position.set(-3.2, 2.1, 4.2);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -75,14 +91,14 @@ class BasementCatastropheGame {
       depth: true,
       powerPreference: 'default',
     });
-    this.renderer.setClearColor(0x161920, 1);
+    this.renderer.setClearColor(LEVELS.flat.skyColor, 1);
     this.renderer.setPixelRatio(this._getSafeRenderScale());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.92;
+    this.renderer.toneMappingExposure = LEVELS.flat.exposure;
 
     const canvas = this.renderer.domElement;
     canvas.addEventListener(
@@ -114,35 +130,84 @@ class BasementCatastropheGame {
     this.world.defaultContactMaterial.restitution = 0.22;
   }
 
-  _buildWorld() {
+  loadLevel(levelId = 'flat') {
+    const cfg = LEVELS[levelId] || LEVELS.flat;
+    this.currentLevelId = cfg.id;
+    this.elapsed = 0;
+
+    const catBodies = new Set();
+    if (this.catSystem) {
+      const cats = this.catSystem.getCats();
+      if (cats.byte?.body) catBodies.add(cats.byte.body);
+      if (cats.orange?.body) catBodies.add(cats.orange.body);
+    }
+
+    this.registry.clearLevel({ keepBodies: catBodies });
+    if (this.vfx) {
+      this.vfx.reset();
+    }
+
+    // Apply sky, fog, and tone-mapping exposure for the chosen level
+    this.scene.background = new THREE.Color(cfg.skyColor);
+    this.scene.fog = new THREE.FogExp2(cfg.fogColor, cfg.fogDensity);
+    this.renderer.setClearColor(cfg.skyColor, 1);
+    this.renderer.toneMappingExposure = cfg.exposure;
+
+    if (cfg.id === 'flat') {
+      this._buildFlatWorld();
+    } else {
+      this._buildBasementWorld();
+    }
+
+    if (this.catSystem) {
+      this.catSystem.setLevelConfig(cfg);
+    }
+    if (this.hud) {
+      this.hud.setLevel(cfg.id);
+    }
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  _buildBasementWorld() {
     this.roomInfo = buildBasementRoom(this.registry);
     this.computerZone = buildComputerZone(this.registry) || {};
     this.makerZone = buildMakerAndToolZone(this.registry) || {};
     this.storageZone = buildStorageAndLavaZone(this.registry) || {};
 
     const zones = [this.computerZone, this.makerZone, this.storageZone];
-    const getDevicePlugPos = (deviceId) => {
-      for (const z of zones) {
-        if (typeof z.getAnchor === 'function') {
-          const v = z.getAnchor(deviceId);
-          if (v) return v;
-        }
-        if (z.anchors && z.anchors[deviceId]) {
-          return z.anchors[deviceId];
-        }
-      }
-      const prop = this.registry.propById.get(deviceId);
-      if (prop) {
-        return new THREE.Vector3(
-          prop.body.position.x,
-          prop.body.position.y,
-          prop.body.position.z
-        );
-      }
-      return null;
-    };
-
+    const getDevicePlugPos = (deviceId) => this._resolveAnchorFromZones(zones, deviceId);
     this.cableSystem = buildCableSystem(this.registry, { getDevicePlugPos });
+  }
+
+  _buildFlatWorld() {
+    this.roomInfo = buildFlatShellAndGarden(this.registry);
+    this.flatLivingZone = buildFlatLivingAndKitchen(this.registry) || {};
+    this.flatRoomsZone = buildFlatRoomsAndBaths(this.registry) || {};
+
+    const zones = [this.flatLivingZone, this.flatRoomsZone];
+    const getDevicePlugPos = (deviceId) => this._resolveAnchorFromZones(zones, deviceId);
+    this.cableSystem = buildFlatCableSystem(this.registry, { getDevicePlugPos });
+  }
+
+  _resolveAnchorFromZones(zones, deviceId) {
+    for (const z of zones) {
+      if (typeof z.getAnchor === 'function') {
+        const v = z.getAnchor(deviceId);
+        if (v) return v;
+      }
+      if (z.anchors && z.anchors[deviceId]) {
+        return z.anchors[deviceId];
+      }
+    }
+    const prop = this.registry.propById.get(deviceId);
+    if (prop) {
+      return new THREE.Vector3(
+        prop.body.position.x,
+        prop.body.position.y,
+        prop.body.position.z
+      );
+    }
+    return null;
   }
 
   _initSystems() {
@@ -175,9 +240,22 @@ class BasementCatastropheGame {
       events: this.events,
       camera: this.camera,
       callbacks: {
-        onStartGame: (selectedMode, startingCat) => {
+        onSelectLevel: (levelId) => {
           this.sound.unlock();
-          this.startGame(selectedMode, startingCat);
+          if (levelId !== this.currentLevelId) {
+            this.loadLevel(levelId);
+          }
+        },
+        onSwitchLevel: (levelId) => {
+          this.sound.unlock();
+          this.loadLevel(levelId);
+          if (this.mode === 'rush') {
+            this.timeRemaining = RUSH_DURATION_SEC;
+          }
+        },
+        onStartGame: (selectedMode, startingCat, levelId) => {
+          this.sound.unlock();
+          this.startGame(selectedMode, startingCat, levelId);
         },
         onSwitchCat: (catId) => {
           this.sound.unlock();
@@ -231,8 +309,12 @@ class BasementCatastropheGame {
     });
   }
 
-  startGame(selectedMode = 'rush', startingCat = 'byte') {
-    this.resetRoom(false);
+  startGame(selectedMode = 'rush', startingCat = 'byte', levelId = null) {
+    if (levelId && levelId !== this.currentLevelId) {
+      this.loadLevel(levelId);
+    } else {
+      this.resetRoom(false);
+    }
     this.mode = selectedMode === 'sandbox' ? 'sandbox' : 'rush';
     this.timeRemaining = RUSH_DURATION_SEC;
     this.catSystem.switchCat(startingCat);
@@ -240,7 +322,7 @@ class BasementCatastropheGame {
     this.catSystem.setInputEnabled(true);
     this.catSystem.setBuddyAI(this.buddyAIEnabled);
     this.hud.hideStartScreen();
-    this.events.emit('game:mode', { mode: this.mode });
+    this.events.emit('game:mode', { mode: this.mode, levelId: this.currentLevelId });
   }
 
   resetRoom(keepMode = true) {

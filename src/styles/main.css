@@ -863,6 +863,75 @@ canvas {
   margin: 0 0 8px;
 }
 
+/* Level Picker Grid */
+.bc-level-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bc-level-choice {
+  appearance: none;
+  background: rgba(246, 239, 228, 0.035);
+  border: 1.5px solid var(--bc-border);
+  border-radius: var(--bc-radius-md);
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--bc-cream);
+  font-family: var(--bc-font-sans);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.bc-level-choice:hover {
+  background: rgba(246, 239, 228, 0.07);
+  transform: translateY(-1px);
+}
+
+.bc-level-choice.is-selected {
+  background: var(--bc-emerald-soft);
+  border-color: var(--bc-emerald);
+}
+
+.bc-level-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bc-level-name {
+  font-family: var(--bc-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--bc-cream);
+}
+
+.bc-level-badge {
+  font-family: var(--bc-font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(246, 239, 228, 0.1);
+  color: var(--bc-sand);
+  white-space: nowrap;
+}
+
+.bc-level-badge.is-new {
+  background: rgba(52, 211, 153, 0.22);
+  color: var(--bc-emerald);
+}
+
+.bc-level-desc {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--bc-sand);
+}
+
 /* Character Picker Grid */
 .bc-cat-picker-grid {
   display: grid;

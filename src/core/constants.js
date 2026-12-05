@@ -69,7 +69,7 @@ export const ZONES = {
   storageEast: { x: 6.35, z: 2.3 },
 };
 
-export const OBJECTIVES = [
+export const BASEMENT_OBJECTIVES = [
   {
     id: 'shelf_cascade',
     title: 'Shelf Avalanche',
@@ -113,3 +113,106 @@ export const OBJECTIVES = [
     category: 'desk',
   },
 ];
+
+export const FLAT_OBJECTIVES = [
+  {
+    id: 'kitchen_disaster',
+    title: "Chef's Kiss of Chaos",
+    description: 'Knock 6 mugs, plates, spices, or pans off the Kitchen Island & counters',
+    target: 6,
+    category: 'kitchen',
+  },
+  {
+    id: 'living_havoc',
+    title: 'Terrazzo Tornado',
+    description: 'Wreck 6 Living, Dining, or Entrée items',
+    target: 6,
+    category: 'living',
+  },
+  {
+    id: 'bathroom_raid',
+    title: 'Tub & Toilet Paper Raid',
+    description: 'Spill 4 toiletries or TP rolls in Bad/WC, Dusche/WC & Abstellraum',
+    target: 4,
+    category: 'bathroom',
+  },
+  {
+    id: 'bedroom_sweep',
+    title: 'Parquet Room Rampage',
+    description: 'Knock 6 items off desks, beds & shelves in Zimmer 01–04',
+    target: 6,
+    category: 'bedroom',
+  },
+  {
+    id: 'flat_cables',
+    title: 'Smart Flat Unplugged',
+    description: 'Yank out 4 TV, espresso, lamp, or office cables',
+    target: 4,
+    category: 'cable',
+  },
+  {
+    id: 'garden_patio',
+    title: 'Sitzplatz & Garden Menace',
+    description: 'Wreck 5 flowerpots, patio glasses, or garden items outside',
+    target: 5,
+    category: 'garden',
+  },
+];
+
+// Backward compatibility alias
+export const OBJECTIVES = BASEMENT_OBJECTIVES;
+
+export const LEVELS = {
+  flat: {
+    id: 'flat',
+    name: 'Ground-Floor Flat & Garden',
+    shortName: 'Flat & Garden',
+    badge: 'NEW · BLUEPRINT',
+    description:
+      'Explore the sunny ground-floor Swiss flat (Wohnung 1): open-plan Terrazzo Kitchen Island & Living Room, 4 Oak Parquet rooms, 2 Bathrooms, Utility room, and step outside onto the Sitzplatz & Grassy Garden!',
+    bounds: {
+      minX: -9.8,
+      maxX: 8.2,
+      minZ: -6.2,
+      maxZ: 10.4,
+      minY: 0.32,
+      maxY: 2.48,
+    },
+    skyColor: 0x9ad0f5,
+    fogColor: 0xcfe9fb,
+    fogDensity: 0.0055,
+    exposure: 0.94,
+    byteStart: [-4.8, 0.35, 1.5],
+    orangeStart: [-3.7, 0.35, 1.8],
+    menuOrbitCenter: [-3.2, 0.58, 1.4],
+    menuOrbitRadius: 3.4,
+    menuOrbitHeight: 1.72,
+    objectives: FLAT_OBJECTIVES,
+  },
+  basement: {
+    id: 'basement',
+    name: 'Basement Workshop',
+    shortName: 'Basement',
+    badge: 'CLASSIC',
+    description:
+      'Sneak into the underground nerd-cave packed with live 3D printers, blinking server racks, groovy lava lamps, tall storage shelves, cables, and a glossy red mechanic’s tool chest.',
+    bounds: {
+      minX: -6.65,
+      maxX: 6.65,
+      minZ: -5.15,
+      maxZ: 5.15,
+      minY: 0.35,
+      maxY: 3.3,
+    },
+    skyColor: 0x161920,
+    fogColor: 0x161920,
+    fogDensity: 0.018,
+    exposure: 0.92,
+    byteStart: [-0.8, 0.35, 0.8],
+    orangeStart: [0.8, 0.35, 0.8],
+    menuOrbitCenter: [0.0, 0.52, -0.35],
+    menuOrbitRadius: 4.9,
+    menuOrbitHeight: 2.05,
+    objectives: BASEMENT_OBJECTIVES,
+  },
+};

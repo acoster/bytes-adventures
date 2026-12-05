@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { ROOM, CAT_SPECS } from '../core/constants.js';
+import * as CANNON from 'cannon-es';
+import { ROOM, CAT_SPECS, COLLISION_GROUPS } from '../core/constants.js';
 import { CatController } from './CatController.js';
 
 const _camFwd = new THREE.Vector3();
@@ -8,6 +9,8 @@ const _worldUp = new THREE.Vector3(0, 1, 0);
 const _moveVec = new THREE.Vector3();
 const _desiredCamPos = new THREE.Vector3();
 const _targetFocus = new THREE.Vector3();
+const _camRayFrom = new CANNON.Vec3();
+const _camRayTo = new CANNON.Vec3();
 
 /**
  * Coordinates Byte & Orange physics/models, responsive player input,
@@ -27,6 +30,18 @@ export class CatSystem {
     this.buddyAIEnabled = true;
     this.menuCameraMode = false;
     this.activeCatId = 'byte';
+
+    this.levelBounds = {
+      minX: -ROOM.halfW + 0.35,
+      maxX: ROOM.halfW - 0.35,
+      minZ: -ROOM.halfD + 0.35,
+      maxZ: ROOM.halfD - 0.35,
+      minY: 0.35,
+      maxY: ROOM.height - 0.3,
+    };
+    this.menuOrbitCenter = new THREE.Vector3(0, 0.52, -0.35);
+    this.menuOrbitRadius = 4.9;
+    this.menuOrbitHeight = 2.05;
 
     // Create Byte & Orange controllers
     this.controllers = {
@@ -597,35 +612,96 @@ export class CatSystem {
       _moveVec.lengthSq() < 0.04;
   }
 
+  setLevelConfig(levelCfg) {
+    if (!levelCfg) return;
+    if (levelCfg.bounds) {
+      this.levelBounds = { ...levelCfg.bounds };
+    }
+    if (Array.isArray(levelCfg.menuOrbitCenter)) {
+      this.menuOrbitCenter.set(...levelCfg.menuOrbitCenter);
+    }
+    if (typeof levelCfg.menuOrbitRadius === 'number') {
+      this.menuOrbitRadius = levelCfg.menuOrbitRadius;
+    }
+    if (typeof levelCfg.menuOrbitHeight === 'number') {
+      this.menuOrbitHeight = levelCfg.menuOrbitHeight;
+    }
+
+    const catWalkBounds = {
+      minX: this.levelBounds.minX - 0.15,
+      maxX: this.levelBounds.maxX + 0.15,
+      minZ: this.levelBounds.minZ - 0.15,
+      maxZ: this.levelBounds.maxZ + 0.15,
+    };
+    this.controllers.byte.setLevelConfig(catWalkBounds, levelCfg.byteStart);
+    this.controllers.orange.setLevelConfig(catWalkBounds, levelCfg.orangeStart);
+    this.reset();
+  }
+
   _clampInsideRoom(vec) {
-    vec.x = THREE.MathUtils.clamp(vec.x, -ROOM.halfW + 0.35, ROOM.halfW - 0.35);
-    vec.y = THREE.MathUtils.clamp(vec.y, 0.35, ROOM.height - 0.3);
-    vec.z = THREE.MathUtils.clamp(vec.z, -ROOM.halfD + 0.35, ROOM.halfD - 0.35);
+    vec.x = THREE.MathUtils.clamp(vec.x, this.levelBounds.minX, this.levelBounds.maxX);
+    vec.y = THREE.MathUtils.clamp(vec.y, this.levelBounds.minY, this.levelBounds.maxY);
+    vec.z = THREE.MathUtils.clamp(vec.z, this.levelBounds.minZ, this.levelBounds.maxZ);
     return vec;
+  }
+
+  /**
+   * Pulls desired camera position smoothly in front of any solid interior/exterior
+   * wall between cameraFocus and desiredPos so narrow corridors & bedrooms never block the view!
+   */
+  _resolveCameraWallObstruction(focus, desiredPos) {
+    if (!this.world || typeof this.world.raycastAll !== 'function') return;
+
+    _camRayFrom.set(focus.x, focus.y + 0.08, focus.z);
+    _camRayTo.set(desiredPos.x, desiredPos.y, desiredPos.z);
+
+    let closestFraction = 1.0;
+    this.world.raycastAll(
+      _camRayFrom,
+      _camRayTo,
+      { collisionFilterMask: COLLISION_GROUPS.WORLD, skipBackfaces: false },
+      (res) => {
+        const tag = String(res.body?.userData?.tag || '');
+        if (
+          tag.startsWith('wall') ||
+          tag === 'garden_hedge' ||
+          tag === 'door_closed'
+        ) {
+          if (res.distance > 0.15) {
+            const totalLen = focus.distanceTo(desiredPos) || 1;
+            const frac = res.distance / totalLen;
+            if (frac < closestFraction) {
+              closestFraction = frac;
+            }
+          }
+        }
+      }
+    );
+
+    if (closestFraction < 0.995) {
+      const totalLen = focus.distanceTo(desiredPos);
+      const safeDist = Math.max(0.68, closestFraction * totalLen - 0.24);
+      const t = safeDist / Math.max(0.001, totalLen);
+      desiredPos.lerpVectors(focus, desiredPos, t);
+    }
   }
 
   _updateCamera(dt, elapsed, snap = false) {
     if (!this.camera) return;
 
     if (this.menuCameraMode) {
-      // Gentle cozy basement overview orbiting both Byte and Orange
+      // Gentle cozy overview orbiting the active level's focal area
       this.overviewYaw += dt * 0.22;
-      const bPos = this.controllers.byte.position;
-      const oPos = this.controllers.orange.position;
+      _targetFocus.copy(this.menuOrbitCenter);
 
-      _targetFocus.set(
-        (bPos.x + oPos.x) * 0.35,
-        0.52,
-        (bPos.z + oPos.z) * 0.35 - 0.35
-      );
-
-      const orbitRadius = 4.9;
+      const orbitRadius = this.menuOrbitRadius;
       _desiredCamPos.set(
         _targetFocus.x + Math.sin(this.overviewYaw) * orbitRadius,
-        2.05 + Math.sin(elapsed * 0.55) * 0.16,
+        this.menuOrbitHeight + Math.sin(elapsed * 0.55) * 0.12,
         _targetFocus.z + Math.cos(this.overviewYaw) * orbitRadius
       );
       this._clampInsideRoom(_desiredCamPos);
+      this._resolveCameraWallObstruction(_targetFocus, _desiredCamPos);
 
       const alpha = snap ? 1.0 : 1 - Math.exp(-5.0 * dt);
       this.cameraFocus.lerp(_targetFocus, alpha);
@@ -684,8 +760,9 @@ export class CatSystem {
       this.cameraFocus.z + this.currentDistance * cosP * Math.cos(this.camYaw)
     );
 
-    // Strictly clamp camera inside basement walls, floor & ceiling
+    // Clamp inside level bounds AND pull forward in front of interior walls!
     this._clampInsideRoom(_desiredCamPos);
+    this._resolveCameraWallObstruction(this.cameraFocus, _desiredCamPos);
 
     const posAlpha = snap ? 1.0 : 1 - Math.exp(-20.0 * dt);
     this._smoothedCamPos.lerp(_desiredCamPos, posAlpha);
