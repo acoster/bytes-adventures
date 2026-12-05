@@ -43,7 +43,7 @@ function getCachedTexturePair(baseKey, repeat, buildCanvasesFn) {
 
 /**
  * 1. Terrazzofino (L 0.01 Wohnen/Essen/Küche + L 0.09 Entrée)
- * Sleek warm mid-light stone terrazzo (#b4aca0) with subtle mineral aggregate flecks & bump map.
+ * Jointless matte charcoal / dark slate-anthracite seamless mineral screed (#3f4246) matching real flat photos.
  */
 export function createTerrazzoTextures(repeat = [3, 3]) {
   return getCachedTexturePair('terrazzofino', repeat, () => {
@@ -55,106 +55,51 @@ export function createTerrazzoTextures(repeat = [3, 3]) {
     const bCtx = bumpCanvas.getContext('2d');
     const rand = createSeededRandom(4101);
 
-    // Mid-warm stone binder (#b4aca0 = rgb(180, 172, 160)) — never blinding white
-    dCtx.fillStyle = '#b4aca0';
+    // Matte dark charcoal / slate-anthracite seamless mineral binder
+    dCtx.fillStyle = '#3f4246';
     dCtx.fillRect(0, 0, W, H);
 
-    bCtx.fillStyle = 'rgb(132,132,132)';
+    bCtx.fillStyle = 'rgb(128,128,128)';
     bCtx.fillRect(0, 0, W, H);
 
-    // Subtle tonal stone clouding
-    for (let i = 0; i < 65; i++) {
+    // Subtle troweled mineral clouding across the seamless screed
+    for (let i = 0; i < 75; i++) {
       const cx = rand() * W;
       const cy = rand() * H;
-      const r = 24 + rand() * 68;
-      const warm = rand() > 0.5;
+      const r = 28 + rand() * 78;
+      const lighter = rand() > 0.48;
       const g = dCtx.createRadialGradient(cx, cy, 2, cx, cy, r);
       g.addColorStop(
         0,
-        warm ? 'rgba(192, 184, 171, 0.14)' : 'rgba(166, 158, 146, 0.14)'
+        lighter ? 'rgba(78, 82, 87, 0.16)' : 'rgba(50, 53, 57, 0.16)'
       );
-      g.addColorStop(1, 'rgba(180, 172, 160, 0)');
+      g.addColorStop(1, 'rgba(63, 66, 70, 0)');
       dCtx.fillStyle = g;
       dCtx.fillRect(cx - r, cy - r, r * 2, r * 2);
     }
 
-    // Fine mineral aggregate flecks (Swiss Terrazzofino fine-grain mix)
+    // Fine muted mineral micro-aggregate flecks (seamless Swiss Terrazzofino screed)
     const chipPalette = [
-      '#cfc7ba', // warm Dolomite cream
-      '#9b9286', // smoked limestone
-      '#847c72', // warm basalt grey
-      '#c3b29d', // Jura ochre-sand
-      '#a89482', // muted sienna stone
-      '#6d675f', // dark slate speck
-      '#dad3c7', // quartz chip
+      '#52565b',
+      '#4a4d52',
+      '#35383c',
+      '#5d6167',
+      '#2e3135',
+      '#686c72',
     ];
 
-    const drawChip = (ctx, x, y, rx, ry, rot, fill) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.fillStyle = fill;
-      ctx.beginPath();
-      const sides = 5 + Math.floor(rand() * 3);
-      for (let s = 0; s < sides; s++) {
-        const ang = (s / sides) * Math.PI * 2;
-        const jitter = 0.72 + rand() * 0.42;
-        const px = Math.cos(ang) * rx * jitter;
-        const py = Math.sin(ang) * ry * jitter;
-        if (s === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    };
-
-    // Wrap chips across borders for seamless tiling
-    for (let i = 0; i < 1350; i++) {
+    for (let i = 0; i < 1500; i++) {
       const x = rand() * W;
       const y = rand() * H;
-      const isMedium = rand() < 0.22;
-      const rx = isMedium ? 2.4 + rand() * 3.4 : 0.9 + rand() * 2.0;
-      const ry = rx * (0.65 + rand() * 0.55);
-      const rot = rand() * Math.PI;
+      const rx = rand() < 0.18 ? 1.6 + rand() * 1.8 : 0.7 + rand() * 1.2;
+      const ry = rx * (0.7 + rand() * 0.5);
       const color = chipPalette[Math.floor(rand() * chipPalette.length)];
-      const bumpVal = 126 + Math.floor(rand() * 22);
-      const bumpFill = `rgb(${bumpVal},${bumpVal},${bumpVal})`;
+      const bumpVal = 122 + Math.floor(rand() * 14);
 
-      for (const ox of [-W, 0, W]) {
-        for (const oy of [-H, 0, H]) {
-          if (
-            x + ox >= -10 &&
-            x + ox <= W + 10 &&
-            y + oy >= -10 &&
-            y + oy <= H + 10
-          ) {
-            drawChip(dCtx, x + ox, y + oy, rx, ry, rot, color);
-            drawChip(bCtx, x + ox, y + oy, rx, ry, rot, bumpFill);
-          }
-        }
-      }
-    }
-
-    // Subtle honed expansion joint hairlines (2x2 slab grid per 512 tile)
-    dCtx.strokeStyle = 'rgba(138, 130, 120, 0.35)';
-    dCtx.lineWidth = 1.2;
-    bCtx.strokeStyle = 'rgb(96,96,96)';
-    bCtx.lineWidth = 1.5;
-    for (const pos of [256]) {
-      dCtx.beginPath();
-      dCtx.moveTo(pos, 0);
-      dCtx.lineTo(pos, H);
-      dCtx.moveTo(0, pos);
-      dCtx.lineTo(W, pos);
-      dCtx.stroke();
-
-      bCtx.beginPath();
-      bCtx.moveTo(pos, 0);
-      bCtx.lineTo(pos, H);
-      bCtx.moveTo(0, pos);
-      bCtx.lineTo(W, pos);
-      bCtx.stroke();
+      dCtx.fillStyle = color;
+      dCtx.fillRect(x, y, rx, ry);
+      bCtx.fillStyle = `rgb(${bumpVal},${bumpVal},${bumpVal})`;
+      bCtx.fillRect(x, y, rx, ry);
     }
 
     return { diffCanvas, bumpCanvas };

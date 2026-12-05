@@ -7,17 +7,17 @@ const BRAID_COPPER = ['#241d17', '#b45309'];
 const BRAID_LINEN = ['#575046', '#9c9283'];
 
 const FLAT_STRIPS = [
-  // Living Room Media Strip & Zimmer 02 Home Office North/South Strips
+  // Living Room Media Strip & Zimmer 02 Gaming/Study Desk North/South Strips
   { pos: [-2.35, 0.04, 1.45], rotY: Math.PI * 0.5, feedTarget: [-2.005, 0.22, 1.24] },
-  { pos: [-1.55, 0.04, 3.18], rotY: Math.PI * 0.5, feedTarget: [-1.815, 0.22, 2.86] },
-  { pos: [-1.55, 0.04, 3.66], rotY: Math.PI * 0.5, feedTarget: [-1.815, 0.22, 3.96] },
+  { pos: [-1.55, 0.04, 4.98], rotY: Math.PI * 0.5, feedTarget: [-1.815, 0.22, 4.78] },
+  { pos: [-1.55, 0.04, 5.42], rotY: Math.PI * 0.5, feedTarget: [-1.815, 0.22, 5.68] },
 ];
 
 const FLAT_OUTLETS = [
   // Baseboard feeder outlets flush on Living East (-2.00) & Zimmer 02 West (-1.82) walls
   { pos: [-2.002, 0.22, 1.24], rotY: -Math.PI * 0.5 },
-  { pos: [-1.818, 0.22, 2.86], rotY: Math.PI * 0.5 },
-  { pos: [-1.818, 0.22, 3.96], rotY: Math.PI * 0.5 },
+  { pos: [-1.818, 0.22, 4.78], rotY: Math.PI * 0.5 },
+  { pos: [-1.818, 0.22, 5.68], rotY: Math.PI * 0.5 },
   // Kitchen Countertop Power Pillar (`Steckdosensäule`, facing +X)
   { pos: [-5.86, 1.02, -4.95], rotY: Math.PI * 0.5, isCounterPillar: true },
   // Kitchen North Backsplash Outlet (flush on quartz backsplash, facing +Z)
@@ -29,12 +29,12 @@ const FLAT_OUTLETS = [
 const FLAT_CABLES = [
   {
     deviceId: 'flat_tv',
-    friendlyName: '65" Bird-Doc TV',
-    chaosLabel: 'Unplugged 65" Bird Documentary TV! Instant Blackout!',
+    friendlyName: '65" Split-Screen TV',
+    chaosLabel: 'Unplugged 65" Split-Screen Craft TV! Instant Ragequit!',
     socketPos: [-2.35, 0.046, 1.45],
     unpluggedPos: [-2.82, 0.025, 1.52],
     floorMidOffset: [-0.14, 0, 0.14],
-    fallbackAnchor: [-2.3, 0.72, 2.18],
+    fallbackAnchor: [-2.25, 0.76, 1.90],
     restSurfaceY: 0.018,
     socketType: 'strip',
     collarColor: 0x38bdf8,
@@ -97,12 +97,12 @@ const FLAT_CABLES = [
   },
   {
     deviceId: 'flat_office_pc',
-    friendlyName: 'Home Office Workstation',
-    chaosLabel: 'Yanked Zimmer 02 Workstation Cord! Unsaved Files Lost!',
-    socketPos: [-1.55, 0.046, 3.35],
-    unpluggedPos: [-1.02, 0.025, 3.34],
+    friendlyName: 'Zimmer 02 Gaming PC',
+    chaosLabel: 'Yanked Zimmer 02 Gaming PC Cord! Unsaved Game Lost!',
+    socketPos: [-1.55, 0.046, 5.12],
+    unpluggedPos: [-1.02, 0.025, 5.10],
     floorMidOffset: [0.16, 0, 0.04],
-    fallbackAnchor: [-1.35, 0.45, 3.25],
+    fallbackAnchor: [-1.28, 0.09, 4.98],
     restSurfaceY: 0.018,
     socketType: 'strip',
     collarColor: 0xef4444,
@@ -114,12 +114,12 @@ const FLAT_CABLES = [
   },
   {
     deviceId: 'flat_office_monitors',
-    friendlyName: 'Dual Office Monitors',
-    chaosLabel: 'Unplugged Home Office Dual Monitors! Zoom Call Dropped!',
-    socketPos: [-1.55, 0.046, 3.65],
-    unpluggedPos: [-1.04, 0.025, 3.74],
-    floorMidOffset: [0.15, 0, 0.1],
-    fallbackAnchor: [-1.38, 0.88, 3.6],
+    friendlyName: 'Dual Gaming Monitors',
+    chaosLabel: 'Unplugged Zimmer 02 Dual Monitors! Instant Blackout!',
+    socketPos: [-1.55, 0.046, 5.42],
+    unpluggedPos: [-1.04, 0.025, 5.48],
+    floorMidOffset: [0.15, 0, 0.08],
+    fallbackAnchor: [-1.60, 0.84, 5.04],
     restSurfaceY: 0.018,
     socketType: 'strip',
     collarColor: 0x38bdf8,
@@ -133,10 +133,10 @@ const FLAT_CABLES = [
     deviceId: 'flat_router',
     friendlyName: 'Fiber Wi-Fi Router',
     chaosLabel: 'Killed Flat Fiber Wi-Fi Router! Smart Home Offline!',
-    socketPos: [-1.55, 0.046, 3.05],
-    unpluggedPos: [-1.04, 0.025, 2.96],
-    floorMidOffset: [0.15, 0, -0.1],
-    fallbackAnchor: [-1.34, 0.79, 2.95],
+    socketPos: [-1.55, 0.046, 4.86],
+    unpluggedPos: [-1.04, 0.025, 4.80],
+    floorMidOffset: [0.15, 0, -0.08],
+    fallbackAnchor: [-1.23, 0.79, 4.86],
     restSurfaceY: 0.018,
     socketType: 'strip',
     collarColor: 0x06b6d4,

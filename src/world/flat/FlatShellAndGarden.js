@@ -694,8 +694,29 @@ export function buildFlatShellAndGarden(registry) {
     thickness: FLAT_EXT_T,
     start: -1.0,
     end: 4.06,
-    openings: [winOp('win_dining_west'), winOp('win_living_west')],
+    openings: [winOp('win_dining_west')],
   });
+
+  // Exposed board-formed Sichtbeton architectural concrete face on West Living Room wall (matching IMG_6011)
+  {
+    const westBetonTex = createSichtbetonTextures([1.4, 1.1], false);
+    const westBetonMat = new THREE.MeshStandardMaterial({
+      map: westBetonTex.map,
+      bumpMap: westBetonTex.bumpMap,
+      bumpScale: 0.012,
+      roughness: 0.84,
+      metalness: 0.03,
+    });
+    const westLivingLen = 3.96 - 1.12;
+    const westBetonFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(westLivingLen, FLAT_WALL_H),
+      westBetonMat
+    );
+    westBetonFace.rotation.y = Math.PI * 0.5;
+    westBetonFace.position.set(-7.245, FLAT_WALL_H * 0.5, (1.12 + 3.96) * 0.5);
+    westBetonFace.receiveShadow = true;
+    root.add(westBetonFace);
+  }
 
   // 5. South Exterior Wall of Zimmer 02, 03, 04 (z inner = 6.12, center = 6.24, x = -2.00 .. 7.175)
   buildSegmentedWall({
@@ -1313,6 +1334,15 @@ export function buildFlatShellAndGarden(registry) {
   addCeilingSlab(-1.82, 7.175, 2.74, 6.36, false); // South Zimmer 02, 03, 04 Main
   // Overhanging Sitzplatz soffit ("Decke: Beton gestrichen")
   addCeilingSlab(-7.49, -1.82, 3.97, 7.73, true);
+
+  // White rounded-square ceiling smoke/Wi-Fi puck on Living Room Sichtbeton soffit (IMG_5821)
+  {
+    const puckMat = new THREE.MeshStandardMaterial({ color: 0xefede8, roughness: 0.42 });
+    const puck = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.16), puckMat);
+    puck.position.set(-3.35, FLAT_WALL_H - 0.016, 1.92);
+    puck.castShadow = false;
+    root.add(puck);
+  }
 
   // Exterior architectural roofline fascia band around top perimeter (y = 2.68..2.86, castShadow: false)
   {
