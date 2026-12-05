@@ -1,3 +1,4 @@
+import { parseColor } from '../../core/gfxUtils.js';
 import { createLavaLampProp } from '../shared/LavaLampProp.js';
 import { buildBasementRoom } from '../BasementRoom.js';
 import { buildComputerZone } from '../ComputerZone.js';
@@ -8,21 +9,6 @@ import { buildFlatLivingAndKitchen } from '../flat/FlatLivingAndKitchen.js';
 import { buildFlatRoomsAndBaths } from '../flat/FlatRoomsAndBaths.js';
 
 const _anchors = new Map();
-
-function parseHexColor(val, fallback) {
-  if (typeof val === 'number' && Number.isFinite(val)) return val >>> 0;
-  if (typeof val === 'string') {
-    const s = val.trim();
-    if (s.startsWith('#')) {
-      const n = Number.parseInt(s.slice(1), 16);
-      if (!Number.isNaN(n)) return n >>> 0;
-    } else if (s.startsWith('0x') || s.startsWith('0X')) {
-      const n = Number.parseInt(s.slice(2), 16);
-      if (!Number.isNaN(n)) return n >>> 0;
-    }
-  }
-  return fallback;
-}
 
 /**
  * Registers a scripted anchor / set-piece builder that JSON maps can invoke
@@ -61,9 +47,9 @@ registerAnchorType(
     const lamp = createLavaLampProp(registry, {
       id: opts.propId || def.id,
       pos: [pos[0], y, pos[2]],
-      waxHex: parseHexColor(opts.waxColor, 0xff5522),
-      liquidHex: parseHexColor(opts.liquidColor, 0x3b1228),
-      metalHex: parseHexColor(opts.metalColor, 0xc8cfd8),
+      waxHex: parseColor(opts.waxColor, 0xff5522),
+      liquidHex: parseColor(opts.liquidColor, 0x3b1228),
+      metalHex: parseColor(opts.metalColor, 0xc8cfd8),
       category: opts.category || 'lava_lamp',
       scoreValue: opts.scoreValue ?? 180,
       label: opts.label || 'Groovy Lava Lamp Toppled!',

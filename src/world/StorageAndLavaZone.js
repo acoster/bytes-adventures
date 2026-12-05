@@ -6,7 +6,6 @@ import {
 } from '../core/gfxUtils.js';
 import { createLavaLampProp } from './shared/LavaLampProp.js';
 import { getLabelTexture } from './props/PropLibrary.js';
-import { spawnProps } from './props/spawnProps.js';
 
 const _storageTexCache = new Map();
 
@@ -427,13 +426,7 @@ function buildMiniFridgeAndTopProps(registry) {
     soundMaterial: 'glass',
   });
 
-  // 3 Soda Cans on top of Mini-Fridge
-  spawnProps(registry, [
-    { type: 'can', id: 'fridge_soda_1', pos: [4.37, 0.94 + 0.06, 4.52], color: 0xdc2626, bandColor: 0xfef2f2, label: 'Cherry Fizz Can Sent Flying!' },
-    { type: 'can', id: 'fridge_soda_2', pos: [4.39, 0.94 + 0.06, 4.67], color: 0x16a34a, bandColor: 0xfef08a, label: 'Citrus Volt Can Sent Flying!' },
-    { type: 'can', id: 'fridge_soda_3', pos: [4.34, 0.94 + 0.06, 4.82], color: 0xeab308, bandColor: 0x1e293b, label: 'Ginger Spark Can Sent Flying!' },
-  ]);
-
+  // Fridge soda cans are spawned from src/levels/maps/basement.json
   return new THREE.Vector3(4.15, 0.18, 5.05);
 }
 
@@ -643,67 +636,7 @@ function buildClimbableStepCrates(registry) {
  */
 // ---------------------------------------------------------------------------
 // Declarative storage-rack contents (38 props). `onSurface: true` → pos[1] is the
-// tier's top surface; the prop is lifted by its half-height + 2 mm.
-// ---------------------------------------------------------------------------
-const ARCHIVE = { type: 'cardboardBox', boxName: 'Archive Box', lid: true, tape: true, onSurface: true };
-const PAINT = { type: 'paintCan', onSurface: true };
-const BIN = { type: 'storageBin', onSurface: true };
-const ORGANIZER = { type: 'partsOrganizer', onSurface: true };
-const CONSOLE = { type: 'gameConsole', onSurface: true };
-const SPARE_KB = { type: 'keyboard', onSurface: true };
-const TAPE = { type: 'tapeRoll', onSurface: true };
-const WRAP = { type: 'bubbleWrap', onSurface: true };
-
-const STORAGE_RACK_PROPS = [
-  // ---------------- STORAGE RACK SOUTH (20 props across 4 tiers) ----------------
-  // Tier 1 (y = 0.16)
-  { ...ARCHIVE, id: 'archive_box_1', pos: [-0.02, 0.16, 4.72], size: [0.36, 0.26, 0.30], color: 0xa97c48, labelText: 'TAXES' },
-  { ...PAINT, id: 'paint_can_2', pos: [0.48, 0.16, 4.64], paintColor: 0xef4444 },
-  { ...PAINT, id: 'paint_can_3', pos: [0.72, 0.16, 4.68], paintColor: 0xf59e0b },
-  { ...BIN, id: 'storage_bin_4', pos: [1.35, 0.16, 4.72], size: [0.38, 0.22, 0.28], lidColor: 0xf59e0b },
-  { ...ARCHIVE, id: 'archive_box_5', pos: [2.25, 0.16, 4.72], size: [0.38, 0.26, 0.30], color: 0xa97c48, labelText: 'CABLES 2008' },
-  // Tier 2 (y = 0.94) — retro CRT monitor at [1.85, 0.94, 4.72] is built in code
-  { ...ORGANIZER, id: 'parts_organizer_6', pos: [0.02, 0.94, 4.68], size: [0.30, 0.09, 0.24] },
-  { ...CONSOLE, id: 'retro_console_7', pos: [0.56, 0.94, 4.66], variant: 0 },
-  { ...SPARE_KB, id: 'spare_keyboard_8', pos: [1.12, 0.94, 4.64], style: 'vintage' },
-  { ...TAPE, id: 'duct_tape_9', pos: [2.46, 0.94, 4.64], color: 0x9ca3af },
-  // Tier 3 (y = 1.70)
-  { ...ARCHIVE, id: 'archive_box_10', pos: [0.00, 1.70, 4.72], size: [0.36, 0.25, 0.30], color: 0xc49a68, labelText: 'OLD GPUs' },
-  { ...TAPE, id: 'duct_tape_11', pos: [0.55, 1.70, 4.64], color: 0x2563eb },
-  { ...ORGANIZER, id: 'parts_organizer_12', pos: [1.05, 1.70, 4.68], size: [0.30, 0.09, 0.24] },
-  { ...BIN, id: 'storage_bin_13', pos: [1.68, 1.70, 4.72], size: [0.36, 0.22, 0.28], lidColor: 0x10b981 },
-  { ...CONSOLE, id: 'retro_console_14', pos: [2.34, 1.70, 4.66], variant: 1 },
-  // Tier 4 (y = 2.46)
-  { ...WRAP, id: 'bubble_wrap_15', pos: [-0.02, 2.46, 4.68] },
-  { ...ARCHIVE, id: 'archive_box_16', pos: [0.56, 2.46, 4.72], size: [0.36, 0.26, 0.30], color: 0xb98b56, labelText: 'FRAGILE' },
-  { ...SPARE_KB, id: 'spare_keyboard_17', pos: [1.18, 2.46, 4.64], style: 'modern' },
-  { ...ARCHIVE, id: 'archive_box_18', pos: [1.82, 2.46, 4.72], size: [0.36, 0.26, 0.30], color: 0xc49a68, labelText: 'DO NOT DROP' },
-  { ...PAINT, id: 'paint_can_19', pos: [2.45, 2.46, 4.66], paintColor: 0x06b6d4 },
-
-  // ---------------- STORAGE RACK EAST (18 props across 4 tiers) ----------------
-  // Tier 1 (y = 0.16)
-  { ...BIN, id: 'storage_bin_20', pos: [6.26, 0.16, 0.85], size: [0.28, 0.22, 0.38], lidColor: 0xef4444 },
-  { ...PAINT, id: 'paint_can_21', pos: [6.18, 0.16, 1.55], paintColor: 0x84cc16 },
-  { ...PAINT, id: 'paint_can_22', pos: [6.20, 0.16, 1.82], paintColor: 0xf8fafc },
-  { ...ARCHIVE, id: 'archive_box_23', pos: [6.26, 0.16, 2.65], size: [0.30, 0.26, 0.38], color: 0x9e7240, labelText: 'CABLES 2008', faceAxis: '-x' },
-  { ...BIN, id: 'storage_bin_24', pos: [6.24, 0.16, 3.45], size: [0.28, 0.22, 0.36], lidColor: 0xf59e0b },
-  // Tier 2 (y = 0.94)
-  { ...ORGANIZER, id: 'parts_organizer_25', pos: [6.22, 0.94, 0.85], size: [0.24, 0.09, 0.30] },
-  { ...SPARE_KB, id: 'spare_keyboard_26', pos: [6.18, 0.94, 1.50], style: 'vintage', size: [0.16, 0.048, 0.42] },
-  { ...ARCHIVE, id: 'archive_box_27', pos: [6.24, 0.94, 2.30], size: [0.30, 0.25, 0.36], color: 0x9e7240, labelText: 'OLD GPUs', faceAxis: '-x' },
-  { ...TAPE, id: 'duct_tape_28', pos: [6.18, 0.94, 3.05], color: 0x9ca3af },
-  { ...CONSOLE, id: 'retro_console_29', pos: [6.20, 0.94, 3.55], variant: 2 },
-  // Tier 3 (y = 1.70)
-  { ...WRAP, id: 'bubble_wrap_30', pos: [6.20, 1.70, 0.82] },
-  { ...ARCHIVE, id: 'archive_box_31', pos: [6.24, 1.70, 1.55], size: [0.30, 0.26, 0.36], color: 0x9e7240, labelText: 'TAXES', faceAxis: '-x' },
-  { ...ORGANIZER, id: 'parts_organizer_32', pos: [6.20, 1.70, 2.35], size: [0.24, 0.09, 0.30] },
-  { ...BIN, id: 'storage_bin_33', pos: [6.24, 1.70, 3.18], size: [0.28, 0.22, 0.36], lidColor: 0x38bdf8 },
-  // Tier 4 (y = 2.46)
-  { ...ARCHIVE, id: 'archive_box_34', pos: [6.24, 2.46, 0.88], size: [0.30, 0.26, 0.36], color: 0xc49a68, labelText: 'DO NOT DROP', faceAxis: '-x' },
-  { ...TAPE, id: 'duct_tape_35', pos: [6.18, 2.46, 1.65], color: 0x9ca3af },
-  { ...ARCHIVE, id: 'archive_box_36', pos: [6.24, 2.46, 2.42], size: [0.30, 0.26, 0.36], color: 0xb98b56, labelText: 'FRAGILE', faceAxis: '-x' },
-  { ...WRAP, id: 'bubble_wrap_37', pos: [6.20, 2.46, 3.25] },
-];
+// Storage rack data props are spawned from src/levels/maps/basement.json.
 
 /**
  * Heavy Retro Beige CRT Monitor (unique hero prop, kept as code).
@@ -791,11 +724,7 @@ function spawnRetroCrtMonitor(registry, pos) {
 }
 
 function populateStorageRacks(registry) {
-  // Spawn order matches the original layout so prop ids & registry order stay stable.
-  const splitAt = STORAGE_RACK_PROPS.findIndex((p) => p.id === 'duct_tape_9');
-  spawnProps(registry, STORAGE_RACK_PROPS.slice(0, splitAt));
   spawnRetroCrtMonitor(registry, [1.85, 0.94, 4.72]);
-  spawnProps(registry, STORAGE_RACK_PROPS.slice(splitAt));
 }
 
 export function buildStorageAndLavaZone(registry) {

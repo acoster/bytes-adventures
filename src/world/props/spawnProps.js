@@ -73,9 +73,6 @@ export function spawnProp(registry, def, shared = null) {
     throw new Error(`spawnProps: prop definition must be an object, got ${def}`);
   }
   const d = shared ? { ...shared, ...def } : def;
-  if (Array.isArray(registry._capturePropDefs)) {
-    registry._capturePropDefs.push(d);
-  }
   if (registry.propsManagedByJson) {
     return d.id && registry.propById ? registry.propById.get(d.id) || null : null;
   }

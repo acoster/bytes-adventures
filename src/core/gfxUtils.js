@@ -12,6 +12,24 @@ export function createSeededRandom(seed = 1337) {
 }
 
 /**
+ * Parses a color from hex string ("#ffaa00", "0xffaa00") or integer (0xffaa00).
+ */
+export function parseColor(value, fallback = 0xcccccc) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value >>> 0;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed.startsWith('#')) {
+      const n = Number.parseInt(trimmed.slice(1), 16);
+      if (!Number.isNaN(n)) return n >>> 0;
+    } else if (trimmed.startsWith('0x') || trimmed.startsWith('0X')) {
+      const n = Number.parseInt(trimmed.slice(2), 16);
+      if (!Number.isNaN(n)) return n >>> 0;
+    }
+  }
+  return fallback;
+}
+
+/**
  * Safe HTML5 Canvas factory (returns null in headless Node environments without DOM).
  */
 export function makeCanvas(width, height) {

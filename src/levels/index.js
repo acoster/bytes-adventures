@@ -7,7 +7,6 @@
  *   2. Import it here and call `registerJsonLevel(<id>Map)`.
  * `main.js`, the HUD level picker, the World Editor, and `npm test` all pick it up automatically.
  */
-import * as THREE from 'three';
 import { LEVELS, LEVEL_ORDER, DEFAULT_LEVEL_ID } from '../core/constants.js';
 import {
   buildJsonLevel,
@@ -36,8 +35,6 @@ export function registerJsonLevel(rawMap) {
     id: map.id,
     isJsonMap: true,
     shell: (registry) => buildJsonLevel(JSON_MAPS.get(map.id), registry),
-    zones: [],
-    cables: null,
   };
   return map;
 }
@@ -65,23 +62,6 @@ for (const id of Object.keys(LEVELS)) {
   }
 }
 
-/** Finds a cable plug anchor exported by any zone, falling back to a prop's body position. */
-export function resolveAnchor(zones, registry, deviceId) {
-  for (const z of zones) {
-    if (typeof z.getAnchor === 'function') {
-      const v = z.getAnchor(deviceId);
-      if (v) return v;
-    }
-    if (z.anchors && z.anchors[deviceId]) return z.anchors[deviceId];
-  }
-  const prop = registry.propById.get(deviceId);
-  if (prop) {
-    const p = prop.body.position;
-    return new THREE.Vector3(p.x, p.y, p.z);
-  }
-  return null;
-}
-
 /**
  * Builds a level into an (already cleared) registry.
  * @returns {{ config: object, roomInfo: any, zones: object[], cableSystem: any }}
@@ -89,14 +69,6 @@ export function resolveAnchor(zones, registry, deviceId) {
 export function buildLevel(levelId, registry) {
   const config = LEVELS[levelId] || LEVELS[DEFAULT_LEVEL_ID];
   const def = LEVEL_DEFINITIONS[config.id];
-
   const roomInfo = def.shell ? def.shell(registry) : null;
-  const zones = (def.zones || []).map((build) => build(registry) || {});
-  const cableSystem = def.cables
-    ? def.cables(registry, {
-        getDevicePlugPos: (deviceId) => resolveAnchor(zones, registry, deviceId),
-      })
-    : null;
-
-  return { config, roomInfo, zones, cableSystem };
+  return { config, roomInfo, zones: [], cableSystem: null };
 }

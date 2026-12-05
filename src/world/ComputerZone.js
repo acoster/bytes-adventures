@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { COLLISION_GROUPS } from '../core/constants.js';
-import { spawnProps } from './props/spawnProps.js';
 import {
   makeCanvas,
   finalizeCanvasTexture,
@@ -1149,47 +1148,7 @@ export function buildComputerZone(registry) {
     },
   });
 
-  // 4b–4d. Gaming Mouse, Steaming Espresso Mug (steam animation, spill-on-break & reset are
-  // built into the `mug` type) and 2 Neon Energy Drink Cans — declarative desk props.
-  const DESK_SMALL_PROPS = [
-    {
-      type: 'mouse',
-      id: 'gaming_mouse',
-      pos: [-1.76, 0.76 + 0.019, -4.32],
-      wheelColor: 0x22d3ee,
-      label: 'Batted Wireless Gaming Mouse!',
-    },
-    {
-      type: 'mug',
-      id: 'desk_coffee_mug',
-      pos: [-1.55, 0.76 + 0.06, -4.28],
-      color: 0xf3e9dc,
-      bandColor: 0xd96b1f,
-      steam: true,
-      label: 'Knocked Over Hot Espresso!',
-      breakLabel: 'Spilled Hot Espresso on Desk!',
-    },
-    {
-      type: 'can',
-      id: 'energy_can_1',
-      pos: [-1.36, 0.76 + 0.08, -4.24],
-      height: 0.142,
-      art: { style: 'energy', bg: '#111a14', accent: '#84cc16', stripe: '#facc15', title: 'ZOOMIE', sub: 'LIME SURGE' },
-      scoreValue: 65,
-      label: 'Sent Zoomie Fuel Can Flying!',
-    },
-    {
-      type: 'can',
-      id: 'energy_can_2',
-      pos: [-1.24, 0.76 + 0.08, -4.36],
-      rot: [0, 0.9, 0],
-      height: 0.142,
-      art: { style: 'energy', bg: '#101b24', accent: '#22d3ee', stripe: '#f97316', title: '9 LIVES', sub: 'MANGO NITRO' },
-      scoreValue: 65,
-      label: 'Knocked Over Energy Drink Can!',
-    },
-  ];
-  spawnProps(registry, DESK_SMALL_PROPS, { defaults: { category: 'desk' } });
+  // 4b–4d. Gaming mouse, coffee mug, and energy cans are spawned from basement.json.
 
   // 4e. Studio Bookshelf Speakers (Left & Right)
   const wooferConeMat = new THREE.MeshStandardMaterial({
@@ -1285,16 +1244,7 @@ export function buildComputerZone(registry) {
     soundMaterial: 'metal',
   });
 
-  // 4g. Cup of Pens & Styluses (`pen_cup`)
-  spawnProps(registry, [
-    {
-      type: 'penCup',
-      id: 'pen_cup',
-      pos: [-1.22, 0.76 + 0.065, -4.62],
-      label: 'Scattered Cup of Pens & Styluses!',
-      category: 'desk',
-    },
-  ]);
+  // 4g. Cup of pens & styluses is spawned from basement.json.
 
   // 4h. Headphone Stand + Wireless Headphones on Left Return Wing
   // (Kept well south of z = -3.90 so [-3.75, -4.25] stays 100% open for Lava Lamp #1!)
@@ -1361,15 +1311,7 @@ export function buildComputerZone(registry) {
     soundMaterial: 'electronics',
   });
 
-  // 4i. External Hard Drives (x2) on Return Wing Edge
-  spawnProps(
-    registry,
-    [
-      { type: 'externalDrive', id: 'ext_hdd_1', pos: [-3.6, 0.76 + 0.016, -3.12], rot: [0, 0.08, 0], bumperColor: 0xe87a24, label: '4TB Rugged Backup Drive Knocked Off!' },
-      { type: 'externalDrive', id: 'ext_hdd_2', pos: [-3.64, 0.76 + 0.016, -2.9], rot: [0, -0.22, 0], bumperColor: 0x38bdf8, label: 'External NVMe Drive Sent Flying!' },
-    ],
-    { defaults: { category: 'desk' } }
-  );
+  // 4i. External hard drives are spawned from basement.json.
 
   // =========================================================================
   // 5. 19" SERVER RACK, UPS STEPPING TOWER & WI-FI 7 ROUTER (`x = 2.0, z = -4.75`)
@@ -1703,37 +1645,7 @@ export function buildComputerZone(registry) {
     soundMaterial: 'electronics',
   });
 
-  // 5d. Spare Cardboard Motherboard / Hardware Boxes (stacked on top of Server Rack)
-  spawnProps(
-    registry,
-    [
-      {
-        type: 'cardboardBox',
-        id: 'mobo_box_1',
-        pos: [2.02, 1.85 + 0.045, -4.96],
-        rot: [0, 0.06, 0],
-        size: [0.32, 0.09, 0.26],
-        print: { title: 'Z890 CAT-APEX', subtitle: 'ATX GAMING MOTHERBOARD', accent: '#dc2626' },
-        roughness: 0.65,
-        mass: 0.35,
-        scoreValue: 75,
-        label: 'Motherboard Box Knocked Off Rack!',
-      },
-      {
-        type: 'cardboardBox',
-        id: 'mobo_box_2',
-        pos: [2.04, 1.85 + 0.09 + 0.04, -4.95],
-        rot: [0, -0.18, 0],
-        size: [0.28, 0.08, 0.22],
-        print: { title: 'RTX 5090 OC', subtitle: '32GB GDDR7 EDITION', accent: '#16a34a' },
-        roughness: 0.62,
-        mass: 0.3,
-        scoreValue: 80,
-        label: 'GPU Collector Box Sent Flying!',
-      },
-    ],
-    { defaults: { category: 'desk' } }
-  );
+  // 5d. Spare motherboard / GPU boxes are spawned from basement.json.
 
   // =========================================================================
   // 6. DYNAMIC CABLE ANCHORS & ANIMATION LOOP + RESET HOOKS
