@@ -171,8 +171,6 @@ export const LEVELS = {
     id: 'flat',
     name: 'Ground-Floor Flat & Garden',
     shortName: 'Flat & Garden',
-    badge: 'NEW · BLUEPRINT',
-    badgeHighlight: true,
     pickerDescription: 'Kitchen Island, 4 Oak Parquet Rooms, 2 Baths, Sitzplatz & Grassy Lawn',
     description:
       'Explore the sunny ground-floor Swiss flat (Wohnung 1): open-plan Terrazzo Kitchen Island & Living Room, 4 Oak Parquet rooms, 2 Bathrooms, Utility room, and step outside onto the Sitzplatz & Grassy Garden!',
@@ -201,8 +199,6 @@ export const LEVELS = {
     id: 'basement',
     name: 'Basement Workshop',
     shortName: 'Basement',
-    badge: 'CLASSIC',
-    badgeHighlight: false,
     pickerDescription: '3D Printers, Blinking Servers, Red Tool Chest, Storage Racks & Lava Lamps',
     description:
       'Sneak into the underground nerd-cave packed with live 3D printers, blinking server racks, groovy lava lamps, tall storage shelves, cables, and a glossy red mechanic’s tool chest.',
