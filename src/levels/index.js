@@ -25,11 +25,11 @@ import {
   normalizeJsonMap,
   toLevelConfig,
 } from '../world/json/JsonLevelBuilder.js';
-import flat from './flat.js';
-import basement from './basement.js';
+import flatMap from './maps/flat.json' with { type: 'json' };
+import basementMap from './maps/basement.json' with { type: 'json' };
 import sunroomMap from './maps/sunroom.json' with { type: 'json' };
 
-export const LEVEL_DEFINITIONS = { flat, basement };
+export const LEVEL_DEFINITIONS = {};
 export const JSON_MAPS = new Map();
 
 /**
@@ -65,7 +65,9 @@ export function listJsonLevelIds() {
   return Array.from(JSON_MAPS.keys());
 }
 
-// Built-in JSON maps
+// Built-in JSON maps (all levels use JSON mapping + scripted anchors)
+registerJsonLevel(flatMap);
+registerJsonLevel(basementMap);
 registerJsonLevel(sunroomMap);
 
 for (const id of Object.keys(LEVELS)) {

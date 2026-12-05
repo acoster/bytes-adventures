@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "id": "basement",
+  "meta": {
+    "name": "Basement Workshop",
+    "shortName": "Basement",
+    "badge": "CLASSIC",
+    "badgeHighlight": false,
+    "pickerDescription": "3D Printers, Blinking Servers, Red Tool Chest, Storage Racks & Lava Lamps",
+    "description": "Sneak into the underground nerd-cave packed with live 3D printers, blinking server racks, groovy lava lamps, tall storage shelves, cables, and a glossy red mechanic’s tool chest.",
+    "gameOverTitle": "TIME'S UP! BASEMENT WRECKED",
+    "gameOverSubtitle": "The footsteps are coming down the wooden stairs. Here is the official damage report:",
+    "bounds": {
+      "minX": -6.65,
+      "maxX": 6.65,
+      "minZ": -5.15,
+      "maxZ": 5.15,
+      "minY": 0.35,
+      "maxY": 3.3
+    },
+    "skyColor": "#161920",
+    "fogColor": "#161920",
+    "fogDensity": 0.018,
+    "exposure": 0.92,
+    "byteStart": [-0.8, 0.35, 0.8],
+    "orangeStart": [0.8, 0.35, 0.8],
+    "menuOrbitCenter": [0, 0.52, -0.35],
+    "menuOrbitRadius": 4.9,
+    "menuOrbitHeight": 2.05,
+    "objectives": [
+      {
+        "id": "shelf_cascade",
+        "title": "Shelf Avalanche",
+        "description": "Knock 8 items off storage shelves or benches",
+        "target": 8,
+        "category": "shelf_fall"
+      },
+      {
+        "id": "cable_menace",
+        "title": "Unplug Everything",
+        "description": "Yank out 4 power or network cables",
+        "target": 4,
+        "category": "cable"
+      },
+      {
+        "id": "lava_topple",
+        "title": "Groovy Meltdown",
+        "description": "Topple 2 glowing lava lamps",
+        "target": 2,
+        "category": "lava_lamp"
+      },
+      {
+        "id": "printer_sabotage",
+        "title": "Spaghetti Monster",
+        "description": "Sabotage a live 3D print or knock 3 filament spools",
+        "target": 3,
+        "category": "printer"
+      },
+      {
+        "id": "tool_heist",
+        "title": "Red Tool Chest Raid",
+        "description": "Pull open drawers & spill tools from the red chest",
+        "target": 3,
+        "category": "tool_chest"
+      },
+      {
+        "id": "desk_havoc",
+        "title": "Work-From-Home Ruined",
+        "description": "Spill coffee, scatter keycaps, or wreck desk gear",
+        "target": 5,
+        "category": "desk"
+      }
+    ]
+  },
+  "lighting": null,
+  "anchors": [
+    {
+      "id": "anchor_basement_shell",
+      "type": "basement_shell",
+      "pos": [0, 0, 0],
+      "rot": [0, 0, 0],
+      "options": {}
+    },
+    {
+      "id": "anchor_basement_computer",
+      "type": "basement_computer_zone",
+      "pos": [0, 0, 0],
+      "rot": [0, 0, 0],
+      "options": {}
+    },
+    {
+      "id": "anchor_basement_maker",
+      "type": "basement_maker_zone",
+      "pos": [0, 0, 0],
+      "rot": [0, 0, 0],
+      "options": {}
+    },
+    {
+      "id": "anchor_basement_storage",
+      "type": "basement_storage_zone",
+      "pos": [0, 0, 0],
+      "rot": [0, 0, 0],
+      "options": {}
+    }
+  ],
+  "rooms": [],
+  "walls": [],
+  "blocks": [],
+  "props": [],
+  "cables": {
+    "standard": "nema",
+    "strips": [
+      {
+        "id": "base_strip_desk",
+        "pos": [-1.35, 0.04, -4.35],
+        "rotY": 0,
+        "feedTarget": [-0.95, 0.24, -5.33]
+      },
+      {
+        "id": "base_strip_server",
+        "pos": [1.35, 0.04, -4.65],
+        "rotY": 0,
+        "feedTarget": [1.75, 0.24, -5.33]
+      },
+      {
+        "id": "base_strip_printers",
+        "pos": [-5.55, 0.04, 1.15],
+        "rotY": 1.5708,
+        "feedTarget": [-6.82, 0.24, 1.55]
+      }
+    ],
+    "outlets": [
+      { "id": "base_outlet_south_w", "pos": [-1.25, 0.32, 5.33], "rotY": 3.1416 },
+      { "id": "base_outlet_south_e", "pos": [3.55, 0.32, 5.33], "rotY": 3.1416 },
+      { "id": "base_outlet_north_w", "pos": [-0.95, 0.24, -5.33], "rotY": 0 },
+      { "id": "base_outlet_north_e", "pos": [1.75, 0.24, -5.33], "rotY": 0 }
+    ],
+    "items": [
+      {
+        "id": "cable_lava_lamp_1",
+        "deviceId": "lava_lamp_1",
+        "friendlyName": "Desk Lava Lamp",
+        "chaosLabel": "Unplugged Desk Lava Lamp! Groovy Vibe Ruined!",
+        "socketPos": [-1.46, 0.046, -4.35],
+        "unpluggedPos": [-1.76, 0.025, -3.86],
+        "floorMidOffset": [-0.18, 0, 0.22],
+        "fallbackAnchor": [-3.75, 0.79, -4.34],
+        "socketType": "strip",
+        "collarColor": "#ff5522",
+        "braidColors": ["#241e18", "#b45309"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_monitor_cluster",
+        "deviceId": "monitor_cluster",
+        "friendlyName": "Dual Monitors",
+        "chaosLabel": "Unplugged Widescreen Monitors! Instant Blackout!",
+        "socketPos": [-1.35, 0.046, -4.35],
+        "unpluggedPos": [-1.42, 0.025, -3.76],
+        "floorMidOffset": [0, 0, 0.16],
+        "fallbackAnchor": [-2.35, 0.84, -4.82],
+        "socketType": "strip",
+        "collarColor": "#38bdf8",
+        "braidColors": ["#1b1f27", "#2f3746"],
+        "interactRadius": 1.15,
+        "isDynamic": false
+      },
+      {
+        "id": "cable_pc_rig",
+        "deviceId": "pc_rig",
+        "friendlyName": "Gaming PC",
+        "chaosLabel": "Yanked Gaming Rig Power Cord! Unsaved Work Gone!",
+        "socketPos": [-1.24, 0.046, -4.35],
+        "unpluggedPos": [-0.98, 0.025, -3.82],
+        "floorMidOffset": [0.16, 0, 0.18],
+        "fallbackAnchor": [-0.88, 0.88, -4.78],
+        "socketType": "strip",
+        "collarColor": "#ef4444",
+        "braidColors": ["#1e1b22", "#991b1b"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_wifi_router",
+        "deviceId": "wifi_router",
+        "friendlyName": "Wi-Fi Router",
+        "chaosLabel": "Killed Basement Wi-Fi! Whole House Offline!",
+        "socketPos": [1.29, 0.046, -4.65],
+        "unpluggedPos": [1.02, 0.025, -4.12],
+        "floorMidOffset": [-0.15, 0, 0.18],
+        "fallbackAnchor": [1.85, 1.87, -4.82],
+        "socketType": "strip",
+        "collarColor": "#06b6d4",
+        "braidColors": ["#16232b", "#0e7490"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_server_rack",
+        "deviceId": "server_rack",
+        "friendlyName": "Homelab Server Rack",
+        "chaosLabel": "Pulled Homelab Server Cord! Uptime Reset to 0!",
+        "socketPos": [1.41, 0.046, -4.65],
+        "unpluggedPos": [1.48, 0.025, -4.06],
+        "floorMidOffset": [0.14, 0, 0.15],
+        "fallbackAnchor": [2, 0.35, -4.95],
+        "socketType": "strip",
+        "collarColor": "#eab308",
+        "braidColors": ["#1f2328", "#ca8a04"],
+        "interactRadius": 1.15,
+        "isDynamic": false
+      },
+      {
+        "id": "cable_printer_cartesian",
+        "deviceId": "printer_cartesian",
+        "friendlyName": "Cartesian 3D Printer",
+        "chaosLabel": "Unplugged 3D Printer Mid-Layer! Print Doomed!",
+        "socketPos": [-5.55, 0.046, 1.07],
+        "unpluggedPos": [-5.02, 0.025, 0.84],
+        "floorMidOffset": [0.18, 0, -0.14],
+        "fallbackAnchor": [-6.18, 0.88, 0.05],
+        "socketType": "strip",
+        "collarColor": "#f97316",
+        "braidColors": ["#241e18", "#b45309"],
+        "interactRadius": 1.15,
+        "isDynamic": false
+      },
+      {
+        "id": "cable_printer_corexy",
+        "deviceId": "printer_corexy",
+        "friendlyName": "CoreXY 3D Printer",
+        "chaosLabel": "Cut CoreXY Printer Power! Chamber Blackout!",
+        "socketPos": [-5.55, 0.046, 1.23],
+        "unpluggedPos": [-5, 0.025, 1.48],
+        "floorMidOffset": [0.18, 0, 0.14],
+        "fallbackAnchor": [-6.18, 0.88, 2.35],
+        "socketType": "strip",
+        "collarColor": "#10b981",
+        "braidColors": ["#1b1f27", "#2f3746"],
+        "interactRadius": 1.15,
+        "isDynamic": false
+      },
+      {
+        "id": "cable_lava_lamp_2",
+        "deviceId": "lava_lamp_2",
+        "friendlyName": "Shop Cart Lava Lamp",
+        "chaosLabel": "Yanked Cyan Lava Lamp From Wall Outlet!",
+        "socketPos": [-1.25, 0.352, 5.315],
+        "unpluggedPos": [-1.26, 0.025, 4.82],
+        "floorMidOffset": [0.08, 0, -0.12],
+        "fallbackAnchor": [-1.65, 0.93, 4.84],
+        "socketType": "south_wall",
+        "collarColor": "#10e8b5",
+        "braidColors": ["#16232b", "#0e7490"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_lava_lamp_3",
+        "deviceId": "lava_lamp_3",
+        "friendlyName": "Mini-Fridge Lava Lamp",
+        "chaosLabel": "Unplugged Fridge Lava Lamp! Solar Glow Extinguished!",
+        "socketPos": [3.55, 0.352, 5.315],
+        "unpluggedPos": [3.54, 0.025, 4.82],
+        "floorMidOffset": [-0.08, 0, -0.12],
+        "fallbackAnchor": [4.15, 0.97, 4.74],
+        "socketType": "south_wall",
+        "collarColor": "#ffaa00",
+        "braidColors": ["#241e18", "#b45309"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      }
+    ]
+  }
+}

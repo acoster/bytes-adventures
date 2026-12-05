@@ -17,6 +17,7 @@ import {
   normalizeJsonMap,
 } from '../world/json/JsonLevelBuilder.js';
 import { listPropTypes } from '../world/props/PropLibrary.js';
+import { getAnchorType, listAnchorTypes } from '../world/json/AnchorRegistry.js';
 
 const round3 = (n) => Math.round(n * 1000) / 1000;
 const cloneJson = (obj) => JSON.parse(JSON.stringify(obj));
@@ -521,6 +522,7 @@ export class WorldEditor {
     if (ref.kind === 'wall') return map.walls.find((w) => w.id === ref.id) || null;
     if (ref.kind === 'prop') return map.props.find((p) => p.id === ref.id) || null;
     if (ref.kind === 'room') return map.rooms.find((r) => r.id === ref.id) || null;
+    if (ref.kind === 'anchor') return map.anchors?.find((a) => a.id === ref.id) || null;
     if (ref.kind === 'strip') return map.cables?.strips?.find((s) => s.id === ref.id) || null;
     if (ref.kind === 'outlet') return map.cables?.outlets?.find((o) => o.id === ref.id) || null;
     if (ref.kind === 'cable') return map.cables?.items?.find((c) => c.id === ref.id) || null;
@@ -540,7 +542,9 @@ export class WorldEditor {
     if (this.selected.kind === 'room') return; // rooms edited via bounds fields
     const obj = this._findObjectForRef(this.selected);
     if (obj) {
-      const noScale = ['prop', 'spawn', 'strip', 'outlet', 'cable'].includes(this.selected.kind);
+      const noScale = ['prop', 'spawn', 'strip', 'outlet', 'cable', 'anchor'].includes(
+        this.selected.kind
+      );
       const mode =
         this.gizmoMode === 'scale' && noScale
           ? 'translate'
@@ -549,7 +553,7 @@ export class WorldEditor {
           : this.gizmoMode;
       this.transform.setMode(mode);
       this.transform.attach(obj);
-    } else {
+    } else if (this.selected.kind !== 'anchor') {
       this.selected = null;
     }
   }
@@ -563,6 +567,9 @@ export class WorldEditor {
     if (this.selected.kind === 'prop' && entry?.onSurface) {
       const rec = this.game.registry.propById.get(this.selected.id);
       this._dragPropOffsetY = rec ? rec.initPos[1] - entry.pos[1] : 0;
+    } else if (this.selected.kind === 'anchor' && entry?.onSurface) {
+      const obj = this._findObjectForRef(this.selected);
+      this._dragPropOffsetY = obj && entry.pos ? obj.position.y - entry.pos[1] : 0;
     } else {
       this._dragPropOffsetY = 0;
     }
@@ -589,7 +596,7 @@ export class WorldEditor {
     const entry = this._findEntryForRef(this.selected, next);
     if (!entry) return;
 
-    if (this.selected.kind === 'prop') {
+    if (this.selected.kind === 'prop' || this.selected.kind === 'anchor') {
       const y = entry.onSurface
         ? round3(obj.position.y - this._dragPropOffsetY)
         : round3(obj.position.y);
@@ -795,6 +802,23 @@ export class WorldEditor {
       this.selected = { kind: 'cable', id };
       this._applyMapAndRebuild(next, true);
       this.toast(`Added cable (${id})`);
+    } else if (this.placeSpec.kind === 'anchor') {
+      next.anchors ||= [];
+      const spec = getAnchorType(this.placeSpec.type);
+      const id = uniqueId(this.placeSpec.type, new Set(next.anchors.map((a) => a.id)));
+      next.anchors.push({
+        id,
+        type: this.placeSpec.type,
+        pos: [round3(pt.x), round3(hit.point.y), round3(pt.z)],
+        rot: [0, 0, 0],
+        onSurface: true,
+        options: cloneJson(spec?.defaultOptions || {}),
+      });
+      this.placeSpec = null;
+      this.placeMarker.visible = false;
+      this.selected = { kind: 'anchor', id };
+      this._applyMapAndRebuild(next, true);
+      this.toast(`Placed scripted anchor "${this.placeSpec?.type || id}" (${id})`);
     }
   }
 
@@ -835,6 +859,7 @@ export class WorldEditor {
     if (kind === 'block') return map.blocks;
     if (kind === 'wall') return map.walls;
     if (kind === 'room') return map.rooms;
+    if (kind === 'anchor') return map.anchors;
     if (kind === 'strip') return map.cables?.strips;
     if (kind === 'outlet') return map.cables?.outlets;
     if (kind === 'cable') return map.cables?.items;
@@ -1124,6 +1149,21 @@ export class WorldEditor {
           </div>
         </div>
         <div>
+          <div class="we-section-title">Scripted Anchors (Interactive)</div>
+          <div class="we-inline" style="flex-wrap:wrap">
+            ${listAnchorTypes({ placeableOnly: true })
+              .map(
+                (a) =>
+                  `<button class="we-btn ${
+                    this.placeSpec?.kind === 'anchor' && this.placeSpec?.type === a.type ? 'active' : ''
+                  }" data-action="arm-place" data-kind="anchor" data-type="${escapeHtml(a.type)}">+ ${escapeHtml(
+                    a.label
+                  )}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+        <div>
           <div class="we-section-title">Knockable Props (Click to Place)</div>
           <input class="we-input" style="width:100%;margin-bottom:6px" placeholder="Filter prop types..." value="${escapeHtml(
             this.propFilter
@@ -1176,6 +1216,7 @@ export class WorldEditor {
           <span>Orange Spawn</span><span class="we-badge">cat</span>
         </div>
       </div>
+      ${renderList('Scripted Anchors', 'anchor', map.anchors || [], (a) => a.type)}
       ${renderList('Rooms', 'room', map.rooms, (r) => r.floor || 'floor')}
       ${renderList('Blocks / Furniture', 'block', map.blocks, (b) => (b.climbable !== false ? 'climb' : 'static'))}
       ${renderList('Walls', 'wall', map.walls, (w) => w.surface || 'wall')}
@@ -1504,6 +1545,47 @@ export class WorldEditor {
       `;
     }
 
+    if (kind === 'anchor') {
+      const pos = entry.pos || [0, 0, 0];
+      const spec = getAnchorType(entry.type);
+      const isPlaceable = Boolean(spec?.placeable);
+      return `
+        <div class="we-section-title">SCRIPTED ANCHOR: ${escapeHtml(entry.id)}</div>
+        <div class="we-row">
+          <label>Anchor Type</label>
+          <input class="we-input" value="${escapeHtml(entry.type)}" disabled />
+        </div>
+        ${
+          isPlaceable
+            ? `<div class="we-row">
+                <label>Position [X, Y, Z]</label>
+                <div class="we-vec3">
+                  <input class="we-input" type="number" step="0.02" data-vec="pos" data-idx="0" value="${pos[0]}" />
+                  <input class="we-input" type="number" step="0.02" data-vec="pos" data-idx="1" value="${pos[1]}" />
+                  <input class="we-input" type="number" step="0.02" data-vec="pos" data-idx="2" value="${pos[2]}" />
+                </div>
+              </div>
+              <label class="we-checkbox">
+                <input type="checkbox" data-field="onSurface" ${entry.onSurface ? 'checked' : ''} />
+                Rest on Surface
+              </label>
+              <div class="we-row">
+                <label>Options (JSON)</label>
+                <textarea class="we-textarea" rows="5" data-anchor-options="1">${escapeHtml(
+                  JSON.stringify(entry.options || {}, null, 2)
+                )}</textarea>
+              </div>`
+            : `<div style="color:#94a3b8;line-height:1.45">Bespoke scripted zone anchor (<strong>${escapeHtml(
+                spec?.label || entry.type
+              )}</strong>). You can place additional blocks, walls, props, scripted prefabs, and cables on top of it.</div>`
+        }
+        <div class="we-inline" style="margin-top:8px">
+          ${isPlaceable ? '<button class="we-btn" data-action="duplicate-selected">Duplicate</button>' : ''}
+          <button class="we-btn danger" data-action="delete-selected">Delete</button>
+        </div>
+      `;
+    }
+
     // Prop inspector
     const pos = entry.pos || [0, 0, 0];
     const rot = entry.rot || [0, 0, 0];
@@ -1672,6 +1754,23 @@ export class WorldEditor {
         this._applyMapAndRebuild(next, true);
       });
     });
+
+    this.root.querySelectorAll('[data-anchor-options]').forEach((el) => {
+      el.addEventListener('change', () => {
+        const map = this.currentMap;
+        if (!map || this.selected?.kind !== 'anchor') return;
+        try {
+          const parsed = JSON.parse(el.value || '{}');
+          const next = cloneJson(map);
+          const entry = this._findEntryForRef(this.selected, next);
+          if (!entry) return;
+          entry.options = parsed;
+          this._applyMapAndRebuild(next, true);
+        } catch (err) {
+          this.toast(`Invalid JSON options: ${err.message}`, true);
+        }
+      });
+    });
   }
 
   _handleAction(action, dataset) {
@@ -1737,8 +1836,8 @@ export class WorldEditor {
         break;
       case 'arm-place': {
         const spec =
-          dataset.kind === 'prop'
-            ? { kind: 'prop', type: dataset.type }
+          dataset.kind === 'prop' || dataset.kind === 'anchor'
+            ? { kind: dataset.kind, type: dataset.type }
             : { kind: dataset.kind };
         const same =
           this.placeSpec &&

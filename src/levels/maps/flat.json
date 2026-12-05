@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "id": "flat",
+  "meta": {
+    "name": "Ground-Floor Flat & Garden",
+    "shortName": "Flat & Garden",
+    "badge": "NEW · BLUEPRINT",
+    "badgeHighlight": true,
+    "pickerDescription": "Kitchen Island, 4 Oak Parquet Rooms, 2 Baths, Sitzplatz & Grassy Lawn",
+    "description": "Explore the sunny ground-floor Swiss flat (Wohnung 1): open-plan Terrazzo Kitchen Island & Living Room, 4 Oak Parquet rooms, 2 Bathrooms, Utility room, and step outside onto the Sitzplatz & Grassy Garden!",
+    "gameOverTitle": "TIME'S UP! FLAT WRECKED",
+    "gameOverSubtitle": "Keys are jingling at the front door. Here is the official damage report:",
+    "bounds": {
+      "minX": -9.8,
+      "maxX": 8.2,
+      "minZ": -6.2,
+      "maxZ": 10.4,
+      "minY": 0.32,
+      "maxY": 2.48
+    },
+    "skyColor": "#9ad0f5",
+    "fogColor": "#cfe9fb",
+    "fogDensity": 0.0055,
+    "exposure": 0.94,
+    "byteStart": [-4.8, 0.35, 1.5],
+    "orangeStart": [-3.7, 0.35, 1.8],
+    "menuOrbitCenter": [-3.2, 0.58, 1.4],
+    "menuOrbitRadius": 3.4,
+    "menuOrbitHeight": 1.72,
+    "objectives": [
+      {
+        "id": "kitchen_disaster",
+        "title": "Chef's Kiss of Chaos",
+        "description": "Knock 6 mugs, plates, spices, or pans off the Kitchen Island & counters",
+        "target": 6,
+        "category": "kitchen"
+      },
+      {
+        "id": "living_havoc",
+        "title": "Terrazzo Tornado",
+        "description": "Wreck 6 Living, Dining, or Entrée items",
+        "target": 6,
+        "category": "living"
+      },
+      {
+        "id": "bathroom_raid",
+        "title": "Tub & Toilet Paper Raid",
+        "description": "Spill 4 toiletries or TP rolls in Bad/WC, Dusche/WC & Abstellraum",
+        "target": 4,
+        "category": "bathroom"
+      },
+      {
+        "id": "bedroom_sweep",
+        "title": "Parquet Room Rampage",
+        "description": "Knock 6 items off desks, beds & shelves in Zimmer 01–04",
+        "target": 6,
+        "category": "bedroom"
+      },
+      {
+        "id": "flat_cables",
+        "title": "Smart Flat Unplugged",
+        "description": "Yank out 4 TV, espresso, lamp, or office cables",
+        "target": 4,
+        "category": "cable"
+      },
+      {
+        "id": "garden_patio",
+        "title": "Sitzplatz & Garden Menace",
+        "description": "Wreck 5 flowerpots, patio glasses, or garden items outside",
+        "target": 5,
+        "category": "garden"
+      }
+    ]
+  },
+  "lighting": null,
+  "anchors": [
+    {
+      "id": "anchor_flat_shell",
+      "type": "flat_shell",
+      "pos": [0, 0, 0],
+      "rot": [0, 0, 0],
+      "options": {}
+    },
+    {
+      "id": "anchor_flat_living_kitchen",
+      "type": "flat_living_kitchen",
+      "pos": [0, 0, 0],
+      "rot": [0, 0, 0],
+      "options": {}
+    },
+    {
+      "id": "anchor_flat_rooms_baths",
+      "type": "flat_rooms_baths",
+      "pos": [0, 0, 0],
+      "rot": [0, 0, 0],
+      "options": {}
+    }
+  ],
+  "rooms": [],
+  "walls": [],
+  "blocks": [],
+  "props": [],
+  "cables": {
+    "standard": "type_j",
+    "strips": [
+      {
+        "id": "flat_strip_living",
+        "pos": [-2.35, 0.04, 1.45],
+        "rotY": 1.5708,
+        "feedTarget": [-2.005, 0.22, 1.24]
+      },
+      {
+        "id": "flat_strip_office_n",
+        "pos": [-1.55, 0.04, 3.18],
+        "rotY": 1.5708,
+        "feedTarget": [-1.815, 0.22, 2.86]
+      },
+      {
+        "id": "flat_strip_office_s",
+        "pos": [-1.55, 0.04, 3.66],
+        "rotY": 1.5708,
+        "feedTarget": [-1.815, 0.22, 3.96]
+      }
+    ],
+    "outlets": [
+      { "id": "flat_outlet_living_e", "pos": [-2.002, 0.22, 1.24], "rotY": -1.5708 },
+      { "id": "flat_outlet_office_w1", "pos": [-1.818, 0.22, 2.86], "rotY": 1.5708 },
+      { "id": "flat_outlet_office_w2", "pos": [-1.818, 0.22, 3.96], "rotY": 1.5708 },
+      { "id": "flat_outlet_kitchen_pillar", "pos": [-5.86, 1.02, -4.95], "rotY": 1.5708, "isCounterPillar": true },
+      { "id": "flat_outlet_kitchen_n", "pos": [-4.45, 1.02, -5.66], "rotY": 0 },
+      { "id": "flat_outlet_bedroom_n", "pos": [3.95, 0.28, -5.66], "rotY": 0, "isFloorPedestal": true }
+    ],
+    "items": [
+      {
+        "id": "cable_flat_tv",
+        "deviceId": "flat_tv",
+        "friendlyName": "65\" Bird-Doc TV",
+        "chaosLabel": "Unplugged 65\" Bird Documentary TV! Instant Blackout!",
+        "socketPos": [-2.35, 0.046, 1.45],
+        "unpluggedPos": [-2.82, 0.025, 1.52],
+        "floorMidOffset": [-0.14, 0, 0.14],
+        "fallbackAnchor": [-2.3, 0.72, 2.18],
+        "restSurfaceY": 0.018,
+        "socketType": "strip",
+        "collarColor": "#38bdf8",
+        "braidColors": ["#1b1f27", "#323b4c"],
+        "interactRadius": 1.2,
+        "maxTensionDist": 1.15,
+        "maxDropDist": 0.55,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_flat_espresso",
+        "deviceId": "flat_espresso",
+        "friendlyName": "Espresso Machine",
+        "chaosLabel": "Unplugged Swiss Espresso Machine! Morning Ruined!",
+        "socketPos": [-5.85, 1.02, -4.95],
+        "unpluggedPos": [-5.5, 0.922, -4.84],
+        "floorMidOffset": [0.08, 0, 0.08],
+        "fallbackAnchor": [-5.74, 0.96, -5.16],
+        "restSurfaceY": 0.916,
+        "socketType": "west_pillar",
+        "collarColor": "#ef4444",
+        "braidColors": ["#211a20", "#991b1b"],
+        "interactRadius": 1.2,
+        "maxTensionDist": 1.15,
+        "maxDropDist": 0.55,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_flat_toaster",
+        "deviceId": "flat_toaster",
+        "friendlyName": "Retro Toaster",
+        "chaosLabel": "Yanked Kitchen Toaster Cord! Cold Bread Forever!",
+        "socketPos": [-4.45, 1.02, -5.65],
+        "unpluggedPos": [-4.48, 0.922, -5.18],
+        "floorMidOffset": [-0.08, 0, 0.06],
+        "fallbackAnchor": [-4.34, 0.95, -5.44],
+        "restSurfaceY": 0.916,
+        "socketType": "north_wall",
+        "collarColor": "#f97316",
+        "braidColors": ["#241d17", "#b45309"],
+        "interactRadius": 1.2,
+        "maxTensionDist": 1.15,
+        "maxDropDist": 0.55,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_flat_bed_lamp",
+        "deviceId": "flat_bed_lamp",
+        "friendlyName": "Master Bedside Lamp",
+        "chaosLabel": "Unplugged Master Bedroom Lamp! Lights Out!",
+        "socketPos": [3.95, 0.28, -5.65],
+        "unpluggedPos": [3.98, 0.025, -5.16],
+        "floorMidOffset": [0.12, 0, 0.14],
+        "fallbackAnchor": [4.76, 0.58, -4.86],
+        "restSurfaceY": 0.018,
+        "socketType": "north_wall",
+        "collarColor": "#facc15",
+        "braidColors": ["#575046", "#9c9283"],
+        "interactRadius": 1.2,
+        "maxTensionDist": 1.15,
+        "maxDropDist": 0.55,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_flat_office_pc",
+        "deviceId": "flat_office_pc",
+        "friendlyName": "Home Office Workstation",
+        "chaosLabel": "Yanked Zimmer 02 Workstation Cord! Unsaved Files Lost!",
+        "socketPos": [-1.55, 0.046, 3.35],
+        "unpluggedPos": [-1.02, 0.025, 3.34],
+        "floorMidOffset": [0.16, 0, 0.04],
+        "fallbackAnchor": [-1.35, 0.45, 3.25],
+        "restSurfaceY": 0.018,
+        "socketType": "strip",
+        "collarColor": "#ef4444",
+        "braidColors": ["#211a20", "#991b1b"],
+        "interactRadius": 1.2,
+        "maxTensionDist": 1.15,
+        "maxDropDist": 0.55,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_flat_office_monitors",
+        "deviceId": "flat_office_monitors",
+        "friendlyName": "Dual Office Monitors",
+        "chaosLabel": "Unplugged Home Office Dual Monitors! Zoom Call Dropped!",
+        "socketPos": [-1.55, 0.046, 3.65],
+        "unpluggedPos": [-1.04, 0.025, 3.74],
+        "floorMidOffset": [0.15, 0, 0.1],
+        "fallbackAnchor": [-1.38, 0.88, 3.6],
+        "restSurfaceY": 0.018,
+        "socketType": "strip",
+        "collarColor": "#38bdf8",
+        "braidColors": ["#1b1f27", "#323b4c"],
+        "interactRadius": 1.2,
+        "maxTensionDist": 1.15,
+        "maxDropDist": 0.55,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_flat_router",
+        "deviceId": "flat_router",
+        "friendlyName": "Fiber Wi-Fi Router",
+        "chaosLabel": "Killed Flat Fiber Wi-Fi Router! Smart Home Offline!",
+        "socketPos": [-1.55, 0.046, 3.05],
+        "unpluggedPos": [-1.04, 0.025, 2.96],
+        "floorMidOffset": [0.15, 0, -0.1],
+        "fallbackAnchor": [-1.34, 0.79, 2.95],
+        "restSurfaceY": 0.018,
+        "socketType": "strip",
+        "collarColor": "#06b6d4",
+        "braidColors": ["#16232b", "#0e7490"],
+        "interactRadius": 1.2,
+        "maxTensionDist": 1.15,
+        "maxDropDist": 0.55,
+        "isDynamic": true
+      }
+    ]
+  }
+}

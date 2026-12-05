@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { enableSmartShadows } from '../../core/gfxUtils.js';
 import { spawnProp } from '../props/spawnProps.js';
-import { buildLevelCables } from '../shared/CableEngine.js';
+import { buildLevelCables, resolveAnchorFromSources } from '../shared/CableEngine.js';
+import { getAnchorType } from './AnchorRegistry.js';
 import {
   createTerrazzoTextures,
   createParquetTextures,
@@ -230,27 +231,37 @@ export function normalizeJsonMap(raw) {
               },
             ],
     },
-    lighting: {
-      hemi: {
-        sky: colorToHexString(lighting.hemi?.sky ?? 0xfff8ee),
-        ground: colorToHexString(lighting.hemi?.ground ?? 0x5d5347),
-        intensity: lighting.hemi?.intensity ?? 0.85,
-      },
-      sun: {
-        color: colorToHexString(lighting.sun?.color ?? 0xfff4df),
-        intensity: lighting.sun?.intensity ?? 1.35,
-        pos: Array.isArray(lighting.sun?.pos) ? [...lighting.sun.pos] : [6, 9, 5],
-        shadowSize: lighting.sun?.shadowSize ?? 9,
-      },
-      point: lighting.point
-        ? {
-            color: colorToHexString(lighting.point.color ?? 0xffd79b),
-            intensity: lighting.point.intensity ?? 1.0,
-            distance: lighting.point.distance ?? 12,
-            pos: Array.isArray(lighting.point.pos) ? [...lighting.point.pos] : [0, 2.4, 0],
-          }
-        : null,
-    },
+    lighting:
+      raw?.lighting === null
+        ? null
+        : {
+            hemi: {
+              sky: colorToHexString(lighting.hemi?.sky ?? 0xfff8ee),
+              ground: colorToHexString(lighting.hemi?.ground ?? 0x5d5347),
+              intensity: lighting.hemi?.intensity ?? 0.85,
+            },
+            sun: {
+              color: colorToHexString(lighting.sun?.color ?? 0xfff4df),
+              intensity: lighting.sun?.intensity ?? 1.35,
+              pos: Array.isArray(lighting.sun?.pos) ? [...lighting.sun.pos] : [6, 9, 5],
+              shadowSize: lighting.sun?.shadowSize ?? 9,
+            },
+            point: lighting.point
+              ? {
+                  color: colorToHexString(lighting.point.color ?? 0xffd79b),
+                  intensity: lighting.point.intensity ?? 1.0,
+                  distance: lighting.point.distance ?? 12,
+                  pos: Array.isArray(lighting.point.pos) ? [...lighting.point.pos] : [0, 2.4, 0],
+                }
+              : null,
+          },
+    anchors: Array.isArray(raw?.anchors)
+      ? raw.anchors.map((a, i) => ({
+          id: a.id || `anchor_${i + 1}`,
+          ...a,
+          options: a.options ? { ...a.options } : {},
+        }))
+      : [],
     rooms: Array.isArray(raw?.rooms) ? raw.rooms.map((r) => ({ ...r })) : [],
     walls: Array.isArray(raw?.walls) ? raw.walls.map((w) => ({ ...w })) : [],
     blocks: Array.isArray(raw?.blocks) ? raw.blocks.map((b) => ({ ...b })) : [],
@@ -333,40 +344,64 @@ export function buildJsonLevel(rawMap, registry) {
   const map = normalizeJsonMap(rawMap);
   const { scene } = registry;
 
-  // 1. Lighting (strictly <= 3 realtime lights)
-  const { hemi, sun, point } = map.lighting;
-  const hemiLight = new THREE.HemisphereLight(
-    parseColor(hemi.sky, 0xfff8ee),
-    parseColor(hemi.ground, 0x5d5347),
-    hemi.intensity
-  );
-  scene.add(hemiLight);
-
-  const sunLight = new THREE.DirectionalLight(
-    parseColor(sun.color, 0xfff4df),
-    sun.intensity
-  );
-  sunLight.position.set(sun.pos[0], sun.pos[1], sun.pos[2]);
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(1024, 1024);
-  const s = sun.shadowSize || 9;
-  sunLight.shadow.camera.left = -s;
-  sunLight.shadow.camera.right = s;
-  sunLight.shadow.camera.top = s;
-  sunLight.shadow.camera.bottom = -s;
-  sunLight.shadow.camera.near = 0.5;
-  sunLight.shadow.camera.far = 30;
-  sunLight.shadow.bias = -0.0005;
-  scene.add(sunLight);
-
-  if (point) {
-    const ptLight = new THREE.PointLight(
-      parseColor(point.color, 0xffd79b),
-      point.intensity,
-      point.distance || 12
+  // 1. Lighting (strictly <= 3 realtime lights; omit when a scripted shell anchor provides lights)
+  if (map.lighting) {
+    const { hemi, sun, point } = map.lighting;
+    const hemiLight = new THREE.HemisphereLight(
+      parseColor(hemi.sky, 0xfff8ee),
+      parseColor(hemi.ground, 0x5d5347),
+      hemi.intensity
     );
-    ptLight.position.set(point.pos[0], point.pos[1], point.pos[2]);
-    scene.add(ptLight);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(
+      parseColor(sun.color, 0xfff4df),
+      sun.intensity
+    );
+    sunLight.position.set(sun.pos[0], sun.pos[1], sun.pos[2]);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    const s = sun.shadowSize || 9;
+    sunLight.shadow.camera.left = -s;
+    sunLight.shadow.camera.right = s;
+    sunLight.shadow.camera.top = s;
+    sunLight.shadow.camera.bottom = -s;
+    sunLight.shadow.camera.near = 0.5;
+    sunLight.shadow.camera.far = 30;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    if (point) {
+      const ptLight = new THREE.PointLight(
+        parseColor(point.color, 0xffd79b),
+        point.intensity,
+        point.distance || 12
+      );
+      ptLight.position.set(point.pos[0], point.pos[1], point.pos[2]);
+      scene.add(ptLight);
+    }
+  }
+
+  // 1b. Scripted anchors / set-pieces (complex interactive objects & bespoke zones)
+  const anchorSources = [];
+  for (const anchorDef of map.anchors) {
+    const spec = getAnchorType(anchorDef.type);
+    if (!spec) {
+      throw new Error(
+        `buildJsonLevel("${map.id}"): unknown scripted anchor type "${anchorDef.type}" (id "${anchorDef.id}")`
+      );
+    }
+    const result = spec.factory(registry, anchorDef) || {};
+    anchorSources.push(result);
+    if (result.mesh) {
+      result.mesh.name = `anchor_${anchorDef.id}`;
+      result.mesh.userData.editorRef = { kind: 'anchor', id: anchorDef.id };
+      result.mesh.traverse((child) => {
+        if (child.isMesh) {
+          child.userData.editorRef = { kind: 'anchor', id: anchorDef.id };
+        }
+      });
+    }
   }
 
   // 2. Rooms (floors + optional ceilings)
@@ -508,6 +543,8 @@ export function buildJsonLevel(rawMap, registry) {
       strips: cableCfg.strips,
       outlets: cableCfg.outlets,
       cables: cableSpecs,
+      getDevicePlugPos: (deviceId) =>
+        resolveAnchorFromSources(anchorSources, deviceId),
     });
 
     const tagTree = (obj, ref) => {
