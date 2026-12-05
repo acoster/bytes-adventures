@@ -159,8 +159,6 @@ export const FLAT_OBJECTIVES = [
   },
 ];
 
-// Backward compatibility alias
-export const OBJECTIVES = BASEMENT_OBJECTIVES;
 
 export const LEVELS = {
   flat: {

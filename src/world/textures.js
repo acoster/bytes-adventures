@@ -1,45 +1,17 @@
-import * as THREE from 'three';
+import {
+  createSeededRandom,
+  makeCanvas,
+  finalizeCanvasTexture,
+} from '../core/gfxUtils.js';
 
 const _textureCache = new Map();
-
-function createSeededRandom(seed = 1337) {
-  let s = seed >>> 0;
-  return function rand() {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function makeCanvas(width, height) {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  return canvas;
-}
-
-function finalizeTexture(canvas, { srgb = true, repeat = null, anisotropy = 8 } = {}) {
-  const tex = new THREE.CanvasTexture(canvas);
-  if (srgb) {
-    tex.colorSpace = THREE.SRGBColorSpace;
-  }
-  if (repeat) {
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(repeat[0], repeat[1]);
-  } else {
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-  }
-  tex.anisotropy = anisotropy;
-  tex.needsUpdate = true;
-  return tex;
-}
 
 function getNoisePatternCanvas(seed = 42, size = 256, contrast = 18) {
   const key = `noise_${seed}_${size}_${contrast}`;
   if (_textureCache.has(key)) return _textureCache.get(key);
 
   const canvas = makeCanvas(size, size);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
   const img = ctx.createImageData(size, size);
   const data = img.data;
@@ -180,8 +152,8 @@ export function createCinderblockTextures(repeat = [6, 3]) {
   bCtx.restore();
 
   const result = {
-    map: finalizeTexture(diffCanvas, { srgb: true, repeat }),
-    bumpMap: finalizeTexture(bumpCanvas, { srgb: false, repeat }),
+    map: finalizeCanvasTexture(diffCanvas, { srgb: true, repeat }),
+    bumpMap: finalizeCanvasTexture(bumpCanvas, { srgb: false, repeat }),
   };
   _textureCache.set(cacheKey, result);
   return result;
@@ -312,8 +284,8 @@ export function createConcreteFloorTextures(repeat = [4, 3.2]) {
   bCtx.restore();
 
   const result = {
-    map: finalizeTexture(diffCanvas, { srgb: true, repeat }),
-    bumpMap: finalizeTexture(bumpCanvas, { srgb: false, repeat }),
+    map: finalizeCanvasTexture(diffCanvas, { srgb: true, repeat }),
+    bumpMap: finalizeCanvasTexture(bumpCanvas, { srgb: false, repeat }),
   };
   _textureCache.set(cacheKey, result);
   return result;
@@ -429,8 +401,8 @@ export function createWoodTexture(variant = 'stair_oak', repeat = [1, 1]) {
   }
 
   const result = {
-    map: finalizeTexture(diffCanvas, { srgb: true, repeat }),
-    bumpMap: finalizeTexture(bumpCanvas, { srgb: false, repeat }),
+    map: finalizeCanvasTexture(diffCanvas, { srgb: true, repeat }),
+    bumpMap: finalizeCanvasTexture(bumpCanvas, { srgb: false, repeat }),
   };
   _textureCache.set(cacheKey, result);
   return result;
@@ -595,8 +567,8 @@ export function createRugTextures() {
   ctx.restore();
 
   const result = {
-    map: finalizeTexture(diffCanvas, { srgb: true }),
-    bumpMap: finalizeTexture(bumpCanvas, { srgb: false }),
+    map: finalizeCanvasTexture(diffCanvas, { srgb: true }),
+    bumpMap: finalizeCanvasTexture(bumpCanvas, { srgb: false }),
   };
   _textureCache.set(cacheKey, result);
   return result;
@@ -1048,7 +1020,7 @@ export function createPosterTexture(variant = '3D PRINT TROUBLESHOOTING') {
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
 
-  const tex = finalizeTexture(canvas, { srgb: true });
+  const tex = finalizeCanvasTexture(canvas, { srgb: true });
   _textureCache.set(cacheKey, tex);
   return tex;
 }
@@ -1124,7 +1096,7 @@ export function createCardboardTexture(variant = 'fits_ships') {
   }
   ctx.fillRect(348, 224, 92, 6);
 
-  const tex = finalizeTexture(canvas, { srgb: true });
+  const tex = finalizeCanvasTexture(canvas, { srgb: true });
   _textureCache.set(cacheKey, tex);
   return tex;
 }
@@ -1189,9 +1161,9 @@ export function createCatCondoTextures() {
   }
 
   const result = {
-    sisalMap: finalizeTexture(sCanvas, { srgb: true, repeat: [1, 3] }),
-    sisalBump: finalizeTexture(sBump, { srgb: false, repeat: [1, 3] }),
-    plushMap: finalizeTexture(pCanvas, { srgb: true, repeat: [2, 2] }),
+    sisalMap: finalizeCanvasTexture(sCanvas, { srgb: true, repeat: [1, 3] }),
+    sisalBump: finalizeCanvasTexture(sBump, { srgb: false, repeat: [1, 3] }),
+    plushMap: finalizeCanvasTexture(pCanvas, { srgb: true, repeat: [2, 2] }),
   };
   _textureCache.set(cacheKey, result);
   return result;
@@ -1264,7 +1236,7 @@ export function createStarryTwilightTexture() {
     ctx.fill();
   }
 
-  const tex = finalizeTexture(canvas, { srgb: true });
+  const tex = finalizeCanvasTexture(canvas, { srgb: true });
   _textureCache.set(cacheKey, tex);
   return tex;
 }

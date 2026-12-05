@@ -58,7 +58,7 @@ class BasementCatastropheGame {
     this.loadLevel(this.currentLevelId);
     this._bindResize();
 
-    this.clock = new THREE.Clock();
+    this.timer = new THREE.Timer();
     this._animate = this._animate.bind(this);
     requestAnimationFrame(this._animate);
   }
@@ -378,10 +378,11 @@ class BasementCatastropheGame {
     window.visualViewport?.addEventListener('resize', onViewportChange);
   }
 
-  _animate() {
+  _animate(timestamp) {
     requestAnimationFrame(this._animate);
 
-    const rawDt = this.clock.getDelta();
+    this.timer.update(timestamp);
+    const rawDt = this.timer.getDelta();
     const dt = Math.min(rawDt, 0.05);
     this.elapsed += dt;
 

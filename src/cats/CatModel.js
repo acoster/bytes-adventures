@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { makeCanvas } from '../core/gfxUtils.js';
 
 /**
  * Vertical offset from the cat's physics body origin (0, 0, 0) to the bottom
@@ -9,16 +10,6 @@ export const CAT_FOOT_OFFSET_Y = -0.20;
 export const CAT_COLLIDER_RADIUS = 0.19;
 
 const _textureCache = new Map();
-
-function makeCanvas(width, height) {
-  if (typeof document !== 'undefined') {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    return canvas;
-  }
-  return null;
-}
 
 function getTabbyBodyTexture() {
   if (_textureCache.has('orange_body')) return _textureCache.get('orange_body');
@@ -73,6 +64,7 @@ function getTabbyBodyTexture() {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.shared = true;
   _textureCache.set('orange_body', tex);
   return tex;
 }
@@ -122,6 +114,7 @@ function getTabbyHeadTexture() {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.shared = true;
   _textureCache.set('orange_head', tex);
   return tex;
 }
@@ -151,6 +144,7 @@ function getRussianBlueTexture() {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.shared = true;
   _textureCache.set('byte_coat', tex);
   return tex;
 }
@@ -188,6 +182,7 @@ function getIndicatorRingTexture() {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.shared = true;
   _textureCache.set('indicator_ring', tex);
   return tex;
 }
@@ -214,6 +209,7 @@ function getSwipeSlashTexture() {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.shared = true;
   _textureCache.set('swipe_slash', tex);
   return tex;
 }
@@ -593,7 +589,7 @@ export function createCatModel(spec) {
 
   const chinMesh = new THREE.Mesh(
     new THREE.SphereGeometry(isOrange ? 0.024 : 0.020, 10, 10),
-    isOrange ? creamOrBellyMat : creamOrBellyMat
+    creamOrBellyMat
   );
   chinMesh.scale.set(1.1, 0.65, 1.25);
   chinMesh.position.set(0, -0.004, 0.024);

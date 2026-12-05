@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { enableSmartShadows } from '../../core/gfxUtils.js';
 import {
   FLAT_WALL_H,
   FLAT_EXT_T,
@@ -266,17 +267,23 @@ export function buildFlatShellAndGarden(registry) {
   // =========================================================================
   // 2. WALL, WINDOW & DOORWAY CUTOUT SYSTEM (tag: 'wall' & tag: 'window_glass')
   // =========================================================================
+  const plasterMatCache = new Map();
   function makePlasterBoxMesh(w, h, d, spanLen) {
-    const repX = Math.max(0.4, spanLen / 2.4);
-    const repY = Math.max(0.3, h / 2.4);
-    const tex = createAbriebPlasterTextures([repX, repY]);
-    const mat = new THREE.MeshStandardMaterial({
-      map: tex.map,
-      bumpMap: tex.bumpMap,
-      bumpScale: 0.012,
-      roughness: 0.86,
-      metalness: 0.02,
-    });
+    const repX = Math.round(Math.max(0.4, spanLen / 2.4) * 4) / 4;
+    const repY = Math.round(Math.max(0.3, h / 2.4) * 4) / 4;
+    const key = `${repX}_${repY}`;
+    let mat = plasterMatCache.get(key);
+    if (!mat) {
+      const tex = createAbriebPlasterTextures([repX, repY]);
+      mat = new THREE.MeshStandardMaterial({
+        map: tex.map,
+        bumpMap: tex.bumpMap,
+        bumpScale: 0.012,
+        roughness: 0.86,
+        metalness: 0.02,
+      });
+      plasterMatCache.set(key, mat);
+    }
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -1374,6 +1381,7 @@ export function buildFlatShellAndGarden(registry) {
     metalness: 0.04,
   });
 
+  const hedgeMatCache = new Map();
   /**
    * Builds a lush manicured privet hedge + low Swiss larch garden fence segment
    * with a tall static boundary collider (`tag: 'garden_hedge'`) so cats can't leap off-map.
@@ -1386,14 +1394,19 @@ export function buildFlatShellAndGarden(registry) {
 
     const hedgeH = 1.22;
     const hedgeT = 0.58;
-    const hedgeTex = createHedgeFoliageTextures([Math.max(1, len / 1.5), 1.2]);
-    const hedgeMat = new THREE.MeshStandardMaterial({
-      map: hedgeTex.map,
-      bumpMap: hedgeTex.bumpMap,
-      bumpScale: 0.025,
-      roughness: 0.88,
-      metalness: 0.0,
-    });
+    const repLen = Math.max(1, Math.round((len / 1.5) * 4) / 4);
+    let hedgeMat = hedgeMatCache.get(repLen);
+    if (!hedgeMat) {
+      const hedgeTex = createHedgeFoliageTextures([repLen, 1.2]);
+      hedgeMat = new THREE.MeshStandardMaterial({
+        map: hedgeTex.map,
+        bumpMap: hedgeTex.bumpMap,
+        bumpScale: 0.025,
+        roughness: 0.88,
+        metalness: 0.0,
+      });
+      hedgeMatCache.set(repLen, hedgeMat);
+    }
 
     const w = isX ? len : hedgeT;
     const d = isX ? hedgeT : len;
@@ -1471,27 +1484,55 @@ export function buildFlatShellAndGarden(registry) {
   addGardenHedgeBorder(7.12, 2.55, gp.maxX + 0.25, 2.55); // SE return to Zimmer 04 corner
 
   // Ornamental Garden Trees (Silver Birch & Japanese Maple casting dappled shade outside windows)
+  const birchTrunkMat = new THREE.MeshStandardMaterial({
+    color: 0xe3dfd6,
+    roughness: 0.85,
+    metalness: 0.02,
+  });
+  const mapleTrunkMat = new THREE.MeshStandardMaterial({
+    color: 0x564134,
+    roughness: 0.85,
+    metalness: 0.02,
+  });
+  const birchCanopyPrimary = new THREE.MeshStandardMaterial({
+    color: 0x5da13d,
+    roughness: 0.82,
+    metalness: 0.0,
+  });
+  const birchCanopyAccent = new THREE.MeshStandardMaterial({
+    color: 0x76b84c,
+    roughness: 0.82,
+    metalness: 0.0,
+  });
+  const mapleCanopyPrimary = new THREE.MeshStandardMaterial({
+    color: 0xa8382b,
+    roughness: 0.82,
+    metalness: 0.0,
+  });
+  const mapleCanopyAccent = new THREE.MeshStandardMaterial({
+    color: 0xc45136,
+    roughness: 0.82,
+    metalness: 0.0,
+  });
+  const birchBandMat = new THREE.MeshStandardMaterial({
+    color: 0x35322f,
+    roughness: 0.9,
+  });
+  const treeMulchTex = createMulchSoilTextures([1, 1]);
+  const treeRingMat = new THREE.MeshStandardMaterial({
+    map: treeMulchTex.map,
+    roughness: 0.95,
+  });
+
   function addOrnamentalTree({ x, z, kind = 'birch', scale = 1.0, hasCollider = true }) {
     const g = new THREE.Group();
     g.position.set(x, -0.03, z);
     g.scale.setScalar(scale);
 
     const isBirch = kind === 'birch';
-    const trunkMat = new THREE.MeshStandardMaterial({
-      color: isBirch ? 0xe3dfd6 : 0x564134,
-      roughness: 0.85,
-      metalness: 0.02,
-    });
-    const canopyPrimary = new THREE.MeshStandardMaterial({
-      color: isBirch ? 0x5da13d : 0xa8382b,
-      roughness: 0.82,
-      metalness: 0.0,
-    });
-    const canopyAccent = new THREE.MeshStandardMaterial({
-      color: isBirch ? 0x76b84c : 0xc45136,
-      roughness: 0.82,
-      metalness: 0.0,
-    });
+    const trunkMat = isBirch ? birchTrunkMat : mapleTrunkMat;
+    const canopyPrimary = isBirch ? birchCanopyPrimary : mapleCanopyPrimary;
+    const canopyAccent = isBirch ? birchCanopyAccent : mapleCanopyAccent;
 
     const trunkH = isBirch ? 2.55 : 1.75;
     const trunk = new THREE.Mesh(
@@ -1506,11 +1547,10 @@ export function buildFlatShellAndGarden(registry) {
 
     // Characteristic dark horizontal birch bark bands
     if (isBirch) {
-      const bandMat = new THREE.MeshStandardMaterial({ color: 0x35322f, roughness: 0.9 });
       for (const by of [0.35, 0.72, 1.15, 1.58, 1.98]) {
         const band = new THREE.Mesh(
           new THREE.CylinderGeometry(0.108 - by * 0.012, 0.11 - by * 0.012, 0.045, 9),
-          bandMat
+          birchBandMat
         );
         band.position.y = by;
         g.add(band);
@@ -1551,12 +1591,7 @@ export function buildFlatShellAndGarden(registry) {
     }
 
     // Mulch tree ring at base
-    const mulchTex = createMulchSoilTextures([1, 1]);
-    const ringMat = new THREE.MeshStandardMaterial({
-      map: mulchTex.map,
-      roughness: 0.95,
-    });
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.025, 14), ringMat);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.025, 14), treeRingMat);
     ring.position.y = 0.012;
     ring.receiveShadow = true;
     g.add(ring);
@@ -2038,6 +2073,7 @@ export function buildFlatShellAndGarden(registry) {
   });
 
   // 1–5: Terracotta Flowerpots (4 large/medium + 1 table herb pot, fragile: true)
+  const potBloomMats = new Map();
   function spawnTerracottaFlowerpot({ id, pos, scale = 1.0, flowerColor = 0xd9342b }) {
     const potH = 0.22 * scale;
     const rTop = 0.115 * scale;
@@ -2049,7 +2085,6 @@ export function buildFlatShellAndGarden(registry) {
       new THREE.CylinderGeometry(rTop, rBot, potH, 14),
       terracottaMat
     );
-    body.castShadow = scale >= 0.85;
     intact.add(body);
 
     const rim = new THREE.Mesh(
@@ -2073,7 +2108,11 @@ export function buildFlatShellAndGarden(registry) {
     bush.position.y = potH * 0.5 + 0.075 * scale;
     intact.add(bush);
 
-    const bloomMat = new THREE.MeshStandardMaterial({ color: flowerColor, roughness: 0.65 });
+    let bloomMat = potBloomMats.get(flowerColor);
+    if (!bloomMat) {
+      bloomMat = new THREE.MeshStandardMaterial({ color: flowerColor, roughness: 0.65 });
+      potBloomMats.set(flowerColor, bloomMat);
+    }
     for (const [bx, by, bz] of [
       [-0.04, 0.14, 0.03],
       [0.045, 0.15, -0.02],
@@ -2107,6 +2146,7 @@ export function buildFlatShellAndGarden(registry) {
       brokenGroup.add(shard);
     }
     g.add(brokenGroup);
+    enableSmartShadows(g);
 
     const rec = registry.addDynamicProp({
       id,
@@ -2201,6 +2241,7 @@ export function buildFlatShellAndGarden(registry) {
     );
     wine.position.y = h * 0.5 - 0.056;
     g.add(wine);
+    enableSmartShadows(g);
 
     return registry.addDynamicProp({
       id,
@@ -2249,6 +2290,7 @@ export function buildFlatShellAndGarden(registry) {
     handle.rotation.z = -Math.PI * 0.5;
     handle.position.set(0.068, 0.01, 0);
     pg.add(handle);
+    enableSmartShadows(pg);
 
     registry.addDynamicProp({
       id: 'patio_pitcher',
@@ -2288,7 +2330,6 @@ export function buildFlatShellAndGarden(registry) {
       new THREE.CylinderGeometry(0.095, 0.105, wh, 14),
       greenMetalMat
     );
-    drum.castShadow = true;
     wg.add(drum);
 
     const spout = new THREE.Mesh(
@@ -2313,6 +2354,7 @@ export function buildFlatShellAndGarden(registry) {
     );
     arch.position.set(-0.025, wh * 0.46, 0);
     wg.add(arch);
+    enableSmartShadows(wg);
 
     registry.addDynamicProp({
       id: 'garden_watering_can',
@@ -2356,7 +2398,6 @@ export function buildFlatShellAndGarden(registry) {
       tunicMat
     );
     belly.position.y = -gh * 0.5 + 0.13;
-    belly.castShadow = true;
     gg.add(belly);
 
     // Head, rosy bulb nose & fluffy white beard
@@ -2377,8 +2418,8 @@ export function buildFlatShellAndGarden(registry) {
     const hat = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.16, 12), hatMat);
     hat.position.y = -gh * 0.5 + 0.325;
     hat.rotation.x = -0.08;
-    hat.castShadow = true;
     gg.add(hat);
+    enableSmartShadows(gg);
 
     registry.addDynamicProp({
       id: 'ceramic_garden_gnome',
@@ -2409,8 +2450,7 @@ export function buildFlatShellAndGarden(registry) {
       metalness: 0.04,
     });
     const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(ballR, 18, 14), ballMat);
-    ballMesh.castShadow = true;
-    ballMesh.receiveShadow = true;
+    enableSmartShadows(ballMesh);
 
     registry.addDynamicProp({
       id: 'garden_soccer_ball',
@@ -2466,6 +2506,7 @@ export function buildFlatShellAndGarden(registry) {
     );
     candle.position.y = -0.02;
     lg.add(candle);
+    enableSmartShadows(lg);
 
     registry.addDynamicProp({
       id: 'patio_citronella_lantern',
@@ -2506,6 +2547,7 @@ export function buildFlatShellAndGarden(registry) {
       olive.position.set(ox, bh * 0.35, oz);
       bg.add(olive);
     }
+    enableSmartShadows(bg);
 
     registry.addDynamicProp({
       id: 'patio_olive_bowl',
@@ -2534,7 +2576,6 @@ export function buildFlatShellAndGarden(registry) {
       new THREE.BoxGeometry(0.24, ch, 0.16),
       teakMat
     );
-    box.castShadow = true;
     cg.add(box);
 
     const handleBar = new THREE.Mesh(
@@ -2555,6 +2596,7 @@ export function buildFlatShellAndGarden(registry) {
       pkt.rotation.z = (i - 1) * 0.12;
       cg.add(pkt);
     }
+    enableSmartShadows(cg);
 
     registry.addDynamicProp({
       id: 'garden_seed_caddy',

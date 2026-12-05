@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { COLLISION_GROUPS } from '../core/constants.js';
+import {
+  makeCanvas,
+  finalizeCanvasTexture,
+  enableSmartShadows,
+} from '../core/gfxUtils.js';
 
 const DEFAULT_PROP_MASK =
   COLLISION_GROUPS.WORLD |
@@ -11,9 +16,8 @@ const DEFAULT_PROP_MASK =
 // ─── Procedural Canvas Textures ──────────────────────────────────────────────
 
 function createButcherBlockTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  const canvas = makeCanvas(512, 512);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   ctx.fillStyle = '#b9834f';
@@ -53,18 +57,16 @@ function createButcherBlockTexture() {
     }
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 3);
-  return tex;
+  return finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: [1, 3],
+    shared: false,
+  });
 }
 
 function createBuildPlateTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
+  const canvas = makeCanvas(256, 256);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   ctx.fillStyle = '#24272c';
@@ -100,15 +102,12 @@ function createBuildPlateTexture() {
   ctx.font = 'bold 12px monospace';
   ctx.fillText('PEI HOTBED 60C', 74, 236);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 function createPrinterLcdTexture({ powered = true, sabotaged = false, title = 'MK4-CAT' }) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 144;
+  const canvas = makeCanvas(256, 144);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   if (!powered) {
@@ -158,15 +157,12 @@ function createPrinterLcdTexture({ powered = true, sabotaged = false, title = 'M
     ctx.fillText('67%', 208, 116);
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 function createPegboardTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 320;
+  const canvas = makeCanvas(512, 320);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   // Warm slate-tan perforated hardboard
@@ -227,15 +223,12 @@ function createPegboardTexture() {
     }
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 function createCanLabelTexture(bgHex, accentHex, textTop, textSub) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 128;
+  const canvas = makeCanvas(256, 128);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   ctx.fillStyle = bgHex;
@@ -253,29 +246,10 @@ function createCanLabelTexture(bgHex, accentHex, textTop, textSub) {
   ctx.font = 'bold 15px monospace';
   ctx.fillText(textSub, 128, 98);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 // ─── Helper Mesh Builders ────────────────────────────────────────────────────
-
-function setShadows(obj, cast = true, receive = true) {
-  obj.traverse((child) => {
-    if (child.isMesh) {
-      let shouldCast = cast;
-      if (shouldCast && child.geometry) {
-        if (!child.geometry.boundingSphere) child.geometry.computeBoundingSphere();
-        if (child.geometry.boundingSphere && child.geometry.boundingSphere.radius < 0.085) {
-          shouldCast = false;
-        }
-      }
-      child.castShadow = shouldCast;
-      child.receiveShadow = receive;
-    }
-  });
-  return obj;
-}
 
 function createCatBenchyMesh(colorHex = 0x22d3ee, halfPrinted = false) {
   const group = new THREE.Group();
@@ -346,7 +320,7 @@ function createCatBenchyMesh(colorHex = 0x22d3ee, halfPrinted = false) {
     group.add(stubL, stubR);
   }
 
-  return setShadows(group);
+  return enableSmartShadows(group);
 }
 
 function createSpaghettiMonsterMesh(primaryHex = 0xff7722, secondaryHex = 0x22d3ee) {
@@ -405,7 +379,7 @@ function createSpaghettiMonsterMesh(primaryHex = 0xff7722, secondaryHex = 0x22d3
     group.add(new THREE.Mesh(tubeGeo, mat));
   }
 
-  return setShadows(group, true, false);
+  return enableSmartShadows(group, true, false);
 }
 
 function createFilamentSpoolMesh(colorHex, sharedGeos, flangeMat, stickerMat) {
@@ -438,7 +412,7 @@ function createFilamentSpoolMesh(colorHex, sharedGeos, flangeMat, stickerMat) {
   swatch.rotation.x = -Math.PI * 0.5;
 
   group.add(flangeTop, flangeBot, woundCore, innerBore, sticker, swatch);
-  return setShadows(group);
+  return enableSmartShadows(group);
 }
 
 function createHandToolMesh(kind, mats) {
@@ -553,7 +527,7 @@ function createHandToolMesh(kind, mats) {
     group.add(handle, head, socket);
   }
 
-  return setShadows(group);
+  return enableSmartShadows(group);
 }
 
 // ─── Main Zone Builder ───────────────────────────────────────────────────────
@@ -743,7 +717,7 @@ export function buildMakerAndToolZone(registry) {
   );
   magStrip.position.set(-benchW * 0.5 + 0.04, 0.075, -0.95);
   benchTopGroup.add(backsplash, magStrip);
-  setShadows(benchTopGroup);
+  enableSmartShadows(benchTopGroup);
 
   registry.addStaticBox({
     size: [benchW, benchTopThickness, benchD],
@@ -792,14 +766,14 @@ export function buildMakerAndToolZone(registry) {
   );
   backLowerRail.position.set(benchX - 0.46, 0.22, benchZ);
   benchFrameGroup.add(backLowerRail);
-  scene.add(setShadows(benchFrameGroup));
+  scene.add(enableSmartShadows(benchFrameGroup));
 
   // Lower half-shelf under South half of bench (y = 0.25, z = 1.38 .. 3.18)
   const lowerShelfMesh = new THREE.Mesh(
     new THREE.BoxGeometry(0.90, 0.03, 1.82),
     matBlackSteel
   );
-  setShadows(lowerShelfMesh);
+  enableSmartShadows(lowerShelfMesh);
   registry.addStaticBox({
     size: [0.90, 0.03, 1.82],
     pos: [benchX - 0.01, 0.235, 2.25],
@@ -828,7 +802,7 @@ export function buildMakerAndToolZone(registry) {
     );
     swatchSticker.position.set(boxW * 0.5 + 0.001, 0, 0);
     fBoxGroup.add(mainBox, swatchSticker);
-    setShadows(fBoxGroup);
+    enableSmartShadows(fBoxGroup);
 
     const stackLayer = i === 3 ? 1 : 0;
     const bz = 1.68 + (i === 3 ? 0.34 : i * 0.34);
@@ -1028,12 +1002,10 @@ export function buildMakerAndToolZone(registry) {
   p1Nozzle.rotation.x = Math.PI;
   p1Nozzle.position.set(-0.002, -0.036, 0);
 
-  const p1NozzleLight = { intensity: 0.65 };
-
   p1Printhead.add(p1Shroud, p1Fan, p1Nozzle);
   p1Gantry.add(p1Printhead);
   p1Root.add(p1Gantry);
-  setShadows(p1Root);
+  enableSmartShadows(p1Root);
 
   // Subtle base static collider so props collide cleanly with the printer chassis
   registry.addStaticBox({
@@ -1071,7 +1043,6 @@ export function buildMakerAndToolZone(registry) {
       p1LcdMat.emissiveMap = p1TexOff;
       p1LcdMat.emissiveIntensity = 0.05;
       p1NozzleMat.emissiveIntensity = 0.05;
-      p1NozzleLight.intensity = 0;
       p1RockerMat.emissiveIntensity = 0.05;
     } else {
       const tex = printer1State.sabotaged ? p1TexErr : p1TexOn;
@@ -1079,7 +1050,6 @@ export function buildMakerAndToolZone(registry) {
       p1LcdMat.emissiveMap = tex;
       p1LcdMat.emissiveIntensity = 0.78;
       p1NozzleMat.emissiveIntensity = 1.5;
-      p1NozzleLight.intensity = 0.65;
       p1RockerMat.emissiveIntensity = 0.75;
     }
     p1LcdMat.needsUpdate = true;
@@ -1213,7 +1183,7 @@ export function buildMakerAndToolZone(registry) {
   p2TopScreen.rotation.z = -0.12;
   p2Root.add(p2TopScreen);
 
-  // Warm interior chamber LED strip & PointLight
+  // Warm interior chamber LED strip
   const p2LedMat = new THREE.MeshStandardMaterial({
     color: 0xfff4d6,
     emissive: 0xffdf9e,
@@ -1222,7 +1192,6 @@ export function buildMakerAndToolZone(registry) {
   });
   const p2LedStrip = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.012, 0.36), p2LedMat);
   p2LedStrip.position.set(0.16, ch - 0.046, 0);
-  const p2ChamberLight = { intensity: 0.95 };
   p2Root.add(p2LedStrip);
 
   // Interior CoreXY Print Bed + active Multi-Color Print Cube + hidden spaghetti
@@ -1249,7 +1218,7 @@ export function buildMakerAndToolZone(registry) {
     );
     topCrown.position.y = 0.042;
     g.add(baseCube, stripe, topCrown);
-    return setShadows(g);
+    return enableSmartShadows(g);
   };
 
   const p2ActiveCube = createCoreXYCubeMesh();
@@ -1347,7 +1316,7 @@ export function buildMakerAndToolZone(registry) {
     amsGroup.add(ledDot);
   }
   p2Root.add(amsGroup);
-  setShadows(p2Root);
+  enableSmartShadows(p2Root);
 
   // Climbable static box for CoreXY enclosure body
   registry.addStaticBox({
@@ -1383,7 +1352,6 @@ export function buildMakerAndToolZone(registry) {
   function refreshP2Visuals() {
     if (!printer2State.powered) {
       p2LedMat.emissiveIntensity = 0.03;
-      p2ChamberLight.intensity = 0;
       p2ScreenMat.map = p2TexOff;
       p2ScreenMat.emissiveMap = p2TexOff;
       p2ScreenMat.emissiveIntensity = 0.05;
@@ -1391,7 +1359,6 @@ export function buildMakerAndToolZone(registry) {
       for (const lm of amsLeds) lm.emissiveIntensity = 0.04;
     } else {
       p2LedMat.emissiveIntensity = 1.8;
-      p2ChamberLight.intensity = 0.95;
       const tex = printer2State.sabotaged ? p2TexErr : p2TexOn;
       p2ScreenMat.map = tex;
       p2ScreenMat.emissiveMap = tex;
@@ -1487,7 +1454,7 @@ export function buildMakerAndToolZone(registry) {
     midShelfGroup.add(bracket, wallFlange);
   }
   midShelfGroup.add(midShelfBoard);
-  setShadows(midShelfGroup);
+  enableSmartShadows(midShelfGroup);
 
   registry.addStaticBox({
     size: [0.45, 0.036, 0.55],
@@ -1521,7 +1488,7 @@ export function buildMakerAndToolZone(registry) {
     plate.position.set(-0.175, -0.11, bz);
     spoolRackGroup.add(arm, plate);
   }
-  setShadows(spoolRackGroup);
+  enableSmartShadows(spoolRackGroup);
 
   registry.addStaticBox({
     size: [0.38, 0.034, 2.8],
@@ -1606,7 +1573,7 @@ export function buildMakerAndToolZone(registry) {
   const brassSponge = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), matBrass);
   brassSponge.position.set(0.04, -0.035, 0.095);
   solderGroup.add(solderBase, solderFace, solderReadout, ironHolder, brassSponge);
-  setShadows(solderGroup);
+  enableSmartShadows(solderGroup);
 
   registry.addDynamicProp({
     id: 'soldering_station',
@@ -1644,7 +1611,7 @@ export function buildMakerAndToolZone(registry) {
   );
   sprayerHead.position.set(0.014, 0.092, 0);
   ipaGroup.add(bottleCyl, bottleNeck, sprayerHead);
-  setShadows(ipaGroup);
+  enableSmartShadows(ipaGroup);
 
   registry.addDynamicProp({
     id: 'ipa_spray_bottle',
@@ -1677,7 +1644,7 @@ export function buildMakerAndToolZone(registry) {
   );
   caliperSlider.position.set(0.004, 0.004, -0.025);
   caliperGroup.add(caliperBeam, caliperJawsFixed, caliperSlider);
-  setShadows(caliperGroup);
+  enableSmartShadows(caliperGroup);
 
   registry.addDynamicProp({
     id: 'digital_calipers',
@@ -1712,7 +1679,7 @@ export function buildMakerAndToolZone(registry) {
     }
   }
   nozzleBoxGroup.add(clearCase);
-  setShadows(nozzleBoxGroup);
+  enableSmartShadows(nozzleBoxGroup);
 
   registry.addDynamicProp({
     id: 'brass_nozzle_box',
@@ -1760,7 +1727,7 @@ export function buildMakerAndToolZone(registry) {
         matBlackSteel
       );
       mesh.add(cMesh, inset);
-      setShadows(mesh);
+      enableSmartShadows(mesh);
       size = [0.058, 0.058, 0.058];
     }
 
@@ -1805,7 +1772,7 @@ export function buildMakerAndToolZone(registry) {
       castersGroup.add(wheel, fork);
     }
   }
-  scene.add(setShadows(castersGroup));
+  scene.add(enableSmartShadows(castersGroup));
 
   // Lower Rolling Cabinet (top at y = 0.94, climbable: true)
   const lowerCabGroup = new THREE.Group();
@@ -1850,7 +1817,7 @@ export function buildMakerAndToolZone(registry) {
   }
 
   lowerCabGroup.add(lowerChassis, lowerBayCavity, lowerTopMat, pushHandleBar);
-  setShadows(lowerCabGroup);
+  enableSmartShadows(lowerCabGroup);
 
   registry.addStaticBox({
     size: [lowW, lowH, lowD],
@@ -1915,7 +1882,7 @@ export function buildMakerAndToolZone(registry) {
   }
 
   upperChestGroup.add(upperBody, upperBay, badgePlate, lockCyl);
-  setShadows(upperChestGroup);
+  enableSmartShadows(upperChestGroup);
 
   registry.addStaticBox({
     size: [upW, upH, upD],
@@ -2027,7 +1994,7 @@ export function buildMakerAndToolZone(registry) {
     handleBar.position.set(0, def.faceH * 0.28, -def.trayD * 0.5 - 0.016);
 
     dGroup.add(trayBottom, foamLiner, frontFace, handleBar);
-    scene.add(setShadows(dGroup));
+    scene.add(enableSmartShadows(dGroup));
 
     // Real physics step collider that slides forward with the drawer so cats can jump up!
     const stepH = 0.085;
@@ -2191,7 +2158,7 @@ export function buildMakerAndToolZone(registry) {
   }
 
   pegGroup.add(pegPanel, pegFrameTop, pegFrameBot, pegFrameL, pegFrameR);
-  scene.add(setShadows(pegGroup));
+  scene.add(enableSmartShadows(pegGroup));
 
   // Narrow Climbable Pegboard Shelf (topY = 1.72, z = 5.05 .. 5.33)
   const pegShelfGroup = new THREE.Group();
@@ -2205,7 +2172,7 @@ export function buildMakerAndToolZone(registry) {
     pegShelfGroup.add(gusset);
   }
   pegShelfGroup.add(pegShelfBoard);
-  setShadows(pegShelfGroup);
+  enableSmartShadows(pegShelfGroup);
 
   registry.addStaticBox({
     size: [1.32, 0.036, 0.28],
@@ -2241,7 +2208,7 @@ export function buildMakerAndToolZone(registry) {
     );
     jarLid.position.y = 0.056;
     jarGroup.add(jarBody, jarContents, jarLid);
-    setShadows(jarGroup);
+    enableSmartShadows(jarGroup);
 
     registry.addDynamicProp({
       id: `pegboard_hardware_jar_${j + 1}`,
@@ -2286,7 +2253,7 @@ export function buildMakerAndToolZone(registry) {
     );
     redStraw.position.set(0.036, -0.01, 0);
     canGroup.add(canCyl, canCap, redStraw);
-    setShadows(canGroup);
+    enableSmartShadows(canGroup);
 
     registry.addDynamicProp({
       id: `pegboard_lube_can_${c + 1}`,
@@ -2319,9 +2286,6 @@ export function buildMakerAndToolZone(registry) {
       p1BedGroup.position.x = bedX;
       p1Gantry.position.y = gantryY;
       p1SpoolWheel.rotation.y = elapsed * 0.55;
-
-      // Subtle hotend thermal pulse
-      p1NozzleLight.intensity = 0.58 + Math.sin(elapsed * 11.0) * 0.08;
     }
 
     if (printer1State.sabotaged && printer1State.spaghettiGrowth < 1.0) {

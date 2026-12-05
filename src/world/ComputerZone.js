@@ -1,34 +1,12 @@
 import * as THREE from 'three';
 import { COLLISION_GROUPS } from '../core/constants.js';
+import {
+  makeCanvas,
+  finalizeCanvasTexture,
+  enableSmartShadows,
+} from '../core/gfxUtils.js';
 
 const _tmpOffset = new THREE.Vector3();
-
-function makeCanvas(w, h) {
-  if (typeof document !== 'undefined') {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    return c;
-  }
-  return null;
-}
-
-function enableShadows(root, cast = true, receive = true) {
-  root.traverse((child) => {
-    if (child.isMesh && !child.userData.noShadow) {
-      let shouldCast = cast;
-      if (shouldCast && child.geometry) {
-        if (!child.geometry.boundingSphere) child.geometry.computeBoundingSphere();
-        if (child.geometry.boundingSphere && child.geometry.boundingSphere.radius < 0.085) {
-          shouldCast = false;
-        }
-      }
-      child.castShadow = shouldCast;
-      child.receiveShadow = receive;
-    }
-  });
-  return root;
-}
 
 function createWalnutDeskTexture() {
   const canvas = makeCanvas(512, 512);
@@ -57,12 +35,11 @@ function createWalnutDeskTexture() {
     ctx.stroke();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 1);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: [2, 1],
+    shared: false,
+  });
 }
 
 function createIdeScreenTexture() {
@@ -187,9 +164,7 @@ function createIdeScreenTexture() {
   ctx.font = 'bold 10px monospace';
   ctx.fillText(' MAIN* | UTF-8 | NODE v22 | SERVER RACK: 192.168.1.10 (CONNECTED)', 10, 314);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 function createCatScanTexture() {
@@ -311,9 +286,7 @@ function createCatScanTexture() {
   ctx.font = '10px monospace';
   ctx.fillText('NET I/O: 9.8 Gbps | PACKET LOSS: 0.0%', 26, 486);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 function createNoSignalTexture() {
@@ -339,9 +312,7 @@ function createNoSignalTexture() {
   ctx.font = 'bold 14px monospace';
   ctx.fillText('CHECK CABLE', 256, 150);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 function createCrackedScreenTexture() {
@@ -380,9 +351,7 @@ function createCrackedScreenTexture() {
     ctx.stroke();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 function createEnergyCanTexture(variant = 0) {
@@ -423,9 +392,7 @@ function createEnergyCanTexture(variant = 0) {
   ctx.font = 'bold 16px monospace';
   ctx.fillText(sub, 128, 146);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 function createHardwareBoxTexture(title, subtitle, accentHex) {
@@ -456,9 +423,7 @@ function createHardwareBoxTexture(title, subtitle, accentHex) {
   ctx.font = 'bold 12px monospace';
   ctx.fillText('HANDLE WITH CARE - FRAGILE PCB', 22, 165);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
 export function buildComputerZone(registry) {
@@ -539,7 +504,7 @@ export function buildComputerZone(registry) {
   );
   deskMatBorder.position.set(0.14, 0.0255, 0.22);
   mainDeskMesh.add(deskMatBorder, deskMatPad);
-  enableShadows(mainDeskMesh);
+  enableSmartShadows(mainDeskMesh);
 
   registry.addStaticBox({
     size: [3.2, 0.05, 0.9],
@@ -557,7 +522,7 @@ export function buildComputerZone(registry) {
   const wingEdgeTrim = new THREE.Mesh(new THREE.BoxGeometry(0.87, 0.024, 1.71), deskEdgeMat);
   wingEdgeTrim.position.y = -0.012;
   wingDeskMesh.add(wingTopSlab, wingEdgeTrim);
-  enableShadows(wingDeskMesh);
+  enableSmartShadows(wingDeskMesh);
 
   registry.addStaticBox({
     size: [0.86, 0.05, 1.7],
@@ -576,7 +541,7 @@ export function buildComputerZone(registry) {
   const cornerTrim = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.024, 0.91), deskEdgeMat);
   cornerTrim.position.y = -0.012;
   cornerSlabMesh.add(cornerWood, cornerTrim);
-  enableShadows(cornerSlabMesh);
+  enableSmartShadows(cornerSlabMesh);
 
   registry.addStaticBox({
     size: [0.48, 0.05, 0.9],
@@ -630,7 +595,7 @@ export function buildComputerZone(registry) {
   const deskLedStrip = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.014, 0.014), deskLedStripMat);
   deskLedStrip.position.set(-2.15, 0.73, -5.005);
   deskFrameGroup.add(rightRunner, wingRunner, rearApron, cableTray, deskLedStrip);
-  enableShadows(deskFrameGroup);
+  enableSmartShadows(deskFrameGroup);
   zoneGroup.add(deskFrameGroup);
 
   // Add subtle colliders only on the outer end legs so under-desk remains spacious
@@ -683,7 +648,7 @@ export function buildComputerZone(registry) {
     armGroup.add(legArm, casterStem, wheel);
     chairBaseGroup.add(armGroup);
   }
-  enableShadows(chairBaseGroup);
+  enableSmartShadows(chairBaseGroup);
   zoneGroup.add(chairBaseGroup);
 
   // Upper swiveling chair assembly (pivots at y = 0.46)
@@ -740,7 +705,7 @@ export function buildComputerZone(registry) {
 
   backrestGroup.add(backMain, backWingL, backWingR, headrest, neckPillow, lumbarPillow);
   chairUpperGroup.add(seatPan, leftBolster, rightBolster, backrestGroup);
-  enableShadows(chairUpperGroup);
+  enableSmartShadows(chairUpperGroup);
   zoneGroup.add(chairUpperGroup);
 
   // Climbable static seat collider (top surface at exact y = 0.46!)
@@ -954,10 +919,7 @@ export function buildComputerZone(registry) {
   glassWindow.userData.noShadow = true;
   pcGroup.add(glassWindow);
 
-  // Stub light state (RGB fans & bars already use vivid emissive materials)
-  const pcPointLight = { intensity: 0.9 };
-
-  enableShadows(pcGroup);
+  enableSmartShadows(pcGroup);
 
   const pcRigRecord = registry.addDynamicProp({
     id: 'pc_rig',
@@ -1019,7 +981,6 @@ export function buildComputerZone(registry) {
     neck.position.set(0, -panelYOffset * 0.45, -0.045);
 
     const bezel = new THREE.Mesh(new THREE.BoxGeometry(panelW, panelH, 0.026), darkPlasticMat);
-    bezel.position.set(0, panelYOffset - panelH * 0.5 + 0.08, -0.01);
     // Re-center panel cleanly within total height = panelYOffset * 2
     const panelCenterY = panelYOffset - panelH * 0.5;
     bezel.position.set(0, panelCenterY, 0.0);
@@ -1035,7 +996,7 @@ export function buildComputerZone(registry) {
     led.position.set(panelW * 0.5 - 0.03, panelCenterY - panelH * 0.5 + 0.008, 0.014);
 
     g.add(base, neck, bezel, screen, led);
-    enableShadows(g);
+    enableSmartShadows(g);
     return { group: g, screen };
   }
 
@@ -1136,7 +1097,6 @@ export function buildComputerZone(registry) {
       for (const m of pcFanRingMats) {
         m.emissiveIntensity = pcPowered ? 1.1 : 0.0;
       }
-      pcPointLight.intensity = pcPowered ? 0.9 : 0.0;
       deskLedStripMat.emissiveIntensity = pcPowered ? 0.75 : 0.0;
       refreshMonitorsVisual();
     },
@@ -1195,7 +1155,7 @@ export function buildComputerZone(registry) {
       if ((row + col) % 2 === 0) poppableKeycaps.push(cap);
     }
   }
-  enableShadows(kbGroup);
+  enableSmartShadows(kbGroup);
 
   let keyboardPopped = false;
   function hideSomeKeycaps() {
@@ -1274,7 +1234,7 @@ export function buildComputerZone(registry) {
   mouseWheel.rotation.z = Math.PI * 0.5;
   mouseWheel.position.set(0, 0.016, -0.028);
   mouseGroup.add(mouseShell, mouseWheel);
-  enableShadows(mouseGroup);
+  enableSmartShadows(mouseGroup);
 
   registry.addDynamicProp({
     id: 'gaming_mouse',
@@ -1329,7 +1289,7 @@ export function buildComputerZone(registry) {
     mugGroup.add(wisp);
     steamWisps.push(wisp);
   }
-  enableShadows(mugGroup);
+  enableSmartShadows(mugGroup);
 
   const mugRecord = registry.addDynamicProp({
     id: 'desk_coffee_mug',
@@ -1373,7 +1333,7 @@ export function buildComputerZone(registry) {
     const botRim = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.029, 0.01, 16), brushedSilverMat);
     botRim.position.y = -0.073;
     canGroup.add(cyl, topRim, botRim);
-    enableShadows(canGroup);
+    enableSmartShadows(canGroup);
 
     registry.addDynamicProp({
       id: cfg.id,
@@ -1416,7 +1376,7 @@ export function buildComputerZone(registry) {
     tweeter.position.set(0, 0.062, 0.091);
 
     g.add(box, woodSideL, woodSideR, wooferRing, wooferCone, dustCap, tweeter);
-    enableShadows(g);
+    enableSmartShadows(g);
     return g;
   }
 
@@ -1469,7 +1429,7 @@ export function buildComputerZone(registry) {
   );
   micMuteLed.position.set(0.005, 0.04, 0.025);
   micGroup.add(micBase, micArm1, micBody, micGrille, micMuteLed);
-  enableShadows(micGroup);
+  enableSmartShadows(micGroup);
 
   registry.addDynamicProp({
     id: 'usb_microphone',
@@ -1500,7 +1460,7 @@ export function buildComputerZone(registry) {
     pen.rotation.set(Math.sin(ang) * 0.18, 0, -Math.cos(ang) * 0.18);
     cupGroup.add(pen);
   }
-  enableShadows(cupGroup);
+  enableSmartShadows(cupGroup);
 
   registry.addDynamicProp({
     id: 'pen_cup',
@@ -1545,7 +1505,7 @@ export function buildComputerZone(registry) {
   const mountedHp = createHeadphonesVisual();
   mountedHp.position.y = 0.035;
   hpStandGroup.add(standBase, standStem, standCradle, mountedHp);
-  enableShadows(hpStandGroup);
+  enableSmartShadows(hpStandGroup);
 
   registry.addDynamicProp({
     id: 'headphone_stand',
@@ -1564,7 +1524,7 @@ export function buildComputerZone(registry) {
   // Spare Wireless Headphones lying flat near front of return wing
   const flatHpGroup = createHeadphonesVisual();
   flatHpGroup.rotation.x = Math.PI * 0.5;
-  enableShadows(flatHpGroup);
+  enableSmartShadows(flatHpGroup);
 
   registry.addDynamicProp({
     id: 'wireless_headphones',
@@ -1599,7 +1559,7 @@ export function buildComputerZone(registry) {
     );
     led.position.set(0.02, 0.014, 0.055);
     hddGroup.add(bumper, core, led);
-    enableShadows(hddGroup);
+    enableSmartShadows(hddGroup);
 
     registry.addDynamicProp({
       id: spec.id,
@@ -1642,7 +1602,7 @@ export function buildComputerZone(registry) {
     louver.position.set(0, -0.35 + v * 0.1, 0.282);
     upsGroup.add(louver);
   }
-  enableShadows(upsGroup);
+  enableSmartShadows(upsGroup);
 
   registry.addStaticBox({
     size: [0.58, 1.32, 0.56],
@@ -1786,7 +1746,7 @@ export function buildComputerZone(registry) {
   rackDoorGlass.userData.noShadow = true;
   rackGroup.add(rackDoorGlass);
 
-  enableShadows(rackGroup);
+  enableSmartShadows(rackGroup);
 
   registry.addStaticBox({
     size: [rackW, rackH, rackD],
@@ -1859,7 +1819,7 @@ export function buildComputerZone(registry) {
     routerGroup.add(rLed);
     routerLeds.push({ mat: rMat, phase: i * 0.9, speed: 6 + (i % 3) * 3 });
   }
-  enableShadows(routerGroup);
+  enableSmartShadows(routerGroup);
 
   const wifiRouterRecord = registry.addDynamicProp({
     id: 'wifi_router',
@@ -1906,7 +1866,7 @@ export function buildComputerZone(registry) {
     sledLed.position.set(-0.06 + sled * 0.04, 0.056, 0.115);
     nasGroup.add(bay, sledLed);
   }
-  enableShadows(nasGroup);
+  enableSmartShadows(nasGroup);
 
   registry.addDynamicProp({
     id: 'nas_drive_bay',
@@ -1933,7 +1893,7 @@ export function buildComputerZone(registry) {
     port.position.set(-0.063 + pt * 0.018, -0.002, 0.054);
     swGroup.add(port);
   }
-  enableShadows(swGroup);
+  enableSmartShadows(swGroup);
 
   registry.addDynamicProp({
     id: 'mini_network_switch',
@@ -1956,7 +1916,7 @@ export function buildComputerZone(registry) {
     new THREE.BoxGeometry(0.32, 0.09, 0.26),
     new THREE.MeshStandardMaterial({ color: 0xffffff, map: moboTex1, roughness: 0.65 })
   );
-  enableShadows(box1Mesh);
+  enableSmartShadows(box1Mesh);
   registry.addDynamicProp({
     id: 'mobo_box_1',
     mesh: box1Mesh,
@@ -1975,7 +1935,7 @@ export function buildComputerZone(registry) {
     new THREE.BoxGeometry(0.28, 0.08, 0.22),
     new THREE.MeshStandardMaterial({ color: 0xffffff, map: moboTex2, roughness: 0.62 })
   );
-  enableShadows(box2Mesh);
+  enableSmartShadows(box2Mesh);
   registry.addDynamicProp({
     id: 'mobo_box_2',
     mesh: box2Mesh,
@@ -2039,12 +1999,11 @@ export function buildComputerZone(registry) {
       chairSpinVel = 0;
     }
 
-    // 3. Spin RGB Gaming PC intake fans + gentle internal light pulse
+    // 3. Spin RGB Gaming PC intake fans
     if (pcPowered) {
       for (let i = 0; i < pcFanRotors.length; i++) {
         pcFanRotors[i].rotation.z -= dt * (13.0 + i * 1.2);
       }
-      pcPointLight.intensity = 0.85 + Math.sin(elapsed * 3.1) * 0.12;
     }
 
     // 4. Animate rising coffee steam wisps while mug is unbroken

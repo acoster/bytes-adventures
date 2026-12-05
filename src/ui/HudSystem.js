@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { OBJECTIVES, LEVELS } from '../core/constants.js';
-import '../styles/main.css';
+import { LEVELS } from '../core/constants.js';
 
 const COMBO_DECAY_SECONDS = 6.5;
 const MAX_COMBO = 8;
@@ -124,7 +123,7 @@ export class HudSystem {
 
     // Active level & objective definitions
     this.selectedLevelId = 'flat';
-    this.currentObjectives = LEVELS.flat.objectives || OBJECTIVES;
+    this.currentObjectives = LEVELS.flat.objectives;
 
     this.objectiveState = new Map();
     for (const obj of this.currentObjectives) {
@@ -427,7 +426,7 @@ export class HudSystem {
               <span class="bc-stat-lbl">Highest Combo</span>
             </div>
             <div class="bc-stat-cell">
-              <span class="bc-stat-val" id="summary-objectives">0 / ${OBJECTIVES.length}</span>
+              <span class="bc-stat-val" id="summary-objectives">0 / ${this.currentObjectives.length}</span>
               <span class="bc-stat-lbl">Objectives</span>
             </div>
             <div class="bc-stat-cell">
@@ -537,7 +536,7 @@ export class HudSystem {
   setLevel(levelId) {
     const cfg = LEVELS[levelId] || LEVELS.flat;
     this.selectedLevelId = cfg.id;
-    this.currentObjectives = cfg.objectives || OBJECTIVES;
+    this.currentObjectives = cfg.objectives;
 
     this.objectiveState.clear();
     for (const obj of this.currentObjectives) {
@@ -799,11 +798,11 @@ export class HudSystem {
   _bindGameEvents() {
     if (!this.events) return;
 
-    this.events.on('chaos:score', (payload = {}) => {
+    this._unsubChaosScore = this.events.on('chaos:score', (payload = {}) => {
       this._handleChaosScore(payload);
     });
 
-    this.events.on('cat:switched', (payload = {}) => {
+    this._unsubCatSwitched = this.events.on('cat:switched', (payload = {}) => {
       if (payload.activeCatId) {
         this.activeCatId = payload.activeCatId;
         this._syncActiveCatUi();
@@ -1054,7 +1053,7 @@ export class HudSystem {
             <span class="bc-legend-item"><kbd class="bc-kbd">LT</kbd> Zoomies</span>
             <span class="bc-legend-item"><kbd class="bc-kbd">X / RT</kbd> Swipe</span>
             <span class="bc-legend-item"><kbd class="bc-kbd">B / Y</kbd> Yank/Open</span>
-            <span class="bc-legend-item"><kbd class="bc-kbd">${coopActive ? 'LB / RB' : 'LB / RB'}</kbd> ${coopActive ? 'Meow' : 'Swap Cat'}</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">LB / RB</kbd> ${coopActive ? 'Meow' : 'Swap Cat'}</span>
           `
         : `
             <span class="bc-legend-item"><kbd class="bc-kbd">WASD</kbd> Move</span>
@@ -1291,5 +1290,26 @@ export class HudSystem {
   hideGameOver() {
     this.gameOverVisible = false;
     this.els.gameOverModal.classList.add('is-hidden');
+  }
+
+  dispose() {
+    clearTimeout(this._popTimeout);
+    this._unsubChaosScore?.();
+    this._unsubCatSwitched?.();
+    this._unsubChaosScore = null;
+    this._unsubCatSwitched = null;
+
+    for (const p of this.popups) {
+      p.el.remove();
+    }
+    this.popups.length = 0;
+
+    if (this.els?.objRows) {
+      this.els.objRows.clear();
+    }
+    if (this.root) {
+      this.root.remove();
+      this.root = null;
+    }
   }
 }

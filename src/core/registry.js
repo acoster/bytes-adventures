@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { COLLISION_GROUPS } from './constants.js';
+import { disposeHierarchy } from './gfxUtils.js';
 
 const _tmpVec3 = new THREE.Vector3();
 const _upVec = new THREE.Vector3(0, 1, 0);
@@ -489,15 +490,11 @@ export class WorldRegistry {
       }
     }
 
-    // Clear all level 3D objects & lights from the level container group
+    // Clear all level 3D objects, geometries, non-shared materials & lights
     while (this.scene.children.length > 0) {
       const child = this.scene.children[this.scene.children.length - 1];
       this.scene.remove(child);
-      child.traverse?.((obj) => {
-        if (obj.geometry) {
-          obj.geometry.dispose();
-        }
-      });
+      disposeHierarchy(child);
     }
 
     this.dynamicProps.length = 0;

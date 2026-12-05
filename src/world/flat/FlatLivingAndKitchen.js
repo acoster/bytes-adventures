@@ -1,46 +1,19 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
+import {
+  makeCanvas,
+  finalizeCanvasTexture,
+  enableSmartShadows,
+} from '../../core/gfxUtils.js';
 
 const _tmpVec = new THREE.Vector3();
 const _tmpQuat = new THREE.Quaternion();
-
-function makeCanvas(w, h) {
-  if (typeof document !== 'undefined') {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    return c;
-  }
-  return null;
-}
-
-/**
- * Applies shadows safely: skips castShadow on small sub-meshes (radius < 0.085m)
- * to keep shadow draw calls crisp and fast.
- */
-function finalizeShadows(root, cast = true, receive = true) {
-  root.traverse((child) => {
-    if (child.isMesh && !child.userData.noShadow) {
-      let shouldCast = cast;
-      if (shouldCast && child.geometry) {
-        if (!child.geometry.boundingSphere) {
-          child.geometry.computeBoundingSphere();
-        }
-        if (
-          child.geometry.boundingSphere &&
-          child.geometry.boundingSphere.radius < 0.085
-        ) {
-          shouldCast = false;
-        }
-      }
-      child.castShadow = shouldCast;
-      child.receiveShadow = receive;
-    }
-  });
-  return root;
-}
+const _livingTexCache = new Map();
 
 function createSwissOakTexture(baseHex = '#b88a58', grainHex = '#92673b', repeat = [2, 1]) {
+  const key = `oak_${baseHex}_${grainHex}_${repeat[0]}x${repeat[1]}`;
+  if (_livingTexCache.has(key)) return _livingTexCache.get(key);
+
   const canvas = makeCanvas(256, 256);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -73,15 +46,19 @@ function createSwissOakTexture(baseHex = '#b88a58', grainHex = '#92673b', repeat
   }
   ctx.globalAlpha = 1.0;
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(repeat[0], repeat[1]);
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat,
+    shared: true,
+  });
+  _livingTexCache.set(key, tex);
   return tex;
 }
 
 function createQuartzStoneTexture(repeat = [2, 1]) {
+  const key = `quartz_${repeat[0]}x${repeat[1]}`;
+  if (_livingTexCache.has(key)) return _livingTexCache.get(key);
+
   const canvas = makeCanvas(256, 256);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -108,15 +85,19 @@ function createQuartzStoneTexture(repeat = [2, 1]) {
     ctx.stroke();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(repeat[0], repeat[1]);
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat,
+    shared: true,
+  });
+  _livingTexCache.set(key, tex);
   return tex;
 }
 
 function createBoucleFabricTexture() {
+  const key = 'boucle_6x6';
+  if (_livingTexCache.has(key)) return _livingTexCache.get(key);
+
   const canvas = makeCanvas(256, 256);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -135,15 +116,19 @@ function createBoucleFabricTexture() {
     }
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 6);
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: [6, 6],
+    shared: true,
+  });
+  _livingTexCache.set(key, tex);
   return tex;
 }
 
 function createLivingRugTexture() {
+  const key = 'living_rug';
+  if (_livingTexCache.has(key)) return _livingTexCache.get(key);
+
   const canvas = makeCanvas(512, 512);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -191,8 +176,12 @@ function createLivingRugTexture() {
   ctx.lineTo(256, 424);
   ctx.stroke();
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: null,
+    shared: true,
+  });
+  _livingTexCache.set(key, tex);
   return tex;
 }
 
@@ -591,7 +580,7 @@ export function buildFlatLivingAndKitchen(registry) {
     backLip.position.set(0, 0.57, -runD * 0.5 + 0.055);
     northCounterGroup.add(backLip);
 
-    finalizeShadows(northCounterGroup);
+    enableSmartShadows(northCounterGroup);
     registry.addStaticBox({
       size: [runW, 0.90, runD],
       pos: [runX, 0.45, runZ],
@@ -616,7 +605,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     retTop.position.y = 0.43;
     retGroup.add(retBody, retTop);
-    finalizeShadows(retGroup);
+    enableSmartShadows(retGroup);
 
     registry.addStaticBox({
       size: [retW, 0.90, retD],
@@ -687,7 +676,7 @@ export function buildFlatLivingAndKitchen(registry) {
     ledDigit.userData.noShadow = true;
     cooktopGroup.add(ledDigit);
 
-    finalizeShadows(cooktopGroup, false, true);
+    enableSmartShadows(cooktopGroup, false, true);
     scene.add(cooktopGroup);
 
     // Architectural Brushed-Steel Extractor Hood above Cooktop (climbable perch at y = 1.84)
@@ -709,7 +698,7 @@ export function buildFlatLivingAndKitchen(registry) {
     warmStrip.position.set(0, -0.036, 0.12);
     warmStrip.userData.noShadow = true;
     hoodGroup.add(canopy, chimney, warmStrip);
-    finalizeShadows(hoodGroup);
+    enableSmartShadows(hoodGroup);
 
     registry.addStaticBox({
       size: [0.82, 0.07, 0.50],
@@ -724,7 +713,7 @@ export function buildFlatLivingAndKitchen(registry) {
       new THREE.BoxGeometry(0.92, 0.045, 0.32),
       oakMat
     );
-    finalizeShadows(shelfMesh);
+    enableSmartShadows(shelfMesh);
     registry.addStaticBox({
       size: [0.92, 0.045, 0.32],
       pos: [-4.16, 1.52, -5.60],
@@ -835,7 +824,7 @@ export function buildFlatLivingAndKitchen(registry) {
       tallGroup.add(oled);
     }
 
-    finalizeShadows(tallGroup);
+    enableSmartShadows(tallGroup);
     registry.addStaticBox({
       size: [colW, colH, colD],
       pos: [colX, colH * 0.5, colZ],
@@ -864,7 +853,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     pedal.position.set(0, -0.21, 0.16);
     binGroup.add(cyl, lid, pedal);
-    finalizeShadows(binGroup);
+    enableSmartShadows(binGroup);
 
     registry.addStaticBox({
       size: [0.33, 0.48, 0.33],
@@ -956,7 +945,7 @@ export function buildFlatLivingAndKitchen(registry) {
     tapLever.position.set(0.32, islH * 0.5 + 0.07, -0.29);
     islandGroup.add(tapStem, tapArc, tapLever);
 
-    finalizeShadows(islandGroup);
+    enableSmartShadows(islandGroup);
     registry.addStaticBox({
       size: [islW, islH, islD],
       pos: [islX, islH * 0.5, islZ],
@@ -1000,7 +989,7 @@ export function buildFlatLivingAndKitchen(registry) {
       footRing.rotation.x = Math.PI * 0.5;
       footRing.position.y = -0.12;
       stoolGroup.add(seat, cushion, footRing);
-      finalizeShadows(stoolGroup);
+      enableSmartShadows(stoolGroup);
 
       registry.addStaticBox({
         size: [0.36, 0.62, 0.36],
@@ -1045,7 +1034,7 @@ export function buildFlatLivingAndKitchen(registry) {
       pantryGroup.add(pull);
     }
 
-    finalizeShadows(pantryGroup);
+    enableSmartShadows(pantryGroup);
     registry.addStaticBox({
       size: [joinW, joinH, pantryD],
       pos: [-2.27, joinH * 0.5, -2.52],
@@ -1096,7 +1085,7 @@ export function buildFlatLivingAndKitchen(registry) {
     coat.position.set(joinW * 0.5 - 0.12, 1.02, 0);
     benchGroup.add(coat);
 
-    finalizeShadows(benchGroup);
+    enableSmartShadows(benchGroup);
     registry.addStaticBox({
       size: [joinW, 0.48, gardD],
       pos: [-2.27, 0.24, -1.14],
@@ -1156,7 +1145,7 @@ export function buildFlatLivingAndKitchen(registry) {
     pwrLed.userData.noShadow = true;
 
     espGroup.add(body, dripTray, groupHead, portafilterHandle, gauge, pwrLed);
-    finalizeShadows(espGroup);
+    enableSmartShadows(espGroup);
 
     const espRec = registry.addDynamicProp({
       id: 'flat_espresso',
@@ -1183,6 +1172,13 @@ export function buildFlatLivingAndKitchen(registry) {
   }
 
   // (2–3) 2 Steaming Ceramic Espresso Cups (`coffee_spill`, scoreValue: 110)
+  const cremaMat = new THREE.MeshStandardMaterial({ color: 0x5c361b, roughness: 0.32 });
+  const steamWispMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false,
+  });
   const buildHotCup = ({ id, pos, category, scoreValue, label, breakLabel }) => {
     const cupGroup = new THREE.Group();
     const saucer = new THREE.Mesh(
@@ -1195,10 +1191,7 @@ export function buildFlatLivingAndKitchen(registry) {
       ceramicWhiteMat
     );
     cup.position.y = 0.005;
-    const crema = new THREE.Mesh(
-      new THREE.CircleGeometry(0.033, 14),
-      new THREE.MeshStandardMaterial({ color: 0x5c361b, roughness: 0.32 })
-    );
+    const crema = new THREE.Mesh(new THREE.CircleGeometry(0.033, 14), cremaMat);
     crema.rotation.x = -Math.PI * 0.5;
     crema.position.y = 0.036;
     const handle = new THREE.Mesh(
@@ -1210,21 +1203,15 @@ export function buildFlatLivingAndKitchen(registry) {
     cupGroup.add(saucer, cup, crema, handle);
 
     const wisps = [];
-    const wispMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.34,
-      depthWrite: false,
-    });
     for (let w = 0; w < 2; w++) {
-      const wisp = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), wispMat);
+      const wisp = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), steamWispMat);
       wisp.position.set(0, 0.06 + w * 0.03, 0);
       wisp.userData.noShadow = true;
       cupGroup.add(wisp);
       wisps.push(wisp);
     }
 
-    finalizeShadows(cupGroup);
+    enableSmartShadows(cupGroup);
     const rec = registry.addDynamicProp({
       id,
       mesh: cupGroup,
@@ -1320,7 +1307,7 @@ export function buildFlatLivingAndKitchen(registry) {
     toastLed.userData.noShadow = true;
 
     toasterGroup.add(body, chromeTrim, toasterLeverMesh, dial, toastLed);
-    finalizeShadows(toasterGroup);
+    enableSmartShadows(toasterGroup);
 
     const toasterRec = registry.addDynamicProp({
       id: 'flat_toaster',
@@ -1367,7 +1354,7 @@ export function buildFlatLivingAndKitchen(registry) {
       topCrust.rotation.z = Math.PI * 0.5;
       topCrust.position.y = 0.05;
       sliceGroup.add(crumb, topCrust);
-      finalizeShadows(sliceGroup);
+      enableSmartShadows(sliceGroup);
 
       const tRec = registry.addDynamicProp({
         id: `kitchen_toast_slice_${s + 1}`,
@@ -1469,7 +1456,7 @@ export function buildFlatLivingAndKitchen(registry) {
       potGroup.add(hnd);
     }
     potGroup.add(potCyl, potLid, knob);
-    finalizeShadows(potGroup);
+    enableSmartShadows(potGroup);
 
     registry.addDynamicProp({
       id: 'kitchen_copper_pot',
@@ -1503,7 +1490,7 @@ export function buildFlatLivingAndKitchen(registry) {
     panHandle.position.set(0.20, 0.025, 0.02);
     panHandle.rotation.z = 0.12;
     panGroup.add(panBase, panInner, panHandle);
-    finalizeShadows(panGroup);
+    enableSmartShadows(panGroup);
 
     registry.addDynamicProp({
       id: 'kitchen_frying_pan',
@@ -1544,7 +1531,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     spout.position.y = 0.14;
     oilGroup.add(bottle, neck, spout);
-    finalizeShadows(oilGroup);
+    enableSmartShadows(oilGroup);
 
     registry.addDynamicProp({
       id: 'kitchen_olive_oil',
@@ -1584,7 +1571,7 @@ export function buildFlatLivingAndKitchen(registry) {
       );
       cap.position.y = 0.04;
       jarGroup.add(contents, cap);
-      finalizeShadows(jarGroup);
+      enableSmartShadows(jarGroup);
 
       registry.addDynamicProp({
         id: `kitchen_spice_jar_${i + 1}`,
@@ -1619,7 +1606,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     inner.position.y = 0.016;
     bowlGroup.add(bowl, inner);
-    finalizeShadows(bowlGroup);
+    enableSmartShadows(bowlGroup);
 
     registry.addDynamicProp({
       id: 'kitchen_fruit_bowl',
@@ -1650,7 +1637,7 @@ export function buildFlatLivingAndKitchen(registry) {
         new THREE.SphereGeometry(0.039, 14, 12),
         new THREE.MeshStandardMaterial({ color: fr.col, roughness: 0.38 })
       );
-      finalizeShadows(fMesh);
+      enableSmartShadows(fMesh);
       registry.addDynamicProp({
         id: fr.id,
         mesh: fMesh,
@@ -1670,6 +1657,7 @@ export function buildFlatLivingAndKitchen(registry) {
 
   // (19–22) 4 Stacked Ceramic Dinner Plates + (23) Paper Towel Stand + (24) Dish Soap on Island
   {
+    const plateRimMat = new THREE.MeshStandardMaterial({ color: 0x9aa899, roughness: 0.3 });
     for (let p = 0; p < 4; p++) {
       const plateGroup = new THREE.Group();
       const plate = new THREE.Mesh(
@@ -1678,12 +1666,12 @@ export function buildFlatLivingAndKitchen(registry) {
       );
       const rim = new THREE.Mesh(
         new THREE.TorusGeometry(0.125, 0.006, 8, 22),
-        new THREE.MeshStandardMaterial({ color: 0x9aa899, roughness: 0.3 })
+        plateRimMat
       );
       rim.rotation.x = Math.PI * 0.5;
       rim.position.y = 0.008;
       plateGroup.add(plate, rim);
-      finalizeShadows(plateGroup);
+      enableSmartShadows(plateGroup);
 
       registry.addDynamicProp({
         id: `kitchen_plate_stack_${p + 1}`,
@@ -1722,7 +1710,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     ptFinial.position.y = 0.135;
     ptGroup.add(ptBase, ptRoll, ptFinial);
-    finalizeShadows(ptGroup);
+    enableSmartShadows(ptGroup);
 
     registry.addDynamicProp({
       id: 'kitchen_paper_towel',
@@ -1750,7 +1738,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     pump.position.y = 0.075;
     soapGroup.add(soapBody, pump);
-    finalizeShadows(soapGroup);
+    enableSmartShadows(soapGroup);
 
     registry.addDynamicProp({
       id: 'kitchen_dish_soap',
@@ -1802,7 +1790,7 @@ export function buildFlatLivingAndKitchen(registry) {
       tableGroup.add(leg);
     }
 
-    finalizeShadows(tableGroup);
+    enableSmartShadows(tableGroup);
     registry.addStaticBox({
       size: [tblW, 0.06, tblD],
       pos: [tblX, tblTopY - 0.03, tblZ],
@@ -1851,7 +1839,7 @@ export function buildFlatLivingAndKitchen(registry) {
         chairGroup.add(post);
       }
       chairGroup.add(seat, pad, backRest);
-      finalizeShadows(chairGroup);
+      enableSmartShadows(chairGroup);
 
       registry.addStaticBox({
         size: [0.45, 0.46, 0.45],
@@ -1901,7 +1889,7 @@ export function buildFlatLivingAndKitchen(registry) {
       bloom.position.set(Math.cos(ang) * 0.042, 0.18, Math.sin(ang) * 0.042);
       vaseGroup.add(stem, bloom);
     }
-    finalizeShadows(vaseGroup);
+    enableSmartShadows(vaseGroup);
 
     registry.addDynamicProp({
       id: 'dining_tulip_vase',
@@ -1922,6 +1910,7 @@ export function buildFlatLivingAndKitchen(registry) {
     });
 
     // 2–5. 4 Wine Glasses
+    const redWineMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.22 });
     const wineSpots = [
       [-6.10, -0.36],
       [-5.20, -0.36],
@@ -1947,11 +1936,11 @@ export function buildFlatLivingAndKitchen(registry) {
       bowl.position.y = 0.042;
       const wine = new THREE.Mesh(
         new THREE.CylinderGeometry(0.027, 0.016, 0.036, 12),
-        new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.22 })
+        redWineMat
       );
       wine.position.y = 0.025;
       wg.add(foot, stem, bowl, wine);
-      finalizeShadows(wg);
+      enableSmartShadows(wg);
 
       registry.addDynamicProp({
         id: `dining_wine_glass_${w + 1}`,
@@ -1979,7 +1968,7 @@ export function buildFlatLivingAndKitchen(registry) {
         new THREE.CylinderGeometry(0.13, 0.10, 0.02, 20),
         ceramicWhiteMat
       );
-      finalizeShadows(dp);
+      enableSmartShadows(dp);
       registry.addDynamicProp({
         id: `dining_plate_${i + 1}`,
         mesh: dp,
@@ -2017,7 +2006,7 @@ export function buildFlatLivingAndKitchen(registry) {
       );
       head.position.y = 0.056;
       mg.add(shaft, head);
-      finalizeShadows(mg);
+      enableSmartShadows(mg);
 
       registry.addDynamicProp({
         id: ms.id,
@@ -2061,7 +2050,7 @@ export function buildFlatLivingAndKitchen(registry) {
     flame.position.y = 0.086;
     flame.userData.noShadow = true;
     candleGroup.add(cBase, wax, flame);
-    finalizeShadows(candleGroup);
+    enableSmartShadows(candleGroup);
 
     registry.addDynamicProp({
       id: 'dining_candle_holder',
@@ -2138,7 +2127,7 @@ export function buildFlatLivingAndKitchen(registry) {
     p2.rotation.z = -0.2;
     mainSeatGroup.add(p1, p2);
 
-    finalizeShadows(mainSeatGroup);
+    enableSmartShadows(mainSeatGroup);
     registry.addStaticBox({
       size: [0.90, 0.44, 2.22],
       pos: [-6.48, 0.22, 2.38],
@@ -2152,7 +2141,7 @@ export function buildFlatLivingAndKitchen(registry) {
       new THREE.BoxGeometry(0.20, 0.36, 2.22),
       boucleMat
     );
-    finalizeShadows(westBack);
+    enableSmartShadows(westBack);
     registry.addStaticBox({
       size: [0.20, 0.36, 2.22],
       pos: [-6.83, 0.62, 2.38],
@@ -2180,7 +2169,7 @@ export function buildFlatLivingAndKitchen(registry) {
     p3.position.set(-0.22, 0.33, 0.16);
     p3.rotation.x = 0.22;
     chaiseGroup.add(chaiseDeck, chaiseCushion, p3);
-    finalizeShadows(chaiseGroup);
+    enableSmartShadows(chaiseGroup);
 
     registry.addStaticBox({
       size: [1.10, 0.44, 0.78],
@@ -2195,7 +2184,7 @@ export function buildFlatLivingAndKitchen(registry) {
       new THREE.BoxGeometry(1.10, 0.36, 0.18),
       boucleMat
     );
-    finalizeShadows(southBack);
+    enableSmartShadows(southBack);
     registry.addStaticBox({
       size: [1.10, 0.36, 0.18],
       pos: [-5.48, 0.62, 3.40],
@@ -2240,7 +2229,7 @@ export function buildFlatLivingAndKitchen(registry) {
       ctGroup.add(leg);
     }
 
-    finalizeShadows(ctGroup);
+    enableSmartShadows(ctGroup);
     registry.addStaticBox({
       size: [ctW, ctTopY, ctD],
       pos: [ctX, ctTopY * 0.5, ctZ],
@@ -2262,7 +2251,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     pwrBtn.position.set(0, 0.01, -0.062);
     remGroup.add(remBody, pwrBtn);
-    finalizeShadows(remGroup);
+    enableSmartShadows(remGroup);
 
     registry.addDynamicProp({
       id: 'living_tv_remote',
@@ -2290,7 +2279,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     pages.position.x = 0.005;
     bookGroup.add(cover, pages);
-    finalizeShadows(bookGroup);
+    enableSmartShadows(bookGroup);
 
     registry.addDynamicProp({
       id: 'living_art_book',
@@ -2329,7 +2318,7 @@ export function buildFlatLivingAndKitchen(registry) {
     snacks.scale.set(1, 0.42, 1);
     snacks.position.y = 0.014;
     snackGroup.add(sBowl, snacks);
-    finalizeShadows(snackGroup);
+    enableSmartShadows(snackGroup);
 
     registry.addDynamicProp({
       id: 'living_snack_bowl',
@@ -2398,7 +2387,7 @@ export function buildFlatLivingAndKitchen(registry) {
       mcGroup.add(leg);
     }
 
-    finalizeShadows(mcGroup);
+    enableSmartShadows(mcGroup);
     registry.addStaticBox({
       size: [mcW, mcTopY, mcD],
       pos: [mcX, mcTopY * 0.5, mcZ],
@@ -2412,8 +2401,11 @@ export function buildFlatLivingAndKitchen(registry) {
     if (tvCanvas) {
       tvCanvasCtx = tvCanvas.getContext('2d');
       drawBirdDocFrame(tvCanvasCtx, 0, true, false);
-      tvScreenTex = new THREE.CanvasTexture(tvCanvas);
-      tvScreenTex.colorSpace = THREE.SRGBColorSpace;
+      tvScreenTex = finalizeCanvasTexture(tvCanvas, {
+        srgb: true,
+        repeat: null,
+        shared: false,
+      });
     }
 
     tvScreenMat = new THREE.MeshStandardMaterial({
@@ -2467,7 +2459,7 @@ export function buildFlatLivingAndKitchen(registry) {
     pwrDot.userData.noShadow = true;
 
     tvGroup.add(standBase, standNeck, bezel, screenPlane, pwrDot);
-    finalizeShadows(tvGroup);
+    enableSmartShadows(tvGroup);
 
     const tvShapes = [
       {
@@ -2528,7 +2520,7 @@ export function buildFlatLivingAndKitchen(registry) {
       new THREE.BoxGeometry(0.075, 0.055, 0.72),
       anthraciteMat
     );
-    finalizeShadows(sbMesh);
+    enableSmartShadows(sbMesh);
     registry.addDynamicProp({
       id: 'living_soundbar',
       mesh: sbMesh,
@@ -2557,7 +2549,7 @@ export function buildFlatLivingAndKitchen(registry) {
       padGroup.add(grip);
     }
     padGroup.add(padCore);
-    finalizeShadows(padGroup);
+    enableSmartShadows(padGroup);
 
     registry.addDynamicProp({
       id: 'living_game_controller',
@@ -2612,7 +2604,7 @@ export function buildFlatLivingAndKitchen(registry) {
       pGroup.add(stem, leaf);
     }
 
-    finalizeShadows(pGroup);
+    enableSmartShadows(pGroup);
     return registry.addDynamicProp({
       id,
       mesh: pGroup,
@@ -2692,7 +2684,7 @@ export function buildFlatLivingAndKitchen(registry) {
       ecGroup.add(leg);
     }
 
-    finalizeShadows(ecGroup);
+    enableSmartShadows(ecGroup);
     registry.addStaticBox({
       size: [ecW, ecTopY, ecD],
       pos: [ecX, ecTopY * 0.5, ecZ],
@@ -2714,7 +2706,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     glass.position.z = 0.004;
     mirrorGroup.add(rim, glass);
-    finalizeShadows(mirrorGroup, false, true);
+    enableSmartShadows(mirrorGroup, false, true);
     scene.add(mirrorGroup);
 
     // 1. Ceramic Key & Coin Dish (`fragile: true, breakEffect: 'screws', scoreValue: 110`)
@@ -2735,7 +2727,7 @@ export function buildFlatLivingAndKitchen(registry) {
     );
     brassCoin.position.set(0.022, 0.016, 0.012);
     dishGroup.add(dish, keyRing, brassCoin);
-    finalizeShadows(dishGroup);
+    enableSmartShadows(dishGroup);
 
     registry.addDynamicProp({
       id: 'entree_key_dish',
@@ -2773,7 +2765,7 @@ export function buildFlatLivingAndKitchen(registry) {
       stamp.position.set(0.06, 0.013, -0.03);
       stamp.userData.noShadow = true;
       mailGroup.add(env, stamp);
-      finalizeShadows(mailGroup);
+      enableSmartShadows(mailGroup);
 
       registry.addDynamicProp({
         id: `entree_mail_stack_${m + 1}`,
@@ -2810,7 +2802,7 @@ export function buildFlatLivingAndKitchen(registry) {
     u2.position.set(0.03, 0.06, -0.015);
     u2.rotation.z = -0.14;
     umbGroup.add(standCyl, u1, u2);
-    finalizeShadows(umbGroup);
+    enableSmartShadows(umbGroup);
 
     registry.addDynamicProp({
       id: 'entree_umbrella_stand',
@@ -2833,7 +2825,13 @@ export function buildFlatLivingAndKitchen(registry) {
       { id: 'entree_shoe_3', x: 5.02, z: 0.43, rotY: -0.22, col: 0xc86d44 },
       { id: 'entree_shoe_4', x: 5.15, z: 0.44, rotY: -0.14, col: 0xc86d44 },
     ];
+    const shoeMatByCol = new Map();
     for (const sh of shoeSpecs) {
+      let shoeMat = shoeMatByCol.get(sh.col);
+      if (!shoeMat) {
+        shoeMat = new THREE.MeshStandardMaterial({ color: sh.col, roughness: 0.72 });
+        shoeMatByCol.set(sh.col, shoeMat);
+      }
       const shoeGroup = new THREE.Group();
       const sole = new THREE.Mesh(
         new THREE.BoxGeometry(0.095, 0.024, 0.25),
@@ -2842,16 +2840,16 @@ export function buildFlatLivingAndKitchen(registry) {
       sole.position.y = -0.032;
       const upper = new THREE.Mesh(
         new THREE.BoxGeometry(0.088, 0.065, 0.16),
-        new THREE.MeshStandardMaterial({ color: sh.col, roughness: 0.72 })
+        shoeMat
       );
       upper.position.set(0, 0.008, -0.03);
       const toe = new THREE.Mesh(
         new THREE.BoxGeometry(0.086, 0.042, 0.09),
-        new THREE.MeshStandardMaterial({ color: sh.col, roughness: 0.72 })
+        shoeMat
       );
       toe.position.set(0, -0.004, 0.075);
       shoeGroup.add(sole, upper, toe);
-      finalizeShadows(shoeGroup);
+      enableSmartShadows(shoeGroup);
 
       registry.addDynamicProp({
         id: sh.id,

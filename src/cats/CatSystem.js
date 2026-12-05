@@ -256,6 +256,11 @@ export class CatSystem {
     };
 
     this._onMouseUp = (e) => {
+      if (this._touchModeActive) {
+        this._pointerDown = false;
+        this._pointerDragging = false;
+        return;
+      }
       if (!this._pointerDown) return;
       const wasDragging = this._pointerDragging;
       const btn = this._pointerButton;

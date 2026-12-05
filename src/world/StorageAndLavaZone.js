@@ -1,4 +1,12 @@
 import * as THREE from 'three';
+import {
+  makeCanvas,
+  finalizeCanvasTexture,
+  enableSmartShadows,
+} from '../core/gfxUtils.js';
+import { createLavaLampProp } from './shared/LavaLampProp.js';
+
+const _storageTexCache = new Map();
 
 function createLabelTexture({
   bg = '#f4efe4',
@@ -8,9 +16,11 @@ function createLabelTexture({
   textColor = '#1c1e22',
   stripe = false,
 }) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 128;
+  const cacheKey = `label_${bg}_${border}_${text}_${subtext}_${textColor}_${stripe}`;
+  if (_storageTexCache.has(cacheKey)) return _storageTexCache.get(cacheKey);
+
+  const canvas = makeCanvas(256, 128);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   ctx.fillStyle = bg;
@@ -38,16 +48,17 @@ function createLabelTexture({
     ctx.fillText(subtext, 128, 92, 224);
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
+  const tex = finalizeCanvasTexture(canvas, { srgb: true });
+  _storageTexCache.set(cacheKey, tex);
   return tex;
 }
 
 function createFridgeNoteTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 192;
-  canvas.height = 192;
+  const cacheKey = 'fridge_note';
+  if (_storageTexCache.has(cacheKey)) return _storageTexCache.get(cacheKey);
+
+  const canvas = makeCanvas(192, 192);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   ctx.fillStyle = '#fff08a';
@@ -67,15 +78,17 @@ function createFridgeNoteTexture() {
   ctx.font = 'italic 16px sans-serif';
   ctx.fillText('(he already knows)', 96, 164);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = finalizeCanvasTexture(canvas, { srgb: true });
+  _storageTexCache.set(cacheKey, tex);
   return tex;
 }
 
 function createCrtScreenTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 192;
+  const cacheKey = 'crt_screen';
+  if (_storageTexCache.has(cacheKey)) return _storageTexCache.get(cacheKey);
+
+  const canvas = makeCanvas(256, 192);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   const grad = ctx.createRadialGradient(128, 96, 12, 128, 96, 140);
@@ -98,345 +111,9 @@ function createCrtScreenTexture() {
   ctx.ellipse(76, 52, 46, 18, -0.35, 0, Math.PI * 2);
   ctx.fill();
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = finalizeCanvasTexture(canvas, { srgb: true });
+  _storageTexCache.set(cacheKey, tex);
   return tex;
-}
-
-function enableShadows(root, cast = true, receive = true) {
-  root.traverse((obj) => {
-    if (obj.isMesh) {
-      let shouldCast = cast;
-      if (shouldCast && obj.geometry) {
-        if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere();
-        if (obj.geometry.boundingSphere && obj.geometry.boundingSphere.radius < 0.085) {
-          shouldCast = false;
-        }
-      }
-      obj.castShadow = shouldCast;
-      obj.receiveShadow = receive;
-    }
-  });
-}
-
-/**
- * Reusable Animated Glowing Lava Lamp constructor (~0.42m tall, base radius 0.095m).
- * Local origin [0, 0, 0] matches the center of the 0.42m cylinder collider (y in [-0.21, +0.21]).
- */
-function createLavaLamp(registry, {
-  id,
-  pos,
-  waxHex,
-  liquidHex,
-  metalHex = 0xc8cfd8,
-  metalRoughness = 0.26,
-  plugDirZ = 1,
-}) {
-  const group = new THREE.Group();
-  group.name = id;
-
-  const metalMat = new THREE.MeshStandardMaterial({
-    color: metalHex,
-    metalness: 0.82,
-    roughness: metalRoughness,
-  });
-  const rubberFootMat = new THREE.MeshStandardMaterial({
-    color: 0x181a1f,
-    roughness: 0.88,
-    metalness: 0.05,
-  });
-
-  // Rubber foot pad: y = -0.21 .. -0.198
-  const foot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.092, 0.095, 0.012, 20),
-    rubberFootMat
-  );
-  foot.position.y = -0.204;
-  group.add(foot);
-
-  // Lower flared spun-aluminum cone: y = -0.198 .. -0.112
-  const lowerCone = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.052, 0.094, 0.086, 22),
-    metalMat
-  );
-  lowerCone.position.y = -0.155;
-  group.add(lowerCone);
-
-  // Accent neck ring at waist of double-cone: y = -0.112
-  const neckRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.053, 0.0045, 8, 22),
-    new THREE.MeshStandardMaterial({
-      color: 0x22262e,
-      metalness: 0.65,
-      roughness: 0.35,
-    })
-  );
-  neckRing.rotation.x = Math.PI * 0.5;
-  neckRing.position.y = -0.112;
-  group.add(neckRing);
-
-  // Upper inverted cone cradle holding glass bottle: y = -0.112 .. -0.054
-  const upperCradle = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.082, 0.052, 0.058, 22),
-    metalMat
-  );
-  upperCradle.position.y = -0.083;
-  group.add(upperCradle);
-
-  // Strain-relief power cord nub exiting rear of base
-  const cordBoot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.008, 0.011, 0.024, 8),
-    rubberFootMat
-  );
-  cordBoot.rotation.x = Math.PI * 0.5;
-  cordBoot.position.set(0, -0.185, plugDirZ * 0.088);
-  group.add(cordBoot);
-
-  // Translucent tinted glass body: y = -0.054 .. +0.138 (height 0.192)
-  // Uses MeshStandardMaterial (no transmission FBO pass) for 100% Xbox Edge / ANGLE compatibility!
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: liquidHex,
-    emissive: waxHex,
-    emissiveIntensity: 0.34,
-    transparent: true,
-    opacity: 0.34,
-    roughness: 0.14,
-    metalness: 0.06,
-    depthWrite: false,
-  });
-  const glassBody = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.052, 0.081, 0.192, 22, 1, false),
-    glassMat
-  );
-  glassBody.position.y = 0.042;
-  glassBody.castShadow = false;
-  group.add(glassBody);
-
-  // Warm bottom heating coil glow disc
-  const coilMat = new THREE.MeshStandardMaterial({
-    color: waxHex,
-    emissive: waxHex,
-    emissiveIntensity: 1.8,
-    roughness: 0.3,
-  });
-  const coilDisc = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.068, 0.072, 0.012, 18),
-    coilMat
-  );
-  coilDisc.position.y = -0.046;
-  group.add(coilDisc);
-
-  // Top spun-aluminum cap: y = +0.138 .. +0.204 + dome finial to +0.21
-  const capCone = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.036, 0.053, 0.066, 22),
-    metalMat
-  );
-  capCone.position.y = 0.171;
-  group.add(capCone);
-
-  const capDome = new THREE.Mesh(
-    new THREE.SphereGeometry(0.036, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5),
-    metalMat
-  );
-  capDome.scale.set(1, 0.22, 1);
-  capDome.position.y = 0.203;
-  group.add(capDome);
-
-  // Lightweight intensity tracker (avoids extra per-fragment PBR PointLight unroll on Xbox ANGLE)
-  const pointLight = { intensity: 1.4 };
-
-  // 5 internal emissive wax blobs that smoothly rise, stretch, bob, and sink asynchronously
-  const waxMat = new THREE.MeshStandardMaterial({
-    color: waxHex,
-    emissive: waxHex,
-    emissiveIntensity: 1.45,
-    roughness: 0.24,
-    metalness: 0.06,
-  });
-  const blobGeo = new THREE.SphereGeometry(1, 14, 12);
-  const blobs = [];
-  const blobConfigs = [
-    { r: 0.025, speed: 0.42, phase: 0.15, wander: 0.016, angle: 0.3 },
-    { r: 0.021, speed: 0.57, phase: 1.55, wander: 0.019, angle: 1.8 },
-    { r: 0.018, speed: 0.71, phase: 2.95, wander: 0.021, angle: 3.1 },
-    { r: 0.016, speed: 0.49, phase: 4.25, wander: 0.015, angle: 4.5 },
-    { r: 0.023, speed: 0.36, phase: 5.40, wander: 0.012, angle: 5.7 },
-  ];
-
-  for (let i = 0; i < blobConfigs.length; i++) {
-    const cfg = blobConfigs[i];
-    const mesh = new THREE.Mesh(blobGeo, waxMat);
-    mesh.scale.setScalar(cfg.r);
-    mesh.position.set(0, -0.02 + i * 0.028, 0);
-    group.add(mesh);
-    blobs.push({ mesh, ...cfg, curT: (i * 0.2) % 1 });
-  }
-
-  // Cracked & spilled state group (shown on break, hidden on reset)
-  const brokenGroup = new THREE.Group();
-  brokenGroup.visible = false;
-  const crackMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0.82,
-  });
-  for (let c = 0; c < 4; c++) {
-    const shardLine = new THREE.Mesh(
-      new THREE.BoxGeometry(0.004, 0.095, 0.004),
-      crackMat
-    );
-    const a = (c / 4) * Math.PI * 2 + 0.4;
-    shardLine.position.set(Math.cos(a) * 0.068, 0.03 + (c % 2) * 0.02, Math.sin(a) * 0.068);
-    shardLine.rotation.set(0.18 * (c - 1.5), a, 0.32 * (c % 2 ? 1 : -1));
-    brokenGroup.add(shardLine);
-  }
-  const spilledGooMat = new THREE.MeshStandardMaterial({
-    color: waxHex,
-    emissive: waxHex,
-    emissiveIntensity: 0.65,
-    roughness: 0.22,
-  });
-  const oozeMain = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), spilledGooMat);
-  oozeMain.scale.set(1.35, 0.45, 1.15);
-  oozeMain.position.set(0.065, 0.01, 0.03);
-  brokenGroup.add(oozeMain);
-  const oozeDrop = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), spilledGooMat);
-  oozeDrop.scale.set(1.1, 0.55, 1.2);
-  oozeDrop.position.set(-0.055, -0.02, -0.045);
-  brokenGroup.add(oozeDrop);
-  group.add(brokenGroup);
-
-  enableShadows(group, true, true);
-  glassBody.castShadow = false;
-
-  const state = {
-    powered: true,
-    broken: false,
-    simTime: Math.random() * 12,
-    heatFactor: 1.0,
-  };
-
-  const applyVisualState = () => {
-    if (state.broken) {
-      brokenGroup.visible = true;
-      pointLight.intensity = state.powered ? 0.25 : 0.0;
-      glassMat.opacity = 0.58;
-      glassMat.emissiveIntensity = state.powered ? 0.12 : 0.02;
-      waxMat.emissiveIntensity = state.powered ? 0.45 : 0.05;
-      coilMat.emissiveIntensity = state.powered ? 0.35 : 0.02;
-    } else if (!state.powered) {
-      brokenGroup.visible = false;
-      pointLight.intensity = 0.0;
-      glassMat.opacity = 0.32;
-      glassMat.emissiveIntensity = 0.02;
-      waxMat.emissiveIntensity = 0.08;
-      coilMat.emissiveIntensity = 0.04;
-    } else {
-      brokenGroup.visible = false;
-      pointLight.intensity = 1.4;
-      glassMat.opacity = 0.34;
-      glassMat.emissiveIntensity = 0.22;
-      waxMat.emissiveIntensity = 1.45;
-      coilMat.emissiveIntensity = 1.8;
-    }
-  };
-
-  const propRecord = registry.addDynamicProp({
-    id,
-    mesh: group,
-    cylinder: {
-      radiusTop: 0.06,
-      radiusBottom: 0.095,
-      height: 0.42,
-      segments: 12,
-    },
-    mass: 0.9,
-    pos,
-    material: registry.materials.glass,
-    category: 'lava_lamp',
-    scoreValue: 180,
-    label: 'Groovy Lava Lamp Toppled!',
-    fragile: true,
-    breakBonus: 140,
-    breakLabel: 'Lava Lamp Meltdown!',
-    breakEffect: 'lava_goo',
-    breakColor: waxHex,
-    soundMaterial: 'glass',
-    onBreak: () => {
-      state.broken = true;
-      applyVisualState();
-    },
-  });
-
-  registry.registerDevice(id, {
-    setPowered(powered) {
-      state.powered = Boolean(powered);
-      applyVisualState();
-    },
-  });
-
-  const localAnchorOffset = new THREE.Vector3(0, -0.185, plugDirZ * 0.092);
-  const liveAnchor = new THREE.Vector3(pos[0], pos[1], pos[2]).add(localAnchorOffset);
-  const _tmpOffset = new THREE.Vector3();
-
-  registry.registerUpdatable((dt, elapsed) => {
-    // Update live plug anchor position in world space
-    _tmpOffset.copy(localAnchorOffset).applyQuaternion(group.quaternion);
-    liveAnchor.copy(group.position).add(_tmpOffset);
-
-    const activeFlow = state.powered && !state.broken;
-    const targetHeat = activeFlow ? 1.0 : 0.0;
-    state.heatFactor += (targetHeat - state.heatFactor) * Math.min(1, dt * 2.4);
-
-    if (state.powered && !state.broken) {
-      state.simTime += dt;
-      // Subtle organic molten pulse on point light
-      pointLight.intensity = 1.36 + Math.sin(elapsed * 2.3 + blobs[0].phase) * 0.1;
-    }
-
-    const minY = -0.034;
-    const maxY = 0.114;
-
-    for (let i = 0; i < blobs.length; i++) {
-      const b = blobs[i];
-      const wave = Math.sin(state.simTime * b.speed + b.phase);
-      const bob = Math.sin(state.simTime * (b.speed * 2.3) + b.phase * 1.7) * 0.06;
-      const activeNorm = THREE.MathUtils.clamp((wave + 1) * 0.5 + bob, 0, 1);
-
-      // When unpowered or broken, blobs cool & settle toward the bottom pool
-      const settledNorm = 0.06 + i * 0.045;
-      const u = THREE.MathUtils.lerp(settledNorm, activeNorm, state.heatFactor);
-      const y = THREE.MathUtils.lerp(minY, maxY, u);
-
-      // Stretch vertically in mid-column while rising/sinking, squash slightly at ends
-      const midFactor = Math.sin(u * Math.PI); // 0 at ends, 1 in middle
-      const stretchY = 1.0 + midFactor * 0.48 * state.heatFactor - (1 - state.heatFactor) * 0.18;
-      const squashXZ = 1.0 / Math.sqrt(Math.max(0.65, stretchY));
-
-      // Keep radial drift strictly inside tapered glass cone
-      const maxAllowedR = THREE.MathUtils.lerp(0.046, 0.022, u);
-      const wanderR = Math.min(b.wander, maxAllowedR) * (0.35 + 0.65 * state.heatFactor);
-      const orbit = state.simTime * 0.45 + b.angle;
-
-      b.mesh.position.set(
-        Math.cos(orbit) * wanderR,
-        y,
-        Math.sin(orbit) * wanderR
-      );
-      b.mesh.scale.set(b.r * squashXZ, b.r * stretchY, b.r * squashXZ);
-    }
-  });
-
-  registry.registerReset(() => {
-    state.broken = false;
-    state.powered = true;
-    state.heatFactor = 1.0;
-    applyVisualState();
-    _tmpOffset.copy(localAnchorOffset).applyQuaternion(group.quaternion);
-    liveAnchor.copy(group.position).add(_tmpOffset);
-  });
-
-  return { propRecord, liveAnchor };
 }
 
 /**
@@ -533,7 +210,7 @@ function buildRollingShopCart(registry) {
   handleBar.position.set(w * 0.5 + 0.045, 0.41, 0);
   cartGroup.add(handleBar);
 
-  enableShadows(cartGroup, true, true);
+  enableSmartShadows(cartGroup, true, true);
 
   registry.addStaticBox({
     size,
@@ -682,7 +359,7 @@ function buildMiniFridgeAndTopProps(registry) {
     }
   }
 
-  enableShadows(fridgeGroup, true, true);
+  enableSmartShadows(fridgeGroup, true, true);
 
   registry.addStaticBox({
     size,
@@ -764,7 +441,7 @@ function buildMiniFridgeAndTopProps(registry) {
     tMesh.rotation.set(t * 0.7, ang, t * 0.4);
     jarGroup.add(tMesh);
   }
-  enableShadows(jarGroup, true, true);
+  enableSmartShadows(jarGroup, true, true);
   jarBody.castShadow = false;
 
   registry.addDynamicProp({
@@ -829,7 +506,7 @@ function buildMiniFridgeAndTopProps(registry) {
     botRim.position.y = -0.056;
 
     canGroup.add(body, band, topRim, botRim);
-    enableShadows(canGroup, true, true);
+    enableSmartShadows(canGroup, true, true);
 
     registry.addDynamicProp({
       id: s.id,
@@ -932,7 +609,7 @@ function buildIndustrialRack(registry, {
     }
   }
 
-  enableShadows(frameGroup, true, true);
+  enableSmartShadows(frameGroup, true, true);
   registry.scene.add(frameGroup);
 
   const shelfThickness = 0.04;
@@ -960,7 +637,7 @@ function buildIndustrialRack(registry, {
     b4.position.x = width * 0.5 - 0.014;
     tierGroup.add(b1, b2, b3, b4);
 
-    enableShadows(tierGroup, true, true);
+    enableSmartShadows(tierGroup, true, true);
 
     registry.addStaticBox({
       size: [width, shelfThickness, depth],
@@ -1029,7 +706,7 @@ function buildClimbableStepCrates(registry) {
       group.add(rimBot);
     }
 
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
     registry.addStaticBox({
       size: [w, h, d],
       pos: [x, h * 0.5, z],
@@ -1058,23 +735,16 @@ function buildClimbableStepCrates(registry) {
  * with 38 varied dynamic storage props (category: 'shelf_fall').
  */
 function populateStorageRacks(registry) {
-  const labelTexCache = new Map();
   const getBoxLabelTex = (title) => {
-    if (!labelTexCache.has(title)) {
-      const urgent = title === 'FRAGILE' || title === 'DO NOT DROP';
-      labelTexCache.set(
-        title,
-        createLabelTexture({
-          bg: urgent ? '#fff4f2' : '#f7f3e8',
-          border: urgent ? '#d92626' : '#2b303a',
-          text: title,
-          subtext: urgent ? 'HANDLE WITH CARE' : 'BASEMENT ARCHIVE',
-          textColor: urgent ? '#b91c1c' : '#1b1e24',
-          stripe: urgent,
-        })
-      );
-    }
-    return labelTexCache.get(title);
+    const urgent = title === 'FRAGILE' || title === 'DO NOT DROP';
+    return createLabelTexture({
+      bg: urgent ? '#fff4f2' : '#f7f3e8',
+      border: urgent ? '#d92626' : '#2b303a',
+      text: title,
+      subtext: urgent ? 'HANDLE WITH CARE' : 'BASEMENT ARCHIVE',
+      textColor: urgent ? '#b91c1c' : '#1b1e24',
+      stripe: urgent,
+    });
   };
 
   const cardboardShades = [0xb98b56, 0xa97c48, 0xc49a68, 0x9e7240];
@@ -1131,7 +801,7 @@ function populateStorageRacks(registry) {
     }
     group.add(labelPlane);
 
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
     registry.addDynamicProp({
       id: `archive_box_${propCounter}`,
       mesh: group,
@@ -1207,7 +877,7 @@ function populateStorageRacks(registry) {
       group.add(latch);
     }
 
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
     clearCase.castShadow = false;
 
     registry.addDynamicProp({
@@ -1291,7 +961,7 @@ function populateStorageRacks(registry) {
     pwrBtn.position.set(0.13, -0.115, -d * 0.5 - 0.004);
     group.add(pwrBtn);
 
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
     registry.addDynamicProp({
       id: 'retro_crt_monitor',
       mesh: group,
@@ -1339,7 +1009,7 @@ function populateStorageRacks(registry) {
     keyBlock.position.y = h * 0.2;
     group.add(keyBlock);
 
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
     registry.addDynamicProp({
       id: `spare_keyboard_${propCounter}`,
       mesh: group,
@@ -1396,7 +1066,7 @@ function populateStorageRacks(registry) {
     btn.position.set(-w * 0.28, h * 0.5 + 0.004, -d * 0.28);
     group.add(btn);
 
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
     registry.addDynamicProp({
       id: `retro_console_${propCounter}`,
       mesh: group,
@@ -1449,7 +1119,7 @@ function populateStorageRacks(registry) {
     botCap.position.y = -h * 0.5;
 
     group.add(outer, inner, topCap, botCap);
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
 
     registry.addDynamicProp({
       id: `duct_tape_${propCounter}`,
@@ -1503,7 +1173,7 @@ function populateStorageRacks(registry) {
     drip.position.set(0, 0.03, -r - 0.002);
 
     group.add(can, labelBand, topRim, drip);
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
 
     registry.addDynamicProp({
       id: `paint_can_${propCounter}`,
@@ -1546,7 +1216,7 @@ function populateStorageRacks(registry) {
     );
 
     group.add(wrap, core, redBand);
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
 
     registry.addDynamicProp({
       id: `bubble_wrap_${propCounter}`,
@@ -1589,7 +1259,7 @@ function populateStorageRacks(registry) {
     lid.position.y = h * 0.41;
 
     group.add(tub, lid);
-    enableShadows(group, true, true);
+    enableSmartShadows(group, true, true);
 
     registry.addDynamicProp({
       id: `storage_bin_${propCounter}`,
@@ -1670,7 +1340,7 @@ export function buildStorageAndLavaZone(registry) {
   const miniFridgeAnchor = buildMiniFridgeAndTopProps(registry);
 
   // 3. Three Signature Animated Glowing Lava Lamps
-  const lamp1 = createLavaLamp(registry, {
+  const lamp1 = createLavaLampProp(registry, {
     id: 'lava_lamp_1',
     pos: [-3.75, 0.76 + 0.21, -4.25],
     waxHex: 0xff5522,
@@ -1680,7 +1350,7 @@ export function buildStorageAndLavaZone(registry) {
     plugDirZ: -1, // faces North wall / under-desk strip
   });
 
-  const lamp2 = createLavaLamp(registry, {
+  const lamp2 = createLavaLampProp(registry, {
     id: 'lava_lamp_2',
     pos: [-1.65, 0.90 + 0.21, 4.75],
     waxHex: 0x10e8b5,
@@ -1690,7 +1360,7 @@ export function buildStorageAndLavaZone(registry) {
     plugDirZ: 1, // faces South wall outlet
   });
 
-  const lamp3 = createLavaLamp(registry, {
+  const lamp3 = createLavaLampProp(registry, {
     id: 'lava_lamp_3',
     pos: [4.15, 0.94 + 0.21, 4.65],
     waxHex: 0xffaa00,

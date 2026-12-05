@@ -16,7 +16,7 @@ A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Ru
 ## Run Locally on PC / Mac / Linux
 
 ### Option 1: Zero-Install Single File
-Open `dist/index.html` (or `docs/index.html`) directly in any modern browser—all code (`Three.js` + `cannon-es`), procedural textures, and WebAudio sound effects are bundled inline.
+Open `docs/index.html` directly in any modern browser—all code (`Three.js` + `cannon-es`), procedural textures, and WebAudio sound effects are bundled inline.
 
 ### Option 2: Local Vite Dev Server (Node.js 18+)
 ```bash
@@ -25,12 +25,14 @@ npm run dev
 ```
 Then open `http://127.0.0.1:5173` in your browser.
 
-To rebuild the standalone single-file bundle:
+To run the automated smoke & disposal test suite or rebuild the standalone single-file bundle (`docs/index.html`):
 ```bash
+npm test
 npm run build
 ```
 
 ## Controls
+- **Mobile & Tablet Touch**: Virtual left thumbstick to move, drag anywhere else to orbit camera, pinch to zoom, and tap dedicated action buttons (`JUMP`, `PAW`, `YANK`, `ZOOM`, `SWAP`, `MEOW`)
 - **Move**: `WASD` or `Arrow Keys` *(or Gamepad Left Stick)*
 - **Camera**: Drag mouse to orbit, `L` to toggle pointer lock, scroll wheel to zoom *(or Gamepad Right Stick)*
 - **Jump / Ledge Vault**: `Space` *(or `A`)*

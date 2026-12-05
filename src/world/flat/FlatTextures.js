@@ -1,42 +1,11 @@
-import * as THREE from 'three';
+import {
+  createSeededRandom,
+  makeCanvas,
+  finalizeCanvasTexture,
+} from '../../core/gfxUtils.js';
 
 const _canvasCache = new Map();
 const _textureCache = new Map();
-
-function createSeededRandom(seed = 2026) {
-  let s = seed >>> 0;
-  return function rand() {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function makeCanvas(width, height) {
-  const w = Math.min(512, width);
-  const h = Math.min(512, height);
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  return canvas;
-}
-
-function finalizeTexture(canvas, { srgb = true, repeat = null, anisotropy = 8 } = {}) {
-  const tex = new THREE.CanvasTexture(canvas);
-  if (srgb) {
-    tex.colorSpace = THREE.SRGBColorSpace;
-  }
-  if (repeat) {
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(repeat[0], repeat[1]);
-  } else {
-    tex.wrapS = THREE.ClampToEdgeWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-  }
-  tex.anisotropy = anisotropy;
-  tex.needsUpdate = true;
-  return tex;
-}
 
 function getCachedTexturePair(baseKey, repeat, buildCanvasesFn) {
   const repKey = repeat ? `${repeat[0].toFixed(3)}x${repeat[1].toFixed(3)}` : 'clamp';
@@ -47,14 +16,25 @@ function getCachedTexturePair(baseKey, repeat, buildCanvasesFn) {
 
   let canvases = _canvasCache.get(baseKey);
   if (!canvases) {
+    if (typeof document === 'undefined') {
+      return { map: null, bumpMap: null };
+    }
     canvases = buildCanvasesFn();
     _canvasCache.set(baseKey, canvases);
   }
 
   const pair = {
-    map: finalizeTexture(canvases.diffCanvas, { srgb: true, repeat }),
+    map: finalizeCanvasTexture(canvases.diffCanvas, {
+      srgb: true,
+      repeat,
+      shared: true,
+    }),
     bumpMap: canvases.bumpCanvas
-      ? finalizeTexture(canvases.bumpCanvas, { srgb: false, repeat })
+      ? finalizeCanvasTexture(canvases.bumpCanvas, {
+          srgb: false,
+          repeat,
+          shared: true,
+        })
       : null,
   };
   _textureCache.set(fullKey, pair);
@@ -920,6 +900,7 @@ export function createSoccerBallTexture() {
   const W = 256;
   const H = 128;
   const canvas = makeCanvas(W, H);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
   ctx.fillStyle = '#eceae2';
@@ -962,7 +943,11 @@ export function createSoccerBallTexture() {
     }
   }
 
-  const tex = finalizeTexture(canvas, { srgb: true, repeat: null });
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: null,
+    shared: true,
+  });
   _textureCache.set(key, tex);
   return tex;
 }

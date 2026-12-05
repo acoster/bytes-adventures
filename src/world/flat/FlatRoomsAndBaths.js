@@ -1,35 +1,18 @@
 import * as THREE from 'three';
+import {
+  makeCanvas,
+  finalizeCanvasTexture,
+  enableSmartShadows,
+} from '../../core/gfxUtils.js';
+import { createLavaLampProp } from '../shared/LavaLampProp.js';
 
 const _tmpVec = new THREE.Vector3();
-
-function makeCanvas(w, h) {
-  if (typeof document !== 'undefined') {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    return c;
-  }
-  return null;
-}
-
-function enableShadows(root, cast = true, receive = true) {
-  root.traverse((obj) => {
-    if (obj.isMesh && !obj.userData.noShadow) {
-      let shouldCast = cast;
-      if (shouldCast && obj.geometry) {
-        if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere();
-        if (obj.geometry.boundingSphere && obj.geometry.boundingSphere.radius < 0.085) {
-          shouldCast = false;
-        }
-      }
-      obj.castShadow = shouldCast;
-      obj.receiveShadow = receive;
-    }
-  });
-  return root;
-}
+const _roomsTexCache = new Map();
 
 function createOakTexture() {
+  const key = 'oak_grain';
+  if (_roomsTexCache.has(key)) return _roomsTexCache.get(key);
+
   const canvas = makeCanvas(256, 256);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -50,14 +33,19 @@ function createOakTexture() {
     ctx.bezierCurveTo(85, by + ((k % 5) - 2) * 5, 170, by - ((k % 3) - 1) * 5, 256, by + 1);
     ctx.stroke();
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: [1, 1],
+    shared: true,
+  });
+  _roomsTexCache.set(key, tex);
   return tex;
 }
 
 function createFabricTexture(baseHex = '#dcd4c6', weaveHex = '#c5bba9') {
+  const key = `fabric_${baseHex}_${weaveHex}`;
+  if (_roomsTexCache.has(key)) return _roomsTexCache.get(key);
+
   const canvas = makeCanvas(128, 128);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -69,15 +57,19 @@ function createFabricTexture(baseHex = '#dcd4c6', weaveHex = '#c5bba9') {
       ctx.fillRect(x, y, 2, 2);
     }
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 4);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: [4, 4],
+    shared: true,
+  });
+  _roomsTexCache.set(key, tex);
   return tex;
 }
 
 function createHobbyRugTexture() {
+  const key = 'hobby_rug';
+  if (_roomsTexCache.has(key)) return _roomsTexCache.get(key);
+
   const canvas = makeCanvas(512, 512);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -112,8 +104,12 @@ function createHobbyRugTexture() {
   ctx.arc(256, 256, 52, 0, Math.PI * 2);
   ctx.fill();
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: null,
+    shared: true,
+  });
+  _roomsTexCache.set(key, tex);
   return tex;
 }
 
@@ -124,6 +120,9 @@ function createLabelTexture({
   sub = 'SWISS RESERVE',
   textColor = '#1e293b',
 }) {
+  const key = `label_${bg}_${border}_${title}_${sub}_${textColor}`;
+  if (_roomsTexCache.has(key)) return _roomsTexCache.get(key);
+
   const canvas = makeCanvas(256, 128);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -139,8 +138,13 @@ function createLabelTexture({
   ctx.fillStyle = border;
   ctx.font = 'bold 17px monospace';
   ctx.fillText(sub, 128, 94, 216);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: null,
+    shared: true,
+  });
+  _roomsTexCache.set(key, tex);
   return tex;
 }
 
@@ -244,12 +248,17 @@ function createOfficeScreenTexture(mode = 'cad') {
     ctx.fillText('CAT TRACKER: 2 INTRUDERS DETECTED', 235, 244);
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  return finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: null,
+    shared: false,
+  });
 }
 
 function createPhotoCanvasTexture(variant = 0) {
+  const key = `photo_${variant}`;
+  if (_roomsTexCache.has(key)) return _roomsTexCache.get(key);
+
   const canvas = makeCanvas(128, 128);
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
@@ -273,8 +282,12 @@ function createPhotoCanvasTexture(variant = 0) {
   ctx.arc(54, 70, 5, 0, Math.PI * 2);
   ctx.arc(74, 70, 5, 0, Math.PI * 2);
   ctx.fill();
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = finalizeCanvasTexture(canvas, {
+    srgb: true,
+    repeat: null,
+    shared: true,
+  });
+  _roomsTexCache.set(key, tex);
   return tex;
 }
 
@@ -409,7 +422,7 @@ function createTpRollMesh(mats) {
     mats.cardboard
   );
   g.add(outer, core);
-  enableShadows(g);
+  enableSmartShadows(g);
   return g;
 }
 
@@ -474,7 +487,7 @@ function createBottleMesh(mats, {
     g.add(cap);
   }
 
-  enableShadows(g);
+  enableSmartShadows(g);
   return g;
 }
 
@@ -525,7 +538,7 @@ function buildWallHungWc(registry, rootGroup, mats, { x, z, rotY = 0, tag = 'wal
   btnSmall.position.set(0.048, 0.96, -0.225);
   wcGroup.add(plate, btnBig, btnSmall);
 
-  enableShadows(wcGroup);
+  enableSmartShadows(wcGroup);
   rootGroup.add(wcGroup);
 
   registry.addStaticBox({
@@ -659,7 +672,7 @@ function buildAbstellraum(registry, rootGroup, mats) {
     wmtGroup.add(glassWindow);
   }
 
-  enableShadows(wmtGroup);
+  enableSmartShadows(wmtGroup);
   registry.addStaticBox({
     size: wmtSize,
     pos: wmtPos,
@@ -702,7 +715,7 @@ function buildAbstellraum(registry, rootGroup, mats) {
   );
   tapSpout.position.set(0, 0.6, -0.13);
   sinkGroup.add(sinkCab, sinkBasinRim, sinkWell, tapStem, tapSpout);
-  enableShadows(sinkGroup);
+  enableSmartShadows(sinkGroup);
 
   registry.addStaticBox({
     size: [0.60, 0.86, 0.56],
@@ -719,7 +732,7 @@ function buildAbstellraum(registry, rootGroup, mats) {
     new THREE.BoxGeometry(0.42, 0.44, 0.34),
     mats.oak
   );
-  enableShadows(stepCrate);
+  enableSmartShadows(stepCrate);
   registry.addStaticBox({
     size: [0.42, 0.44, 0.34],
     pos: [-0.72, 0.22, -4.82],
@@ -746,7 +759,7 @@ function buildAbstellraum(registry, rootGroup, mats) {
       rackFrame.add(post);
     }
   }
-  enableShadows(rackFrame);
+  enableSmartShadows(rackFrame);
   rootGroup.add(rackFrame);
 
   for (let t = 0; t < tierTopYs.length; t++) {
@@ -755,7 +768,7 @@ function buildAbstellraum(registry, rootGroup, mats) {
       new THREE.BoxGeometry(shelfW, 0.032, shelfD),
       mats.darkMetal
     );
-    enableShadows(deck);
+    enableSmartShadows(deck);
     registry.addStaticBox({
       size: [shelfW, 0.032, shelfD],
       pos: [shelfX, ty - 0.016, shelfZ],
@@ -775,9 +788,14 @@ function buildAbstellraum(registry, rootGroup, mats) {
   ];
   for (const jc of jugConfigs) {
     const g = new THREE.Group();
+    const jugMat = new THREE.MeshStandardMaterial({
+      color: jc.col,
+      roughness: 0.34,
+      metalness: 0.05,
+    });
     const jugBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.13, 0.22, 0.16),
-      new THREE.MeshStandardMaterial({ color: jc.col, roughness: 0.34, metalness: 0.05 })
+      jugMat
     );
     jugBody.position.y = -0.02;
     const jugCap = new THREE.Mesh(
@@ -787,11 +805,11 @@ function buildAbstellraum(registry, rootGroup, mats) {
     jugCap.position.set(0, 0.11, -0.03);
     const jugHandle = new THREE.Mesh(
       new THREE.BoxGeometry(0.025, 0.09, 0.045),
-      new THREE.MeshStandardMaterial({ color: jc.col, roughness: 0.34 })
+      jugMat
     );
     jugHandle.position.set(0, 0.04, 0.07);
     g.add(jugBody, jugCap, jugHandle);
-    enableShadows(g);
+    enableSmartShadows(g);
 
     registry.addDynamicProp({
       id: jc.id,
@@ -915,7 +933,7 @@ function buildBadWc(registry, rootGroup, mats) {
   spout.position.set(-tubW * 0.5 + 0.14, rimY + 0.09, 0);
   tubGroup.add(mixerBar, spout);
 
-  enableShadows(tubGroup);
+  enableSmartShadows(tubGroup);
   rootGroup.add(tubGroup);
 
   // Climbable perimeter rim colliders + water buoyancy floor collider (y = 0.43)
@@ -978,7 +996,7 @@ function buildBadWc(registry, rootGroup, mats) {
     duckGroup.add(eye);
   }
   duckGroup.add(duckBody, duckHead, duckBeak, duckTail);
-  enableShadows(duckGroup);
+  enableSmartShadows(duckGroup);
 
   registry.addDynamicProp({
     id: 'bad_rubber_ducky',
@@ -1055,7 +1073,7 @@ function buildBadWc(registry, rootGroup, mats) {
   mountedEmptyCore.visible = false;
 
   holderGroup.add(wallMount, holderArm, mountedFullRoll, mountedEmptyCore);
-  enableShadows(holderGroup);
+  enableSmartShadows(holderGroup);
   rootGroup.add(holderGroup);
 
   // Hilarious unrolled white paper pile + ribbon strip on the bathroom tile floor (hidden until shredded!)
@@ -1082,7 +1100,7 @@ function buildBadWc(registry, rootGroup, mats) {
     sheet.rotation.set((s % 3 - 1) * 0.12, a * 0.9, ((s + 1) % 3 - 1) * 0.14);
     unrolledPileGroup.add(sheet);
   }
-  enableShadows(unrolledPileGroup);
+  enableSmartShadows(unrolledPileGroup);
   rootGroup.add(unrolledPileGroup);
 
   // Dynamic TP Roll that launches off onto the tile floor when shredded!
@@ -1155,7 +1173,7 @@ function buildBadWc(registry, rootGroup, mats) {
   const vanSpout = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.018, 0.11), mats.chrome);
   vanSpout.position.set(0, 0.55, -0.10);
   vanityGroup.add(vanCab, vanTop, vanSinkRim, vanTap, vanSpout);
-  enableShadows(vanityGroup);
+  enableSmartShadows(vanityGroup);
 
   registry.addStaticBox({
     size: [0.88, 0.84, 0.50],
@@ -1183,7 +1201,7 @@ function buildBadWc(registry, rootGroup, mats) {
   );
   mcLed.position.set(0, 0.335, 0.055);
   mirrorCab.add(mcBox, mcGlass, mcLed);
-  enableShadows(mirrorCab);
+  enableSmartShadows(mirrorCab);
   rootGroup.add(mirrorCab);
 
   // Toothbrush Cup + 2 Toothbrushes (fragile ceramic cup)
@@ -1199,7 +1217,7 @@ function buildBadWc(registry, rootGroup, mats) {
     brush.rotation.z = bx * 4.5;
     cupGroup.add(brush);
   }
-  enableShadows(cupGroup);
+  enableSmartShadows(cupGroup);
   registry.addDynamicProp({
     id: 'bad_toothbrush_cup',
     mesh: cupGroup,
@@ -1237,7 +1255,7 @@ function buildBadWc(registry, rootGroup, mats) {
   const t2 = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.042, 0.14), mats.duvet);
   t2.position.y = 0.021;
   towelGroup.add(t1, t2);
-  enableShadows(towelGroup);
+  enableSmartShadows(towelGroup);
   registry.addDynamicProp({
     id: 'bad_folded_towels',
     mesh: towelGroup,
@@ -1278,7 +1296,7 @@ function buildDuscheWc(registry, rootGroup, mats) {
   mixer.rotation.x = Math.PI * 0.5;
   mixer.position.set(-0.41, 1.08, 0);
   showerGroup.add(riser, topArm, rainHead, mixer);
-  enableShadows(showerGroup);
+  enableSmartShadows(showerGroup);
   rootGroup.add(showerGroup);
 
   // Frameless Glass Partition at x = 0.78, z = -5.78 .. -4.64 (MeshStandardMaterial, tag: 'window_glass')
@@ -1323,7 +1341,7 @@ function buildDuscheWc(registry, rootGroup, mats) {
   const dvSpout = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.018, 0.10), mats.chrome);
   dvSpout.position.set(0, 0.55, 0.09);
   dVanGroup.add(dvCab, dvTop, dvTap, dvSpout);
-  enableShadows(dVanGroup);
+  enableSmartShadows(dVanGroup);
 
   registry.addStaticBox({
     size: [0.84, 0.84, 0.48],
@@ -1400,7 +1418,7 @@ function buildDuscheWc(registry, rootGroup, mats) {
     leg.position.set(Math.cos(a) * 0.13, -0.01, Math.sin(a) * 0.13);
     stoolGroup.add(leg);
   }
-  enableShadows(stoolGroup);
+  enableSmartShadows(stoolGroup);
   registry.addStaticBox({
     size: [0.40, 0.46, 0.40],
     pos: [1.36, 0.23, -5.35],
@@ -1446,7 +1464,7 @@ function buildZimmer01(registry, rootGroup, mats) {
     pFront.rotation.z = 0.16;
     bedGroup.add(pBack, pFront);
   }
-  enableShadows(bedGroup);
+  enableSmartShadows(bedGroup);
 
   registry.addStaticBox({
     size: [2.10, 0.52, 1.82],
@@ -1463,7 +1481,7 @@ function buildZimmer01(registry, rootGroup, mats) {
   const hbTrim = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.22, 1.98), mats.oak);
   hbTrim.position.x = 0.02;
   headboardGroup.add(hbTrim, hbPad);
-  enableShadows(headboardGroup);
+  enableSmartShadows(headboardGroup);
 
   registry.addStaticBox({
     size: [0.14, 1.20, 1.96],
@@ -1492,7 +1510,7 @@ function buildZimmer01(registry, rootGroup, mats) {
         nsGroup.add(leg);
       }
     }
-    enableShadows(nsGroup);
+    enableSmartShadows(nsGroup);
 
     registry.addStaticBox({
       size: [0.52, 0.54, 0.48],
@@ -1529,7 +1547,7 @@ function buildZimmer01(registry, rootGroup, mats) {
   );
   lampShade.position.y = 0.095;
   lampGroup.add(lampBase, lampNeck, lampShade);
-  enableShadows(lampGroup);
+  enableSmartShadows(lampGroup);
 
   let bedLampPowered = true;
   const bedLampRecord = registry.addDynamicProp({
@@ -1573,7 +1591,7 @@ function buildZimmer01(registry, rootGroup, mats) {
   clockFace.rotation.y = -Math.PI * 0.5;
   clockFace.position.set(-0.038, 0.004, 0);
   clockGroup.add(clockBody, clockFace);
-  enableShadows(clockGroup);
+  enableSmartShadows(clockGroup);
 
   registry.addDynamicProp({
     id: 'z01_alarm_clock',
@@ -1618,7 +1636,7 @@ function buildZimmer01(registry, rootGroup, mats) {
     new THREE.BoxGeometry(0.18, 0.036, 0.23),
     new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.65 })
   );
-  enableShadows(bookMesh);
+  enableSmartShadows(bookMesh);
   registry.addDynamicProp({
     id: 'z01_bedside_book',
     mesh: bookMesh,
@@ -1647,7 +1665,7 @@ function buildZimmer01(registry, rootGroup, mats) {
   phoneScreen.rotation.x = -Math.PI * 0.5;
   phoneScreen.position.y = 0.0065;
   phoneGroup.add(phoneBody, phoneScreen);
-  enableShadows(phoneGroup);
+  enableSmartShadows(phoneGroup);
   registry.addDynamicProp({
     id: 'z01_smartphone',
     mesh: phoneGroup,
@@ -1677,7 +1695,7 @@ function buildZimmer01(registry, rootGroup, mats) {
     pull.position.set(dx + (d % 2 === 0 ? 0.18 : -0.18), -0.1, -0.305);
     wardGroup.add(doorPanel, pull);
   }
-  enableShadows(wardGroup);
+  enableSmartShadows(wardGroup);
 
   registry.addStaticBox({
     size: [1.90, 2.50, 0.58],
@@ -1710,7 +1728,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   );
   deskMatPad.position.set(0.14, 0.026, 0.02);
   deskTopGroup.add(deskSlab, deskMatPad);
-  enableShadows(deskTopGroup);
+  enableSmartShadows(deskTopGroup);
 
   registry.addStaticBox({
     size: [0.82, 0.048, 1.85],
@@ -1723,7 +1741,7 @@ function buildZimmer02(registry, rootGroup, mats) {
 
   for (const lz of [2.58, 4.32]) {
     const legFrame = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.70, 0.05), mats.darkMetal);
-    enableShadows(legFrame);
+    enableSmartShadows(legFrame);
     registry.addStaticBox({
       size: [0.76, 0.70, 0.05],
       pos: [-1.35, 0.35, lz],
@@ -1749,7 +1767,7 @@ function buildZimmer02(registry, rootGroup, mats) {
     leg.rotation.y = ang;
     chairBase.add(leg);
   }
-  enableShadows(chairBase);
+  enableSmartShadows(chairBase);
   rootGroup.add(chairBase);
 
   const chairUpper = new THREE.Group();
@@ -1764,7 +1782,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.58, 0.065), mats.velvet);
   backRest.position.set(0, 0.29, -0.22);
   chairUpper.add(seatCushion, backRest);
-  enableShadows(chairUpper);
+  enableSmartShadows(chairUpper);
   rootGroup.add(chairUpper);
 
   registry.addStaticBox({
@@ -1827,7 +1845,7 @@ function buildZimmer02(registry, rootGroup, mats) {
     pcFans.push(fanRing);
   }
   pcGroup.add(pcChassis, pcGlassSide, pcGpuBar);
-  enableShadows(pcGroup);
+  enableSmartShadows(pcGroup);
 
   let pcPowered = true;
   const officePcRecord = registry.addDynamicProp({
@@ -1885,7 +1903,7 @@ function buildZimmer02(registry, rootGroup, mats) {
     panel.rotation.y = Math.PI * 0.5;
     panel.position.set(0.017, 0.055, 0);
     mg.add(base, stand, bezel, panel);
-    enableShadows(mg);
+    enableSmartShadows(mg);
     return mg;
   }
 
@@ -1982,7 +2000,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   );
   kbKeys.position.y = 0.014;
   kbGroup.add(kbCase, kbKeys);
-  enableShadows(kbGroup);
+  enableSmartShadows(kbGroup);
 
   registry.addDynamicProp({
     id: 'z02_mech_keyboard',
@@ -2002,7 +2020,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   });
 
   const mouseMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.034, 0.064), mats.charcoalPlastic);
-  enableShadows(mouseMesh);
+  enableSmartShadows(mouseMesh);
   registry.addDynamicProp({
     id: 'z02_office_mouse',
     mesh: mouseMesh,
@@ -2027,7 +2045,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.007, 8, 12), mats.ceramicWhite);
   mugHandle.position.set(0.048, 0, 0);
   mugGroup.add(mugCup, espressoTop, mugHandle);
-  enableShadows(mugGroup);
+  enableSmartShadows(mugGroup);
 
   registry.addDynamicProp({
     id: 'z02_coffee_mug',
@@ -2073,7 +2091,7 @@ function buildZimmer02(registry, rootGroup, mats) {
     routerGroup.add(dot);
     routerLeds.push({ mat: lMat, speed: 5.5 + l * 2.1, phase: l * 1.1 });
   }
-  enableShadows(routerGroup);
+  enableSmartShadows(routerGroup);
 
   let routerPowered = true;
   const officeRouterRecord = registry.addDynamicProp({
@@ -2112,7 +2130,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   for (let i = 0; i < steps.length; i++) {
     const st = steps[i];
     const colMesh = new THREE.Mesh(new THREE.BoxGeometry(0.40, st.topY, st.d), mats.oak);
-    enableShadows(colMesh);
+    enableSmartShadows(colMesh);
     registry.addStaticBox({
       size: [0.40, st.topY, st.d],
       pos: [bcX, st.topY * 0.5, st.z],
@@ -2138,7 +2156,7 @@ function buildZimmer02(registry, rootGroup, mats) {
       new THREE.BoxGeometry(0.17, 0.22, 0.044),
       new THREE.MeshStandardMaterial({ color: bookCols[idx % bookCols.length], roughness: 0.62 })
     );
-    enableShadows(bm);
+    enableSmartShadows(bm);
     registry.addDynamicProp({
       id: `z02_book_${idx}`,
       mesh: bm,
@@ -2166,7 +2184,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   gRing.position.y = 0.01;
   gRing.rotation.z = 0.4;
   globeGroup.add(gBase, gOrb, gRing);
-  enableShadows(globeGroup);
+  enableSmartShadows(globeGroup);
 
   registry.addDynamicProp({
     id: 'z02_globe',
@@ -2191,7 +2209,7 @@ function buildZimmer02(registry, rootGroup, mats) {
     const cactusTop = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), mats.foliage);
     cactusTop.position.y = 0.09;
     cGroup.add(pot, cactus, cactusTop);
-    enableShadows(cGroup);
+    enableSmartShadows(cGroup);
 
     registry.addDynamicProp({
       id: `z02_mini_cactus_${idx}`,
@@ -2282,7 +2300,7 @@ function buildZimmer03(registry, rootGroup, mats) {
   const dbRollS = dbRollN.clone();
   dbRollS.position.z = 0.72;
   daybedGroup.add(dbBase, dbMattress, dbBackBolster, dbRollN, dbRollS);
-  enableShadows(daybedGroup);
+  enableSmartShadows(daybedGroup);
 
   registry.addStaticBox({
     size: [0.92, 0.44, 1.78],
@@ -2296,7 +2314,7 @@ function buildZimmer03(registry, rootGroup, mats) {
   // Plump Beanbag Pouf beside Daybed (climbable: true)
   const poufMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), mats.velvet);
   poufMesh.scale.set(1.1, 0.65, 1.1);
-  enableShadows(poufMesh);
+  enableSmartShadows(poufMesh);
   registry.addStaticBox({
     size: [0.56, 0.38, 0.56],
     pos: [2.38, 0.19, 4.82],
@@ -2317,7 +2335,7 @@ function buildZimmer03(registry, rootGroup, mats) {
     hook.position.set(sx * 0.85, 0.08, 0.06);
     standGroup.add(sLeg, hook);
   }
-  enableShadows(standGroup);
+  enableSmartShadows(standGroup);
   rootGroup.add(standGroup);
 
   const guitarGroup = new THREE.Group();
@@ -2343,7 +2361,7 @@ function buildZimmer03(registry, rootGroup, mats) {
   const headstock = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.13, 0.022), mahoganyMat);
   headstock.position.set(0, 0.49, 0.005);
   guitarGroup.add(lowerBout, upperBout, soundHole, bridge, neck, headstock);
-  enableShadows(guitarGroup);
+  enableSmartShadows(guitarGroup);
 
   registry.addDynamicProp({
     id: 'z03_acoustic_guitar',
@@ -2381,7 +2399,7 @@ function buildZimmer03(registry, rootGroup, mats) {
     vDiv.position.z = dz;
     kallaxGroup.add(vDiv);
   }
-  enableShadows(kallaxGroup);
+  enableSmartShadows(kallaxGroup);
 
   registry.addStaticBox({
     size: [kallaxW, kallaxH, kallaxD],
@@ -2394,7 +2412,7 @@ function buildZimmer03(registry, rootGroup, mats) {
 
   // Single-cube Kallax step bench right on the South end (topY = 0.46, climbable: true) so cats hop effortlessly onto y=0.90!
   const stepCubeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.44), mats.oak);
-  enableShadows(stepCubeMesh);
+  enableSmartShadows(stepCubeMesh);
   registry.addStaticBox({
     size: [0.42, 0.46, 0.44],
     pos: [kallaxX, 0.23, 4.32],
@@ -2422,7 +2440,7 @@ function buildZimmer03(registry, rootGroup, mats) {
       new THREE.BoxGeometry(0.26, 0.062, 0.26),
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.52 })
     );
-    enableShadows(boxMesh);
+    enableSmartShadows(boxMesh);
     registry.addDynamicProp({
       id: bg.id,
       mesh: boxMesh,
@@ -2452,7 +2470,7 @@ function buildZimmer03(registry, rootGroup, mats) {
       new THREE.BoxGeometry(0.064, 0.064, 0.064),
       new THREE.MeshStandardMaterial({ color: blockPalette[idx % blockPalette.length], roughness: 0.45 })
     );
-    enableShadows(blk);
+    enableSmartShadows(blk);
     registry.addDynamicProp({
       id: `z03_toy_block_${idx}`,
       mesh: blk,
@@ -2483,7 +2501,7 @@ function buildZimmer03(registry, rootGroup, mats) {
     axle.position.set(0, -0.026, wz);
     trainGroup.add(axle);
   }
-  enableShadows(trainGroup);
+  enableSmartShadows(trainGroup);
   registry.addDynamicProp({
     id: 'z03_model_train',
     mesh: trainGroup,
@@ -2511,7 +2529,7 @@ function buildZimmer03(registry, rootGroup, mats) {
   const botLegs = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.075, 0.052), mats.darkMetal);
   botLegs.position.y = -0.085;
   robotGroup.add(botTorso, botHead, botEyes, botLegs);
-  enableShadows(robotGroup);
+  enableSmartShadows(robotGroup);
   registry.addDynamicProp({
     id: 'z03_robot_figurine',
     mesh: robotGroup,
@@ -2526,94 +2544,18 @@ function buildZimmer03(registry, rootGroup, mats) {
   });
 
   // 6D. Animated Glowing Sunset Lava Lamp (category: 'bedroom', fragile: true, breakEffect: 'lava_goo', scoreValue: 175)
-  // ZERO PointLight & ZERO MeshPhysicalMaterial!
-  const lavaGroup = new THREE.Group();
-  const lavaBase = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.092, 0.11, 18), mats.brass);
-  lavaBase.position.y = -0.155;
-  const lavaCradle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.052, 0.055, 18), mats.brass);
-  lavaCradle.position.y = -0.072;
-  const lavaCap = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.052, 0.068, 18), mats.brass);
-  lavaCap.position.y = 0.176;
-
-  const sunsetGlassMat = new THREE.MeshStandardMaterial({
-    color: 0xf97316,
-    emissive: 0xff4d1a,
-    emissiveIntensity: 0.42,
-    transparent: true,
-    opacity: 0.36,
-    roughness: 0.12,
-    metalness: 0.06,
-    depthWrite: false,
-  });
-  const lavaBottle = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.052, 0.08, 0.188, 18),
-    sunsetGlassMat
-  );
-  lavaBottle.position.y = 0.048;
-  lavaBottle.userData.noShadow = true;
-
-  const sunsetWaxMat = new THREE.MeshStandardMaterial({
-    color: 0xff5e2b,
-    emissive: 0xff6b2b,
-    emissiveIntensity: 1.6,
-    roughness: 0.22,
-    metalness: 0.05,
-  });
-  const waxBlobs = [];
-  const blobSphere = new THREE.SphereGeometry(1, 12, 10);
-  for (let b = 0; b < 5; b++) {
-    const bm = new THREE.Mesh(blobSphere, sunsetWaxMat);
-    const r = 0.017 + (b % 3) * 0.004;
-    bm.scale.setScalar(r);
-    lavaGroup.add(bm);
-    waxBlobs.push({ mesh: bm, r, speed: 0.42 + b * 0.13, phase: b * 1.25 });
-  }
-  lavaGroup.add(lavaBase, lavaCradle, lavaBottle, lavaCap);
-  enableShadows(lavaGroup);
-
-  const hobbyLavaRecord = registry.addDynamicProp({
+  createLavaLampProp(registry, {
     id: 'z03_sunset_lava_lamp',
-    mesh: lavaGroup,
-    cylinder: { radiusTop: 0.058, radiusBottom: 0.092, height: 0.42, segments: 12 },
-    mass: 0.85,
     pos: [kallaxX, kallaxH + 0.21, 2.74],
-    material: registry.materials.glass,
+    waxHex: 0xff5e2b,
+    liquidHex: 0xf97316,
+    metalHex: 0xd9a441,
+    metalRoughness: 0.24,
     category: 'bedroom',
     scoreValue: 175,
-    label: 'Toppled Sunset Lava Lamp!',
-    fragile: true,
     breakBonus: 120,
+    label: 'Toppled Sunset Lava Lamp!',
     breakLabel: 'Sunset Lava Lamp Groovy Meltdown!',
-    breakEffect: 'lava_goo',
-    breakColor: 0xff5e2b,
-    soundMaterial: 'glass',
-    onBreak: () => {
-      sunsetWaxMat.emissiveIntensity = 0.45;
-      sunsetGlassMat.opacity = 0.55;
-    },
-  });
-
-  registry.registerUpdatable((_dt, elapsed) => {
-    if (hobbyLavaRecord.broken) return;
-    for (let i = 0; i < waxBlobs.length; i++) {
-      const wb = waxBlobs[i];
-      const u = 0.5 + 0.5 * Math.sin(elapsed * wb.speed + wb.phase);
-      const y = THREE.MathUtils.lerp(-0.025, 0.12, u);
-      const stretch = 1.0 + Math.sin(u * Math.PI) * 0.42;
-      const squash = 1.0 / Math.sqrt(stretch);
-      const rad = THREE.MathUtils.lerp(0.032, 0.014, u);
-      wb.mesh.position.set(
-        Math.cos(elapsed * 0.5 + wb.phase) * rad,
-        y,
-        Math.sin(elapsed * 0.5 + wb.phase) * rad
-      );
-      wb.mesh.scale.set(wb.r * squash, wb.r * stretch, wb.r * squash);
-    }
-  });
-
-  registry.registerReset(() => {
-    sunsetWaxMat.emissiveIntensity = 1.6;
-    sunsetGlassMat.opacity = 0.36;
   });
 }
 
@@ -2651,7 +2593,7 @@ function buildZimmer04(registry, rootGroup, mats) {
       armGroup.add(leg);
     }
   }
-  enableShadows(armGroup);
+  enableSmartShadows(armGroup);
 
   registry.addStaticBox({
     size: [0.82, 0.45, 0.76],
@@ -2670,7 +2612,7 @@ function buildZimmer04(registry, rootGroup, mats) {
   const ottoRim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.16, 16), mats.oak);
   ottoRim.position.y = -0.11;
   ottoGroup.add(ottoTop, ottoRim);
-  enableShadows(ottoGroup);
+  enableSmartShadows(ottoGroup);
 
   registry.addStaticBox({
     size: [0.54, 0.38, 0.54],
@@ -2690,7 +2632,7 @@ function buildZimmer04(registry, rootGroup, mats) {
   const ctDeck = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 18), mats.linen);
   ctDeck.position.y = 0.295;
   catTreeGroup.add(ctBase, ctPost, ctDeck);
-  enableShadows(catTreeGroup);
+  enableSmartShadows(catTreeGroup);
 
   registry.addStaticBox({
     size: [0.48, 0.64, 0.48],
@@ -2717,7 +2659,7 @@ function buildZimmer04(registry, rootGroup, mats) {
       dresserGroup.add(dFront, knob);
     }
   }
-  enableShadows(dresserGroup);
+  enableSmartShadows(dresserGroup);
 
   registry.addStaticBox({
     size: [0.58, 0.82, 1.56],
@@ -2730,7 +2672,7 @@ function buildZimmer04(registry, rootGroup, mats) {
 
   // Low Padded Bench Step right beside Dresser (x = 4.38, z = 3.28, topY = 0.44, climbable: true)
   const stepBench = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.44), mats.oak);
-  enableShadows(stepBench);
+  enableSmartShadows(stepBench);
   registry.addStaticBox({
     size: [0.46, 0.44, 0.44],
     pos: [4.38, 0.22, 3.28],
@@ -2765,18 +2707,17 @@ function buildZimmer04(registry, rootGroup, mats) {
   jarGroup.add(jarBody, jarLid, jarLabel);
 
   const kibbleGeo = new THREE.DodecahedronGeometry(0.013, 0);
-  const kibbleCols = [0xd98a3c, 0xb45309, 0x65a30d, 0xeab308];
+  const kibbleMats = [0xd98a3c, 0xb45309, 0x65a30d, 0xeab308].map(
+    (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.78 })
+  );
   for (let k = 0; k < 18; k++) {
-    const km = new THREE.Mesh(
-      kibbleGeo,
-      new THREE.MeshStandardMaterial({ color: kibbleCols[k % 4], roughness: 0.78 })
-    );
+    const km = new THREE.Mesh(kibbleGeo, kibbleMats[k % 4]);
     const ang = (k % 6) * (Math.PI / 3);
     const layer = Math.floor(k / 6);
     km.position.set(Math.cos(ang) * 0.032, -0.06 + layer * 0.03, Math.sin(ang) * 0.032);
     jarGroup.add(km);
   }
-  enableShadows(jarGroup);
+  enableSmartShadows(jarGroup);
 
   registry.addDynamicProp({
     id: 'z04_cat_treats_jar',
@@ -2804,7 +2745,7 @@ function buildZimmer04(registry, rootGroup, mats) {
   const jClasp = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.026, 0.032), mats.brass);
   jClasp.position.set(0.092, 0.015, 0);
   jBoxGroup.add(jBase, jTrim, jClasp);
-  enableShadows(jBoxGroup);
+  enableSmartShadows(jBoxGroup);
 
   registry.addDynamicProp({
     id: 'z04_jewelry_box',
@@ -2838,7 +2779,7 @@ function buildZimmer04(registry, rootGroup, mats) {
     photoArt.rotation.y = Math.PI * 0.5;
     photoArt.position.x = 0.013;
     fGroup.add(frameBorder, photoArt);
-    enableShadows(fGroup);
+    enableSmartShadows(fGroup);
 
     registry.addDynamicProp({
       id: `z04_framed_photo_${p}`,
@@ -2871,7 +2812,7 @@ function buildZimmer04(registry, rootGroup, mats) {
   );
   cLampShade.position.y = 0.095;
   cLampGroup.add(cLampBody, cLampShade);
-  enableShadows(cLampGroup);
+  enableSmartShadows(cLampGroup);
 
   registry.addDynamicProp({
     id: 'z04_ceramic_lamp',
@@ -2896,7 +2837,7 @@ function buildZimmer04(registry, rootGroup, mats) {
   ];
   plantLocations.forEach(([px, pz], idx) => {
     const standMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.30, 12), mats.oak);
-    enableShadows(standMesh);
+    enableSmartShadows(standMesh);
     registry.addStaticBox({
       size: [0.34, 0.30, 0.34],
       pos: [px, 0.15, pz],
@@ -2918,7 +2859,7 @@ function buildZimmer04(registry, rootGroup, mats) {
       leaf.rotation.set(0.3, -a, 0.35);
       pGroup.add(leaf);
     }
-    enableShadows(pGroup);
+    enableSmartShadows(pGroup);
 
     registry.addDynamicProp({
       id: `z04_potted_plant_${idx}`,
@@ -2945,7 +2886,7 @@ function buildZimmer04(registry, rootGroup, mats) {
   const hLid = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.036, 16), mats.oak);
   hLid.position.y = 0.25;
   hamperGroup.add(hBasket, hLid);
-  enableShadows(hamperGroup);
+  enableSmartShadows(hamperGroup);
 
   registry.addDynamicProp({
     id: 'z04_laundry_hamper',

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
-import { ROOM, COLLISION_GROUPS, ZONES } from '../core/constants.js';
+import { ROOM, COLLISION_GROUPS } from '../core/constants.js';
 import { createCatModel, CAT_FOOT_OFFSET_Y, CAT_COLLIDER_RADIUS } from './CatModel.js';
 
 const _tmpVecA = new THREE.Vector3();

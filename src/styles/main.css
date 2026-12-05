@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
   --bc-surface: rgba(20, 22, 26, 0.88);
   --bc-surface-solid: #17191e;
@@ -65,9 +63,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-#game-viewport,
-#app,
-#game-container {
+#game-viewport {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -678,6 +674,8 @@ canvas {
   font-weight: 700;
   color: var(--bc-cream);
   white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
   transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
@@ -845,6 +843,8 @@ canvas {
   width: min(670px, 100%);
   max-height: calc(100vh - 36px);
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   background: rgba(20, 22, 26, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -1201,15 +1201,6 @@ canvas {
 }
 
 /* ==========================================================================
-   Responsive Breakpoints
-   ========================================================================== */
-@media (max-width: 1060px) {
-  .bc-bottom-right {
-    display: none;
-  }
-}
-
-/* ==========================================================================
    Mobile Touch Layer (Virtual Analog Joystick + Right Action Cluster)
    ========================================================================== */
 .bc-touch-layer {
@@ -1232,20 +1223,11 @@ canvas {
 }
 
 .bc-hud-root.is-touch-mode .bc-bottom-left {
-  bottom: auto;
-  top: max(14px, env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
   display: none; /* Swap cat pill is right on the thumb cluster in touch mode! */
 }
 
 .bc-hud-root.is-touch-mode .bc-bottom-center {
   bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
-}
-
-.bc-interact-prompt {
-  cursor: pointer;
-  touch-action: manipulation;
 }
 
 /* Left Virtual Analog Stick */
@@ -1431,12 +1413,6 @@ canvas {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-}
-
-/* Allow smooth vertical touch scrolling inside Start / Game Over modals on phones */
-.bc-modal-dialog {
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
 }
 
 /* ==========================================================================

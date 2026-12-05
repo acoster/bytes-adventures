@@ -256,13 +256,13 @@ export class TouchControls {
     if (typeof window === 'undefined') return;
 
     // Detect first touch anywhere on screen so mobile UI activates seamlessly
-    window.addEventListener(
-      'touchstart',
-      () => {
-        this._markTouchActive();
-      },
-      { passive: true, once: true }
-    );
+    this._onFirstTouch = () => {
+      this._markTouchActive();
+    };
+    window.addEventListener('touchstart', this._onFirstTouch, {
+      passive: true,
+      once: true,
+    });
 
     const isInteractiveHudElement = (target) => {
       if (!target || typeof target.closest !== 'function') return false;
@@ -377,7 +377,7 @@ export class TouchControls {
       }
     };
 
-    const onTouchEndOrCancel = (e) => {
+    this._onTouchEndOrCancel = (e) => {
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
 
@@ -409,8 +409,8 @@ export class TouchControls {
 
     window.addEventListener('touchstart', this._onTouchStart, { passive: false });
     window.addEventListener('touchmove', this._onTouchMove, { passive: false });
-    window.addEventListener('touchend', onTouchEndOrCancel, { passive: true });
-    window.addEventListener('touchcancel', onTouchEndOrCancel, { passive: true });
+    window.addEventListener('touchend', this._onTouchEndOrCancel, { passive: true });
+    window.addEventListener('touchcancel', this._onTouchEndOrCancel, { passive: true });
   }
 
   _computeCurrentPinchDist() {
@@ -482,5 +482,28 @@ export class TouchControls {
     this._pendingActions.meow = false;
 
     return frame;
+  }
+
+  dispose() {
+    this._resetAllTouches();
+    if (typeof window !== 'undefined') {
+      if (this._onFirstTouch) {
+        window.removeEventListener('touchstart', this._onFirstTouch);
+      }
+      if (this._onTouchStart) {
+        window.removeEventListener('touchstart', this._onTouchStart);
+      }
+      if (this._onTouchMove) {
+        window.removeEventListener('touchmove', this._onTouchMove);
+      }
+      if (this._onTouchEndOrCancel) {
+        window.removeEventListener('touchend', this._onTouchEndOrCancel);
+        window.removeEventListener('touchcancel', this._onTouchEndOrCancel);
+      }
+    }
+    if (this.root) {
+      this.root.remove();
+      this.root = null;
+    }
   }
 }

@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { disposeHierarchy } from '../core/gfxUtils.js';
+
+const _lookTarget = new THREE.Vector3();
 
 const KEYCAP_PALETTE = [
   0xf6efe4, // warm parchment cream
@@ -47,7 +50,6 @@ export class VfxSystem {
 
     this.particles = [];
     this.puddles = [];
-    this.flashLights = [];
     this.persistentDebris = [];
 
     this._initSharedAssets();
@@ -76,6 +78,10 @@ export class VfxSystem {
       noteFlag: new THREE.BoxGeometry(0.036, 0.014, 0.005),
       speechRing: new THREE.TorusGeometry(0.065, 0.007, 8, 22),
     };
+
+    for (const geo of Object.values(this.geos)) {
+      geo.userData.shared = true;
+    }
   }
 
   _bindEvents() {
@@ -138,17 +144,14 @@ export class VfxSystem {
       const oldest = this.persistentDebris.shift();
       if (oldest) {
         this.root.remove(oldest.mesh);
-        for (const mat of oldest.materials) {
-          mat.dispose();
-        }
+        disposeHierarchy(oldest.mesh);
       }
     }
     this.persistentDebris.push({ mesh, materials: materialsToDispose });
   }
 
   /**
-   * 1. 'sparks': 22 bright yellow/white electric spark particles shooting up & bouncing off y = 0
-   *    + brief point-light flash!
+   * 1. 'sparks': 22 bright yellow/white electric spark particles shooting up & bouncing off y = 0!
    */
   _spawnSparks(origin, tintColor) {
     const count = 22;
@@ -756,9 +759,7 @@ export class VfxSystem {
           this._trackPersistent(p.mesh, p.materials);
         } else {
           this.root.remove(p.mesh);
-          for (const mat of p.materials) {
-            mat.dispose();
-          }
+          disposeHierarchy(p.mesh);
         }
         continue;
       }
@@ -800,8 +801,8 @@ export class VfxSystem {
       }
 
       if (p.alignToVel && p.vel.lengthSq() > 0.04) {
-        const target = p.mesh.position.clone().add(p.vel);
-        p.mesh.lookAt(target);
+        _lookTarget.copy(p.mesh.position).add(p.vel);
+        p.mesh.lookAt(_lookTarget);
       } else if (p.rotVel) {
         p.mesh.rotation.x += p.rotVel.x * step;
         p.mesh.rotation.y += p.rotVel.y * step;
@@ -858,45 +859,40 @@ export class VfxSystem {
         }
       }
     }
-
-    // 3. Update flash point lights
-    for (let i = this.flashLights.length - 1; i >= 0; i--) {
-      const fl = this.flashLights[i];
-      fl.age += step;
-      if (fl.age >= fl.life) {
-        this.root.remove(fl.light);
-        fl.light.dispose?.();
-        this.flashLights.splice(i, 1);
-      } else {
-        const k = 1 - fl.age / fl.life;
-        fl.light.intensity = fl.initialIntensity * k * k;
-      }
-    }
   }
 
   reset() {
     for (const p of this.particles) {
       this.root.remove(p.mesh);
-      for (const mat of p.materials) mat.dispose();
+      disposeHierarchy(p.mesh);
     }
     this.particles.length = 0;
 
     for (const puddle of this.puddles) {
       this.root.remove(puddle.mesh);
-      for (const mat of puddle.materials) mat.dispose();
+      disposeHierarchy(puddle.mesh);
     }
     this.puddles.length = 0;
 
     for (const deb of this.persistentDebris) {
       this.root.remove(deb.mesh);
-      for (const mat of deb.materials) mat.dispose();
+      disposeHierarchy(deb.mesh);
     }
     this.persistentDebris.length = 0;
+  }
 
-    for (const fl of this.flashLights) {
-      this.root.remove(fl.light);
-      fl.light.dispose?.();
+  dispose() {
+    this._unsubBroken?.();
+    this._unsubCatAction?.();
+    this.reset();
+    if (this.root && this.scene) {
+      this.scene.remove(this.root);
     }
-    this.flashLights.length = 0;
+    if (this.geos) {
+      for (const geo of Object.values(this.geos)) {
+        geo.dispose();
+      }
+      this.geos = null;
+    }
   }
 }

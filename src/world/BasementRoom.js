@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ROOM } from '../core/constants.js';
+import { makeCanvas, finalizeCanvasTexture } from '../core/gfxUtils.js';
 import {
   createCinderblockTextures,
   createConcreteFloorTextures,
@@ -11,10 +12,14 @@ import {
   createStarryTwilightTexture,
 } from './textures.js';
 
+let _softDotTex = null;
+let _beamGradTex = null;
+let _doorSpillTex = null;
+
 function createSoftDotTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 64;
-  canvas.height = 64;
+  if (_softDotTex) return _softDotTex;
+  const canvas = makeCanvas(64, 64);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
   const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
   g.addColorStop(0, 'rgba(255, 250, 238, 1)');
@@ -22,15 +27,14 @@ function createSoftDotTexture() {
   g.addColorStop(1, 'rgba(255, 244, 222, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 64, 64);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  _softDotTex = finalizeCanvasTexture(canvas, { srgb: true });
+  return _softDotTex;
 }
 
 function createBeamGradientTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 256;
+  if (_beamGradTex) return _beamGradTex;
+  const canvas = makeCanvas(128, 256);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
   const vGrad = ctx.createLinearGradient(0, 0, 0, 256);
   vGrad.addColorStop(0, 'rgba(185, 218, 255, 0.55)');
@@ -49,15 +53,14 @@ function createBeamGradientTexture() {
   ctx.fillStyle = hGrad;
   ctx.fillRect(0, 0, 128, 256);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  _beamGradTex = finalizeCanvasTexture(canvas, { srgb: true });
+  return _beamGradTex;
 }
 
 function createDoorSpillTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
+  if (_doorSpillTex) return _doorSpillTex;
+  const canvas = makeCanvas(256, 256);
+  if (!canvas) return null;
   const ctx = canvas.getContext('2d');
   const g = ctx.createRadialGradient(256, 128, 8, 256, 128, 235);
   g.addColorStop(0, 'rgba(255, 214, 122, 0.72)');
@@ -65,9 +68,8 @@ function createDoorSpillTexture() {
   g.addColorStop(1, 'rgba(255, 165, 48, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  _doorSpillTex = finalizeCanvasTexture(canvas, { srgb: true });
+  return _doorSpillTex;
 }
 
 function makeWallSegmentMesh(w, h, d, repeatX, repeatY) {
@@ -1421,16 +1423,12 @@ export function buildBasementRoom(registry) {
     }
   }
 
-  const moonSpot = { intensity: 1.0 };
-  const doorCrackLight = { intensity: 1.0 };
   beamMat.opacity = 0.2;
 
   const lights = {
     hemi: hemiLight,
     key: keyLight,
     shopLights,
-    moonSpot,
-    doorCrackLight,
     powered: true,
   };
 
