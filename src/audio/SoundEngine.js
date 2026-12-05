@@ -68,6 +68,8 @@ export class SoundEngine {
       this.unlock();
     };
     window.addEventListener('pointerdown', handler, { passive: true });
+    window.addEventListener('touchstart', handler, { passive: true });
+    window.addEventListener('touchend', handler, { passive: true });
     window.addEventListener('keydown', handler, { passive: true });
     this._unlockHandler = handler;
   }
@@ -126,8 +128,14 @@ export class SoundEngine {
     try {
       const ctx = this._ensureContext();
       if (!ctx) return false;
-      if (ctx.state === 'suspended') {
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
         ctx.resume().catch(() => {});
+        // iOS Safari silent 1-sample buffer unlock
+        const silent = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = silent;
+        src.connect(ctx.destination);
+        src.start(0);
       }
       if (this.musicEnabled && !this._musicTimer) {
         this._startMusicScheduler();

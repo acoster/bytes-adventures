@@ -184,6 +184,7 @@ export class CatSystem {
     };
 
     this._onMouseDown = (e) => {
+      if (this._touchModeActive) return;
       // Only handle primary/middle/secondary clicks directly on the canvas element
       if (e.target !== this.domElement) return;
 
@@ -460,11 +461,15 @@ export class CatSystem {
   // =========================================================================
   // Main Per-Frame Update
   // =========================================================================
-  update(dt, elapsed, gamepadFrame = null) {
+  update(dt, elapsed, gamepadFrame = null, touchFrame = null) {
     const clampedDt = Math.min(0.05, Math.max(0.0001, dt));
     const active = this.controllers[this.activeCatId];
     const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
     const buddy = this.controllers[buddyId];
+
+    if (touchFrame && touchFrame.touchActive) {
+      this._touchModeActive = true;
+    }
 
     const p1 = gamepadFrame && gamepadFrame.p1 ? gamepadFrame.p1 : null;
     const p2 =
@@ -512,9 +517,34 @@ export class CatSystem {
       if (p1.meowJust) active.meow();
     }
 
-    // 1. Player 1 Controls on Active Cat (Keyboard + Controller 1)
+    // Apply Multi-Touch camera drag, pinch-zoom & touch action cluster
+    if (touchFrame && this.inputEnabled && !this.menuCameraMode) {
+      if (touchFrame.yawDelta || touchFrame.pitchDelta) {
+        this.camYaw += touchFrame.yawDelta;
+        this.camPitch = THREE.MathUtils.clamp(
+          this.camPitch + touchFrame.pitchDelta,
+          -0.08,
+          1.20
+        );
+      }
+      if (touchFrame.zoomDelta) {
+        this.targetDistance = THREE.MathUtils.clamp(
+          this.targetDistance + touchFrame.zoomDelta,
+          1.8,
+          5.2
+        );
+      }
+      if (touchFrame.swapJust) this.switchCat();
+      if (touchFrame.callBuddyJust) this.callBuddy();
+      if (touchFrame.jumpJust) active.requestJump();
+      if (touchFrame.swipeJust) active.swipe();
+      if (touchFrame.interactJust) active.interact();
+      if (touchFrame.meowJust) active.meow();
+    }
+
+    // 1. Player 1 Controls on Active Cat (Keyboard + Controller 1 + Mobile Touch Stick)
     if (this.inputEnabled && !this.menuCameraMode) {
-      this._applyPlayerMovement(active, p1);
+      this._applyPlayerMovement(active, p1, touchFrame);
     } else {
       active.moveIntent.set(0, 0, 0);
       active.isSprinting = false;
@@ -555,7 +585,7 @@ export class CatSystem {
     _camRight.crossVectors(_camFwd, _worldUp).normalize();
   }
 
-  _applyPlayerMovement(activeCat, p1 = null) {
+  _applyPlayerMovement(activeCat, p1 = null, touchFrame = null) {
     this._computeCameraAxes();
 
     let moveF = 0;
@@ -571,6 +601,11 @@ export class CatSystem {
         .addScaledVector(_camFwd, moveF)
         .addScaledVector(_camRight, moveR)
         .normalize();
+    } else if (touchFrame && touchFrame.moveMag > 0.01) {
+      _moveVec
+        .addScaledVector(_camFwd, touchFrame.moveY)
+        .addScaledVector(_camRight, touchFrame.moveX);
+      if (_moveVec.lengthSq() > 1.0) _moveVec.normalize();
     } else if (p1 && p1.moveMag > 0.01) {
       // Analog stick preserves smooth 0..1 walk/stalk/trot magnitude!
       _moveVec
@@ -582,7 +617,9 @@ export class CatSystem {
     activeCat.moveIntent.copy(_moveVec);
     const kbSprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
     const padSprint = Boolean(p1 && p1.sprint);
-    activeCat.isSprinting = (kbSprint || padSprint) && _moveVec.lengthSq() > 0.01;
+    const touchSprint = Boolean(touchFrame && touchFrame.sprint);
+    activeCat.isSprinting =
+      (kbSprint || padSprint || touchSprint) && _moveVec.lengthSq() > 0.01;
 
     const kbCrouch =
       this.keys.has('ControlLeft') ||

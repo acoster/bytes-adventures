@@ -135,6 +135,11 @@ export class HudSystem {
       });
     }
 
+    // Auto-collapse checklist on mobile / narrow / landscape-phone viewports so 3D view stays wide open
+    const isCompactScreen =
+      typeof window !== 'undefined' &&
+      (window.innerWidth <= 840 || window.innerHeight <= 540);
+
     // UI state
     this.selectedStartCat = 'byte';
     this.activeCatId = 'byte';
@@ -142,7 +147,9 @@ export class HudSystem {
     this.buddyAIEnabled = true;
     this.soundMuted = false;
     this.musicEnabled = true;
-    this.checklistCollapsed = false;
+    this.checklistCollapsed = isCompactScreen;
+    this.mobileMenuOpen = false;
+    this.touchActive = false;
     this.startScreenVisible = true;
     this.gameOverVisible = false;
     this._lastPromptText = '';
@@ -204,8 +211,8 @@ export class HudSystem {
             </div>
           </div>
 
-          <div class="bc-panel bc-checklist-panel bc-interactive" id="hud-checklist-panel">
-            <button type="button" class="bc-checklist-toggle" id="btn-toggle-checklist" aria-expanded="true">
+          <div class="bc-panel bc-checklist-panel bc-interactive ${this.checklistCollapsed ? 'is-collapsed' : ''}" id="hud-checklist-panel">
+            <button type="button" class="bc-checklist-toggle" id="btn-toggle-checklist" aria-expanded="${!this.checklistCollapsed}">
               <span id="hud-checklist-heading">Chaos Checklist (0/${this.currentObjectives.length})</span>
               <span class="bc-checklist-chevron" aria-hidden="true">▾</span>
             </button>
@@ -224,29 +231,34 @@ export class HudSystem {
           </div>
         </header>
 
-        <!-- Top-Right: Quick Workshop Toolbar -->
-        <nav class="bc-top-right bc-interactive" aria-label="Game Controls Toolbar">
-          <button type="button" class="bc-tool-btn" id="btn-switch-level" title="Switch between Ground-Floor Flat &amp; Basement Workshop">
-            <span id="lbl-switch-level">Level: Flat &amp; Garden ⇄</span>
+        <!-- Top-Right: Quick Workshop Toolbar (collapses cleanly behind Options pill on mobile) -->
+        <nav class="bc-top-right bc-interactive" id="hud-top-right" aria-label="Game Controls Toolbar">
+          <button type="button" class="bc-tool-btn bc-mobile-options-btn" id="btn-mobile-options" aria-expanded="false">
+            ⚙ Options
           </button>
-          <button type="button" class="bc-tool-btn" id="btn-switch-mode" title="Switch between 3:00 Rush and Endless Sandbox">
-            <span id="lbl-switch-mode">Mode: Rush</span>
-          </button>
-          <button type="button" class="bc-tool-btn" id="btn-reset-room" title="Restore all props in current level">
-            Reset Room
-          </button>
-          <button type="button" class="bc-tool-btn" id="btn-toggle-buddy">
-            <span class="bc-state-dot"></span>
-            <span id="lbl-buddy-ai">Buddy AI: ON</span>
-          </button>
-          <button type="button" class="bc-tool-btn" id="btn-toggle-mute">
-            <span class="bc-state-dot"></span>
-            <span id="lbl-sound">Sound: ON</span>
-          </button>
-          <button type="button" class="bc-tool-btn" id="btn-toggle-music">
-            <span class="bc-state-dot"></span>
-            <span id="lbl-music">Music: ON</span>
-          </button>
+          <div class="bc-top-right-items" id="hud-top-right-items">
+            <button type="button" class="bc-tool-btn" id="btn-switch-level" title="Switch between Ground-Floor Flat &amp; Basement Workshop">
+              <span id="lbl-switch-level">Level: Flat &amp; Garden ⇄</span>
+            </button>
+            <button type="button" class="bc-tool-btn" id="btn-switch-mode" title="Switch between 3:00 Rush and Endless Sandbox">
+              <span id="lbl-switch-mode">Mode: Rush</span>
+            </button>
+            <button type="button" class="bc-tool-btn" id="btn-reset-room" title="Restore all props in current level">
+              Reset Room
+            </button>
+            <button type="button" class="bc-tool-btn" id="btn-toggle-buddy">
+              <span class="bc-state-dot"></span>
+              <span id="lbl-buddy-ai">Buddy AI: ON</span>
+            </button>
+            <button type="button" class="bc-tool-btn" id="btn-toggle-mute">
+              <span class="bc-state-dot"></span>
+              <span id="lbl-sound">Sound: ON</span>
+            </button>
+            <button type="button" class="bc-tool-btn" id="btn-toggle-music">
+              <span class="bc-state-dot"></span>
+              <span id="lbl-music">Music: ON</span>
+            </button>
+          </div>
         </nav>
 
         <!-- Bottom-Left: Active Cat Tag-Team Switcher -->
@@ -281,10 +293,10 @@ export class HudSystem {
 
         <!-- Bottom-Center: Contextual Interaction Prompt + Quick Action Bar -->
         <section class="bc-bottom-center" aria-label="Cat Actions">
-          <div class="bc-interact-prompt is-hidden" id="hud-interact-prompt">
+          <button type="button" class="bc-interact-prompt bc-interactive is-hidden" id="hud-interact-prompt">
             <kbd class="bc-kbd" id="hud-interact-key">E</kbd>
             <span id="hud-interact-text">Interact</span>
-          </div>
+          </button>
           <div class="bc-panel bc-quick-actions bc-interactive">
             <button type="button" class="bc-action-btn" id="btn-act-swipe">
               Swipe <kbd class="bc-kbd" id="kbd-act-swipe">F</kbd>
@@ -452,6 +464,8 @@ export class HudSystem {
       timerCaption: this.root.querySelector('#hud-timer-caption'),
       timerDigits: this.root.querySelector('#hud-timer-digits'),
       sandboxBadge: this.root.querySelector('#hud-sandbox-badge'),
+      topRight: this.root.querySelector('#hud-top-right'),
+      btnMobileOptions: this.root.querySelector('#btn-mobile-options'),
       btnSwitchLevel: this.root.querySelector('#btn-switch-level'),
       lblSwitchLevel: this.root.querySelector('#lbl-switch-level'),
       btnSwitchMode: this.root.querySelector('#btn-switch-mode'),
@@ -623,11 +637,29 @@ export class HudSystem {
       );
     });
 
+    // Mobile collapsible top-right Options drawer
+    this.els.btnMobileOptions?.addEventListener('click', () => {
+      this.mobileMenuOpen = !this.mobileMenuOpen;
+      this.els.topRight?.classList.toggle('is-open', this.mobileMenuOpen);
+      this.els.btnMobileOptions.setAttribute('aria-expanded', String(this.mobileMenuOpen));
+    });
+
+    // Tapping the contextual prompt pill directly triggers Interact / Yank!
+    this.els.interactPrompt?.addEventListener('click', () => {
+      if (this.callbacks.onInteract) {
+        this.callbacks.onInteract();
+      } else {
+        this._emitSyntheticKey('KeyE', 'e');
+      }
+    });
+
     // Top-right toolbar buttons
     this.els.btnSwitchLevel?.addEventListener('click', () => {
       const nextLevel = this.selectedLevelId === 'flat' ? 'basement' : 'flat';
       this.setLevel(nextLevel);
       this.resetScore();
+      this.mobileMenuOpen = false;
+      this.els.topRight?.classList.remove('is-open');
       this.callbacks.onSwitchLevel?.(nextLevel);
     });
 
@@ -1098,6 +1130,20 @@ export class HudSystem {
     }
   }
 
+  setTouchMode(isTouch) {
+    const next = Boolean(isTouch);
+    if (this.touchActive === next) return;
+    this.touchActive = next;
+    this.root.classList.toggle('is-touch-mode', next);
+    if (this.els.interactKey) {
+      this.els.interactKey.textContent = next
+        ? 'TAP'
+        : this._lastGamepadActive
+          ? 'B / E'
+          : 'E';
+    }
+  }
+
   update(
     dt = 0.016,
     {
@@ -1108,9 +1154,13 @@ export class HudSystem {
       buddyAIEnabled,
       gamepadActive = false,
       coopActive = false,
+      touchActive = false,
     } = {}
   ) {
     const step = Math.min(Math.max(dt, 0.001), 0.1);
+    if (touchActive && !this.touchActive) {
+      this.setTouchMode(true);
+    }
     this._syncGamepadUi(Boolean(gamepadActive), Boolean(coopActive));
 
     // Smooth rolling score digits

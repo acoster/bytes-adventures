@@ -21,6 +21,7 @@ import { buildFlatCableSystem } from './world/flat/FlatCableSystem.js';
 
 import { CatSystem } from './cats/CatSystem.js';
 import { GamepadManager } from './cats/GamepadManager.js';
+import { TouchControls } from './cats/TouchControls.js';
 import { VfxSystem } from './fx/VfxSystem.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { HudSystem } from './ui/HudSystem.js';
@@ -65,9 +66,12 @@ class BasementCatastropheGame {
   _getSafeRenderScale() {
     const w = Math.max(1, window.innerWidth || 1280);
     const h = Math.max(1, window.innerHeight || 720);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const isCoarse = Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
+    const maxDpr = isCoarse ? 1.35 : 1.5;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const maxDim = Math.max(w * dpr, h * dpr);
-    const capScale = maxDim > 1920 ? 1920 / Math.max(w, h) : dpr;
+    const capPx = isCoarse ? 1440 : 1920;
+    const capScale = maxDim > capPx ? capPx / Math.max(w, h) : dpr;
     return Math.max(0.75, Math.min(dpr, capScale));
   }
 
@@ -304,9 +308,24 @@ class BasementCatastropheGame {
           this.mode = 'sandbox';
           this.catSystem.setInputEnabled(true);
           this.catSystem.setMenuCameraMode(false);
+          this.touchControls.setEnabled(true);
         },
       },
     });
+
+    this.touchControls = new TouchControls({
+      container: this.hudRootEl,
+      domElement: this.renderer.domElement,
+      callbacks: {
+        onUnlockAudio: () => this.sound.unlock(),
+        onTouchModeChanged: (isTouch) => {
+          this.hud.setTouchMode(isTouch);
+        },
+      },
+    });
+    if (this.touchControls.touchActive) {
+      this.hud.setTouchMode(true);
+    }
   }
 
   startGame(selectedMode = 'rush', startingCat = 'byte', levelId = null) {
@@ -321,6 +340,7 @@ class BasementCatastropheGame {
     this.catSystem.setMenuCameraMode(false);
     this.catSystem.setInputEnabled(true);
     this.catSystem.setBuddyAI(this.buddyAIEnabled);
+    this.touchControls.setEnabled(true);
     this.hud.hideStartScreen();
     this.events.emit('game:mode', { mode: this.mode, levelId: this.currentLevelId });
   }
@@ -337,17 +357,25 @@ class BasementCatastropheGame {
       this.timeRemaining = RUSH_DURATION_SEC;
       this.catSystem.setInputEnabled(true);
       this.catSystem.setMenuCameraMode(false);
+      this.touchControls?.setEnabled(true);
     }
     this.events.emit('game:reset', {});
   }
 
   _bindResize() {
-    window.addEventListener('resize', () => {
-      this.camera.aspect = window.innerWidth / window.innerHeight;
+    const onViewportChange = () => {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setPixelRatio(this._getSafeRenderScale());
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(onViewportChange, 120);
     });
+    window.visualViewport?.addEventListener('resize', onViewportChange);
   }
 
   _animate() {
@@ -358,6 +386,8 @@ class BasementCatastropheGame {
     this.elapsed += dt;
 
     const gpFrame = this.gamepad.poll(dt, { mode: this.mode });
+    const touchFrame = this.touchControls.poll();
+
     if (gpFrame.menuAction) {
       this.sound.unlock();
       this.hud.handleGamepadMenuAction(gpFrame.menuAction);
@@ -373,6 +403,7 @@ class BasementCatastropheGame {
         this.mode = 'gameover';
         this.catSystem.setInputEnabled(false);
         this.catSystem.setMenuCameraMode(true);
+        this.touchControls.setEnabled(false);
         if (typeof this.sound.playFanfare === 'function') {
           this.sound.playFanfare();
         }
@@ -383,7 +414,7 @@ class BasementCatastropheGame {
 
     this.world.step(1 / 60, dt, 4);
     this.registry.update(dt, this.elapsed);
-    this.catSystem.update(dt, this.elapsed, gpFrame);
+    this.catSystem.update(dt, this.elapsed, gpFrame, touchFrame);
     this.vfx.update(dt, this.elapsed);
 
     const activeCat = this.catSystem.getActiveCat();
@@ -391,6 +422,8 @@ class BasementCatastropheGame {
       this.mode === 'rush' || this.mode === 'sandbox'
         ? this.catSystem.getNearbyInteractable()
         : null;
+
+    this.touchControls.setNearbyInteractable(nearbyInteractable);
 
     this.hud.update(dt, {
       timeRemaining: this.timeRemaining,
@@ -400,6 +433,7 @@ class BasementCatastropheGame {
       buddyAIEnabled: this.buddyAIEnabled,
       gamepadActive: gpFrame.gamepadActive,
       coopActive: gpFrame.coopActive,
+      touchActive: touchFrame.touchActive,
     });
 
     this.renderer.render(this.scene, this.camera);

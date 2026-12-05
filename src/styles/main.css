@@ -50,14 +50,19 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background-color: #14161a;
   color: var(--bc-cream);
   color-scheme: dark;
   forced-color-adjust: none;
   font-family: var(--bc-font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #game-viewport,
@@ -67,7 +72,9 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
+  touch-action: none;
   background-color: #14171c;
   z-index: 1;
 }
@@ -76,6 +83,7 @@ canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
+  touch-action: none;
   background-color: #14171c;
   color-scheme: dark;
   forced-color-adjust: none;
@@ -452,13 +460,25 @@ canvas {
    ========================================================================== */
 .bc-top-right {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  z-index: 32;
+}
+
+.bc-mobile-options-btn {
+  display: none;
+}
+
+.bc-top-right-items {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
-  max-width: 440px;
+  max-width: 460px;
 }
 
 .bc-tool-btn {
@@ -1189,9 +1209,352 @@ canvas {
   }
 }
 
-@media (max-width: 760px) {
+/* ==========================================================================
+   Mobile Touch Layer (Virtual Analog Joystick + Right Action Cluster)
+   ========================================================================== */
+.bc-touch-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.bc-touch-layer.is-hidden {
+  display: none;
+}
+
+/* When touch controls are active, hide redundant desktop keyboard bars */
+.bc-hud-root.is-touch-mode .bc-quick-actions,
+.bc-hud-root.is-touch-mode .bc-bottom-right,
+.bc-hud-root.is-touch-mode .bc-tagteam-actions {
+  display: none;
+}
+
+.bc-hud-root.is-touch-mode .bc-bottom-left {
+  bottom: auto;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: none; /* Swap cat pill is right on the thumb cluster in touch mode! */
+}
+
+.bc-hud-root.is-touch-mode .bc-bottom-center {
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+}
+
+.bc-interact-prompt {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Left Virtual Analog Stick */
+.bc-joy-zone {
+  position: absolute;
+  left: max(18px, calc(env(safe-area-inset-left) + 14px));
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
+  width: 132px;
+  height: 132px;
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bc-joy-base {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(20, 22, 26, 0.36) 0%,
+    rgba(20, 22, 26, 0.68) 100%
+  );
+  border: 2px solid rgba(246, 239, 228, 0.24);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bc-joy-base.is-active {
+  border-color: rgba(246, 239, 228, 0.48);
+}
+
+.bc-joy-base.is-sprinting {
+  border-color: var(--bc-marmalade);
+  box-shadow: 0 0 18px rgba(232, 122, 36, 0.38);
+}
+
+.bc-joy-ring {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 1px dashed rgba(246, 239, 228, 0.16);
+  pointer-events: none;
+}
+
+.bc-joy-knob {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(246, 239, 228, 0.9);
+  color: #181410;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Right Ergonomic Thumb Action Cluster */
+.bc-touch-cluster {
+  position: absolute;
+  right: max(16px, calc(env(safe-area-inset-right) + 12px));
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.bc-touch-utility-row {
+  display: flex;
+  gap: 6px;
+}
+
+.bc-tbtn {
+  appearance: none;
+  border: 1.5px solid rgba(246, 239, 228, 0.28);
+  background: rgba(20, 22, 26, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--bc-cream);
+  font-family: var(--bc-font-display);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.bc-tbtn.is-pressed {
+  transform: scale(0.91);
+  background: rgba(232, 122, 36, 0.88);
+  color: #18120c;
+  border-color: #fff;
+}
+
+.bc-tbtn-pill {
+  flex-direction: row;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-family: var(--bc-font-sans);
+}
+
+/* Arc layout for Jump, Yank, Run, and primary Swipe */
+.bc-touch-main-pad {
+  position: relative;
+  width: 176px;
+  height: 144px;
+}
+
+.bc-tbtn-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.bc-tbtn-lbl {
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.bc-tbtn-swipe {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(232, 122, 36, 0.92);
+  color: #18110b;
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.bc-tbtn-jump {
+  position: absolute;
+  right: 80px;
+  bottom: 4px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+}
+
+.bc-tbtn-yank {
+  position: absolute;
+  right: 6px;
+  bottom: 80px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+}
+
+.bc-tbtn-yank.is-ready {
+  background: rgba(52, 211, 153, 0.92);
+  color: #0d1a14;
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.6);
+  animation: bcPulseUrgent 0.65s ease-in-out infinite alternate;
+}
+
+.bc-tbtn-sprint {
+  position: absolute;
+  right: 76px;
+  bottom: 72px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+/* Allow smooth vertical touch scrolling inside Start / Game Over modals on phones */
+.bc-modal-dialog {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Tablets, Portrait Phones & Landscape Phones)
+   ========================================================================== */
+@media (max-width: 1060px) {
+  .bc-bottom-right {
+    display: none;
+  }
+}
+
+@media (max-width: 840px), (max-height: 540px) {
+  .bc-top-left {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    width: min(214px, 46vw);
+    gap: 6px;
+  }
+
+  .bc-score-panel {
+    padding: 8px 11px;
+    gap: 5px;
+  }
+
+  .bc-score-digits {
+    font-size: 1.45rem;
+  }
+
+  .bc-checklist-toggle {
+    padding: 7px 11px;
+    font-size: 0.7rem;
+  }
+
+  .bc-checklist-body {
+    max-height: 36vh;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  .bc-top-center {
+    top: max(10px, env(safe-area-inset-top));
+  }
+
+  .bc-timer-panel {
+    padding: 6px 12px;
+    gap: 6px;
+  }
+
+  .bc-timer-caption {
+    display: none;
+  }
+
+  .bc-timer-digits {
+    font-size: 1.12rem;
+  }
+
+  /* Collapse 6 toolbar pills behind single Options button on mobile */
+  .bc-mobile-options-btn {
+    display: inline-flex;
+  }
+
+  .bc-top-right-items {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    background: rgba(20, 22, 26, 0.95);
+    border: 1px solid var(--bc-border-strong);
+    border-radius: var(--bc-radius-md);
+    padding: 8px;
+    min-width: 196px;
+    box-shadow: var(--bc-shadow);
+  }
+
+  .bc-top-right.is-open .bc-top-right-items {
+    display: flex;
+  }
+
+  .bc-modal-backdrop {
+    padding: 10px;
+  }
+
+  .bc-modal-dialog {
+    max-height: calc(100dvh - 20px);
+    padding: 16px 16px;
+    gap: 12px;
+  }
+
+  .bc-title-heading {
+    font-size: 1.35rem;
+  }
+
+  .bc-title-subtitle {
+    font-size: 0.82rem;
+    line-height: 1.36;
+  }
+
+  .bc-cat-portrait {
+    width: 48px;
+    height: 48px;
+  }
+
+  .bc-cat-choice {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .bc-btn-primary,
+  .bc-btn-secondary {
+    padding: 11px 14px;
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 580px) {
+  .bc-level-picker-grid,
   .bc-cat-picker-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .bc-summary-stats {
@@ -1207,19 +1570,38 @@ canvas {
     border-bottom: 1px solid var(--bc-border);
   }
 
+  /* On narrow portrait phones, tuck timer pill neatly under top-right or compact center */
   .bc-top-left {
-    width: 220px;
+    width: 168px;
   }
 
-  .bc-top-right {
-    max-width: 210px;
+  .bc-wreck-count {
+    display: none;
   }
 
-  .bc-bottom-left {
-    bottom: 78px;
+  .bc-joy-zone {
+    width: 116px;
+    height: 116px;
   }
 
-  .bc-modal-dialog {
-    padding: 20px 18px;
+  .bc-joy-base {
+    width: 104px;
+    height: 104px;
+  }
+
+  .bc-touch-main-pad {
+    width: 158px;
+    height: 132px;
+  }
+
+  .bc-tbtn-swipe {
+    width: 64px;
+    height: 64px;
+  }
+
+  .bc-tbtn-jump,
+  .bc-tbtn-yank {
+    width: 52px;
+    height: 52px;
   }
 }
