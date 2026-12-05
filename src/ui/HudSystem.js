@@ -397,6 +397,14 @@ export class HudSystem {
             </div>
           </div>
 
+          <div class="bc-start-options-row">
+            <button type="button" class="bc-tool-btn bc-start-toggle-btn" id="btn-start-toggle-buddy" role="switch" aria-checked="true">
+              <span class="bc-state-dot"></span>
+              <span id="lbl-start-buddy-ai">Buddy AI: ON</span>
+              <span class="bc-start-toggle-hint">Partner cat roams &amp; causes chaos automatically</span>
+            </button>
+          </div>
+
           <div class="bc-modal-actions">
             <button type="button" class="bc-btn-primary" id="btn-start-rush">
               Start 3:00 Catastrophe Rush <kbd class="bc-kbd" style="margin-left:6px;">A</kbd>
@@ -514,6 +522,8 @@ export class HudSystem {
       selectOrange: this.root.querySelector('#select-cat-orange'),
       tagSelectByte: this.root.querySelector('#tag-select-byte'),
       tagSelectOrange: this.root.querySelector('#tag-select-orange'),
+      btnStartToggleBuddy: this.root.querySelector('#btn-start-toggle-buddy'),
+      lblStartBuddyAi: this.root.querySelector('#lbl-start-buddy-ai'),
       btnStartRush: this.root.querySelector('#btn-start-rush'),
       btnStartSandbox: this.root.querySelector('#btn-start-sandbox'),
       gameOverModal: this.root.querySelector('#modal-game-over'),
@@ -703,7 +713,7 @@ export class HudSystem {
       this.callbacks.onResetRoom?.();
     });
 
-    this.els.btnToggleBuddy.addEventListener('click', () => {
+    const toggleBuddyAI = () => {
       const res = this.callbacks.onToggleBuddyAI?.();
       if (typeof res === 'boolean') {
         this.buddyAIEnabled = res;
@@ -711,7 +721,9 @@ export class HudSystem {
         this.buddyAIEnabled = !this.buddyAIEnabled;
       }
       this._syncToolbarToggles();
-    });
+    };
+    this.els.btnToggleBuddy.addEventListener('click', toggleBuddyAI);
+    this.els.btnStartToggleBuddy?.addEventListener('click', toggleBuddyAI);
 
     this.els.btnToggleMute.addEventListener('click', () => {
       const res = this.callbacks.onToggleMute?.();
@@ -1124,8 +1136,16 @@ export class HudSystem {
   }
 
   _syncToolbarToggles() {
-    this.els.lblBuddyAi.textContent = `Buddy AI: ${this.buddyAIEnabled ? 'ON' : 'OFF'}`;
+    const buddyText = `Buddy AI: ${this.buddyAIEnabled ? 'ON' : 'OFF'}`;
+    this.els.lblBuddyAi.textContent = buddyText;
     this.els.btnToggleBuddy.classList.toggle('is-off', !this.buddyAIEnabled);
+    if (this.els.lblStartBuddyAi) {
+      this.els.lblStartBuddyAi.textContent = buddyText;
+    }
+    if (this.els.btnStartToggleBuddy) {
+      this.els.btnStartToggleBuddy.classList.toggle('is-off', !this.buddyAIEnabled);
+      this.els.btnStartToggleBuddy.setAttribute('aria-checked', String(this.buddyAIEnabled));
+    }
 
     const soundOn = !this.soundMuted;
     this.els.lblSound.textContent = `Sound: ${soundOn ? 'ON' : 'OFF'}`;

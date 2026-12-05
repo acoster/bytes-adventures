@@ -1059,6 +1059,27 @@ canvas {
   color: #8eb6d4;
 }
 
+/* Start Screen Buddy AI Toggle */
+.bc-start-options-row {
+  display: flex;
+  justify-content: stretch;
+}
+
+.bc-start-toggle-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 9px 13px;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.bc-start-toggle-hint {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--bc-sand);
+}
+
 /* Primary & Secondary CTA Buttons */
 .bc-modal-actions {
   display: flex;
