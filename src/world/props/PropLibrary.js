@@ -1238,6 +1238,108 @@ function bowl(opts) {
   };
 }
 
+function guitar({
+  color = 0xd69648,
+  style = 'acoustic',
+  scale: k = 1,
+} = {}) {
+  const isElec = style === 'electric';
+  const totalH = 0.96 * k;
+  const halfH = totalH * 0.5;
+  const g = new THREE.Group();
+
+  const bodyMat = sharedStandardMaterial({
+    color,
+    roughness: isElec ? 0.22 : 0.42,
+    metalness: isElec ? 0.14 : 0.04,
+  });
+  const sideMat = sharedStandardMaterial({
+    color: isElec ? color : 0x7c4a24,
+    roughness: 0.5,
+  });
+  const neckMat = sharedStandardMaterial({ color: 0x3b2618, roughness: 0.65 });
+  const darkMat = sharedStandardMaterial({ color: 0x181a1f, roughness: 0.55 });
+  const metalMat = sharedStandardMaterial({ color: 0xd4d8e0, roughness: 0.25, metalness: 0.85 });
+
+  // Little black A-frame stand feet so it rests upright cleanly on the floor
+  const standBase = new THREE.Mesh(G.box(0.26 * k, 0.025 * k, 0.22 * k), darkMat);
+  standBase.position.set(0, -halfH + 0.0125 * k, 0);
+  g.add(standBase);
+
+  const depth = (isElec ? 0.045 : 0.095) * k;
+  // Lower bout
+  const lower = new THREE.Mesh(G.cyl(0.165 * k, 0.165 * k, depth, 16), bodyMat);
+  lower.rotation.x = Math.PI * 0.5;
+  lower.position.set(0, -halfH + 0.21 * k, 0);
+  // Upper bout
+  const upper = new THREE.Mesh(G.cyl(0.125 * k, 0.125 * k, depth, 16), bodyMat);
+  upper.rotation.x = Math.PI * 0.5;
+  upper.position.set(0, -halfH + 0.38 * k, 0);
+  // Waist bridge
+  const waist = new THREE.Mesh(G.box(0.21 * k, 0.16 * k, depth * 0.96), sideMat);
+  waist.position.set(0, -halfH + 0.3 * k, 0);
+  g.add(lower, upper, waist);
+
+  if (isElec) {
+    const guard = new THREE.Mesh(
+      G.box(0.14 * k, 0.2 * k, 0.008 * k),
+      sharedStandardMaterial({ color: 0xf4f4f0, roughness: 0.35 })
+    );
+    guard.position.set(0.03 * k, -halfH + 0.29 * k, depth * 0.5 + 0.004 * k);
+    g.add(guard);
+  } else {
+    // Soundhole
+    const hole = new THREE.Mesh(G.circle(0.048 * k, 16), darkMat);
+    hole.position.set(0, -halfH + 0.32 * k, depth * 0.5 + 0.002 * k);
+    g.add(hole);
+  }
+
+  // Bridge
+  const bridge = new THREE.Mesh(G.box(0.1 * k, 0.024 * k, 0.014 * k), darkMat);
+  bridge.position.set(0, -halfH + 0.19 * k, depth * 0.5 + 0.007 * k);
+  g.add(bridge);
+
+  // Neck & fretboard
+  const neck = new THREE.Mesh(G.box(0.048 * k, 0.42 * k, 0.026 * k), neckMat);
+  neck.position.set(0, -halfH + 0.65 * k, depth * 0.12);
+  // Headstock
+  const head = new THREE.Mesh(G.box(0.072 * k, 0.12 * k, 0.022 * k), sideMat);
+  head.position.set(0, -halfH + 0.9 * k, depth * 0.12);
+  g.add(neck, head);
+
+  // Tuning pegs (3 per side)
+  for (const sx of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const peg = new THREE.Mesh(G.cyl(0.007 * k, 0.007 * k, 0.026 * k, 6), metalMat);
+      peg.rotation.z = Math.PI * 0.5;
+      peg.position.set(sx * 0.044 * k, -halfH + (0.865 + i * 0.032) * k, depth * 0.12);
+      g.add(peg);
+    }
+  }
+
+  // Subtle strings band
+  const strings = new THREE.Mesh(
+    G.box(0.032 * k, 0.68 * k, 0.003 * k),
+    metalMat
+  );
+  strings.position.set(0, -halfH + 0.54 * k, depth * 0.5 + 0.003 * k);
+  g.add(strings);
+
+  enableSmartShadows(g);
+  return {
+    mesh: g,
+    physics: { boxSize: [0.33 * k, totalH, 0.22 * k] },
+    halfHeight: halfH,
+    defaults: {
+      mass: 1.15 * k,
+      material: 'wood',
+      scoreValue: 120,
+      label: isElec ? 'Electric Guitar Toppled! Power Chord!' : 'Acoustic Guitar Knocked Over! Twang!',
+      soundMaterial: 'wood',
+    },
+  };
+}
+
 // ─── Registry ────────────────────────────────────────────────────────────────
 
 export const PROP_TYPES = {
@@ -1267,6 +1369,7 @@ export const PROP_TYPES = {
   fruit,
   plate,
   bowl,
+  guitar,
 };
 
 /**

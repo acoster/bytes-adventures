@@ -22,9 +22,21 @@
     "fogColor": "#cfe9fb",
     "fogDensity": 0.0055,
     "exposure": 0.94,
-    "byteStart": [-4.75, 0.35, 1.95],
-    "orangeStart": [-3.85, 0.35, 2.15],
-    "menuOrbitCenter": [-4.55, 0.66, 2.22],
+    "byteStart": [
+      -4.75,
+      0.35,
+      1.95
+    ],
+    "orangeStart": [
+      -3.85,
+      0.35,
+      2.15
+    ],
+    "menuOrbitCenter": [
+      -4.55,
+      0.66,
+      2.22
+    ],
     "menuOrbitRadius": 3.15,
     "menuOrbitHeight": 1.66,
     "objectives": [
@@ -77,58 +89,6740 @@
     {
       "id": "anchor_flat_shell",
       "type": "flat_shell",
-      "pos": [0, 0, 0],
-      "rot": [0, 0, 0],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
       "options": {}
     },
     {
       "id": "anchor_flat_living_kitchen",
       "type": "flat_living_kitchen",
-      "pos": [0, 0, 0],
-      "rot": [0, 0, 0],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
       "options": {}
     },
     {
       "id": "anchor_flat_rooms_baths",
       "type": "flat_rooms_baths",
-      "pos": [0, 0, 0],
-      "rot": [0, 0, 0],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
       "options": {}
     }
   ],
   "rooms": [],
   "walls": [],
   "blocks": [],
-  "props": [],
+  "props": [
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatTerracottaPot",
+      "id": "garden_pot_1",
+      "pos": [
+        -6.95,
+        0.36,
+        4.38
+      ],
+      "scale": 1.05,
+      "flowerColor": 14234667
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatTerracottaPot",
+      "id": "garden_pot_2",
+      "pos": [
+        -2.4,
+        0.43,
+        6.1
+      ],
+      "scale": 0.92,
+      "flowerColor": 16118502
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatTerracottaPot",
+      "id": "garden_pot_3",
+      "pos": [
+        -2.35,
+        -0.01,
+        7.28
+      ],
+      "scale": 1.12,
+      "flowerColor": 14234667
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatTerracottaPot",
+      "id": "garden_pot_4",
+      "pos": [
+        -7.05,
+        -0.01,
+        7.25
+      ],
+      "scale": 1.1,
+      "flowerColor": 7760056
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatTerracottaPot",
+      "id": "garden_pot_herb_5",
+      "pos": [
+        -6.23,
+        0.74,
+        5.53
+      ],
+      "scale": 0.75,
+      "flowerColor": 15381256
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "patio_wine_1",
+      "pos": [
+        -5.9,
+        0.74,
+        5.51
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.036,
+            0.036,
+            0.006,
+            12
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            -0.082,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.005,
+            0.005,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            -0.043,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.038,
+            0.022,
+            0.085,
+            12
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            0.042,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.032,
+            0.02,
+            0.042,
+            10
+          ],
+          "m": {
+            "color": 14248808,
+            "transparent": true,
+            "opacity": 0.72,
+            "roughness": 0.2
+          },
+          "p": [
+            0,
+            0.029,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.038,
+        "radiusBottom": 0.036,
+        "height": 0.17,
+        "segments": 10
+      },
+      "mass": 0.22,
+      "material": "glass",
+      "scoreValue": 85,
+      "fragile": true,
+      "breakBonus": 65,
+      "label": "Knocked Patio Wine Glass!",
+      "breakLabel": "Shattered Patio Wine Glass!",
+      "soundMaterial": "glass",
+      "breakEffect": "sparks",
+      "breakColor": 15267583
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "patio_wine_2",
+      "pos": [
+        -5.44,
+        0.74,
+        5.53
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.036,
+            0.036,
+            0.006,
+            12
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            -0.082,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.005,
+            0.005,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            -0.043,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.038,
+            0.022,
+            0.085,
+            12
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            0.042,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.032,
+            0.02,
+            0.042,
+            10
+          ],
+          "m": {
+            "color": 14248808,
+            "transparent": true,
+            "opacity": 0.72,
+            "roughness": 0.2
+          },
+          "p": [
+            0,
+            0.029,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.038,
+        "radiusBottom": 0.036,
+        "height": 0.17,
+        "segments": 10
+      },
+      "mass": 0.22,
+      "material": "glass",
+      "scoreValue": 85,
+      "fragile": true,
+      "breakBonus": 65,
+      "label": "Knocked Patio Wine Glass!",
+      "breakLabel": "Shattered Patio Wine Glass!",
+      "soundMaterial": "glass",
+      "breakEffect": "sparks",
+      "breakColor": 15267583
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "patio_wine_3",
+      "pos": [
+        -5.36,
+        0.74,
+        5.97
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.036,
+            0.036,
+            0.006,
+            12
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            -0.082,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.005,
+            0.005,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            -0.043,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.038,
+            0.022,
+            0.085,
+            12
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            0.042,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.032,
+            0.02,
+            0.042,
+            10
+          ],
+          "m": {
+            "color": 14248808,
+            "transparent": true,
+            "opacity": 0.72,
+            "roughness": 0.2
+          },
+          "p": [
+            0,
+            0.029,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.038,
+        "radiusBottom": 0.036,
+        "height": 0.17,
+        "segments": 10
+      },
+      "mass": 0.22,
+      "material": "glass",
+      "scoreValue": 85,
+      "fragile": true,
+      "breakBonus": 65,
+      "label": "Knocked Patio Wine Glass!",
+      "breakLabel": "Shattered Patio Wine Glass!",
+      "soundMaterial": "glass",
+      "breakEffect": "sparks",
+      "breakColor": 15267583
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "patio_pitcher",
+      "pos": [
+        -5.66,
+        0.74,
+        5.79
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.068,
+            0.076,
+            0.24,
+            14
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.062,
+            0.068,
+            0.156,
+            12
+          ],
+          "m": {
+            "color": 15911244,
+            "transparent": true,
+            "opacity": 0.78,
+            "roughness": 0.2
+          },
+          "p": [
+            0,
+            -0.0336,
+            0
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.052,
+            0.009,
+            6,
+            12,
+            3.1416
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          },
+          "p": [
+            0.068,
+            0.01,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            -1.5708
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.072,
+        "radiusBottom": 0.078,
+        "height": 0.24,
+        "segments": 12
+      },
+      "mass": 0.68,
+      "material": "glass",
+      "scoreValue": 85,
+      "fragile": true,
+      "breakBonus": 75,
+      "label": "Spilled Patio Pitcher!",
+      "breakLabel": "Smashed Patio Glass Pitcher!",
+      "soundMaterial": "glass",
+      "breakEffect": "coffee_spill",
+      "breakColor": 15911244
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "garden_watering_can",
+      "pos": [
+        -6.92,
+        0.36,
+        4.62
+      ],
+      "rot": [
+        0,
+        0.45,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.095,
+            0.105,
+            0.24,
+            14
+          ],
+          "m": {
+            "color": 3108425,
+            "roughness": 0.38,
+            "metalness": 0.58
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.014,
+            0.026,
+            0.24,
+            8
+          ],
+          "m": {
+            "color": 3108425,
+            "roughness": 0.38,
+            "metalness": 0.58
+          },
+          "p": [
+            0.145,
+            0.02,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            -0.78
+          ]
+        },
+        {
+          "g": [
+            "cone",
+            0.038,
+            0.045,
+            10
+          ],
+          "m": {
+            "color": 13935688,
+            "roughness": 0.32,
+            "metalness": 0.78
+          },
+          "p": [
+            0.235,
+            0.11,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            0.78
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.088,
+            0.011,
+            6,
+            14,
+            3.6128
+          ],
+          "m": {
+            "color": 3108425,
+            "roughness": 0.38,
+            "metalness": 0.58
+          },
+          "p": [
+            -0.025,
+            0.1104,
+            0
+          ]
+        }
+      ],
+      "boxSize": [
+        0.32,
+        0.24,
+        0.21
+      ],
+      "mass": 0.72,
+      "material": "metal",
+      "scoreValue": 70,
+      "label": "Toppled Garden Watering Can!",
+      "soundMaterial": "metal"
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "ceramic_garden_gnome",
+      "pos": [
+        -1.52,
+        0.28,
+        7.45
+      ],
+      "rot": [
+        0,
+        -0.35,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.055,
+            0.06,
+            0.085
+          ],
+          "m": {
+            "color": 2827811,
+            "roughness": 0.65
+          },
+          "p": [
+            -0.038,
+            -0.16,
+            0.015
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.055,
+            0.06,
+            0.085
+          ],
+          "m": {
+            "color": 2827811,
+            "roughness": 0.65
+          },
+          "p": [
+            0.038,
+            -0.16,
+            0.015
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.068,
+            0.082,
+            0.145,
+            12
+          ],
+          "m": {
+            "color": 2450411,
+            "roughness": 0.52
+          },
+          "p": [
+            0,
+            -0.06,
+            0
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.058,
+            12,
+            10
+          ],
+          "m": {
+            "color": 15908768,
+            "roughness": 0.55
+          },
+          "p": [
+            0,
+            0.04,
+            0
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.021,
+            8,
+            8
+          ],
+          "m": {
+            "color": 15908768,
+            "roughness": 0.55
+          },
+          "p": [
+            0,
+            0.04,
+            0.06
+          ]
+        },
+        {
+          "g": [
+            "cone",
+            0.062,
+            0.12,
+            10
+          ],
+          "m": {
+            "color": 16052714,
+            "roughness": 0.7
+          },
+          "p": [
+            0,
+            -0.005,
+            0.028
+          ],
+          "r": [
+            3.1416,
+            0,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cone",
+            0.068,
+            0.16,
+            12
+          ],
+          "m": {
+            "color": 14034984,
+            "roughness": 0.45
+          },
+          "p": [
+            0,
+            0.135,
+            0
+          ],
+          "r": [
+            -0.08,
+            0,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.065,
+        "radiusBottom": 0.085,
+        "height": 0.38,
+        "segments": 10
+      },
+      "mass": 0.95,
+      "material": "glass",
+      "scoreValue": 180,
+      "fragile": true,
+      "breakBonus": 100,
+      "label": "Toppled Ceramic Garden Gnome!",
+      "breakLabel": "Garden Gnome Dethroned!",
+      "soundMaterial": "glass",
+      "breakEffect": "screws",
+      "breakColor": 14034984
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "garden_soccer_ball",
+      "pos": [
+        -3.45,
+        -0.03,
+        8.65
+      ],
+      "parts": [
+        {
+          "g": [
+            "sphere",
+            0.11,
+            18,
+            14
+          ],
+          "m": {
+            "roughness": 0.46,
+            "metalness": 0.04
+          }
+        }
+      ],
+      "sphereRadius": 0.11,
+      "mass": 0.36,
+      "material": "rubber",
+      "linearDamping": 0.09,
+      "angularDamping": 0.14,
+      "scoreValue": 60,
+      "label": "Kicked Garden Soccer Ball!",
+      "soundMaterial": "rubber",
+      "fallDropThreshold": 99
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "patio_citronella_lantern",
+      "pos": [
+        -5.96,
+        0.74,
+        5.93
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.11,
+            0.18,
+            0.11
+          ],
+          "m": {
+            "color": 14676732,
+            "transparent": true,
+            "opacity": 0.46,
+            "roughness": 0.14,
+            "metalness": 0.1
+          }
+        },
+        {
+          "g": [
+            "cone",
+            0.085,
+            0.045,
+            4
+          ],
+          "m": {
+            "color": 2830133,
+            "roughness": 0.42,
+            "metalness": 0.55
+          },
+          "p": [
+            0,
+            0.105,
+            0
+          ],
+          "r": [
+            0,
+            0.7854,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.12,
+            0.018,
+            0.12
+          ],
+          "m": {
+            "color": 2830133,
+            "roughness": 0.42,
+            "metalness": 0.55
+          },
+          "p": [
+            0,
+            -0.081,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.028,
+            0.028,
+            0.085,
+            10
+          ],
+          "m": {
+            "color": 16773569,
+            "emissive": 16757568,
+            "emissiveIntensity": 0.85,
+            "roughness": 0.4
+          },
+          "p": [
+            0,
+            -0.02,
+            0
+          ]
+        }
+      ],
+      "boxSize": [
+        0.12,
+        0.18,
+        0.12
+      ],
+      "mass": 0.48,
+      "material": "glass",
+      "scoreValue": 80,
+      "fragile": true,
+      "breakBonus": 55,
+      "label": "Knocked Patio Citronella Lantern!",
+      "breakLabel": "Shattered Patio Lantern!",
+      "soundMaterial": "glass",
+      "breakEffect": "sparks",
+      "breakColor": 16761165
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "patio_olive_bowl",
+      "pos": [
+        -5.16,
+        0.74,
+        5.71
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.092,
+            0.055,
+            0.075,
+            14
+          ],
+          "m": {
+            "color": 15261649,
+            "roughness": 0.42
+          }
+        },
+        {
+          "g": [
+            "sphere",
+            0.017,
+            7,
+            6
+          ],
+          "m": {
+            "color": 6125614,
+            "roughness": 0.48
+          },
+          "p": [
+            -0.03,
+            0.0263,
+            0.01
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.017,
+            7,
+            6
+          ],
+          "m": {
+            "color": 6125614,
+            "roughness": 0.48
+          },
+          "p": [
+            0.028,
+            0.0263,
+            -0.02
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.017,
+            7,
+            6
+          ],
+          "m": {
+            "color": 6125614,
+            "roughness": 0.48
+          },
+          "p": [
+            0.01,
+            0.0263,
+            0.032
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.017,
+            7,
+            6
+          ],
+          "m": {
+            "color": 6125614,
+            "roughness": 0.48
+          },
+          "p": [
+            -0.015,
+            0.0263,
+            -0.028
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.092,
+        "radiusBottom": 0.055,
+        "height": 0.075,
+        "segments": 10
+      },
+      "mass": 0.34,
+      "material": "glass",
+      "scoreValue": 75,
+      "fragile": true,
+      "breakBonus": 50,
+      "label": "Scattered Patio Olive Bowl!",
+      "breakLabel": "Smashed Ceramic Olive Bowl!",
+      "soundMaterial": "glass",
+      "breakEffect": "screws",
+      "breakColor": 7048739
+    },
+    {
+      "category": "garden",
+      "onSurface": true,
+      "surfaceGap": 0,
+      "type": "flatShapes",
+      "id": "garden_seed_caddy",
+      "pos": [
+        -2.4,
+        0.43,
+        5.12
+      ],
+      "rot": [
+        0,
+        0.2,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.24,
+            0.13,
+            0.16
+          ],
+          "m": {
+            "color": 16777215,
+            "roughness": 0.55,
+            "metalness": 0.04
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.01,
+            0.01,
+            0.24,
+            8
+          ],
+          "m": {
+            "color": 16777215,
+            "roughness": 0.55,
+            "metalness": 0.04
+          },
+          "p": [
+            0,
+            0.105,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            1.5708
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.055,
+            0.085,
+            0.012
+          ],
+          "m": {
+            "color": 15381256,
+            "roughness": 0.7
+          },
+          "p": [
+            -0.06,
+            0.0546,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            -0.12
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.055,
+            0.085,
+            0.012
+          ],
+          "m": {
+            "color": 15680580,
+            "roughness": 0.7
+          },
+          "p": [
+            0,
+            0.0546,
+            0.01
+          ],
+          "r": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.055,
+            0.085,
+            0.012
+          ],
+          "m": {
+            "color": 2278750,
+            "roughness": 0.7
+          },
+          "p": [
+            0.06,
+            0.0546,
+            0.02
+          ],
+          "r": [
+            0,
+            0,
+            0.12
+          ]
+        }
+      ],
+      "boxSize": [
+        0.24,
+        0.18,
+        0.16
+      ],
+      "mass": 0.52,
+      "material": "wood",
+      "scoreValue": 70,
+      "fragile": true,
+      "breakBonus": 45,
+      "label": "Spilled Garden Seed Caddy!",
+      "soundMaterial": "wood",
+      "breakEffect": "screws",
+      "breakColor": 13935475
+    },
+    {
+      "category": "kitchen",
+      "type": "flatLivingHotCup",
+      "id": "kitchen_espresso_cup_1",
+      "pos": [
+        -5.44,
+        0.942,
+        -4.96
+      ],
+      "scoreValue": 110,
+      "label": "Knocked Over Espresso Cup!",
+      "breakLabel": "Double Espresso Spilled Everywhere!",
+      "phaseOffset": 0
+    },
+    {
+      "category": "kitchen",
+      "type": "flatLivingHotCup",
+      "id": "kitchen_espresso_cup_2",
+      "pos": [
+        -5.52,
+        0.942,
+        -4.78
+      ],
+      "scoreValue": 110,
+      "label": "Knocked Over Crema Cup!",
+      "breakLabel": "Swiss Crema Cup Shattered!",
+      "phaseOffset": 0.3
+    },
+    {
+      "category": "kitchen",
+      "type": "flatShapes",
+      "id": "kitchen_toast_slice_1",
+      "pos": [
+        -4.32,
+        1.135,
+        -5.392
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.105,
+            0.1,
+            0.018
+          ],
+          "m": {
+            "color": 14261059,
+            "roughness": 0.85
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.011,
+            0.011,
+            0.11,
+            10
+          ],
+          "m": {
+            "color": 9194777,
+            "roughness": 0.88
+          },
+          "p": [
+            0,
+            0.05,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            1.5708
+          ]
+        }
+      ],
+      "boxSize": [
+        0.11,
+        0.105,
+        0.022
+      ],
+      "mass": 0.12,
+      "material": "wood",
+      "scoreValue": 50,
+      "label": "Stolen Buttered Toast!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "kitchen",
+      "type": "flatShapes",
+      "id": "kitchen_toast_slice_2",
+      "pos": [
+        -4.32,
+        1.135,
+        -5.328
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.105,
+            0.1,
+            0.018
+          ],
+          "m": {
+            "color": 14261059,
+            "roughness": 0.85
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.011,
+            0.011,
+            0.11,
+            10
+          ],
+          "m": {
+            "color": 9194777,
+            "roughness": 0.88
+          },
+          "p": [
+            0,
+            0.05,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            1.5708
+          ]
+        }
+      ],
+      "boxSize": [
+        0.11,
+        0.105,
+        0.022
+      ],
+      "mass": 0.12,
+      "material": "wood",
+      "scoreValue": 50,
+      "label": "Stolen Buttered Toast!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "kitchen",
+      "type": "flatShapes",
+      "id": "kitchen_copper_pot",
+      "pos": [
+        -5.37,
+        0.986,
+        -5.48
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.115,
+            0.11,
+            0.14,
+            20
+          ],
+          "m": {
+            "color": 13135163,
+            "roughness": 0.24,
+            "metalness": 0.86
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.118,
+            0.118,
+            0.016,
+            20
+          ],
+          "m": {
+            "color": 13159890,
+            "roughness": 0.26,
+            "metalness": 0.82
+          },
+          "p": [
+            0,
+            0.075,
+            0
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.022,
+            0.005,
+            8,
+            14,
+            3.1416
+          ],
+          "m": {
+            "color": 15001836,
+            "roughness": 0.16,
+            "metalness": 0.9
+          },
+          "p": [
+            0,
+            0.084,
+            0
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.022,
+            0.005,
+            8,
+            12,
+            3.1416
+          ],
+          "m": {
+            "color": 15001836,
+            "roughness": 0.16,
+            "metalness": 0.9
+          },
+          "p": [
+            -0.125,
+            0.03,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            1.5708
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.022,
+            0.005,
+            8,
+            12,
+            3.1416
+          ],
+          "m": {
+            "color": 15001836,
+            "roughness": 0.16,
+            "metalness": 0.9
+          },
+          "p": [
+            0.125,
+            0.03,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            -1.5708
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.12,
+        "radiusBottom": 0.11,
+        "height": 0.15,
+        "segments": 14
+      },
+      "mass": 0.95,
+      "material": "metal",
+      "scoreValue": 95,
+      "label": "Clattered Copper Stockpot!",
+      "soundMaterial": "metal"
+    },
+    {
+      "category": "kitchen",
+      "type": "flatShapes",
+      "id": "kitchen_frying_pan",
+      "pos": [
+        -5,
+        0.936,
+        -5.28
+      ],
+      "rot": [
+        0,
+        -0.45,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.13,
+            0.11,
+            0.042,
+            20
+          ],
+          "m": {
+            "color": 13159890,
+            "roughness": 0.26,
+            "metalness": 0.82
+          }
+        },
+        {
+          "g": [
+            "circle",
+            0.115,
+            18
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            0.022,
+            0
+          ],
+          "r": [
+            -1.5708,
+            0,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.18,
+            0.016,
+            0.024
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0.2,
+            0.025,
+            0.02
+          ],
+          "r": [
+            0,
+            0,
+            0.12
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.13,
+        "radiusBottom": 0.11,
+        "height": 0.05,
+        "segments": 14
+      },
+      "mass": 0.72,
+      "material": "metal",
+      "scoreValue": 95,
+      "label": "Sent Hot Skillet Flying!",
+      "soundMaterial": "metal"
+    },
+    {
+      "category": "kitchen",
+      "type": "flatShapes",
+      "id": "kitchen_olive_oil",
+      "pos": [
+        -4.76,
+        1.028,
+        -5.46
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.034,
+            0.036,
+            0.18,
+            14
+          ],
+          "m": {
+            "color": 7311144,
+            "roughness": 0.18,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            -0.02,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.013,
+            0.022,
+            0.07,
+            12
+          ],
+          "m": {
+            "color": 7311144,
+            "roughness": 0.18,
+            "metalness": 0.1
+          },
+          "p": [
+            0,
+            0.095,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.005,
+            0.009,
+            0.035,
+            8
+          ],
+          "m": {
+            "color": 15001836,
+            "roughness": 0.16,
+            "metalness": 0.9
+          },
+          "p": [
+            0,
+            0.14,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.035,
+        "radiusBottom": 0.036,
+        "height": 0.25,
+        "segments": 12
+      },
+      "mass": 0.42,
+      "material": "glass",
+      "scoreValue": 95,
+      "label": "Knocked Over Olive Oil Bottle!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 85,
+      "breakLabel": "Extra-Virgin Olive Oil Slick!",
+      "breakEffect": "coffee_spill",
+      "breakColor": 9152552
+    },
+    {
+      "category": "kitchen",
+      "type": "jar",
+      "id": "kitchen_spice_jar_1",
+      "pos": [
+        -4.64,
+        0.952,
+        -5.36
+      ],
+      "contents": 13187870,
+      "lidColor": 13937272,
+      "scale": [
+        0.6,
+        0.8,
+        0.6
+      ],
+      "cylinder": {
+        "radiusTop": 0.026,
+        "radiusBottom": 0.026,
+        "height": 0.1,
+        "segments": 10
+      },
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 75,
+      "label": "Batted Paprika Spice Jar!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 65,
+      "breakLabel": "Smashed Paprika Jar!",
+      "breakEffect": "screws",
+      "breakColor": 13187870
+    },
+    {
+      "category": "kitchen",
+      "type": "jar",
+      "id": "kitchen_spice_jar_2",
+      "pos": [
+        -4.55,
+        0.952,
+        -5.34
+      ],
+      "contents": 14917140,
+      "lidColor": 13937272,
+      "scale": [
+        0.6,
+        0.8,
+        0.6
+      ],
+      "cylinder": {
+        "radiusTop": 0.026,
+        "radiusBottom": 0.026,
+        "height": 0.1,
+        "segments": 10
+      },
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 75,
+      "label": "Batted Turmeric Spice Jar!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 65,
+      "breakLabel": "Smashed Turmeric Jar!",
+      "breakEffect": "screws",
+      "breakColor": 14917140
+    },
+    {
+      "category": "kitchen",
+      "type": "jar",
+      "id": "kitchen_spice_jar_3",
+      "pos": [
+        -4.62,
+        0.952,
+        -5.25
+      ],
+      "contents": 5207867,
+      "lidColor": 13937272,
+      "scale": [
+        0.6,
+        0.8,
+        0.6
+      ],
+      "cylinder": {
+        "radiusTop": 0.026,
+        "radiusBottom": 0.026,
+        "height": 0.1,
+        "segments": 10
+      },
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 75,
+      "label": "Batted Oregano Spice Jar!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 65,
+      "breakLabel": "Smashed Oregano Jar!",
+      "breakEffect": "screws",
+      "breakColor": 5207867
+    },
+    {
+      "category": "kitchen",
+      "type": "jar",
+      "id": "kitchen_spice_jar_4",
+      "pos": [
+        -4.52,
+        0.952,
+        -5.24
+      ],
+      "contents": 10361884,
+      "lidColor": 13937272,
+      "scale": [
+        0.6,
+        0.8,
+        0.6
+      ],
+      "cylinder": {
+        "radiusTop": 0.026,
+        "radiusBottom": 0.026,
+        "height": 0.1,
+        "segments": 10
+      },
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 75,
+      "label": "Batted Chili Spice Jar!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 65,
+      "breakLabel": "Smashed Chili Jar!",
+      "breakEffect": "screws",
+      "breakColor": 10361884
+    },
+    {
+      "category": "kitchen",
+      "type": "bowl",
+      "id": "kitchen_fruit_bowl",
+      "pos": [
+        -4.68,
+        0.942,
+        -3.55
+      ],
+      "color": 15130577,
+      "innerColor": 14011577,
+      "radiusTop": 0.16,
+      "radiusBottom": 0.09,
+      "height": 0.078,
+      "cylinder": {
+        "radiusTop": 0.16,
+        "radiusBottom": 0.09,
+        "height": 0.078,
+        "segments": 14
+      },
+      "mass": 0.65,
+      "scoreValue": 95,
+      "label": "Sent Fruit Bowl Sliding!",
+      "breakBonus": 80,
+      "breakLabel": "Shattered Ceramic Fruit Bowl!"
+    },
+    {
+      "category": "kitchen",
+      "type": "fruit",
+      "id": "fruit_orange_1",
+      "kind": "orange",
+      "color": 15891734,
+      "pos": [
+        -4.72,
+        1.01,
+        -3.58
+      ],
+      "label": "Rolled Juicy Orange!"
+    },
+    {
+      "category": "kitchen",
+      "type": "fruit",
+      "id": "fruit_orange_2",
+      "kind": "orange",
+      "color": 16092701,
+      "pos": [
+        -4.63,
+        1.01,
+        -3.52
+      ],
+      "label": "Batted Valencia Orange!"
+    },
+    {
+      "category": "kitchen",
+      "type": "fruit",
+      "id": "fruit_apple_1",
+      "kind": "apple",
+      "color": 13183530,
+      "pos": [
+        -4.45,
+        0.942,
+        -3.42
+      ],
+      "label": "Sent Red Apple Rolling!"
+    },
+    {
+      "category": "kitchen",
+      "type": "fruit",
+      "id": "fruit_apple_2",
+      "kind": "greenApple",
+      "color": 7649302,
+      "pos": [
+        -4.4,
+        0.942,
+        -3.66
+      ],
+      "label": "Rolled Granny Smith Apple!"
+    },
+    {
+      "category": "kitchen",
+      "type": "plate",
+      "id": "kitchen_plate_stack_1",
+      "pos": [
+        -5.1,
+        0.914,
+        -3.44
+      ],
+      "color": 15921129,
+      "rimColor": 10135705,
+      "radius": 0.135,
+      "cylinder": {
+        "radiusTop": 0.135,
+        "radiusBottom": 0.105,
+        "height": 0.022,
+        "segments": 14
+      },
+      "mass": 0.34,
+      "scoreValue": 90,
+      "label": "Knocked Ceramic Dinner Plate!",
+      "breakBonus": 75,
+      "breakLabel": "Shattered Swiss Dinner Plate!"
+    },
+    {
+      "category": "kitchen",
+      "type": "plate",
+      "id": "kitchen_plate_stack_2",
+      "pos": [
+        -5.1,
+        0.938,
+        -3.44
+      ],
+      "color": 15921129,
+      "rimColor": 10135705,
+      "radius": 0.135,
+      "cylinder": {
+        "radiusTop": 0.135,
+        "radiusBottom": 0.105,
+        "height": 0.022,
+        "segments": 14
+      },
+      "mass": 0.34,
+      "scoreValue": 90,
+      "label": "Knocked Ceramic Dinner Plate!",
+      "breakBonus": 75,
+      "breakLabel": "Shattered Swiss Dinner Plate!"
+    },
+    {
+      "category": "kitchen",
+      "type": "plate",
+      "id": "kitchen_plate_stack_3",
+      "pos": [
+        -5.1,
+        0.962,
+        -3.44
+      ],
+      "color": 15921129,
+      "rimColor": 10135705,
+      "radius": 0.135,
+      "cylinder": {
+        "radiusTop": 0.135,
+        "radiusBottom": 0.105,
+        "height": 0.022,
+        "segments": 14
+      },
+      "mass": 0.34,
+      "scoreValue": 90,
+      "label": "Knocked Ceramic Dinner Plate!",
+      "breakBonus": 75,
+      "breakLabel": "Shattered Swiss Dinner Plate!"
+    },
+    {
+      "category": "kitchen",
+      "type": "plate",
+      "id": "kitchen_plate_stack_4",
+      "pos": [
+        -5.1,
+        0.986,
+        -3.44
+      ],
+      "color": 15921129,
+      "rimColor": 10135705,
+      "radius": 0.135,
+      "cylinder": {
+        "radiusTop": 0.135,
+        "radiusBottom": 0.105,
+        "height": 0.022,
+        "segments": 14
+      },
+      "mass": 0.34,
+      "scoreValue": 90,
+      "label": "Knocked Ceramic Dinner Plate!",
+      "breakBonus": 75,
+      "breakLabel": "Shattered Swiss Dinner Plate!"
+    },
+    {
+      "category": "kitchen",
+      "type": "flatShapes",
+      "id": "kitchen_paper_towel",
+      "pos": [
+        -3.54,
+        1.042,
+        -3.72
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.08,
+            0.082,
+            0.018,
+            16
+          ],
+          "m": {
+            "color": 13146724,
+            "roughness": 0.52,
+            "metalness": 0.04
+          },
+          "p": [
+            0,
+            -0.13,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.064,
+            0.064,
+            0.24,
+            18
+          ],
+          "m": {
+            "color": 16250352,
+            "roughness": 0.88
+          }
+        },
+        {
+          "g": [
+            "sphere",
+            0.018,
+            10,
+            10
+          ],
+          "m": {
+            "color": 13146724,
+            "roughness": 0.52,
+            "metalness": 0.04
+          },
+          "p": [
+            0,
+            0.135,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.068,
+        "radiusBottom": 0.08,
+        "height": 0.28,
+        "segments": 12
+      },
+      "mass": 0.28,
+      "material": "wood",
+      "scoreValue": 70,
+      "label": "Toppled Paper Towel Stand!",
+      "soundMaterial": "wood"
+    },
+    {
+      "category": "kitchen",
+      "type": "flatShapes",
+      "id": "kitchen_dish_soap",
+      "pos": [
+        -3.78,
+        0.992,
+        -3.86
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.034,
+            0.036,
+            0.14,
+            14
+          ],
+          "m": {
+            "color": 3903355,
+            "roughness": 0.3
+          },
+          "p": [
+            0,
+            -0.015,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.01,
+            0.012,
+            0.045,
+            8
+          ],
+          "m": {
+            "color": 15001836,
+            "roughness": 0.16,
+            "metalness": 0.9
+          },
+          "p": [
+            0,
+            0.075,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.034,
+        "radiusBottom": 0.036,
+        "height": 0.18,
+        "segments": 10
+      },
+      "mass": 0.26,
+      "material": "plastic",
+      "scoreValue": 55,
+      "label": "Batted Dish Soap Pump!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "dining_tulip_vase",
+      "pos": [
+        -4.35,
+        0.88,
+        -0.75
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.055,
+            0.068,
+            0.2,
+            16
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.02,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.05,
+            0.062,
+            0.11,
+            14
+          ],
+          "m": {
+            "color": 6800371,
+            "roughness": 0.18,
+            "transparent": true,
+            "opacity": 0.55
+          },
+          "p": [
+            0,
+            -0.055,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.004,
+            0.004,
+            0.24,
+            6
+          ],
+          "m": {
+            "color": 3897918,
+            "roughness": 0.48,
+            "side": 2
+          },
+          "p": [
+            0.0184,
+            0.06,
+            0.0078
+          ],
+          "r": [
+            0.0701,
+            0,
+            0.1658
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            10,
+            10
+          ],
+          "m": {
+            "color": 15087942,
+            "roughness": 0.4
+          },
+          "p": [
+            0.0387,
+            0.18,
+            0.0164
+          ],
+          "s": [
+            0.85,
+            1.3,
+            0.85
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.004,
+            0.004,
+            0.24,
+            6
+          ],
+          "m": {
+            "color": 3897918,
+            "roughness": 0.48,
+            "side": 2
+          },
+          "p": [
+            -0.0078,
+            0.06,
+            0.0184
+          ],
+          "r": [
+            0.1658,
+            0,
+            -0.0701
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            10,
+            10
+          ],
+          "m": {
+            "color": 16760331,
+            "roughness": 0.4
+          },
+          "p": [
+            -0.0164,
+            0.18,
+            0.0387
+          ],
+          "s": [
+            0.85,
+            1.3,
+            0.85
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.004,
+            0.004,
+            0.24,
+            6
+          ],
+          "m": {
+            "color": 3897918,
+            "roughness": 0.48,
+            "side": 2
+          },
+          "p": [
+            -0.0184,
+            0.06,
+            -0.0078
+          ],
+          "r": [
+            -0.0701,
+            0,
+            -0.1658
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            10,
+            10
+          ],
+          "m": {
+            "color": 16219904,
+            "roughness": 0.4
+          },
+          "p": [
+            -0.0387,
+            0.18,
+            -0.0164
+          ],
+          "s": [
+            0.85,
+            1.3,
+            0.85
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.004,
+            0.004,
+            0.24,
+            6
+          ],
+          "m": {
+            "color": 3897918,
+            "roughness": 0.48,
+            "side": 2
+          },
+          "p": [
+            0.0078,
+            0.06,
+            -0.0184
+          ],
+          "r": [
+            -0.1658,
+            0,
+            0.0701
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            10,
+            10
+          ],
+          "m": {
+            "color": 16735631,
+            "roughness": 0.4
+          },
+          "p": [
+            0.0164,
+            0.18,
+            -0.0387
+          ],
+          "s": [
+            0.85,
+            1.3,
+            0.85
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.058,
+        "radiusBottom": 0.068,
+        "height": 0.24,
+        "segments": 12
+      },
+      "mass": 0.55,
+      "material": "glass",
+      "scoreValue": 150,
+      "label": "Toppled Dining Tulip Vase!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 95,
+      "breakLabel": "Smashed Dining Tulip Vase!",
+      "breakEffect": "coffee_spill",
+      "breakColor": 6800371
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "dining_wine_glass_1",
+      "pos": [
+        -4.58,
+        0.84,
+        -1.24
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.034,
+            0.036,
+            0.006,
+            14
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.072,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.004,
+            0.004,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.032,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.032,
+            0.018,
+            0.082,
+            14
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            0.042,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.027,
+            0.016,
+            0.036,
+            12
+          ],
+          "m": {
+            "color": 8330525,
+            "roughness": 0.22
+          },
+          "p": [
+            0,
+            0.025,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.034,
+        "radiusBottom": 0.036,
+        "height": 0.16,
+        "segments": 10
+      },
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 85,
+      "label": "Knocked Over Wine Glass!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 70,
+      "breakLabel": "Shattered Stemmed Wine Glass!",
+      "breakEffect": "coffee_spill",
+      "breakColor": 8330525
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "dining_wine_glass_2",
+      "pos": [
+        -4.12,
+        0.84,
+        -1.24
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.034,
+            0.036,
+            0.006,
+            14
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.072,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.004,
+            0.004,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.032,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.032,
+            0.018,
+            0.082,
+            14
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            0.042,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.027,
+            0.016,
+            0.036,
+            12
+          ],
+          "m": {
+            "color": 8330525,
+            "roughness": 0.22
+          },
+          "p": [
+            0,
+            0.025,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.034,
+        "radiusBottom": 0.036,
+        "height": 0.16,
+        "segments": 10
+      },
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 85,
+      "label": "Knocked Over Wine Glass!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 70,
+      "breakLabel": "Shattered Stemmed Wine Glass!",
+      "breakEffect": "coffee_spill",
+      "breakColor": 8330525
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "dining_wine_glass_3",
+      "pos": [
+        -4.58,
+        0.84,
+        -0.26
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.034,
+            0.036,
+            0.006,
+            14
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.072,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.004,
+            0.004,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.032,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.032,
+            0.018,
+            0.082,
+            14
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            0.042,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.027,
+            0.016,
+            0.036,
+            12
+          ],
+          "m": {
+            "color": 8330525,
+            "roughness": 0.22
+          },
+          "p": [
+            0,
+            0.025,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.034,
+        "radiusBottom": 0.036,
+        "height": 0.16,
+        "segments": 10
+      },
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 85,
+      "label": "Knocked Over Wine Glass!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 70,
+      "breakLabel": "Shattered Stemmed Wine Glass!",
+      "breakEffect": "coffee_spill",
+      "breakColor": 8330525
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "dining_wine_glass_4",
+      "pos": [
+        -4.12,
+        0.84,
+        -0.26
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.034,
+            0.036,
+            0.006,
+            14
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.072,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.004,
+            0.004,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            -0.032,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.032,
+            0.018,
+            0.082,
+            14
+          ],
+          "m": {
+            "color": 14348538,
+            "roughness": 0.14,
+            "metalness": 0.12,
+            "transparent": true,
+            "opacity": 0.46
+          },
+          "p": [
+            0,
+            0.042,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.027,
+            0.016,
+            0.036,
+            12
+          ],
+          "m": {
+            "color": 8330525,
+            "roughness": 0.22
+          },
+          "p": [
+            0,
+            0.025,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.034,
+        "radiusBottom": 0.036,
+        "height": 0.16,
+        "segments": 10
+      },
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 85,
+      "label": "Knocked Over Wine Glass!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 70,
+      "breakLabel": "Shattered Stemmed Wine Glass!",
+      "breakEffect": "coffee_spill",
+      "breakColor": 8330525
+    },
+    {
+      "category": "living",
+      "type": "plate",
+      "id": "dining_plate_1",
+      "pos": [
+        -4.35,
+        0.772,
+        -1.32
+      ],
+      "color": 15921129,
+      "radius": 0.13,
+      "cylinder": {
+        "radiusTop": 0.13,
+        "radiusBottom": 0.1,
+        "height": 0.022,
+        "segments": 14
+      },
+      "mass": 0.32,
+      "scoreValue": 80,
+      "label": "Swept Ceramic Plate Off Dining Table!",
+      "breakBonus": 65,
+      "breakLabel": "Smashed Porcelain Dining Plate!"
+    },
+    {
+      "category": "living",
+      "type": "plate",
+      "id": "dining_plate_2",
+      "pos": [
+        -4.35,
+        0.772,
+        -0.18
+      ],
+      "color": 15921129,
+      "radius": 0.13,
+      "cylinder": {
+        "radiusTop": 0.13,
+        "radiusBottom": 0.1,
+        "height": 0.022,
+        "segments": 14
+      },
+      "mass": 0.32,
+      "scoreValue": 80,
+      "label": "Swept Ceramic Plate Off Dining Table!",
+      "breakBonus": 65,
+      "breakLabel": "Smashed Porcelain Dining Plate!"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "dining_salt_mill",
+      "pos": [
+        -4.14,
+        0.835,
+        -0.82
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.022,
+            0.026,
+            0.12,
+            12
+          ],
+          "m": {
+            "color": 15130577,
+            "roughness": 0.3,
+            "metalness": 0.04
+          },
+          "p": [
+            0,
+            -0.012,
+            0
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            12,
+            10
+          ],
+          "m": {
+            "color": 15130577,
+            "roughness": 0.3,
+            "metalness": 0.04
+          },
+          "p": [
+            0,
+            0.056,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.025,
+        "radiusBottom": 0.026,
+        "height": 0.15,
+        "segments": 10
+      },
+      "mass": 0.22,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Batted Salt Mill!",
+      "soundMaterial": "wood"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "dining_pepper_mill",
+      "pos": [
+        -4.14,
+        0.835,
+        -0.68
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.022,
+            0.026,
+            0.12,
+            12
+          ],
+          "m": {
+            "color": 7360822,
+            "roughness": 0.58,
+            "metalness": 0.06
+          },
+          "p": [
+            0,
+            -0.012,
+            0
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            12,
+            10
+          ],
+          "m": {
+            "color": 7360822,
+            "roughness": 0.58,
+            "metalness": 0.06
+          },
+          "p": [
+            0,
+            0.056,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.025,
+        "radiusBottom": 0.026,
+        "height": 0.15,
+        "segments": 10
+      },
+      "mass": 0.22,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Batted Oak Pepper Mill!",
+      "soundMaterial": "wood"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "dining_candle_holder",
+      "pos": [
+        -4.56,
+        0.865,
+        -0.75
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.018,
+            0.046,
+            0.04,
+            14
+          ],
+          "m": {
+            "color": 14264398,
+            "roughness": 0.25,
+            "metalness": 0.85
+          },
+          "p": [
+            0,
+            -0.085,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.011,
+            0.012,
+            0.14,
+            10
+          ],
+          "m": {
+            "color": 15130577,
+            "roughness": 0.3,
+            "metalness": 0.04
+          }
+        },
+        {
+          "g": [
+            "cone",
+            0.009,
+            0.028,
+            8
+          ],
+          "m": {
+            "color": 16768358,
+            "emissive": 16750865,
+            "emissiveIntensity": 2.2
+          },
+          "p": [
+            0,
+            0.086,
+            0
+          ],
+          "noShadow": true
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.022,
+        "radiusBottom": 0.046,
+        "height": 0.21,
+        "segments": 10
+      },
+      "mass": 0.24,
+      "material": "metal",
+      "scoreValue": 75,
+      "label": "Toppled Brass Candle Holder!",
+      "soundMaterial": "metal"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_tv_remote",
+      "pos": [
+        -4.94,
+        0.632,
+        3.12
+      ],
+      "rot": [
+        0,
+        0.18,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.046,
+            0.016,
+            0.17
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.006,
+            0.006,
+            0.006,
+            8
+          ],
+          "m": {
+            "color": 15680580,
+            "roughness": 0.4
+          },
+          "p": [
+            0,
+            0.01,
+            -0.062
+          ]
+        }
+      ],
+      "boxSize": [
+        0.05,
+        0.02,
+        0.17
+      ],
+      "mass": 0.14,
+      "material": "plastic",
+      "scoreValue": 65,
+      "label": "Batted Smart TV Remote Off Sofa Armrest!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_ornament_box",
+      "pos": [
+        -5.84,
+        0.456,
+        1.18
+      ],
+      "rot": [
+        0,
+        0.24,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.26,
+            0.065,
+            0.22
+          ],
+          "m": {
+            "color": 12094298,
+            "roughness": 0.84
+          }
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            10,
+            10
+          ],
+          "m": {
+            "color": 16020150,
+            "roughness": 0.18,
+            "metalness": 0.72
+          },
+          "p": [
+            -0.06,
+            0.028,
+            -0.04
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            10,
+            10
+          ],
+          "m": {
+            "color": 3718648,
+            "roughness": 0.18,
+            "metalness": 0.72
+          },
+          "p": [
+            0.01,
+            0.028,
+            0.03
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.024,
+            10,
+            10
+          ],
+          "m": {
+            "color": 12616956,
+            "roughness": 0.18,
+            "metalness": 0.72
+          },
+          "p": [
+            0.07,
+            0.028,
+            -0.03
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.022,
+            10,
+            10
+          ],
+          "m": {
+            "color": 3462041,
+            "roughness": 0.18,
+            "metalness": 0.72
+          },
+          "p": [
+            -0.02,
+            0.028,
+            0.06
+          ]
+        }
+      ],
+      "boxSize": [
+        0.26,
+        0.068,
+        0.22
+      ],
+      "mass": 0.34,
+      "material": "glass",
+      "scoreValue": 115,
+      "label": "Knocked Bauble Box Off Ottoman!",
+      "soundMaterial": "glass",
+      "fragile": true,
+      "breakBonus": 85,
+      "breakLabel": "Shattered Shiny Glass Ornaments!",
+      "breakEffect": "sparks",
+      "breakColor": 16020150
+    },
+    {
+      "category": "living",
+      "type": "bottle",
+      "id": "living_water_bottle",
+      "pos": [
+        -6.78,
+        0.592,
+        3.24
+      ],
+      "radiusTop": 0.024,
+      "radiusBottom": 0.032,
+      "height": 0.22,
+      "color": 14218213,
+      "opacity": 0.72,
+      "capColor": 1483594,
+      "cylinder": {
+        "radiusTop": 0.028,
+        "radiusBottom": 0.032,
+        "height": 0.22,
+        "segments": 12
+      },
+      "mass": 0.28,
+      "material": "plastic",
+      "scoreValue": 65,
+      "label": "Batted Sparkling Water Bottle Off Side Table!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_white_speaker",
+      "pos": [
+        -6.02,
+        0.082,
+        2.38
+      ],
+      "rot": [
+        0,
+        1.22,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.32,
+            0.155,
+            0.085
+          ],
+          "m": {
+            "color": 15921129,
+            "roughness": 0.22,
+            "metalness": 0.05
+          }
+        },
+        {
+          "g": [
+            "circle",
+            0.028,
+            14
+          ],
+          "m": {
+            "color": 13358561,
+            "roughness": 0.5
+          },
+          "p": [
+            -0.095,
+            -0.036,
+            0.044
+          ]
+        },
+        {
+          "g": [
+            "circle",
+            0.028,
+            14
+          ],
+          "m": {
+            "color": 13358561,
+            "roughness": 0.5
+          },
+          "p": [
+            -0.095,
+            0.036,
+            0.044
+          ]
+        },
+        {
+          "g": [
+            "circle",
+            0.028,
+            14
+          ],
+          "m": {
+            "color": 13358561,
+            "roughness": 0.5
+          },
+          "p": [
+            0.095,
+            -0.036,
+            0.044
+          ]
+        },
+        {
+          "g": [
+            "circle",
+            0.028,
+            14
+          ],
+          "m": {
+            "color": 13358561,
+            "roughness": 0.5
+          },
+          "p": [
+            0.095,
+            0.036,
+            0.044
+          ]
+        }
+      ],
+      "boxSize": [
+        0.32,
+        0.155,
+        0.088
+      ],
+      "mass": 0.88,
+      "material": "plastic",
+      "scoreValue": 95,
+      "label": "Toppled Portable White Hi-Fi Speaker!",
+      "soundMaterial": "electronics"
+    },
+    {
+      "category": "living",
+      "type": "bowl",
+      "id": "living_cereal_bowl_1",
+      "pos": [
+        -5.78,
+        0.034,
+        2.16
+      ],
+      "color": 16118766,
+      "innerColor": 15196888,
+      "radiusTop": 0.072,
+      "radiusBottom": 0.045,
+      "height": 0.056,
+      "cylinder": {
+        "radiusTop": 0.072,
+        "radiusBottom": 0.045,
+        "height": 0.056,
+        "segments": 12
+      },
+      "mass": 0.24,
+      "scoreValue": 80,
+      "label": "Kicked Snack Bowl Across Rug!",
+      "breakBonus": 65,
+      "breakLabel": "Shattered Ceramic Snack Bowl!"
+    },
+    {
+      "category": "living",
+      "type": "bowl",
+      "id": "living_cereal_bowl_2",
+      "pos": [
+        -5.5,
+        0.036,
+        2.08
+      ],
+      "color": 14078925,
+      "innerColor": 16707722,
+      "radiusTop": 0.088,
+      "radiusBottom": 0.055,
+      "height": 0.06,
+      "cylinder": {
+        "radiusTop": 0.088,
+        "radiusBottom": 0.055,
+        "height": 0.06,
+        "segments": 12
+      },
+      "mass": 0.28,
+      "scoreValue": 85,
+      "label": "Spilled Kids Cereal Bowl on Rug!",
+      "breakBonus": 70,
+      "breakLabel": "Smashed Porcelain Cereal Bowl!"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_sippy_cup",
+      "pos": [
+        -5.88,
+        0.062,
+        1.98
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.03,
+            0.026,
+            0.095,
+            12
+          ],
+          "m": {
+            "color": 16639626,
+            "roughness": 0.35,
+            "transparent": true,
+            "opacity": 0.78
+          },
+          "p": [
+            0,
+            -0.01,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.033,
+            0.032,
+            0.024,
+            12
+          ],
+          "m": {
+            "color": 3900150,
+            "roughness": 0.4
+          },
+          "p": [
+            0,
+            0.045,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.033,
+        "radiusBottom": 0.026,
+        "height": 0.115,
+        "segments": 10
+      },
+      "mass": 0.16,
+      "material": "plastic",
+      "scoreValue": 60,
+      "label": "Knocked Over Kids Sippy Cup!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "bowl",
+      "id": "living_green_bowl",
+      "pos": [
+        -5.18,
+        0.03,
+        1.56
+      ],
+      "color": 6669383,
+      "innerColor": 5089330,
+      "radiusTop": 0.064,
+      "radiusBottom": 0.044,
+      "height": 0.048,
+      "cylinder": {
+        "radiusTop": 0.064,
+        "radiusBottom": 0.044,
+        "height": 0.048,
+        "segments": 12
+      },
+      "mass": 0.14,
+      "fragile": false,
+      "material": "plastic",
+      "soundMaterial": "plastic",
+      "scoreValue": 55,
+      "label": "Batted Green Plastic Bowl Across Floor!"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_piggy_bank",
+      "pos": [
+        -7.09,
+        2.248,
+        2.36
+      ],
+      "rot": [
+        0,
+        0.25,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "sphere",
+            0.078,
+            14,
+            12
+          ],
+          "m": {
+            "color": 15921129,
+            "roughness": 0.22,
+            "metalness": 0.05
+          },
+          "s": [
+            0.92,
+            0.88,
+            1.18
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.024,
+            0.028,
+            0.028,
+            10
+          ],
+          "m": {
+            "color": 16622767,
+            "roughness": 0.35
+          },
+          "p": [
+            0,
+            -0.005,
+            0.092
+          ],
+          "r": [
+            1.5708,
+            0,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cone",
+            0.018,
+            0.032,
+            6
+          ],
+          "m": {
+            "color": 15680580,
+            "roughness": 0.35
+          },
+          "p": [
+            0.032,
+            0.062,
+            0.045
+          ],
+          "r": [
+            0.3,
+            0,
+            -0.3
+          ]
+        },
+        {
+          "g": [
+            "cone",
+            0.018,
+            0.032,
+            6
+          ],
+          "m": {
+            "color": 2450411,
+            "roughness": 0.35
+          },
+          "p": [
+            -0.032,
+            0.062,
+            0.045
+          ],
+          "r": [
+            0.3,
+            0,
+            0.3
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.018,
+            8,
+            8
+          ],
+          "m": {
+            "color": 15680580,
+            "roughness": 0.35
+          },
+          "p": [
+            0.055,
+            0.015,
+            -0.02
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.075,
+        "radiusBottom": 0.075,
+        "height": 0.165,
+        "segments": 12
+      },
+      "mass": 0.45,
+      "material": "glass",
+      "scoreValue": 165,
+      "label": "Knocked Spotted Piggy Bank Off Top Shelf!",
+      "soundMaterial": "ceramic",
+      "fragile": true,
+      "breakBonus": 120,
+      "breakLabel": "Shattered Ceramic Piggy Bank! Coins Everywhere!",
+      "breakEffect": "screws",
+      "breakColor": 15381256
+    },
+    {
+      "category": "living",
+      "type": "gameCase",
+      "id": "living_shelf_game_box",
+      "size": [
+        0.21,
+        0.058,
+        0.28
+      ],
+      "color": 14427686,
+      "title": "LABYRINTH",
+      "pos": [
+        -7.09,
+        2.192,
+        1.68
+      ],
+      "rot": [
+        0,
+        0.04,
+        0
+      ],
+      "boxSize": [
+        0.21,
+        0.058,
+        0.28
+      ],
+      "mass": 0.32,
+      "material": "wood",
+      "scoreValue": 80,
+      "label": "Pushed Board Game Off High Bookshelf!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_blue_birdhouse",
+      "pos": [
+        -7.09,
+        1.165,
+        1.48
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.11,
+            0.12,
+            0.11
+          ],
+          "m": {
+            "color": 2450411,
+            "roughness": 0.55
+          },
+          "p": [
+            0,
+            -0.02,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cone",
+            0.092,
+            0.065,
+            4
+          ],
+          "m": {
+            "color": 1982639,
+            "roughness": 0.6
+          },
+          "p": [
+            0,
+            0.07,
+            0
+          ],
+          "r": [
+            0,
+            0.7854,
+            0
+          ]
+        },
+        {
+          "g": [
+            "circle",
+            0.018,
+            12
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0.056,
+            -0.01,
+            0
+          ],
+          "r": [
+            0,
+            1.5708,
+            0
+          ]
+        }
+      ],
+      "boxSize": [
+        0.12,
+        0.165,
+        0.12
+      ],
+      "mass": 0.28,
+      "material": "wood",
+      "scoreValue": 85,
+      "label": "Knocked Blue Wooden Birdhouse Off Shelf!",
+      "soundMaterial": "wood"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_brick_hero",
+      "pos": [
+        -2.38,
+        0.642,
+        1.6
+      ],
+      "rot": [
+        0,
+        -0.4,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.028,
+            0.032,
+            0.075,
+            10
+          ],
+          "m": {
+            "color": 14427686,
+            "roughness": 0.35
+          },
+          "p": [
+            0,
+            -0.04,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.026,
+            0.026,
+            0.048,
+            12
+          ],
+          "m": {
+            "color": 16436245,
+            "roughness": 0.32
+          },
+          "p": [
+            0,
+            0.025,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.052,
+            0.028,
+            0.052
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            0.062,
+            0
+          ]
+        }
+      ],
+      "boxSize": [
+        0.075,
+        0.16,
+        0.075
+      ],
+      "mass": 0.22,
+      "material": "plastic",
+      "scoreValue": 80,
+      "label": "Toppled Giant Brick Minifig!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_smart_speaker",
+      "pos": [
+        -2.39,
+        0.632,
+        1.76
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.048,
+            0.052,
+            0.095,
+            16
+          ],
+          "m": {
+            "color": 15921129,
+            "roughness": 0.22,
+            "metalness": 0.05
+          },
+          "p": [
+            0,
+            0.018,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.052,
+            0.046,
+            0.042,
+            16
+          ],
+          "m": {
+            "color": 10265519,
+            "roughness": 0.78
+          },
+          "p": [
+            0,
+            -0.048,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.05,
+        "radiusBottom": 0.052,
+        "height": 0.14,
+        "segments": 12
+      },
+      "mass": 0.42,
+      "material": "plastic",
+      "scoreValue": 90,
+      "label": "Knocked Smart Speaker Off Walnut Console!",
+      "soundMaterial": "electronics"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_game_controller",
+      "pos": [
+        -2.4,
+        0.582,
+        1.96
+      ],
+      "rot": [
+        0,
+        0.35,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.095,
+            0.032,
+            0.15
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.018,
+            0.014,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0.02,
+            -0.01,
+            -0.06
+          ],
+          "r": [
+            0,
+            0,
+            0.5
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.018,
+            0.014,
+            0.075,
+            8
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0.02,
+            -0.01,
+            0.06
+          ],
+          "r": [
+            0,
+            0,
+            0.5
+          ]
+        }
+      ],
+      "boxSize": [
+        0.1,
+        0.04,
+        0.15
+      ],
+      "mass": 0.22,
+      "material": "plastic",
+      "scoreValue": 75,
+      "label": "Batted Split-Screen Gamepad Off Console!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "plate",
+      "id": "living_snack_plate",
+      "pos": [
+        -2.39,
+        0.573,
+        2.74
+      ],
+      "color": 16118766,
+      "rimColor": 16096779,
+      "radius": 0.1,
+      "cylinder": {
+        "radiusTop": 0.1,
+        "radiusBottom": 0.08,
+        "height": 0.022,
+        "segments": 12
+      },
+      "mass": 0.24,
+      "scoreValue": 80,
+      "label": "Swept Snack Plate Off TV Console!",
+      "breakBonus": 65,
+      "breakLabel": "Shattered TV Snack Plate!"
+    },
+    {
+      "category": "living",
+      "type": "flatLivingHouseplant",
+      "id": "living_plant_zz_1",
+      "pos": [
+        -6.22,
+        0.42,
+        3.75
+      ],
+      "potMat": {
+        "color": 8159106,
+        "roughness": 0.65
+      },
+      "leafCount": 11,
+      "heightScale": 2.45,
+      "cylinder": {
+        "radiusTop": 0.16,
+        "radiusBottom": 0.12,
+        "height": 0.82,
+        "segments": 12
+      },
+      "label": "Toppled Tall Patio-Window ZZ Plant!",
+      "breakLabel": "Smashed Grey ZZ Planter!"
+    },
+    {
+      "category": "living",
+      "type": "flatLivingHouseplant",
+      "id": "living_plant_zz_2",
+      "pos": [
+        -5.7,
+        0.42,
+        3.76
+      ],
+      "potMat": {
+        "color": 15921129,
+        "roughness": 0.22,
+        "metalness": 0.05
+      },
+      "leafCount": 10,
+      "heightScale": 2.25,
+      "cylinder": {
+        "radiusTop": 0.16,
+        "radiusBottom": 0.12,
+        "height": 0.82,
+        "segments": 12
+      },
+      "label": "Toppled White Ceramic ZZ Plant!",
+      "breakLabel": "Shattered White Ceramic Planter!"
+    },
+    {
+      "category": "living",
+      "type": "flatLivingHouseplant",
+      "id": "living_plant_fiddle_fig",
+      "pos": [
+        -5.16,
+        0.42,
+        3.74
+      ],
+      "potMat": {
+        "color": 2303790,
+        "roughness": 0.46,
+        "metalness": 0.22
+      },
+      "leafCount": 10,
+      "heightScale": 2.15,
+      "cylinder": {
+        "radiusTop": 0.16,
+        "radiusBottom": 0.12,
+        "height": 0.82,
+        "segments": 12
+      },
+      "label": "Toppled Matte-Black Tropical Planter!",
+      "breakLabel": "Smashed Black Basket Planter!"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_cat_scratcher_1",
+      "pos": [
+        -2.62,
+        0.045,
+        1.26
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.175,
+            0.14,
+            0.078,
+            20
+          ],
+          "m": {
+            "color": 9136454,
+            "roughness": 0.9
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.155,
+            0.125,
+            0.032,
+            18
+          ],
+          "m": {
+            "color": 10912347,
+            "roughness": 0.94
+          },
+          "p": [
+            0,
+            0.026,
+            0
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.11,
+            0.008,
+            6,
+            18
+          ],
+          "m": {
+            "color": 7295283,
+            "roughness": 0.92
+          },
+          "p": [
+            0,
+            0.04,
+            0
+          ],
+          "r": [
+            1.5708,
+            0,
+            0
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.016,
+            8,
+            8
+          ],
+          "m": {
+            "color": 16347926,
+            "roughness": 0.65
+          },
+          "p": [
+            0.18,
+            -0.01,
+            0.04
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.175,
+        "radiusBottom": 0.14,
+        "height": 0.08,
+        "segments": 14
+      },
+      "mass": 0.42,
+      "material": "wood",
+      "scoreValue": 65,
+      "label": "Sent Cardboard Cat Scratcher Sliding!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_cat_scratcher_2",
+      "pos": [
+        -6.42,
+        0.045,
+        0.86
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.175,
+            0.14,
+            0.078,
+            20
+          ],
+          "m": {
+            "color": 9136454,
+            "roughness": 0.9
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.155,
+            0.125,
+            0.032,
+            18
+          ],
+          "m": {
+            "color": 10912347,
+            "roughness": 0.94
+          },
+          "p": [
+            0,
+            0.026,
+            0
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.11,
+            0.008,
+            6,
+            18
+          ],
+          "m": {
+            "color": 7295283,
+            "roughness": 0.92
+          },
+          "p": [
+            0,
+            0.04,
+            0
+          ],
+          "r": [
+            1.5708,
+            0,
+            0
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.016,
+            8,
+            8
+          ],
+          "m": {
+            "color": 16347926,
+            "roughness": 0.65
+          },
+          "p": [
+            0.18,
+            -0.01,
+            0.04
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.175,
+        "radiusBottom": 0.14,
+        "height": 0.08,
+        "segments": 14
+      },
+      "mass": 0.42,
+      "material": "wood",
+      "scoreValue": 65,
+      "label": "Sent Cardboard Cat Scratcher Sliding!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_cat_track_toy",
+      "pos": [
+        -2.7,
+        0.038,
+        3.66
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.19,
+            0.21,
+            0.028,
+            20
+          ],
+          "m": {
+            "color": 959977,
+            "roughness": 0.42
+          },
+          "p": [
+            0,
+            -0.02,
+            0
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.165,
+            0.016,
+            8,
+            22
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            0.018,
+            0
+          ],
+          "r": [
+            1.5708,
+            0,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.31,
+            0.012,
+            0.022
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            0.018,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.022,
+            0.012,
+            0.31
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            0.018,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.19,
+        "radiusBottom": 0.21,
+        "height": 0.072,
+        "segments": 14
+      },
+      "mass": 0.35,
+      "material": "plastic",
+      "scoreValue": 70,
+      "label": "Flipped Blue Cat Wobble Track!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "living_stick_vacuum",
+      "pos": [
+        -2.28,
+        0.48,
+        0.42
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.22,
+            0.065,
+            0.26
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            -0.445,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.016,
+            0.018,
+            0.82,
+            10
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            -0.02,
+            -0.04
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.046,
+            0.046,
+            0.22,
+            12
+          ],
+          "m": {
+            "color": 3621201,
+            "roughness": 0.36,
+            "metalness": 0.35
+          },
+          "p": [
+            0,
+            0.12,
+            -0.02
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.04,
+            0.14,
+            0.09
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            0.39,
+            -0.04
+          ]
+        }
+      ],
+      "boxSize": [
+        0.22,
+        0.95,
+        0.26
+      ],
+      "mass": 1.35,
+      "material": "plastic",
+      "scoreValue": 120,
+      "label": "Toppled Cordless Stick Vacuum! Arch-Nemesis Defeated!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "entree_key_dish",
+      "pos": [
+        3.36,
+        0.798,
+        -0.5
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.09,
+            0.065,
+            0.028,
+            18
+          ],
+          "m": {
+            "color": 15130577,
+            "roughness": 0.3,
+            "metalness": 0.04
+          }
+        },
+        {
+          "g": [
+            "torus",
+            0.018,
+            0.003,
+            6,
+            12
+          ],
+          "m": {
+            "color": 15001836,
+            "roughness": 0.16,
+            "metalness": 0.9
+          },
+          "p": [
+            -0.015,
+            0.016,
+            0
+          ],
+          "r": [
+            1.5708,
+            0,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.014,
+            0.014,
+            0.004,
+            10
+          ],
+          "m": {
+            "color": 15381256,
+            "roughness": 0.2,
+            "metalness": 0.88
+          },
+          "p": [
+            0.022,
+            0.016,
+            0.012
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.09,
+        "radiusBottom": 0.065,
+        "height": 0.032,
+        "segments": 12
+      },
+      "mass": 0.25,
+      "material": "glass",
+      "scoreValue": 110,
+      "label": "Knocked Over Entryway Key Dish!",
+      "soundMaterial": "ceramic",
+      "fragile": true,
+      "breakBonus": 80,
+      "breakLabel": "Keys & Coins Scattered!",
+      "breakEffect": "screws",
+      "breakColor": 15381256
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "entree_mail_stack_1",
+      "pos": [
+        3.78,
+        0.795,
+        -0.5
+      ],
+      "rot": [
+        0,
+        0.12,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.21,
+            0.024,
+            0.13
+          ],
+          "m": {
+            "color": 16052714,
+            "roughness": 0.82
+          }
+        },
+        {
+          "g": [
+            "plane",
+            0.045,
+            0.028
+          ],
+          "m": {
+            "basic": true,
+            "color": 14034984
+          },
+          "p": [
+            0.06,
+            0.013,
+            -0.03
+          ],
+          "r": [
+            -1.5708,
+            0,
+            0
+          ],
+          "noShadow": true
+        }
+      ],
+      "boxSize": [
+        0.21,
+        0.026,
+        0.13
+      ],
+      "mass": 0.16,
+      "material": "wood",
+      "scoreValue": 55,
+      "label": "Scattered Unopened Swiss Post!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "entree_mail_stack_2",
+      "pos": [
+        3.78,
+        0.823,
+        -0.5
+      ],
+      "rot": [
+        0,
+        -0.18,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.21,
+            0.024,
+            0.13
+          ],
+          "m": {
+            "color": 14468510,
+            "roughness": 0.82
+          }
+        },
+        {
+          "g": [
+            "plane",
+            0.045,
+            0.028
+          ],
+          "m": {
+            "basic": true,
+            "color": 2450411
+          },
+          "p": [
+            0.06,
+            0.013,
+            -0.03
+          ],
+          "r": [
+            -1.5708,
+            0,
+            0
+          ],
+          "noShadow": true
+        }
+      ],
+      "boxSize": [
+        0.21,
+        0.026,
+        0.13
+      ],
+      "mass": 0.16,
+      "material": "wood",
+      "scoreValue": 55,
+      "label": "Scattered Unopened Swiss Post!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "entree_umbrella_stand",
+      "pos": [
+        5.08,
+        0.28,
+        -0.5
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.11,
+            0.1,
+            0.44,
+            16
+          ],
+          "m": {
+            "color": 2303790,
+            "roughness": 0.46,
+            "metalness": 0.22
+          },
+          "p": [
+            0,
+            -0.06,
+            0
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.022,
+            0.012,
+            0.62,
+            10
+          ],
+          "m": {
+            "color": 13183530,
+            "roughness": 0.55
+          },
+          "p": [
+            -0.025,
+            0.08,
+            0.01
+          ],
+          "r": [
+            0,
+            0,
+            0.12
+          ]
+        },
+        {
+          "g": [
+            "cyl",
+            0.022,
+            0.012,
+            0.58,
+            10
+          ],
+          "m": {
+            "color": 1920728,
+            "roughness": 0.55
+          },
+          "p": [
+            0.03,
+            0.06,
+            -0.015
+          ],
+          "r": [
+            0,
+            0,
+            -0.14
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.11,
+        "radiusBottom": 0.1,
+        "height": 0.56,
+        "segments": 12
+      },
+      "mass": 0.85,
+      "material": "metal",
+      "scoreValue": 85,
+      "label": "Toppled Entryway Umbrella Stand!",
+      "soundMaterial": "metal"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "entree_shoe_1",
+      "pos": [
+        4.02,
+        0.048,
+        0.46
+      ],
+      "rot": [
+        0,
+        0.15,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.095,
+            0.024,
+            0.25
+          ],
+          "m": {
+            "color": 15921129,
+            "roughness": 0.22,
+            "metalness": 0.05
+          },
+          "p": [
+            0,
+            -0.032,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.088,
+            0.065,
+            0.16
+          ],
+          "m": {
+            "color": 2837630,
+            "roughness": 0.72
+          },
+          "p": [
+            0,
+            0.008,
+            -0.03
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.086,
+            0.042,
+            0.09
+          ],
+          "m": {
+            "color": 2837630,
+            "roughness": 0.72
+          },
+          "p": [
+            0,
+            -0.004,
+            0.075
+          ]
+        }
+      ],
+      "boxSize": [
+        0.1,
+        0.09,
+        0.25
+      ],
+      "mass": 0.22,
+      "material": "rubber",
+      "scoreValue": 55,
+      "label": "Batted Human Shoe!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "entree_shoe_2",
+      "pos": [
+        4.16,
+        0.048,
+        0.47
+      ],
+      "rot": [
+        0,
+        0.08,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.095,
+            0.024,
+            0.25
+          ],
+          "m": {
+            "color": 15921129,
+            "roughness": 0.22,
+            "metalness": 0.05
+          },
+          "p": [
+            0,
+            -0.032,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.088,
+            0.065,
+            0.16
+          ],
+          "m": {
+            "color": 2837630,
+            "roughness": 0.72
+          },
+          "p": [
+            0,
+            0.008,
+            -0.03
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.086,
+            0.042,
+            0.09
+          ],
+          "m": {
+            "color": 2837630,
+            "roughness": 0.72
+          },
+          "p": [
+            0,
+            -0.004,
+            0.075
+          ]
+        }
+      ],
+      "boxSize": [
+        0.1,
+        0.09,
+        0.25
+      ],
+      "mass": 0.22,
+      "material": "rubber",
+      "scoreValue": 55,
+      "label": "Batted Human Shoe!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "entree_shoe_3",
+      "pos": [
+        5.02,
+        0.048,
+        0.43
+      ],
+      "rot": [
+        0,
+        -0.22,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.095,
+            0.024,
+            0.25
+          ],
+          "m": {
+            "color": 15921129,
+            "roughness": 0.22,
+            "metalness": 0.05
+          },
+          "p": [
+            0,
+            -0.032,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.088,
+            0.065,
+            0.16
+          ],
+          "m": {
+            "color": 13135172,
+            "roughness": 0.72
+          },
+          "p": [
+            0,
+            0.008,
+            -0.03
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.086,
+            0.042,
+            0.09
+          ],
+          "m": {
+            "color": 13135172,
+            "roughness": 0.72
+          },
+          "p": [
+            0,
+            -0.004,
+            0.075
+          ]
+        }
+      ],
+      "boxSize": [
+        0.1,
+        0.09,
+        0.25
+      ],
+      "mass": 0.22,
+      "material": "rubber",
+      "scoreValue": 55,
+      "label": "Batted Human Shoe!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "living",
+      "type": "flatShapes",
+      "id": "entree_shoe_4",
+      "pos": [
+        5.15,
+        0.048,
+        0.44
+      ],
+      "rot": [
+        0,
+        -0.14,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.095,
+            0.024,
+            0.25
+          ],
+          "m": {
+            "color": 15921129,
+            "roughness": 0.22,
+            "metalness": 0.05
+          },
+          "p": [
+            0,
+            -0.032,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.088,
+            0.065,
+            0.16
+          ],
+          "m": {
+            "color": 13135172,
+            "roughness": 0.72
+          },
+          "p": [
+            0,
+            0.008,
+            -0.03
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.086,
+            0.042,
+            0.09
+          ],
+          "m": {
+            "color": 13135172,
+            "roughness": 0.72
+          },
+          "p": [
+            0,
+            -0.004,
+            0.075
+          ]
+        }
+      ],
+      "boxSize": [
+        0.1,
+        0.09,
+        0.25
+      ],
+      "mass": 0.22,
+      "material": "rubber",
+      "scoreValue": 55,
+      "label": "Batted Human Shoe!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "bathroom",
+      "type": "jug",
+      "height": 0.24,
+      "radius": 0.068,
+      "boxSize": [
+        0.13,
+        0.25,
+        0.16
+      ],
+      "mass": 0.65,
+      "material": "plastic",
+      "scoreValue": 75,
+      "soundMaterial": "plastic",
+      "fragile": false,
+      "breakBonus": 80,
+      "breakLabel": null,
+      "breakEffect": null,
+      "breakColor": 16755251,
+      "id": "laundry_jug_1",
+      "pos": [
+        -0.58,
+        0.77,
+        -4.38
+      ],
+      "color": 2450411,
+      "label": "Spilled Laundry Detergent Jug!"
+    },
+    {
+      "category": "bathroom",
+      "type": "jug",
+      "height": 0.24,
+      "radius": 0.068,
+      "boxSize": [
+        0.13,
+        0.25,
+        0.16
+      ],
+      "mass": 0.65,
+      "material": "plastic",
+      "scoreValue": 75,
+      "soundMaterial": "plastic",
+      "fragile": false,
+      "breakBonus": 80,
+      "breakLabel": null,
+      "breakEffect": null,
+      "breakColor": 16755251,
+      "id": "laundry_jug_2",
+      "pos": [
+        -0.56,
+        0.77,
+        -4.08
+      ],
+      "color": 1483594,
+      "label": "Toppled Eco Detergent Jug!"
+    },
+    {
+      "category": "bathroom",
+      "type": "jug",
+      "height": 0.24,
+      "radius": 0.068,
+      "boxSize": [
+        0.13,
+        0.25,
+        0.16
+      ],
+      "mass": 0.65,
+      "material": "plastic",
+      "scoreValue": 75,
+      "soundMaterial": "plastic",
+      "fragile": false,
+      "breakBonus": 80,
+      "breakLabel": null,
+      "breakEffect": null,
+      "breakColor": 16755251,
+      "id": "softener_jug_1",
+      "pos": [
+        -0.6,
+        1.22,
+        -4.36
+      ],
+      "color": 15485081,
+      "label": "Knocked Fabric Softener Bottle!"
+    },
+    {
+      "category": "bathroom",
+      "type": "jug",
+      "height": 0.24,
+      "radius": 0.068,
+      "boxSize": [
+        0.13,
+        0.25,
+        0.16
+      ],
+      "mass": 0.65,
+      "material": "plastic",
+      "scoreValue": 75,
+      "soundMaterial": "plastic",
+      "fragile": false,
+      "breakBonus": 80,
+      "breakLabel": null,
+      "breakEffect": null,
+      "breakColor": 16755251,
+      "id": "softener_jug_2",
+      "pos": [
+        -0.56,
+        1.22,
+        -4.12
+      ],
+      "color": 3718648,
+      "label": "Batted Alpine Fresh Softener!"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "style": "spray",
+      "radiusTop": 0.035,
+      "radiusBottom": 0.04,
+      "height": 0.16,
+      "cylinder": {
+        "radiusTop": 0.035,
+        "radiusBottom": 0.04,
+        "height": 0.21,
+        "segments": 10
+      },
+      "mass": 0.35,
+      "material": "plastic",
+      "scoreValue": 70,
+      "label": "Knocked Cleaning Spray Bottle!",
+      "soundMaterial": "plastic",
+      "id": "clean_spray_1",
+      "pos": [
+        -0.62,
+        1.205,
+        -3.82
+      ],
+      "color": 16436245,
+      "capColor": 1976635,
+      "neckColor": 1976635
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "style": "spray",
+      "radiusTop": 0.035,
+      "radiusBottom": 0.04,
+      "height": 0.16,
+      "cylinder": {
+        "radiusTop": 0.035,
+        "radiusBottom": 0.04,
+        "height": 0.21,
+        "segments": 10
+      },
+      "mass": 0.35,
+      "material": "plastic",
+      "scoreValue": 70,
+      "label": "Knocked Cleaning Spray Bottle!",
+      "soundMaterial": "plastic",
+      "id": "clean_spray_2",
+      "pos": [
+        -0.55,
+        1.205,
+        -3.6
+      ],
+      "color": 440020,
+      "capColor": 16317180,
+      "neckColor": 16317180
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "style": "spray",
+      "radiusTop": 0.035,
+      "radiusBottom": 0.04,
+      "height": 0.16,
+      "cylinder": {
+        "radiusTop": 0.035,
+        "radiusBottom": 0.04,
+        "height": 0.21,
+        "segments": 10
+      },
+      "mass": 0.35,
+      "material": "plastic",
+      "scoreValue": 70,
+      "label": "Knocked Cleaning Spray Bottle!",
+      "soundMaterial": "plastic",
+      "id": "clean_spray_sink",
+      "pos": [
+        -0.92,
+        0.965,
+        -5.18
+      ],
+      "color": 2278750,
+      "capColor": 16317180,
+      "neckColor": 16317180
+    },
+    {
+      "category": "bathroom",
+      "type": "flatRoomTpRoll",
+      "id": "abstell_tp_roll_0",
+      "pos": [
+        -0.58,
+        1.616,
+        -4.34
+      ]
+    },
+    {
+      "category": "bathroom",
+      "type": "flatRoomTpRoll",
+      "id": "abstell_tp_roll_1",
+      "pos": [
+        -0.58,
+        1.616,
+        -4.18
+      ]
+    },
+    {
+      "category": "bathroom",
+      "type": "flatRoomTpRoll",
+      "id": "abstell_tp_roll_2",
+      "pos": [
+        -0.58,
+        1.616,
+        -4.02
+      ]
+    },
+    {
+      "category": "bathroom",
+      "type": "flatRoomTpRoll",
+      "id": "abstell_tp_roll_3",
+      "pos": [
+        -0.58,
+        1.728,
+        -4.26
+      ]
+    },
+    {
+      "category": "bathroom",
+      "type": "flatRoomTpRoll",
+      "id": "abstell_tp_roll_4",
+      "pos": [
+        -0.58,
+        1.728,
+        -4.1
+      ]
+    },
+    {
+      "category": "bathroom",
+      "type": "flatRoomTpRoll",
+      "id": "abstell_tp_roll_5",
+      "pos": [
+        -0.58,
+        0.696,
+        -3.66
+      ]
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "radiusTop": 0.032,
+      "radiusBottom": 0.035,
+      "height": 0.125,
+      "capColor": 16317180,
+      "neckColor": 16317180,
+      "cylinder": {
+        "radiusTop": 0.032,
+        "radiusBottom": 0.035,
+        "height": 0.175,
+        "segments": 10
+      },
+      "mass": 0.26,
+      "material": "plastic",
+      "scoreValue": 75,
+      "soundMaterial": "plastic",
+      "id": "tub_shampoo_1",
+      "pos": [
+        -1.13,
+        0.65,
+        -2.65
+      ],
+      "color": 440020,
+      "style": "spray",
+      "label": "Knocked Bubble-Bath Bottle!"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "radiusTop": 0.032,
+      "radiusBottom": 0.035,
+      "height": 0.125,
+      "capColor": 16317180,
+      "neckColor": 16317180,
+      "cylinder": {
+        "radiusTop": 0.032,
+        "radiusBottom": 0.035,
+        "height": 0.175,
+        "segments": 10
+      },
+      "mass": 0.26,
+      "material": "plastic",
+      "scoreValue": 75,
+      "soundMaterial": "plastic",
+      "id": "tub_shampoo_2",
+      "pos": [
+        -1.13,
+        0.645,
+        -2.02
+      ],
+      "color": 16020150,
+      "style": "cap",
+      "label": "Swiped Herbal Shampoo!"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "radiusTop": 0.032,
+      "radiusBottom": 0.035,
+      "height": 0.125,
+      "capColor": 16317180,
+      "neckColor": 16317180,
+      "cylinder": {
+        "radiusTop": 0.032,
+        "radiusBottom": 0.035,
+        "height": 0.175,
+        "segments": 10
+      },
+      "mass": 0.26,
+      "material": "plastic",
+      "scoreValue": 75,
+      "soundMaterial": "plastic",
+      "id": "tub_shampoo_3",
+      "pos": [
+        -1.46,
+        0.65,
+        -3.02
+      ],
+      "color": 10741301,
+      "style": "spray",
+      "label": "Toppled Aloe Conditioner!"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "radiusTop": 0.032,
+      "radiusBottom": 0.035,
+      "height": 0.125,
+      "capColor": 16317180,
+      "neckColor": 16317180,
+      "cylinder": {
+        "radiusTop": 0.032,
+        "radiusBottom": 0.035,
+        "height": 0.175,
+        "segments": 10
+      },
+      "mass": 0.26,
+      "material": "plastic",
+      "scoreValue": 75,
+      "soundMaterial": "plastic",
+      "id": "tub_shampoo_4",
+      "pos": [
+        -1.46,
+        0.645,
+        -1.54
+      ],
+      "color": 16498468,
+      "style": "cap",
+      "label": "Dumped Honey Body Wash!"
+    },
+    {
+      "category": "bathroom",
+      "type": "flatRoomTpRoll",
+      "id": "bad_wc_launched_tp",
+      "pos": [
+        -0.55,
+        0.496,
+        -2.96
+      ],
+      "cylinder": {
+        "radiusTop": 0.054,
+        "radiusBottom": 0.054,
+        "height": 0.11,
+        "segments": 12
+      },
+      "mass": 0.18,
+      "label": "Batted Bathroom TP Roll!"
+    },
+    {
+      "category": "bathroom",
+      "type": "penCup",
+      "id": "bad_toothbrush_cup",
+      "pos": [
+        0.1,
+        0.915,
+        -2.92
+      ],
+      "cupColor": 16251130,
+      "penColors": [
+        15680580,
+        1096065
+      ],
+      "scale": 0.9,
+      "cylinder": {
+        "radiusTop": 0.038,
+        "radiusBottom": 0.032,
+        "height": 0.15,
+        "segments": 10
+      },
+      "mass": 0.25,
+      "material": "glass",
+      "scoreValue": 90,
+      "label": "Knocked Over Toothbrush Cup!",
+      "fragile": true,
+      "breakBonus": 60,
+      "breakLabel": "Smashed Ceramic Toothbrush Cup!",
+      "soundMaterial": "ceramic"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "style": "spray",
+      "id": "bad_soap_pump",
+      "pos": [
+        0.68,
+        0.915,
+        -2.92
+      ],
+      "radiusTop": 0.034,
+      "radiusBottom": 0.036,
+      "height": 0.1,
+      "color": 3003583,
+      "capColor": 14870768,
+      "neckColor": 16317180,
+      "cylinder": {
+        "radiusTop": 0.034,
+        "radiusBottom": 0.036,
+        "height": 0.15,
+        "segments": 10
+      },
+      "mass": 0.24,
+      "material": "plastic",
+      "scoreValue": 70,
+      "label": "Swiped Bathroom Soap Dispenser!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "bathroom",
+      "type": "flatShapes",
+      "id": "bad_folded_towels",
+      "pos": [
+        0.74,
+        0.882,
+        -2.72
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.2,
+            0.042,
+            0.15
+          ],
+          "m": {
+            "color": 15986664,
+            "roughness": 0.86,
+            "metalness": 0.02
+          },
+          "p": [
+            0,
+            -0.021,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.19,
+            0.042,
+            0.14
+          ],
+          "m": {
+            "color": 15134454,
+            "roughness": 0.84,
+            "metalness": 0.02
+          },
+          "p": [
+            0,
+            0.021,
+            0
+          ]
+        }
+      ],
+      "boxSize": [
+        0.2,
+        0.084,
+        0.15
+      ],
+      "mass": 0.28,
+      "material": "plastic",
+      "scoreValue": 65,
+      "label": "Dumped Folded Spa Towels!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "style": "cap",
+      "id": "dusche_perfume_1",
+      "pos": [
+        0.92,
+        0.915,
+        -3.55
+      ],
+      "radiusTop": 0.03,
+      "radiusBottom": 0.033,
+      "height": 0.1,
+      "color": 16361684,
+      "opacity": 0.78,
+      "capColor": 14263361,
+      "neckColor": 14263361,
+      "cylinder": {
+        "radiusTop": 0.03,
+        "radiusBottom": 0.033,
+        "height": 0.15,
+        "segments": 10
+      },
+      "mass": 0.24,
+      "material": "glass",
+      "scoreValue": 95,
+      "label": "Smashed Rose Eau de Parfum!",
+      "fragile": true,
+      "breakBonus": 65,
+      "breakLabel": "Smashed Rose Eau de Parfum!",
+      "breakEffect": "screws",
+      "breakColor": 16361684,
+      "soundMaterial": "glass"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "style": "cap",
+      "id": "dusche_perfume_2",
+      "pos": [
+        1.04,
+        0.92,
+        -3.68
+      ],
+      "radiusTop": 0.03,
+      "radiusBottom": 0.033,
+      "height": 0.11,
+      "color": 16638023,
+      "opacity": 0.78,
+      "capColor": 14263361,
+      "neckColor": 14263361,
+      "cylinder": {
+        "radiusTop": 0.03,
+        "radiusBottom": 0.033,
+        "height": 0.16,
+        "segments": 10
+      },
+      "mass": 0.24,
+      "material": "glass",
+      "scoreValue": 95,
+      "label": "Shattered Bergamot Cologne!",
+      "fragile": true,
+      "breakBonus": 65,
+      "breakLabel": "Shattered Bergamot Cologne!",
+      "breakEffect": "screws",
+      "breakColor": 16638023,
+      "soundMaterial": "glass"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "style": "cap",
+      "id": "dusche_skincare_1",
+      "pos": [
+        1.44,
+        0.91,
+        -3.54
+      ],
+      "radiusTop": 0.03,
+      "radiusBottom": 0.033,
+      "height": 0.09,
+      "color": 9684477,
+      "opacity": 0.78,
+      "capColor": 14263361,
+      "neckColor": 14263361,
+      "cylinder": {
+        "radiusTop": 0.03,
+        "radiusBottom": 0.033,
+        "height": 0.14,
+        "segments": 10
+      },
+      "mass": 0.24,
+      "material": "glass",
+      "scoreValue": 95,
+      "label": "Smashed Hyaluronic Glass Serum!",
+      "fragile": true,
+      "breakBonus": 65,
+      "breakLabel": "Smashed Hyaluronic Glass Serum!",
+      "breakEffect": "screws",
+      "breakColor": 9684477,
+      "soundMaterial": "glass"
+    },
+    {
+      "category": "bathroom",
+      "type": "bottle",
+      "style": "cap",
+      "id": "dusche_skincare_2",
+      "pos": [
+        1.54,
+        0.905,
+        -3.68
+      ],
+      "radiusTop": 0.03,
+      "radiusBottom": 0.033,
+      "height": 0.08,
+      "color": 7268279,
+      "opacity": 0.78,
+      "capColor": 14263361,
+      "neckColor": 14263361,
+      "cylinder": {
+        "radiusTop": 0.03,
+        "radiusBottom": 0.033,
+        "height": 0.13,
+        "segments": 10
+      },
+      "mass": 0.24,
+      "material": "glass",
+      "scoreValue": 95,
+      "label": "Broken Botanical Toner Bottle!",
+      "fragile": true,
+      "breakBonus": 65,
+      "breakLabel": "Broken Botanical Toner Bottle!",
+      "breakEffect": "screws",
+      "breakColor": 7268279,
+      "soundMaterial": "glass"
+    },
+    {
+      "category": "bedroom",
+      "type": "flatShapes",
+      "id": "z01_alarm_clock",
+      "pos": [
+        4.76,
+        0.573,
+        -4.7
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.075,
+            0.065,
+            0.13
+          ],
+          "m": {
+            "color": 1777447,
+            "roughness": 0.52,
+            "metalness": 0.14
+          }
+        },
+        {
+          "g": [
+            "plane",
+            0.11,
+            0.045
+          ],
+          "m": {
+            "color": 16733491,
+            "emissive": 16726815,
+            "emissiveIntensity": 1.25,
+            "roughness": 0.25
+          },
+          "p": [
+            -0.038,
+            0.004,
+            0
+          ],
+          "r": [
+            0,
+            -1.5708,
+            0
+          ]
+        }
+      ],
+      "boxSize": [
+        0.08,
+        0.065,
+        0.13
+      ],
+      "mass": 0.24,
+      "material": "plastic",
+      "scoreValue": 75,
+      "label": "Silenced Digital Alarm Clock!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "bedroom",
+      "type": "jug",
+      "id": "z01_water_carafe",
+      "pos": [
+        4.9,
+        0.645,
+        -2.52
+      ],
+      "color": 12248829,
+      "opacity": 0.78,
+      "height": 0.21,
+      "radius": 0.046,
+      "cylinder": {
+        "radiusTop": 0.036,
+        "radiusBottom": 0.048,
+        "height": 0.21,
+        "segments": 12
+      },
+      "mass": 0.38,
+      "material": "glass",
+      "scoreValue": 115,
+      "label": "Knocked Over Bedside Water Carafe!",
+      "fragile": true,
+      "breakBonus": 75,
+      "breakLabel": "Shattered Glass Water Carafe!",
+      "breakEffect": "screws",
+      "breakColor": 12248829,
+      "soundMaterial": "glass"
+    },
+    {
+      "category": "bedroom",
+      "type": "book",
+      "id": "z01_bedside_book",
+      "pos": [
+        4.8,
+        0.558,
+        -2.32
+      ],
+      "rot": [
+        0,
+        0.18,
+        0
+      ],
+      "size": [
+        0.18,
+        0.036,
+        0.23
+      ],
+      "coverColor": 8138002,
+      "boxSize": [
+        0.18,
+        0.036,
+        0.23
+      ],
+      "mass": 0.32,
+      "material": "wood",
+      "scoreValue": 65,
+      "label": "Batted Bedtime Novel Off Nightstand!",
+      "soundMaterial": "cardboard"
+    },
+    {
+      "category": "bedroom",
+      "type": "flatShapes",
+      "id": "z01_smartphone",
+      "pos": [
+        4.76,
+        0.585,
+        -2.32
+      ],
+      "rot": [
+        0,
+        -0.1,
+        0
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.08,
+            0.012,
+            0.155
+          ],
+          "m": {
+            "color": 2369843,
+            "roughness": 0.4,
+            "metalness": 0.68
+          }
+        },
+        {
+          "g": [
+            "plane",
+            0.072,
+            0.142
+          ],
+          "m": {
+            "color": 3718648,
+            "emissive": 165063,
+            "emissiveIntensity": 0.9,
+            "roughness": 0.18
+          },
+          "p": [
+            0,
+            0.0065,
+            0
+          ],
+          "r": [
+            -1.5708,
+            0,
+            0
+          ]
+        }
+      ],
+      "boxSize": [
+        0.08,
+        0.015,
+        0.155
+      ],
+      "mass": 0.18,
+      "material": "glass",
+      "scoreValue": 95,
+      "label": "Swiped Charging Smartphone!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "bedroom",
+      "type": "keyboard",
+      "id": "z02_mech_keyboard",
+      "pos": [
+        -1.14,
+        0.768,
+        5.26
+      ],
+      "size": [
+        0.14,
+        0.036,
+        0.36
+      ],
+      "style": "modern",
+      "chassisColor": 2369843,
+      "keysColor": 15857145,
+      "boxSize": [
+        0.14,
+        0.036,
+        0.36
+      ],
+      "mass": 0.48,
+      "material": "plastic",
+      "scoreValue": 95,
+      "label": "Swiped Mechanical Keyboard!",
+      "fragile": true,
+      "breakBonus": 70,
+      "breakLabel": "Scattered Custom Mechanical Keycaps!",
+      "breakEffect": "keycaps",
+      "breakColor": 16755251,
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "bedroom",
+      "type": "mouse",
+      "id": "z02_office_mouse",
+      "pos": [
+        -1.14,
+        0.767,
+        5.56
+      ],
+      "shellColor": 1777447,
+      "boxSize": [
+        0.11,
+        0.034,
+        0.064
+      ],
+      "mass": 0.14,
+      "material": "plastic",
+      "scoreValue": 65,
+      "label": "Batted Wireless Gaming Mouse!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "bedroom",
+      "type": "mug",
+      "id": "z02_coffee_mug",
+      "pos": [
+        -1.08,
+        0.8,
+        5.74
+      ],
+      "color": 16251130,
+      "bandColor": null,
+      "coffee": true,
+      "coffeeColor": 2889224,
+      "scale": [
+        0.95,
+        0.862,
+        0.95
+      ],
+      "cylinder": {
+        "radiusTop": 0.046,
+        "radiusBottom": 0.042,
+        "height": 0.1,
+        "segments": 12
+      },
+      "mass": 0.34,
+      "material": "glass",
+      "scoreValue": 105,
+      "label": "Knocked Over Desk Cocoa Mug!",
+      "fragile": true,
+      "breakBonus": 85,
+      "breakLabel": "Hot Cocoa Spilled Across Gaming Desk!",
+      "breakEffect": "coffee_spill",
+      "breakColor": 2889224,
+      "soundMaterial": "ceramic"
+    },
+    {
+      "category": "bedroom",
+      "type": "book",
+      "size": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "boxSize": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "mass": 0.28,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Pulled Hardcover Book Off Shelf!",
+      "soundMaterial": "cardboard",
+      "id": "z02_book_0",
+      "pos": [
+        0.62,
+        0.95,
+        2.74
+      ],
+      "coverColor": 14427686
+    },
+    {
+      "category": "bedroom",
+      "type": "book",
+      "size": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "boxSize": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "mass": 0.28,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Pulled Hardcover Book Off Shelf!",
+      "soundMaterial": "cardboard",
+      "id": "z02_book_1",
+      "pos": [
+        0.62,
+        0.95,
+        2.88
+      ],
+      "coverColor": 2450411
+    },
+    {
+      "category": "bedroom",
+      "type": "book",
+      "size": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "boxSize": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "mass": 0.28,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Pulled Hardcover Book Off Shelf!",
+      "soundMaterial": "cardboard",
+      "id": "z02_book_2",
+      "pos": [
+        0.62,
+        0.95,
+        3.02
+      ],
+      "coverColor": 14251782
+    },
+    {
+      "category": "bedroom",
+      "type": "book",
+      "size": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "boxSize": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "mass": 0.28,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Pulled Hardcover Book Off Shelf!",
+      "soundMaterial": "cardboard",
+      "id": "z02_book_3",
+      "pos": [
+        0.62,
+        0.95,
+        3.16
+      ],
+      "coverColor": 366185
+    },
+    {
+      "category": "bedroom",
+      "type": "book",
+      "size": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "boxSize": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "mass": 0.28,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Pulled Hardcover Book Off Shelf!",
+      "soundMaterial": "cardboard",
+      "id": "z02_book_4",
+      "pos": [
+        0.62,
+        0.95,
+        3.3
+      ],
+      "coverColor": 8141549
+    },
+    {
+      "category": "bedroom",
+      "type": "book",
+      "size": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "boxSize": [
+        0.17,
+        0.22,
+        0.045
+      ],
+      "mass": 0.28,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Pulled Hardcover Book Off Shelf!",
+      "soundMaterial": "cardboard",
+      "id": "z02_book_5",
+      "pos": [
+        0.62,
+        0.95,
+        3.42
+      ],
+      "coverColor": 1013358
+    },
+    {
+      "category": "bedroom",
+      "type": "flatShapes",
+      "id": "z02_globe",
+      "pos": [
+        -1.46,
+        1.995,
+        4.44
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.055,
+            0.068,
+            0.025,
+            14
+          ],
+          "m": {
+            "color": 14263361,
+            "roughness": 0.24,
+            "metalness": 0.84
+          },
+          "p": [
+            0,
+            -0.105,
+            0
+          ]
+        },
+        {
+          "g": [
+            "sphere",
+            0.095,
+            16,
+            14
+          ],
+          "m": {
+            "color": 165063,
+            "roughness": 0.35
+          },
+          "p": [
+            0,
+            0.01,
+            0
+          ]
+        },
+        {
+          "g": [
+            "torus",
+            0.108,
+            0.007,
+            8,
+            20
+          ],
+          "m": {
+            "color": 14263361,
+            "roughness": 0.24,
+            "metalness": 0.84
+          },
+          "p": [
+            0,
+            0.01,
+            0
+          ],
+          "r": [
+            0,
+            0,
+            0.4
+          ]
+        }
+      ],
+      "sphereRadius": 0.11,
+      "mass": 0.42,
+      "material": "plastic",
+      "scoreValue": 115,
+      "label": "Sent World Globe Rolling!",
+      "soundMaterial": "plastic"
+    },
+    {
+      "category": "bedroom",
+      "type": "flatRoomMiniCactus",
+      "id": "z02_mini_cactus_0",
+      "pos": [
+        0.6,
+        0.93,
+        2.15
+      ]
+    },
+    {
+      "category": "bedroom",
+      "type": "flatRoomMiniCactus",
+      "id": "z02_mini_cactus_1",
+      "pos": [
+        0.6,
+        0.77,
+        3.98
+      ]
+    },
+    {
+      "category": "bedroom",
+      "type": "gameCase",
+      "size": [
+        0.26,
+        0.062,
+        0.26
+      ],
+      "boxSize": [
+        0.26,
+        0.062,
+        0.26
+      ],
+      "mass": 0.34,
+      "rot": [
+        0,
+        0.08,
+        0
+      ],
+      "material": "wood",
+      "scoreValue": 75,
+      "soundMaterial": "cardboard",
+      "id": "z03_game_1",
+      "pos": [
+        3.58,
+        0.752,
+        2.54
+      ],
+      "title": "CATAN-STROPHE",
+      "color": 14427686,
+      "shellColor": 16708338,
+      "label": "Scattered CATAN-STROPHE Board Game!"
+    },
+    {
+      "category": "bedroom",
+      "type": "gameCase",
+      "size": [
+        0.26,
+        0.062,
+        0.26
+      ],
+      "boxSize": [
+        0.26,
+        0.062,
+        0.26
+      ],
+      "mass": 0.34,
+      "rot": [
+        0,
+        0.08,
+        0
+      ],
+      "material": "wood",
+      "scoreValue": 75,
+      "soundMaterial": "cardboard",
+      "id": "z03_game_2",
+      "pos": [
+        3.57,
+        0.816,
+        2.53
+      ],
+      "title": "MEOW-NOPOLY",
+      "color": 165063,
+      "shellColor": 15792639,
+      "label": "Scattered MEOW-NOPOLY Board Game!"
+    },
+    {
+      "category": "bedroom",
+      "type": "gameCase",
+      "size": [
+        0.26,
+        0.062,
+        0.26
+      ],
+      "boxSize": [
+        0.26,
+        0.062,
+        0.26
+      ],
+      "mass": 0.34,
+      "rot": [
+        0,
+        0.08,
+        0
+      ],
+      "material": "wood",
+      "scoreValue": 75,
+      "soundMaterial": "cardboard",
+      "id": "z03_game_3",
+      "pos": [
+        3.58,
+        0.752,
+        2.84
+      ],
+      "title": "ZOOMIE QUEST",
+      "color": 14251782,
+      "shellColor": 16776171,
+      "label": "Scattered ZOOMIE QUEST Board Game!"
+    },
+    {
+      "category": "bedroom",
+      "type": "toyBlock",
+      "size": 0.064,
+      "boxSize": [
+        0.064,
+        0.064,
+        0.064
+      ],
+      "mass": 0.16,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Toppled Wooden Toy Block Tower!",
+      "soundMaterial": "wood",
+      "id": "z03_toy_block_0",
+      "pos": [
+        3.54,
+        0.552,
+        4.52
+      ],
+      "color": 15680580
+    },
+    {
+      "category": "bedroom",
+      "type": "toyBlock",
+      "size": 0.064,
+      "boxSize": [
+        0.064,
+        0.064,
+        0.064
+      ],
+      "mass": 0.16,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Toppled Wooden Toy Block Tower!",
+      "soundMaterial": "wood",
+      "id": "z03_toy_block_1",
+      "pos": [
+        3.62,
+        0.552,
+        4.52
+      ],
+      "color": 16096779
+    },
+    {
+      "category": "bedroom",
+      "type": "toyBlock",
+      "size": 0.064,
+      "boxSize": [
+        0.064,
+        0.064,
+        0.064
+      ],
+      "mass": 0.16,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Toppled Wooden Toy Block Tower!",
+      "soundMaterial": "wood",
+      "id": "z03_toy_block_2",
+      "pos": [
+        3.58,
+        0.616,
+        4.52
+      ],
+      "color": 1096065
+    },
+    {
+      "category": "bedroom",
+      "type": "toyBlock",
+      "size": 0.064,
+      "boxSize": [
+        0.064,
+        0.064,
+        0.064
+      ],
+      "mass": 0.16,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Toppled Wooden Toy Block Tower!",
+      "soundMaterial": "wood",
+      "id": "z03_toy_block_3",
+      "pos": [
+        3.58,
+        0.68,
+        4.52
+      ],
+      "color": 3900150
+    },
+    {
+      "category": "bedroom",
+      "type": "toyBlock",
+      "size": 0.064,
+      "boxSize": [
+        0.064,
+        0.064,
+        0.064
+      ],
+      "mass": 0.16,
+      "material": "wood",
+      "scoreValue": 60,
+      "label": "Toppled Wooden Toy Block Tower!",
+      "soundMaterial": "wood",
+      "id": "z03_toy_block_4",
+      "pos": [
+        3.58,
+        0.532,
+        3.2
+      ],
+      "color": 11032055
+    },
+    {
+      "category": "bedroom",
+      "type": "flatShapes",
+      "id": "z04_jewelry_box",
+      "pos": [
+        4.46,
+        0.86,
+        4.22
+      ],
+      "parts": [
+        {
+          "g": [
+            "box",
+            0.18,
+            0.075,
+            0.24
+          ],
+          "m": {
+            "color": 8149046,
+            "roughness": 0.48,
+            "metalness": 0.06
+          }
+        },
+        {
+          "g": [
+            "box",
+            0.186,
+            0.014,
+            0.246
+          ],
+          "m": {
+            "color": 14263361,
+            "roughness": 0.24,
+            "metalness": 0.84
+          },
+          "p": [
+            0,
+            0.022,
+            0
+          ]
+        },
+        {
+          "g": [
+            "box",
+            0.016,
+            0.026,
+            0.032
+          ],
+          "m": {
+            "color": 14263361,
+            "roughness": 0.24,
+            "metalness": 0.84
+          },
+          "p": [
+            0.092,
+            0.015,
+            0
+          ]
+        }
+      ],
+      "boxSize": [
+        0.185,
+        0.08,
+        0.245
+      ],
+      "mass": 0.36,
+      "material": "wood",
+      "scoreValue": 110,
+      "label": "Swiped Wooden Jewelry Box!",
+      "fragile": true,
+      "breakBonus": 75,
+      "breakLabel": "Jewelry Box Trinkets Scattered!",
+      "breakEffect": "screws",
+      "breakColor": 16498468,
+      "soundMaterial": "wood"
+    },
+    {
+      "category": "bedroom",
+      "type": "flatRoomFramedPhoto",
+      "id": "z04_framed_photo_0",
+      "pos": [
+        4.38,
+        0.91,
+        4.54
+      ],
+      "rot": [
+        0,
+        -0.22,
+        0
+      ],
+      "variant": 0
+    },
+    {
+      "category": "bedroom",
+      "type": "flatRoomFramedPhoto",
+      "id": "z04_framed_photo_1",
+      "pos": [
+        4.38,
+        0.91,
+        4.76
+      ],
+      "rot": [
+        0,
+        0.18,
+        0
+      ],
+      "variant": 1
+    },
+    {
+      "category": "bedroom",
+      "type": "pottedPlant",
+      "potColor": 16251130,
+      "foliageColor": 3112260,
+      "cylinder": {
+        "radiusTop": 0.13,
+        "radiusBottom": 0.1,
+        "height": 0.38,
+        "segments": 12
+      },
+      "mass": 0.68,
+      "material": "glass",
+      "scoreValue": 95,
+      "label": "Toppled Lounge Houseplant!",
+      "fragile": true,
+      "breakBonus": 70,
+      "breakLabel": "Smashed Ceramic Plant Pot & Potting Soil!",
+      "breakEffect": "screws",
+      "breakColor": 6044193,
+      "soundMaterial": "ceramic",
+      "id": "z04_potted_plant_0",
+      "pos": [
+        6.54,
+        0.49,
+        3.02
+      ]
+    },
+    {
+      "category": "bedroom",
+      "type": "pottedPlant",
+      "potColor": 16251130,
+      "foliageColor": 3112260,
+      "cylinder": {
+        "radiusTop": 0.13,
+        "radiusBottom": 0.1,
+        "height": 0.38,
+        "segments": 12
+      },
+      "mass": 0.68,
+      "material": "glass",
+      "scoreValue": 95,
+      "label": "Toppled Lounge Houseplant!",
+      "fragile": true,
+      "breakBonus": 70,
+      "breakLabel": "Smashed Ceramic Plant Pot & Potting Soil!",
+      "breakEffect": "screws",
+      "breakColor": 6044193,
+      "soundMaterial": "ceramic",
+      "id": "z04_potted_plant_1",
+      "pos": [
+        4.28,
+        0.49,
+        5.66
+      ]
+    },
+    {
+      "category": "bedroom",
+      "type": "flatShapes",
+      "id": "z04_laundry_hamper",
+      "pos": [
+        6.56,
+        0.26,
+        4.58
+      ],
+      "parts": [
+        {
+          "g": [
+            "cyl",
+            0.2,
+            0.17,
+            0.48,
+            16
+          ],
+          "m": {
+            "color": 12950371,
+            "roughness": 0.86,
+            "metalness": 0.02
+          }
+        },
+        {
+          "g": [
+            "cyl",
+            0.21,
+            0.21,
+            0.036,
+            16
+          ],
+          "m": {
+            "color": 12225883,
+            "roughness": 0.52,
+            "metalness": 0.05
+          },
+          "p": [
+            0,
+            0.25,
+            0
+          ]
+        }
+      ],
+      "cylinder": {
+        "radiusTop": 0.2,
+        "radiusBottom": 0.17,
+        "height": 0.52,
+        "segments": 12
+      },
+      "mass": 0.65,
+      "material": "wood",
+      "scoreValue": 85,
+      "label": "Toppled Woven Laundry Hamper!",
+      "soundMaterial": "cardboard"
+    }
+  ],
   "cables": {
     "standard": "type_j",
     "strips": [
       {
         "id": "flat_strip_living",
-        "pos": [-2.35, 0.04, 1.45],
+        "pos": [
+          -2.35,
+          0.04,
+          1.45
+        ],
         "rotY": 1.5708,
-        "feedTarget": [-2.005, 0.22, 1.24]
+        "feedTarget": [
+          -2.005,
+          0.22,
+          1.24
+        ]
       },
       {
         "id": "flat_strip_office_n",
-        "pos": [-1.55, 0.04, 4.98],
+        "pos": [
+          -1.55,
+          0.04,
+          4.98
+        ],
         "rotY": 1.5708,
-        "feedTarget": [-1.815, 0.22, 4.78]
+        "feedTarget": [
+          -1.815,
+          0.22,
+          4.78
+        ]
       },
       {
         "id": "flat_strip_office_s",
-        "pos": [-1.55, 0.04, 5.42],
+        "pos": [
+          -1.55,
+          0.04,
+          5.42
+        ],
         "rotY": 1.5708,
-        "feedTarget": [-1.815, 0.22, 5.68]
+        "feedTarget": [
+          -1.815,
+          0.22,
+          5.68
+        ]
       }
     ],
     "outlets": [
-      { "id": "flat_outlet_living_e", "pos": [-2.002, 0.22, 1.24], "rotY": -1.5708 },
-      { "id": "flat_outlet_office_w1", "pos": [-1.818, 0.22, 4.78], "rotY": 1.5708 },
-      { "id": "flat_outlet_office_w2", "pos": [-1.818, 0.22, 5.68], "rotY": 1.5708 },
-      { "id": "flat_outlet_kitchen_pillar", "pos": [-5.86, 1.02, -4.95], "rotY": 1.5708, "isCounterPillar": true },
-      { "id": "flat_outlet_kitchen_n", "pos": [-4.45, 1.02, -5.66], "rotY": 0 },
-      { "id": "flat_outlet_bedroom_n", "pos": [3.95, 0.28, -5.66], "rotY": 0, "isFloorPedestal": true }
+      {
+        "id": "flat_outlet_living_e",
+        "pos": [
+          -2.002,
+          0.22,
+          1.24
+        ],
+        "rotY": -1.5708
+      },
+      {
+        "id": "flat_outlet_office_w1",
+        "pos": [
+          -1.818,
+          0.22,
+          4.78
+        ],
+        "rotY": 1.5708
+      },
+      {
+        "id": "flat_outlet_office_w2",
+        "pos": [
+          -1.818,
+          0.22,
+          5.68
+        ],
+        "rotY": 1.5708
+      },
+      {
+        "id": "flat_outlet_kitchen_pillar",
+        "pos": [
+          -5.86,
+          1.02,
+          -4.95
+        ],
+        "rotY": 1.5708,
+        "isCounterPillar": true
+      },
+      {
+        "id": "flat_outlet_kitchen_n",
+        "pos": [
+          -4.45,
+          1.02,
+          -5.66
+        ],
+        "rotY": 0
+      },
+      {
+        "id": "flat_outlet_bedroom_n",
+        "pos": [
+          3.95,
+          0.28,
+          -5.66
+        ],
+        "rotY": 0,
+        "isFloorPedestal": true
+      }
     ],
     "items": [
       {
@@ -136,14 +6830,33 @@
         "deviceId": "flat_tv",
         "friendlyName": "65\" Split-Screen TV",
         "chaosLabel": "Unplugged 65\" Split-Screen Craft TV! Instant Ragequit!",
-        "socketPos": [-2.35, 0.046, 1.45],
-        "unpluggedPos": [-2.82, 0.025, 1.52],
-        "floorMidOffset": [-0.14, 0, 0.14],
-        "fallbackAnchor": [-2.25, 0.76, 1.9],
+        "socketPos": [
+          -2.35,
+          0.046,
+          1.45
+        ],
+        "unpluggedPos": [
+          -2.82,
+          0.025,
+          1.52
+        ],
+        "floorMidOffset": [
+          -0.14,
+          0,
+          0.14
+        ],
+        "fallbackAnchor": [
+          -2.25,
+          0.76,
+          1.9
+        ],
         "restSurfaceY": 0.018,
         "socketType": "strip",
         "collarColor": "#38bdf8",
-        "braidColors": ["#1b1f27", "#323b4c"],
+        "braidColors": [
+          "#1b1f27",
+          "#323b4c"
+        ],
         "interactRadius": 1.2,
         "maxTensionDist": 1.15,
         "maxDropDist": 0.55,
@@ -154,14 +6867,33 @@
         "deviceId": "flat_espresso",
         "friendlyName": "Espresso Machine",
         "chaosLabel": "Unplugged Swiss Espresso Machine! Morning Ruined!",
-        "socketPos": [-5.85, 1.02, -4.95],
-        "unpluggedPos": [-5.5, 0.922, -4.84],
-        "floorMidOffset": [0.08, 0, 0.08],
-        "fallbackAnchor": [-5.74, 0.96, -5.16],
+        "socketPos": [
+          -5.85,
+          1.02,
+          -4.95
+        ],
+        "unpluggedPos": [
+          -5.5,
+          0.922,
+          -4.84
+        ],
+        "floorMidOffset": [
+          0.08,
+          0,
+          0.08
+        ],
+        "fallbackAnchor": [
+          -5.74,
+          0.96,
+          -5.16
+        ],
         "restSurfaceY": 0.916,
         "socketType": "west_pillar",
         "collarColor": "#ef4444",
-        "braidColors": ["#211a20", "#991b1b"],
+        "braidColors": [
+          "#211a20",
+          "#991b1b"
+        ],
         "interactRadius": 1.2,
         "maxTensionDist": 1.15,
         "maxDropDist": 0.55,
@@ -172,14 +6904,33 @@
         "deviceId": "flat_toaster",
         "friendlyName": "Retro Toaster",
         "chaosLabel": "Yanked Kitchen Toaster Cord! Cold Bread Forever!",
-        "socketPos": [-4.45, 1.02, -5.65],
-        "unpluggedPos": [-4.48, 0.922, -5.18],
-        "floorMidOffset": [-0.08, 0, 0.06],
-        "fallbackAnchor": [-4.34, 0.95, -5.44],
+        "socketPos": [
+          -4.45,
+          1.02,
+          -5.65
+        ],
+        "unpluggedPos": [
+          -4.48,
+          0.922,
+          -5.18
+        ],
+        "floorMidOffset": [
+          -0.08,
+          0,
+          0.06
+        ],
+        "fallbackAnchor": [
+          -4.34,
+          0.95,
+          -5.44
+        ],
         "restSurfaceY": 0.916,
         "socketType": "north_wall",
         "collarColor": "#f97316",
-        "braidColors": ["#241d17", "#b45309"],
+        "braidColors": [
+          "#241d17",
+          "#b45309"
+        ],
         "interactRadius": 1.2,
         "maxTensionDist": 1.15,
         "maxDropDist": 0.55,
@@ -190,14 +6941,33 @@
         "deviceId": "flat_bed_lamp",
         "friendlyName": "Master Bedside Lamp",
         "chaosLabel": "Unplugged Master Bedroom Lamp! Lights Out!",
-        "socketPos": [3.95, 0.28, -5.65],
-        "unpluggedPos": [3.98, 0.025, -5.16],
-        "floorMidOffset": [0.12, 0, 0.14],
-        "fallbackAnchor": [4.76, 0.58, -4.86],
+        "socketPos": [
+          3.95,
+          0.28,
+          -5.65
+        ],
+        "unpluggedPos": [
+          3.98,
+          0.025,
+          -5.16
+        ],
+        "floorMidOffset": [
+          0.12,
+          0,
+          0.14
+        ],
+        "fallbackAnchor": [
+          4.76,
+          0.58,
+          -4.86
+        ],
         "restSurfaceY": 0.018,
         "socketType": "north_wall",
         "collarColor": "#facc15",
-        "braidColors": ["#575046", "#9c9283"],
+        "braidColors": [
+          "#575046",
+          "#9c9283"
+        ],
         "interactRadius": 1.2,
         "maxTensionDist": 1.15,
         "maxDropDist": 0.55,
@@ -208,14 +6978,33 @@
         "deviceId": "flat_office_pc",
         "friendlyName": "Zimmer 02 Gaming PC",
         "chaosLabel": "Yanked Zimmer 02 Gaming PC Cord! Unsaved Game Lost!",
-        "socketPos": [-1.55, 0.046, 5.12],
-        "unpluggedPos": [-1.02, 0.025, 5.1],
-        "floorMidOffset": [0.16, 0, 0.04],
-        "fallbackAnchor": [-1.28, 0.09, 4.98],
+        "socketPos": [
+          -1.55,
+          0.046,
+          5.12
+        ],
+        "unpluggedPos": [
+          -1.02,
+          0.025,
+          5.1
+        ],
+        "floorMidOffset": [
+          0.16,
+          0,
+          0.04
+        ],
+        "fallbackAnchor": [
+          -1.28,
+          0.09,
+          4.98
+        ],
         "restSurfaceY": 0.018,
         "socketType": "strip",
         "collarColor": "#ef4444",
-        "braidColors": ["#211a20", "#991b1b"],
+        "braidColors": [
+          "#211a20",
+          "#991b1b"
+        ],
         "interactRadius": 1.2,
         "maxTensionDist": 1.15,
         "maxDropDist": 0.55,
@@ -226,14 +7015,33 @@
         "deviceId": "flat_office_monitors",
         "friendlyName": "Dual Gaming Monitors",
         "chaosLabel": "Unplugged Zimmer 02 Dual Monitors! Instant Blackout!",
-        "socketPos": [-1.55, 0.046, 5.42],
-        "unpluggedPos": [-1.04, 0.025, 5.48],
-        "floorMidOffset": [0.15, 0, 0.08],
-        "fallbackAnchor": [-1.6, 0.84, 5.04],
+        "socketPos": [
+          -1.55,
+          0.046,
+          5.42
+        ],
+        "unpluggedPos": [
+          -1.04,
+          0.025,
+          5.48
+        ],
+        "floorMidOffset": [
+          0.15,
+          0,
+          0.08
+        ],
+        "fallbackAnchor": [
+          -1.6,
+          0.84,
+          5.04
+        ],
         "restSurfaceY": 0.018,
         "socketType": "strip",
         "collarColor": "#38bdf8",
-        "braidColors": ["#1b1f27", "#323b4c"],
+        "braidColors": [
+          "#1b1f27",
+          "#323b4c"
+        ],
         "interactRadius": 1.2,
         "maxTensionDist": 1.15,
         "maxDropDist": 0.55,
@@ -244,19 +7052,39 @@
         "deviceId": "flat_router",
         "friendlyName": "Fiber Wi-Fi Router",
         "chaosLabel": "Killed Flat Fiber Wi-Fi Router! Smart Home Offline!",
-        "socketPos": [-1.55, 0.046, 4.86],
-        "unpluggedPos": [-1.04, 0.025, 4.8],
-        "floorMidOffset": [0.15, 0, -0.08],
-        "fallbackAnchor": [-1.23, 0.79, 4.86],
+        "socketPos": [
+          -1.55,
+          0.046,
+          4.86
+        ],
+        "unpluggedPos": [
+          -1.04,
+          0.025,
+          4.8
+        ],
+        "floorMidOffset": [
+          0.15,
+          0,
+          -0.08
+        ],
+        "fallbackAnchor": [
+          -1.23,
+          0.79,
+          4.86
+        ],
         "restSurfaceY": 0.018,
         "socketType": "strip",
         "collarColor": "#06b6d4",
-        "braidColors": ["#16232b", "#0e7490"],
+        "braidColors": [
+          "#16232b",
+          "#0e7490"
+        ],
         "interactRadius": 1.2,
         "maxTensionDist": 1.15,
         "maxDropDist": 0.55,
         "isDynamic": true
       }
     ]
-  }
+  },
+  "propsManagedByJson": true
 }

@@ -22,9 +22,21 @@
     "fogColor": "#161920",
     "fogDensity": 0.018,
     "exposure": 0.92,
-    "byteStart": [-0.8, 0.35, 0.8],
-    "orangeStart": [0.8, 0.35, 0.8],
-    "menuOrbitCenter": [0, 0.52, -0.35],
+    "byteStart": [
+      -0.8,
+      0.35,
+      0.8
+    ],
+    "orangeStart": [
+      0.8,
+      0.35,
+      0.8
+    ],
+    "menuOrbitCenter": [
+      0,
+      0.52,
+      -0.35
+    ],
     "menuOrbitRadius": 4.9,
     "menuOrbitHeight": 2.05,
     "objectives": [
@@ -77,63 +89,1316 @@
     {
       "id": "anchor_basement_shell",
       "type": "basement_shell",
-      "pos": [0, 0, 0],
-      "rot": [0, 0, 0],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
       "options": {}
     },
     {
       "id": "anchor_basement_computer",
       "type": "basement_computer_zone",
-      "pos": [0, 0, 0],
-      "rot": [0, 0, 0],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
       "options": {}
     },
     {
       "id": "anchor_basement_maker",
       "type": "basement_maker_zone",
-      "pos": [0, 0, 0],
-      "rot": [0, 0, 0],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
       "options": {}
     },
     {
       "id": "anchor_basement_storage",
       "type": "basement_storage_zone",
-      "pos": [0, 0, 0],
-      "rot": [0, 0, 0],
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
       "options": {}
     }
   ],
   "rooms": [],
   "walls": [],
   "blocks": [],
-  "props": [],
+  "props": [
+    {
+      "category": "desk",
+      "type": "mouse",
+      "id": "gaming_mouse",
+      "pos": [
+        -1.76,
+        0.779,
+        -4.32
+      ],
+      "wheelColor": 2282478,
+      "label": "Batted Wireless Gaming Mouse!"
+    },
+    {
+      "category": "desk",
+      "type": "mug",
+      "id": "desk_coffee_mug",
+      "pos": [
+        -1.55,
+        0.82,
+        -4.28
+      ],
+      "color": 15985116,
+      "bandColor": 14248735,
+      "steam": true,
+      "label": "Knocked Over Hot Espresso!",
+      "breakLabel": "Spilled Hot Espresso on Desk!"
+    },
+    {
+      "category": "desk",
+      "type": "can",
+      "id": "energy_can_1",
+      "pos": [
+        -1.36,
+        0.84,
+        -4.24
+      ],
+      "height": 0.142,
+      "art": {
+        "style": "energy",
+        "bg": "#111a14",
+        "accent": "#84cc16",
+        "stripe": "#facc15",
+        "title": "ZOOMIE",
+        "sub": "LIME SURGE"
+      },
+      "scoreValue": 65,
+      "label": "Sent Zoomie Fuel Can Flying!"
+    },
+    {
+      "category": "desk",
+      "type": "can",
+      "id": "energy_can_2",
+      "pos": [
+        -1.24,
+        0.84,
+        -4.36
+      ],
+      "rot": [
+        0,
+        0.9,
+        0
+      ],
+      "height": 0.142,
+      "art": {
+        "style": "energy",
+        "bg": "#101b24",
+        "accent": "#22d3ee",
+        "stripe": "#f97316",
+        "title": "9 LIVES",
+        "sub": "MANGO NITRO"
+      },
+      "scoreValue": 65,
+      "label": "Knocked Over Energy Drink Can!"
+    },
+    {
+      "type": "penCup",
+      "id": "pen_cup",
+      "pos": [
+        -1.22,
+        0.825,
+        -4.62
+      ],
+      "label": "Scattered Cup of Pens & Styluses!",
+      "category": "desk"
+    },
+    {
+      "category": "desk",
+      "type": "externalDrive",
+      "id": "ext_hdd_1",
+      "pos": [
+        -3.6,
+        0.776,
+        -3.12
+      ],
+      "rot": [
+        0,
+        0.08,
+        0
+      ],
+      "bumperColor": 15235620,
+      "label": "4TB Rugged Backup Drive Knocked Off!"
+    },
+    {
+      "category": "desk",
+      "type": "externalDrive",
+      "id": "ext_hdd_2",
+      "pos": [
+        -3.64,
+        0.776,
+        -2.9
+      ],
+      "rot": [
+        0,
+        -0.22,
+        0
+      ],
+      "bumperColor": 3718648,
+      "label": "External NVMe Drive Sent Flying!"
+    },
+    {
+      "category": "desk",
+      "type": "cardboardBox",
+      "id": "mobo_box_1",
+      "pos": [
+        2.02,
+        1.895,
+        -4.96
+      ],
+      "rot": [
+        0,
+        0.06,
+        0
+      ],
+      "size": [
+        0.32,
+        0.09,
+        0.26
+      ],
+      "print": {
+        "title": "Z890 CAT-APEX",
+        "subtitle": "ATX GAMING MOTHERBOARD",
+        "accent": "#dc2626"
+      },
+      "roughness": 0.65,
+      "mass": 0.35,
+      "scoreValue": 75,
+      "label": "Motherboard Box Knocked Off Rack!"
+    },
+    {
+      "category": "desk",
+      "type": "cardboardBox",
+      "id": "mobo_box_2",
+      "pos": [
+        2.04,
+        1.98,
+        -4.95
+      ],
+      "rot": [
+        0,
+        -0.18,
+        0
+      ],
+      "size": [
+        0.28,
+        0.08,
+        0.22
+      ],
+      "print": {
+        "title": "RTX 5090 OC",
+        "subtitle": "32GB GDDR7 EDITION",
+        "accent": "#16a34a"
+      },
+      "roughness": 0.62,
+      "mass": 0.3,
+      "scoreValue": 80,
+      "label": "GPU Collector Box Sent Flying!"
+    },
+    {
+      "type": "cardboardBox",
+      "size": [
+        0.22,
+        0.085,
+        0.22
+      ],
+      "color": 12753773,
+      "roughness": 0.78,
+      "mass": 0.45,
+      "scoreValue": 45,
+      "label": "Scattered Spare Filament Box!",
+      "category": "printer",
+      "id": "spare_filament_box_1",
+      "pos": [
+        -6.08,
+        0.2925,
+        1.68
+      ],
+      "rot": [
+        0,
+        -0.12,
+        0
+      ],
+      "sticker": 16347926
+    },
+    {
+      "type": "cardboardBox",
+      "size": [
+        0.22,
+        0.085,
+        0.22
+      ],
+      "color": 12753773,
+      "roughness": 0.78,
+      "mass": 0.45,
+      "scoreValue": 45,
+      "label": "Scattered Spare Filament Box!",
+      "category": "printer",
+      "id": "spare_filament_box_2",
+      "pos": [
+        -6.08,
+        0.2925,
+        2.02
+      ],
+      "rot": [
+        0,
+        -0.04,
+        0
+      ],
+      "sticker": 440020
+    },
+    {
+      "type": "cardboardBox",
+      "size": [
+        0.22,
+        0.085,
+        0.22
+      ],
+      "color": 12753773,
+      "roughness": 0.78,
+      "mass": 0.45,
+      "scoreValue": 45,
+      "label": "Scattered Spare Filament Box!",
+      "category": "printer",
+      "id": "spare_filament_box_3",
+      "pos": [
+        -6.08,
+        0.2925,
+        2.36
+      ],
+      "rot": [
+        0,
+        0.04,
+        0
+      ],
+      "sticker": 8702998
+    },
+    {
+      "type": "cardboardBox",
+      "size": [
+        0.22,
+        0.085,
+        0.22
+      ],
+      "color": 12753773,
+      "roughness": 0.78,
+      "mass": 0.45,
+      "scoreValue": 45,
+      "label": "Scattered Spare Filament Box!",
+      "category": "printer",
+      "id": "spare_filament_box_4",
+      "pos": [
+        -6.08,
+        0.3815,
+        2.02
+      ],
+      "rot": [
+        0,
+        0.12,
+        0
+      ],
+      "sticker": 15381256
+    },
+    {
+      "type": "filamentSpool",
+      "category": "printer",
+      "id": "filament_spool_1",
+      "pos": [
+        -6.58,
+        1.93,
+        0.14
+      ],
+      "color": 16739098
+    },
+    {
+      "type": "filamentSpool",
+      "category": "printer",
+      "id": "filament_spool_2",
+      "pos": [
+        -6.58,
+        1.93,
+        0.485
+      ],
+      "color": 440020
+    },
+    {
+      "type": "filamentSpool",
+      "category": "printer",
+      "id": "filament_spool_3",
+      "pos": [
+        -6.58,
+        1.93,
+        0.83
+      ],
+      "color": 8702998
+    },
+    {
+      "type": "filamentSpool",
+      "category": "printer",
+      "id": "filament_spool_4",
+      "pos": [
+        -6.58,
+        1.93,
+        1.175
+      ],
+      "color": 16007006
+    },
+    {
+      "type": "filamentSpool",
+      "category": "printer",
+      "id": "filament_spool_5",
+      "pos": [
+        -6.58,
+        1.93,
+        1.52
+      ],
+      "color": 16096779
+    },
+    {
+      "type": "filamentSpool",
+      "category": "printer",
+      "id": "filament_spool_6",
+      "pos": [
+        -6.58,
+        1.93,
+        1.865
+      ],
+      "color": 16119280
+    },
+    {
+      "type": "filamentSpool",
+      "category": "printer",
+      "id": "filament_spool_7",
+      "pos": [
+        -6.58,
+        1.93,
+        2.21
+      ],
+      "color": 14427686
+    },
+    {
+      "type": "filamentSpool",
+      "category": "printer",
+      "id": "filament_spool_8",
+      "pos": [
+        -6.58,
+        1.93,
+        2.555
+      ],
+      "color": 2450411
+    },
+    {
+      "type": "bottle",
+      "id": "ipa_spray_bottle",
+      "pos": [
+        -5.82,
+        0.925,
+        -0.14
+      ],
+      "rot": [
+        0,
+        0.4,
+        0
+      ],
+      "style": "spray",
+      "opacity": 0.92,
+      "capColor": 165063,
+      "art": {
+        "style": "band",
+        "bg": "#e2e8f0",
+        "accent": "#0284c7",
+        "title": "IPA 99%",
+        "sub": "BUILD PLATE CLEAN"
+      },
+      "scoreValue": 55,
+      "label": "IPA Spray Bottle Knocked Off!",
+      "category": "printer"
+    },
+    {
+      "onSurface": true,
+      "rot": [
+        0,
+        0.65,
+        0
+      ],
+      "mass": 0.16,
+      "material": "plastic",
+      "soundMaterial": "plastic",
+      "scoreValue": 55,
+      "category": "printer",
+      "type": "catBenchy",
+      "id": "test_print_1",
+      "pos": [
+        -5.75,
+        0.82,
+        -0.34
+      ],
+      "color": 16739098,
+      "label": "Tangerine Benchy Swatted Off!"
+    },
+    {
+      "onSurface": true,
+      "rot": [
+        0,
+        0.65,
+        0
+      ],
+      "mass": 0.16,
+      "material": "plastic",
+      "soundMaterial": "plastic",
+      "scoreValue": 55,
+      "category": "printer",
+      "type": "toyBlock",
+      "size": 0.056,
+      "bandColor": 1842980,
+      "roughness": 0.32,
+      "boxSize": [
+        0.058,
+        0.058,
+        0.058
+      ],
+      "id": "test_print_2",
+      "pos": [
+        -5.75,
+        0.82,
+        0.98
+      ],
+      "color": 8702998,
+      "label": "XYZ Calibration Cube Yeeted!"
+    },
+    {
+      "onSurface": true,
+      "rot": [
+        0,
+        0.65,
+        0
+      ],
+      "mass": 0.16,
+      "material": "plastic",
+      "soundMaterial": "plastic",
+      "scoreValue": 55,
+      "category": "printer",
+      "type": "catBenchy",
+      "id": "test_print_3",
+      "pos": [
+        -5.75,
+        0.82,
+        1.58
+      ],
+      "color": 16096779,
+      "label": "Gold Cat-Benchy Batted Off!"
+    },
+    {
+      "onSurface": true,
+      "rot": [
+        0,
+        0.65,
+        0
+      ],
+      "mass": 0.16,
+      "material": "plastic",
+      "soundMaterial": "plastic",
+      "scoreValue": 55,
+      "category": "printer",
+      "type": "toyBlock",
+      "size": 0.056,
+      "bandColor": 1842980,
+      "roughness": 0.32,
+      "boxSize": [
+        0.058,
+        0.058,
+        0.058
+      ],
+      "id": "test_print_4",
+      "pos": [
+        -5.75,
+        0.82,
+        2.78
+      ],
+      "color": 16007006,
+      "label": "Test Calibration Print Knocked Off!"
+    },
+    {
+      "type": "jar",
+      "category": "tool_chest",
+      "label": "Hardware Screw Jar Knocked Off!",
+      "breakLabel": "Shattered Hardware Jar — Nuts & Bolts Everywhere!",
+      "id": "pegboard_hardware_jar_1",
+      "pos": [
+        -3.29,
+        1.783,
+        5.13
+      ],
+      "contents": "brass"
+    },
+    {
+      "type": "jar",
+      "category": "tool_chest",
+      "label": "Hardware Screw Jar Knocked Off!",
+      "breakLabel": "Shattered Hardware Jar — Nuts & Bolts Everywhere!",
+      "id": "pegboard_hardware_jar_2",
+      "pos": [
+        -3.05,
+        1.783,
+        5.13
+      ],
+      "contents": "chrome"
+    },
+    {
+      "type": "jar",
+      "category": "tool_chest",
+      "label": "Hardware Screw Jar Knocked Off!",
+      "breakLabel": "Shattered Hardware Jar — Nuts & Bolts Everywhere!",
+      "id": "pegboard_hardware_jar_3",
+      "pos": [
+        -2.81,
+        1.783,
+        5.13
+      ],
+      "contents": "brass"
+    },
+    {
+      "type": "sprayCan",
+      "category": "tool_chest",
+      "art": {
+        "style": "band",
+        "bg": "#1d4ed8",
+        "accent": "#facc15",
+        "title": "CAT-40",
+        "sub": "PENETRATING OIL"
+      },
+      "id": "pegboard_lube_can_1",
+      "pos": [
+        -2.61,
+        1.813,
+        5.13
+      ],
+      "rot": [
+        0,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "type": "sprayCan",
+      "category": "tool_chest",
+      "art": {
+        "style": "band",
+        "bg": "#1d4ed8",
+        "accent": "#facc15",
+        "title": "CAT-40",
+        "sub": "PENETRATING OIL"
+      },
+      "id": "pegboard_lube_can_2",
+      "pos": [
+        -2.39,
+        1.813,
+        5.13
+      ],
+      "rot": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    {
+      "type": "can",
+      "id": "fridge_soda_1",
+      "pos": [
+        4.37,
+        1,
+        4.52
+      ],
+      "color": 14427686,
+      "bandColor": 16708338,
+      "label": "Cherry Fizz Can Sent Flying!"
+    },
+    {
+      "type": "can",
+      "id": "fridge_soda_2",
+      "pos": [
+        4.39,
+        1,
+        4.67
+      ],
+      "color": 1483594,
+      "bandColor": 16707722,
+      "label": "Citrus Volt Can Sent Flying!"
+    },
+    {
+      "type": "can",
+      "id": "fridge_soda_3",
+      "pos": [
+        4.34,
+        1,
+        4.82
+      ],
+      "color": 15381256,
+      "bandColor": 1976635,
+      "label": "Ginger Spark Can Sent Flying!"
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_1",
+      "pos": [
+        -0.02,
+        0.16,
+        4.72
+      ],
+      "size": [
+        0.36,
+        0.26,
+        0.3
+      ],
+      "color": 11107400,
+      "labelText": "TAXES"
+    },
+    {
+      "type": "paintCan",
+      "onSurface": true,
+      "id": "paint_can_2",
+      "pos": [
+        0.48,
+        0.16,
+        4.64
+      ],
+      "paintColor": 15680580
+    },
+    {
+      "type": "paintCan",
+      "onSurface": true,
+      "id": "paint_can_3",
+      "pos": [
+        0.72,
+        0.16,
+        4.68
+      ],
+      "paintColor": 16096779
+    },
+    {
+      "type": "storageBin",
+      "onSurface": true,
+      "id": "storage_bin_4",
+      "pos": [
+        1.35,
+        0.16,
+        4.72
+      ],
+      "size": [
+        0.38,
+        0.22,
+        0.28
+      ],
+      "lidColor": 16096779
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_5",
+      "pos": [
+        2.25,
+        0.16,
+        4.72
+      ],
+      "size": [
+        0.38,
+        0.26,
+        0.3
+      ],
+      "color": 11107400,
+      "labelText": "CABLES 2008"
+    },
+    {
+      "type": "partsOrganizer",
+      "onSurface": true,
+      "id": "parts_organizer_6",
+      "pos": [
+        0.02,
+        0.94,
+        4.68
+      ],
+      "size": [
+        0.3,
+        0.09,
+        0.24
+      ]
+    },
+    {
+      "type": "gameConsole",
+      "onSurface": true,
+      "id": "retro_console_7",
+      "pos": [
+        0.56,
+        0.94,
+        4.66
+      ],
+      "variant": 0
+    },
+    {
+      "type": "keyboard",
+      "onSurface": true,
+      "id": "spare_keyboard_8",
+      "pos": [
+        1.12,
+        0.94,
+        4.64
+      ],
+      "style": "vintage"
+    },
+    {
+      "type": "tapeRoll",
+      "onSurface": true,
+      "id": "duct_tape_9",
+      "pos": [
+        2.46,
+        0.94,
+        4.64
+      ],
+      "color": 10265519
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_10",
+      "pos": [
+        0,
+        1.7,
+        4.72
+      ],
+      "size": [
+        0.36,
+        0.25,
+        0.3
+      ],
+      "color": 12884584,
+      "labelText": "OLD GPUs"
+    },
+    {
+      "type": "tapeRoll",
+      "onSurface": true,
+      "id": "duct_tape_11",
+      "pos": [
+        0.55,
+        1.7,
+        4.64
+      ],
+      "color": 2450411
+    },
+    {
+      "type": "partsOrganizer",
+      "onSurface": true,
+      "id": "parts_organizer_12",
+      "pos": [
+        1.05,
+        1.7,
+        4.68
+      ],
+      "size": [
+        0.3,
+        0.09,
+        0.24
+      ]
+    },
+    {
+      "type": "storageBin",
+      "onSurface": true,
+      "id": "storage_bin_13",
+      "pos": [
+        1.68,
+        1.7,
+        4.72
+      ],
+      "size": [
+        0.36,
+        0.22,
+        0.28
+      ],
+      "lidColor": 1096065
+    },
+    {
+      "type": "gameConsole",
+      "onSurface": true,
+      "id": "retro_console_14",
+      "pos": [
+        2.34,
+        1.7,
+        4.66
+      ],
+      "variant": 1
+    },
+    {
+      "type": "bubbleWrap",
+      "onSurface": true,
+      "id": "bubble_wrap_15",
+      "pos": [
+        -0.02,
+        2.46,
+        4.68
+      ]
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_16",
+      "pos": [
+        0.56,
+        2.46,
+        4.72
+      ],
+      "size": [
+        0.36,
+        0.26,
+        0.3
+      ],
+      "color": 12159830,
+      "labelText": "FRAGILE"
+    },
+    {
+      "type": "keyboard",
+      "onSurface": true,
+      "id": "spare_keyboard_17",
+      "pos": [
+        1.18,
+        2.46,
+        4.64
+      ],
+      "style": "modern"
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_18",
+      "pos": [
+        1.82,
+        2.46,
+        4.72
+      ],
+      "size": [
+        0.36,
+        0.26,
+        0.3
+      ],
+      "color": 12884584,
+      "labelText": "DO NOT DROP"
+    },
+    {
+      "type": "paintCan",
+      "onSurface": true,
+      "id": "paint_can_19",
+      "pos": [
+        2.45,
+        2.46,
+        4.66
+      ],
+      "paintColor": 440020
+    },
+    {
+      "type": "storageBin",
+      "onSurface": true,
+      "id": "storage_bin_20",
+      "pos": [
+        6.26,
+        0.16,
+        0.85
+      ],
+      "size": [
+        0.28,
+        0.22,
+        0.38
+      ],
+      "lidColor": 15680580
+    },
+    {
+      "type": "paintCan",
+      "onSurface": true,
+      "id": "paint_can_21",
+      "pos": [
+        6.18,
+        0.16,
+        1.55
+      ],
+      "paintColor": 8702998
+    },
+    {
+      "type": "paintCan",
+      "onSurface": true,
+      "id": "paint_can_22",
+      "pos": [
+        6.2,
+        0.16,
+        1.82
+      ],
+      "paintColor": 16317180
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_23",
+      "pos": [
+        6.26,
+        0.16,
+        2.65
+      ],
+      "size": [
+        0.3,
+        0.26,
+        0.38
+      ],
+      "color": 10383936,
+      "labelText": "CABLES 2008",
+      "faceAxis": "-x"
+    },
+    {
+      "type": "storageBin",
+      "onSurface": true,
+      "id": "storage_bin_24",
+      "pos": [
+        6.24,
+        0.16,
+        3.45
+      ],
+      "size": [
+        0.28,
+        0.22,
+        0.36
+      ],
+      "lidColor": 16096779
+    },
+    {
+      "type": "partsOrganizer",
+      "onSurface": true,
+      "id": "parts_organizer_25",
+      "pos": [
+        6.22,
+        0.94,
+        0.85
+      ],
+      "size": [
+        0.24,
+        0.09,
+        0.3
+      ]
+    },
+    {
+      "type": "keyboard",
+      "onSurface": true,
+      "id": "spare_keyboard_26",
+      "pos": [
+        6.18,
+        0.94,
+        1.5
+      ],
+      "style": "vintage",
+      "size": [
+        0.16,
+        0.048,
+        0.42
+      ]
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_27",
+      "pos": [
+        6.24,
+        0.94,
+        2.3
+      ],
+      "size": [
+        0.3,
+        0.25,
+        0.36
+      ],
+      "color": 10383936,
+      "labelText": "OLD GPUs",
+      "faceAxis": "-x"
+    },
+    {
+      "type": "tapeRoll",
+      "onSurface": true,
+      "id": "duct_tape_28",
+      "pos": [
+        6.18,
+        0.94,
+        3.05
+      ],
+      "color": 10265519
+    },
+    {
+      "type": "gameConsole",
+      "onSurface": true,
+      "id": "retro_console_29",
+      "pos": [
+        6.2,
+        0.94,
+        3.55
+      ],
+      "variant": 2
+    },
+    {
+      "type": "bubbleWrap",
+      "onSurface": true,
+      "id": "bubble_wrap_30",
+      "pos": [
+        6.2,
+        1.7,
+        0.82
+      ]
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_31",
+      "pos": [
+        6.24,
+        1.7,
+        1.55
+      ],
+      "size": [
+        0.3,
+        0.26,
+        0.36
+      ],
+      "color": 10383936,
+      "labelText": "TAXES",
+      "faceAxis": "-x"
+    },
+    {
+      "type": "partsOrganizer",
+      "onSurface": true,
+      "id": "parts_organizer_32",
+      "pos": [
+        6.2,
+        1.7,
+        2.35
+      ],
+      "size": [
+        0.24,
+        0.09,
+        0.3
+      ]
+    },
+    {
+      "type": "storageBin",
+      "onSurface": true,
+      "id": "storage_bin_33",
+      "pos": [
+        6.24,
+        1.7,
+        3.18
+      ],
+      "size": [
+        0.28,
+        0.22,
+        0.36
+      ],
+      "lidColor": 3718648
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_34",
+      "pos": [
+        6.24,
+        2.46,
+        0.88
+      ],
+      "size": [
+        0.3,
+        0.26,
+        0.36
+      ],
+      "color": 12884584,
+      "labelText": "DO NOT DROP",
+      "faceAxis": "-x"
+    },
+    {
+      "type": "tapeRoll",
+      "onSurface": true,
+      "id": "duct_tape_35",
+      "pos": [
+        6.18,
+        2.46,
+        1.65
+      ],
+      "color": 10265519
+    },
+    {
+      "type": "cardboardBox",
+      "boxName": "Archive Box",
+      "lid": true,
+      "tape": true,
+      "onSurface": true,
+      "id": "archive_box_36",
+      "pos": [
+        6.24,
+        2.46,
+        2.42
+      ],
+      "size": [
+        0.3,
+        0.26,
+        0.36
+      ],
+      "color": 12159830,
+      "labelText": "FRAGILE",
+      "faceAxis": "-x"
+    },
+    {
+      "type": "bubbleWrap",
+      "onSurface": true,
+      "id": "bubble_wrap_37",
+      "pos": [
+        6.2,
+        2.46,
+        3.25
+      ]
+    }
+  ],
   "cables": {
     "standard": "nema",
     "strips": [
       {
         "id": "base_strip_desk",
-        "pos": [-1.35, 0.04, -4.35],
+        "pos": [
+          -1.35,
+          0.04,
+          -4.35
+        ],
         "rotY": 0,
-        "feedTarget": [-0.95, 0.24, -5.33]
+        "feedTarget": [
+          -0.95,
+          0.24,
+          -5.33
+        ]
       },
       {
         "id": "base_strip_server",
-        "pos": [1.35, 0.04, -4.65],
+        "pos": [
+          1.35,
+          0.04,
+          -4.65
+        ],
         "rotY": 0,
-        "feedTarget": [1.75, 0.24, -5.33]
+        "feedTarget": [
+          1.75,
+          0.24,
+          -5.33
+        ]
       },
       {
         "id": "base_strip_printers",
-        "pos": [-5.55, 0.04, 1.15],
+        "pos": [
+          -5.55,
+          0.04,
+          1.15
+        ],
         "rotY": 1.5708,
-        "feedTarget": [-6.82, 0.24, 1.55]
+        "feedTarget": [
+          -6.82,
+          0.24,
+          1.55
+        ]
       }
     ],
     "outlets": [
-      { "id": "base_outlet_south_w", "pos": [-1.25, 0.32, 5.33], "rotY": 3.1416 },
-      { "id": "base_outlet_south_e", "pos": [3.55, 0.32, 5.33], "rotY": 3.1416 },
-      { "id": "base_outlet_north_w", "pos": [-0.95, 0.24, -5.33], "rotY": 0 },
-      { "id": "base_outlet_north_e", "pos": [1.75, 0.24, -5.33], "rotY": 0 }
+      {
+        "id": "base_outlet_south_w",
+        "pos": [
+          -1.25,
+          0.32,
+          5.33
+        ],
+        "rotY": 3.1416
+      },
+      {
+        "id": "base_outlet_south_e",
+        "pos": [
+          3.55,
+          0.32,
+          5.33
+        ],
+        "rotY": 3.1416
+      },
+      {
+        "id": "base_outlet_north_w",
+        "pos": [
+          -0.95,
+          0.24,
+          -5.33
+        ],
+        "rotY": 0
+      },
+      {
+        "id": "base_outlet_north_e",
+        "pos": [
+          1.75,
+          0.24,
+          -5.33
+        ],
+        "rotY": 0
+      }
     ],
     "items": [
       {
@@ -141,13 +1406,32 @@
         "deviceId": "lava_lamp_1",
         "friendlyName": "Desk Lava Lamp",
         "chaosLabel": "Unplugged Desk Lava Lamp! Groovy Vibe Ruined!",
-        "socketPos": [-1.46, 0.046, -4.35],
-        "unpluggedPos": [-1.76, 0.025, -3.86],
-        "floorMidOffset": [-0.18, 0, 0.22],
-        "fallbackAnchor": [-3.75, 0.79, -4.34],
+        "socketPos": [
+          -1.46,
+          0.046,
+          -4.35
+        ],
+        "unpluggedPos": [
+          -1.76,
+          0.025,
+          -3.86
+        ],
+        "floorMidOffset": [
+          -0.18,
+          0,
+          0.22
+        ],
+        "fallbackAnchor": [
+          -3.75,
+          0.79,
+          -4.34
+        ],
         "socketType": "strip",
         "collarColor": "#ff5522",
-        "braidColors": ["#241e18", "#b45309"],
+        "braidColors": [
+          "#241e18",
+          "#b45309"
+        ],
         "interactRadius": 1.15,
         "isDynamic": true
       },
@@ -156,13 +1440,32 @@
         "deviceId": "monitor_cluster",
         "friendlyName": "Dual Monitors",
         "chaosLabel": "Unplugged Widescreen Monitors! Instant Blackout!",
-        "socketPos": [-1.35, 0.046, -4.35],
-        "unpluggedPos": [-1.42, 0.025, -3.76],
-        "floorMidOffset": [0, 0, 0.16],
-        "fallbackAnchor": [-2.35, 0.84, -4.82],
+        "socketPos": [
+          -1.35,
+          0.046,
+          -4.35
+        ],
+        "unpluggedPos": [
+          -1.42,
+          0.025,
+          -3.76
+        ],
+        "floorMidOffset": [
+          0,
+          0,
+          0.16
+        ],
+        "fallbackAnchor": [
+          -2.35,
+          0.84,
+          -4.82
+        ],
         "socketType": "strip",
         "collarColor": "#38bdf8",
-        "braidColors": ["#1b1f27", "#2f3746"],
+        "braidColors": [
+          "#1b1f27",
+          "#2f3746"
+        ],
         "interactRadius": 1.15,
         "isDynamic": false
       },
@@ -171,13 +1474,32 @@
         "deviceId": "pc_rig",
         "friendlyName": "Gaming PC",
         "chaosLabel": "Yanked Gaming Rig Power Cord! Unsaved Work Gone!",
-        "socketPos": [-1.24, 0.046, -4.35],
-        "unpluggedPos": [-0.98, 0.025, -3.82],
-        "floorMidOffset": [0.16, 0, 0.18],
-        "fallbackAnchor": [-0.88, 0.88, -4.78],
+        "socketPos": [
+          -1.24,
+          0.046,
+          -4.35
+        ],
+        "unpluggedPos": [
+          -0.98,
+          0.025,
+          -3.82
+        ],
+        "floorMidOffset": [
+          0.16,
+          0,
+          0.18
+        ],
+        "fallbackAnchor": [
+          -0.88,
+          0.88,
+          -4.78
+        ],
         "socketType": "strip",
         "collarColor": "#ef4444",
-        "braidColors": ["#1e1b22", "#991b1b"],
+        "braidColors": [
+          "#1e1b22",
+          "#991b1b"
+        ],
         "interactRadius": 1.15,
         "isDynamic": true
       },
@@ -186,13 +1508,32 @@
         "deviceId": "wifi_router",
         "friendlyName": "Wi-Fi Router",
         "chaosLabel": "Killed Basement Wi-Fi! Whole House Offline!",
-        "socketPos": [1.29, 0.046, -4.65],
-        "unpluggedPos": [1.02, 0.025, -4.12],
-        "floorMidOffset": [-0.15, 0, 0.18],
-        "fallbackAnchor": [1.85, 1.87, -4.82],
+        "socketPos": [
+          1.29,
+          0.046,
+          -4.65
+        ],
+        "unpluggedPos": [
+          1.02,
+          0.025,
+          -4.12
+        ],
+        "floorMidOffset": [
+          -0.15,
+          0,
+          0.18
+        ],
+        "fallbackAnchor": [
+          1.85,
+          1.87,
+          -4.82
+        ],
         "socketType": "strip",
         "collarColor": "#06b6d4",
-        "braidColors": ["#16232b", "#0e7490"],
+        "braidColors": [
+          "#16232b",
+          "#0e7490"
+        ],
         "interactRadius": 1.15,
         "isDynamic": true
       },
@@ -201,13 +1542,32 @@
         "deviceId": "server_rack",
         "friendlyName": "Homelab Server Rack",
         "chaosLabel": "Pulled Homelab Server Cord! Uptime Reset to 0!",
-        "socketPos": [1.41, 0.046, -4.65],
-        "unpluggedPos": [1.48, 0.025, -4.06],
-        "floorMidOffset": [0.14, 0, 0.15],
-        "fallbackAnchor": [2, 0.35, -4.95],
+        "socketPos": [
+          1.41,
+          0.046,
+          -4.65
+        ],
+        "unpluggedPos": [
+          1.48,
+          0.025,
+          -4.06
+        ],
+        "floorMidOffset": [
+          0.14,
+          0,
+          0.15
+        ],
+        "fallbackAnchor": [
+          2,
+          0.35,
+          -4.95
+        ],
         "socketType": "strip",
         "collarColor": "#eab308",
-        "braidColors": ["#1f2328", "#ca8a04"],
+        "braidColors": [
+          "#1f2328",
+          "#ca8a04"
+        ],
         "interactRadius": 1.15,
         "isDynamic": false
       },
@@ -216,13 +1576,32 @@
         "deviceId": "printer_cartesian",
         "friendlyName": "Cartesian 3D Printer",
         "chaosLabel": "Unplugged 3D Printer Mid-Layer! Print Doomed!",
-        "socketPos": [-5.55, 0.046, 1.07],
-        "unpluggedPos": [-5.02, 0.025, 0.84],
-        "floorMidOffset": [0.18, 0, -0.14],
-        "fallbackAnchor": [-6.18, 0.88, 0.05],
+        "socketPos": [
+          -5.55,
+          0.046,
+          1.07
+        ],
+        "unpluggedPos": [
+          -5.02,
+          0.025,
+          0.84
+        ],
+        "floorMidOffset": [
+          0.18,
+          0,
+          -0.14
+        ],
+        "fallbackAnchor": [
+          -6.18,
+          0.88,
+          0.05
+        ],
         "socketType": "strip",
         "collarColor": "#f97316",
-        "braidColors": ["#241e18", "#b45309"],
+        "braidColors": [
+          "#241e18",
+          "#b45309"
+        ],
         "interactRadius": 1.15,
         "isDynamic": false
       },
@@ -231,13 +1610,32 @@
         "deviceId": "printer_corexy",
         "friendlyName": "CoreXY 3D Printer",
         "chaosLabel": "Cut CoreXY Printer Power! Chamber Blackout!",
-        "socketPos": [-5.55, 0.046, 1.23],
-        "unpluggedPos": [-5, 0.025, 1.48],
-        "floorMidOffset": [0.18, 0, 0.14],
-        "fallbackAnchor": [-6.18, 0.88, 2.35],
+        "socketPos": [
+          -5.55,
+          0.046,
+          1.23
+        ],
+        "unpluggedPos": [
+          -5,
+          0.025,
+          1.48
+        ],
+        "floorMidOffset": [
+          0.18,
+          0,
+          0.14
+        ],
+        "fallbackAnchor": [
+          -6.18,
+          0.88,
+          2.35
+        ],
         "socketType": "strip",
         "collarColor": "#10b981",
-        "braidColors": ["#1b1f27", "#2f3746"],
+        "braidColors": [
+          "#1b1f27",
+          "#2f3746"
+        ],
         "interactRadius": 1.15,
         "isDynamic": false
       },
@@ -246,13 +1644,32 @@
         "deviceId": "lava_lamp_2",
         "friendlyName": "Shop Cart Lava Lamp",
         "chaosLabel": "Yanked Cyan Lava Lamp From Wall Outlet!",
-        "socketPos": [-1.25, 0.352, 5.315],
-        "unpluggedPos": [-1.26, 0.025, 4.82],
-        "floorMidOffset": [0.08, 0, -0.12],
-        "fallbackAnchor": [-1.65, 0.93, 4.84],
+        "socketPos": [
+          -1.25,
+          0.352,
+          5.315
+        ],
+        "unpluggedPos": [
+          -1.26,
+          0.025,
+          4.82
+        ],
+        "floorMidOffset": [
+          0.08,
+          0,
+          -0.12
+        ],
+        "fallbackAnchor": [
+          -1.65,
+          0.93,
+          4.84
+        ],
         "socketType": "south_wall",
         "collarColor": "#10e8b5",
-        "braidColors": ["#16232b", "#0e7490"],
+        "braidColors": [
+          "#16232b",
+          "#0e7490"
+        ],
         "interactRadius": 1.15,
         "isDynamic": true
       },
@@ -261,16 +1678,36 @@
         "deviceId": "lava_lamp_3",
         "friendlyName": "Mini-Fridge Lava Lamp",
         "chaosLabel": "Unplugged Fridge Lava Lamp! Solar Glow Extinguished!",
-        "socketPos": [3.55, 0.352, 5.315],
-        "unpluggedPos": [3.54, 0.025, 4.82],
-        "floorMidOffset": [-0.08, 0, -0.12],
-        "fallbackAnchor": [4.15, 0.97, 4.74],
+        "socketPos": [
+          3.55,
+          0.352,
+          5.315
+        ],
+        "unpluggedPos": [
+          3.54,
+          0.025,
+          4.82
+        ],
+        "floorMidOffset": [
+          -0.08,
+          0,
+          -0.12
+        ],
+        "fallbackAnchor": [
+          4.15,
+          0.97,
+          4.74
+        ],
         "socketType": "south_wall",
         "collarColor": "#ffaa00",
-        "braidColors": ["#241e18", "#b45309"],
+        "braidColors": [
+          "#241e18",
+          "#b45309"
+        ],
         "interactRadius": 1.15,
         "isDynamic": true
       }
     ]
-  }
+  },
+  "propsManagedByJson": true
 }
