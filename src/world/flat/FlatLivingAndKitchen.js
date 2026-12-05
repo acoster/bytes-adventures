@@ -2883,37 +2883,67 @@ export function buildFlatLivingAndKitchen(registry) {
   }
 
   // Helper for the signature wood-post floor lamp with wide rounded white diffuser shade & plywood base
-  function addWoodPostFloorLamp(lx, lz, rotY = 0, withGussetBase = true) {
+  // Registered as a dynamic, fragile, interactive physics prop that can be bumped, swiped, or pushed over to fall & shatter!
+  function addWoodPostFloorLamp({
+    id,
+    x,
+    z,
+    rotY = 0,
+    withGussetBase = true,
+    label = 'Toppled Living Room Floor Lamp!',
+    breakLabel = 'Shattered Living Room Floor Lamp!',
+    prompt = 'Topple Floor Lamp!',
+    tipDir = [-1, 0],
+  }) {
+    const comY = 0.56;
+    const shadeLocalY = 1.48 - comY;
     const lampGroup = new THREE.Group();
-    lampGroup.position.set(lx, 0, lz);
-    lampGroup.rotation.y = rotY;
+    const shapes = [];
 
     if (withGussetBase) {
       // Flat birch-plywood rectangular base + upright side gussets with black bolts (IMG_5821)
       const plyMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.62 });
       const baseBoard = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.022, 0.34), plyMat);
-      baseBoard.position.set(0, 0.011, 0.03);
+      baseBoard.position.set(0, 0.011 - comY, 0.03);
       lampGroup.add(baseBoard);
       for (const gx of [-0.11, 0.11]) {
         const gusset = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.16, 0.16), plyMat);
-        gusset.position.set(gx, 0.095, -0.02);
+        gusset.position.set(gx, 0.095 - comY, -0.02);
         lampGroup.add(gusset);
       }
+      shapes.push(
+        {
+          shape: new CANNON.Box(new CANNON.Vec3(0.18, 0.011, 0.17)),
+          offset: [0, 0.011 - comY, 0.03],
+        },
+        {
+          shape: new CANNON.Box(new CANNON.Vec3(0.12, 0.08, 0.08)),
+          offset: [0, 0.095 - comY, -0.02],
+        }
+      );
     } else {
       const roundBase = new THREE.Mesh(
         new THREE.CylinderGeometry(0.15, 0.16, 0.022, 18),
         anthraciteMat
       );
-      roundBase.position.y = 0.011;
+      roundBase.position.y = 0.011 - comY;
       lampGroup.add(roundBase);
+      shapes.push({
+        shape: new CANNON.Cylinder(0.15, 0.16, 0.022, 12),
+        offset: [0, 0.011 - comY, 0],
+      });
     }
 
     const post = new THREE.Mesh(
       new THREE.CylinderGeometry(0.018, 0.02, 1.44, 12),
       oakMat
     );
-    post.position.y = 0.73;
+    post.position.y = 0.73 - comY;
     lampGroup.add(post);
+    shapes.push({
+      shape: new CANNON.Cylinder(0.022, 0.024, 1.42, 8),
+      offset: [0, 0.73 - comY, 0],
+    });
 
     // Wide rounded-pill white glowing diffuser shade oriented broadside (+Z local)
     const shadeMat = new THREE.MeshStandardMaterial({
@@ -2925,12 +2955,182 @@ export function buildFlatLivingAndKitchen(registry) {
     const shade = new THREE.Mesh(new THREE.CapsuleGeometry(0.125, 0.24, 10, 16), shadeMat);
     shade.rotation.z = Math.PI * 0.5;
     shade.scale.set(1.0, 1.0, 0.68);
-    shade.position.y = 1.48;
+    shade.position.y = shadeLocalY;
     shade.userData.noShadow = true;
     lampGroup.add(shade);
 
+    // Broken state: exposed darkened bulb socket + jagged diffuser remnants (shown on shatter)
+    const brokenShadeGroup = new THREE.Group();
+    brokenShadeGroup.position.y = shadeLocalY;
+    brokenShadeGroup.visible = false;
+
+    const socket = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.024, 0.028, 0.07, 10),
+      anthraciteMat
+    );
+    socket.position.y = -0.055;
+    brokenShadeGroup.add(socket);
+
+    const deadBulbMat = new THREE.MeshStandardMaterial({
+      color: 0x4b5563,
+      roughness: 0.34,
+      metalness: 0.28,
+    });
+    const deadBulb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), deadBulbMat);
+    deadBulb.position.y = 0.0;
+    brokenShadeGroup.add(deadBulb);
+
+    const crackedRimMat = new THREE.MeshStandardMaterial({
+      color: 0xe8e4dc,
+      roughness: 0.42,
+    });
+    const shardSpecs = [
+      { pos: [-0.075, -0.04, 0.03], rot: [0.35, 0.4, 0.55], scale: [1.3, 0.7, 0.8] },
+      { pos: [0.068, -0.035, -0.025], rot: [-0.4, -0.6, -0.45], scale: [1.1, 0.65, 0.9] },
+      { pos: [0.015, -0.06, 0.042], rot: [0.6, 0.2, -0.25], scale: [0.95, 0.55, 0.7] },
+    ];
+    for (const s of shardSpecs) {
+      const chunk = new THREE.Mesh(new THREE.TetrahedronGeometry(0.055, 0), crackedRimMat);
+      chunk.position.set(s.pos[0], s.pos[1], s.pos[2]);
+      chunk.rotation.set(s.rot[0], s.rot[1], s.rot[2]);
+      chunk.scale.set(s.scale[0], s.scale[1], s.scale[2]);
+      brokenShadeGroup.add(chunk);
+    }
+    lampGroup.add(brokenShadeGroup);
+
+    shapes.push({
+      shape: new CANNON.Box(new CANNON.Vec3(0.24, 0.115, 0.085)),
+      offset: [0, shadeLocalY, 0],
+    });
+
     enableSmartShadows(lampGroup);
-    scene.add(lampGroup);
+
+    const lampRec = registry.addDynamicProp({
+      id,
+      mesh: lampGroup,
+      shapes,
+      mass: 1.65,
+      pos: [x, comY, z],
+      rot: [0, rotY, 0],
+      material: registry.materials.wood,
+      linearDamping: 0.12,
+      angularDamping: 0.16,
+      scoreValue: 165,
+      label,
+      category: 'living',
+      soundMaterial: 'glass',
+      fragile: true,
+      breakBonus: 95,
+      breakLabel,
+      breakEffect: null,
+      breakColor: 0xfbfaf6,
+      toppleAngleDeg: 38,
+      fallDropThreshold: 0.28,
+      onBreak: (rec) => {
+        shade.visible = false;
+        shadeMat.emissiveIntensity = 0.0;
+        brokenShadeGroup.visible = true;
+
+        _tmpVec.set(0, shadeLocalY, 0).applyQuaternion(rec.mesh.quaternion).add(rec.mesh.position);
+        const shadePos = { x: _tmpVec.x, y: _tmpVec.y, z: _tmpVec.z };
+        registry.events.emit('prop:broken', {
+          propId: rec.id,
+          kind: 'lamp_shatter',
+          worldPos: shadePos,
+          color: 0xfbfaf6,
+        });
+        registry.events.emit('impact:sound', {
+          material: 'glass',
+          intensity: 0.92,
+          worldPos: shadePos,
+        });
+      },
+      onUpdate: (_dt, elapsed, rec) => {
+        if (rec.broken || elapsed <= 0.8) return;
+        _tmpVec.set(0, 1, 0).applyQuaternion(rec.mesh.quaternion);
+        const upDot = _tmpVec.dot(rec.initUp);
+        if (upDot < 0.38) {
+          _tmpVec.set(0, shadeLocalY, 0).applyQuaternion(rec.mesh.quaternion).add(rec.mesh.position);
+          if (_tmpVec.y < 0.92) {
+            registry.triggerPropChaos(rec.id);
+          }
+        }
+      },
+    });
+
+    registry.registerInteractable({
+      id: `topple_${id}`,
+      type: 'lamp',
+      getWorldPos: (target = new THREE.Vector3()) =>
+        target.set(
+          lampRec.body.position.x,
+          Math.min(lampRec.body.position.y, 0.45),
+          lampRec.body.position.z
+        ),
+      radius: 1.25,
+      prompt,
+      canInteract: () => {
+        if (lampRec.broken || lampRec.scoredFall) return false;
+        _tmpVec.set(0, 1, 0).applyQuaternion(lampRec.mesh.quaternion);
+        return _tmpVec.dot(lampRec.initUp) > 0.78;
+      },
+      onInteract: (catInfo) => {
+        const body = lampRec.body;
+        body.wakeUp();
+
+        const tipLen = Math.hypot(tipDir[0], tipDir[1]) || 1;
+        const tx = tipDir[0] / tipLen;
+        const tz = tipDir[1] / tipLen;
+        let dx = tx;
+        let dz = tz;
+
+        if (catInfo?.pos) {
+          const awayX = body.position.x - catInfo.pos.x;
+          const awayZ = body.position.z - catInfo.pos.z;
+          const awayLen = Math.hypot(awayX, awayZ);
+          if (awayLen > 0.05) {
+            const ax = awayX / awayLen;
+            const az = awayZ / awayLen;
+            const alongTip = ax * tx + az * tz;
+            if (alongTip >= 0.35) {
+              // Pushing away from cat already points into open room
+              dx = ax * 0.65 + tx * 0.35;
+              dz = az * 0.65 + tz * 0.35;
+            } else {
+              // Cat is on the room side — pull/topple outward along tipDir with slight lateral angle
+              const latX = ax - alongTip * tx;
+              const latZ = az - alongTip * tz;
+              dx = tx + latX * 0.35;
+              dz = tz + latZ * 0.35;
+            }
+          }
+        }
+        const len = Math.hypot(dx, dz) || 1;
+        dx /= len;
+        dz /= len;
+
+        body.applyImpulse(
+          new CANNON.Vec3(dx * 3.6, 0.75, dz * 3.6),
+          new CANNON.Vec3(0, 0.65, 0)
+        );
+        body.angularVelocity.x += dz * 4.6;
+        body.angularVelocity.z += -dx * 4.6;
+
+        registry.events.emit('impact:sound', {
+          material: 'wood',
+          intensity: 0.65,
+          worldPos: { x: body.position.x, y: body.position.y, z: body.position.z },
+        });
+      },
+    });
+
+    registry.registerReset(() => {
+      shade.visible = true;
+      shadeMat.emissiveIntensity = 0.92;
+      brokenShadeGroup.visible = false;
+    });
+
+    return lampRec;
   }
 
   // 3A. Distressed Pale Vintage Living-Room Rug (open center, y = 0.006)
@@ -3411,8 +3611,28 @@ export function buildFlatLivingAndKitchen(registry) {
     }
 
     // 2 Signature Wood-Post Floor Lamps with Wide White Diffuser Shades (IMG_5821 & IMG_6011)
-    addWoodPostFloorLamp(-2.30, 1.04, -Math.PI * 0.5, true); // Left of TV (broadside into room, plywood gusset base!)
-    addWoodPostFloorLamp(-6.90, 3.62, Math.PI, false); // SW corner by patio glass & bookshelves
+    addWoodPostFloorLamp({
+      id: 'living_floor_lamp_tv',
+      x: -2.30,
+      z: 1.14, // Clear of utility cart (z <= 0.92) and media console (z >= 1.54)
+      rotY: -Math.PI * 0.5,
+      withGussetBase: true,
+      label: 'Toppled Living Room Floor Lamp!',
+      breakLabel: 'Shattered Living Room Floor Lamp!',
+      prompt: 'Topple Floor Lamp!',
+      tipDir: [-1, 0],
+    });
+    addWoodPostFloorLamp({
+      id: 'living_floor_lamp_corner',
+      x: -6.90,
+      z: 3.62, // SW corner by patio glass & bookshelves
+      rotY: Math.PI,
+      withGussetBase: false,
+      label: 'Toppled Corner Floor Lamp!',
+      breakLabel: 'Shattered Corner Floor Lamp!',
+      prompt: 'Topple Corner Lamp!',
+      tipDir: [0.98, 0.16],
+    });
 
     // Small White 2-Tier Rolling Utility Cart at North end of TV wall (IMG_5821 & IMG_6019 bottom-right!)
     // Topped with a Nintendo Switch in its dock (Neon Red & Blue Joy-Cons!) + blue-LED wall intercom above it

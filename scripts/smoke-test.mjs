@@ -102,11 +102,14 @@ const vfx = new VfxSystem({ scene, events });
 const gamepad = new GamepadManager({ events });
 const touch = new TouchControls({ container: makeMockElement(), domElement: makeMockElement() });
 
+let simElapsed = 0;
+
 function loadLevel(levelId) {
   const cats = catSystem.getCats();
   registry.clearLevel({ keepBodies: new Set([cats.byte.body, cats.orange.body]) });
   vfx.reset();
   scores.length = 0;
+  simElapsed = 0;
   buildLevel(levelId, registry);
   catSystem.setLevelConfig(LEVELS[levelId]);
 }
@@ -146,11 +149,11 @@ function stepSimulation(frames = 90) {
   const dt = 1 / 60;
   catSystem.setBuddyAI(false);
   for (let i = 0; i < frames; i++) {
-    const elapsed = (i + 1) * dt;
+    simElapsed += dt;
     world.step(dt, dt, 4);
-    registry.update(dt, elapsed);
-    catSystem.update(dt, elapsed, gamepad.poll(dt, { mode: 'rush' }), touch.poll());
-    vfx.update(dt, elapsed);
+    registry.update(dt, simElapsed);
+    catSystem.update(dt, simElapsed, gamepad.poll(dt, { mode: 'rush' }), touch.poll());
+    vfx.update(dt, simElapsed);
   }
 }
 
@@ -175,6 +178,61 @@ levelGroup.traverse((o) => {
 });
 assert(flatLights <= 3, `Expected <=3 lights in Flat, got ${flatLights}`);
 assert.equal(physicalCount, 0, 'Expected 0 MeshPhysicalMaterial in Flat');
+
+// 1b. Verify Living Room floor lamps are interactive, fall, break, emit shatter VFX, and reset cleanly
+{
+  const brokenEvents = [];
+  const unsubLampBroken = events.on('prop:broken', (ev) => brokenEvents.push(ev));
+  const lampIds = ['living_floor_lamp_tv', 'living_floor_lamp_corner'];
+  for (const lampId of lampIds) {
+    const rec = registry.propById.get(lampId);
+    assert(rec, `Missing living room floor lamp prop: ${lampId}`);
+    assert.equal(rec.fragile, true, `${lampId} should be fragile`);
+    assert.equal(rec.broken, false, `${lampId} should start unbroken`);
+    const inter = registry.interactables.find((it) => it.id === `topple_${lampId}`);
+    assert(inter, `Missing interactable for ${lampId}`);
+    assert.equal(inter.canInteract(), true, `${lampId} should start interactable`);
+    inter.onInteract(catSystem.getActiveCat());
+  }
+  stepSimulation(150);
+  for (const lampId of lampIds) {
+    const rec = registry.propById.get(lampId);
+    assert.equal(rec.scoredFall, true, `${lampId} should score fall after interaction`);
+    assert.equal(rec.broken, true, `${lampId} should break after falling`);
+    assert(
+      brokenEvents.some((ev) => ev.propId === lampId && ev.kind === 'lamp_shatter'),
+      `${lampId} should emit lamp_shatter VFX event`
+    );
+  }
+
+  // Verify reset restores both lamps upright, unbroken, and interactable
+  registry.resetAll();
+  catSystem.reset();
+  vfx.reset();
+  scores.length = 0;
+  brokenEvents.length = 0;
+  simElapsed = 0;
+  stepSimulation(60);
+  assert.equal(scores.length, 0, 'Expected 0 spurious flat scores after lamp resetAll()');
+  for (const lampId of lampIds) {
+    const rec = registry.propById.get(lampId);
+    assert.equal(rec.broken, false, `${lampId} should be unbroken after reset`);
+    const inter = registry.interactables.find((it) => it.id === `topple_${lampId}`);
+    assert.equal(inter.canInteract(), true, `${lampId} should be interactable after reset`);
+  }
+
+  // Verify paw-swipe right next to the TV floor lamp also knocks it over and breaks it
+  const tvLamp = registry.propById.get('living_floor_lamp_tv');
+  const byteCtrl = catSystem.controllers.byte;
+  byteCtrl.body.position.set(tvLamp.initPos[0] - 0.55, 0.25, tvLamp.initPos[2]);
+  byteCtrl.yaw = Math.PI * 0.5; // face +X toward the lamp
+  byteCtrl.swipe();
+  stepSimulation(150);
+  assert.equal(tvLamp.scoredFall, true, 'living_floor_lamp_tv should fall when paw-swiped');
+  assert.equal(tvLamp.broken, true, 'living_floor_lamp_tv should break when paw-swiped');
+
+  unsubLampBroken();
+}
 
 // 2. Verify Level 1 (Basement Workshop) + Leak-Free Switch
 loadLevel('basement');
