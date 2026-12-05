@@ -169,11 +169,11 @@ export const FLAT_OBJECTIVES = [
 export const LEVELS = {
   flat: {
     id: 'flat',
-    name: 'Ground-Floor Flat & Garden',
-    shortName: 'Flat & Garden',
-    pickerDescription: 'Kitchen Island, 4 Oak Parquet Rooms, 2 Baths, Sitzplatz & Grassy Lawn',
+    name: 'Family Flat & Garden',
+    shortName: 'Family Flat',
+    pickerDescription: "Wreak havoc from the kitchen counters to the kids' rooms and out into the garden.",
     description:
-      'Explore the sunny ground-floor Swiss flat (Wohnung 1): open-plan Terrazzo Kitchen Island & Living Room, 4 Oak Parquet rooms, 2 Bathrooms, Utility room, and step outside onto the Sitzplatz & Grassy Garden!',
+      'The humans stepped out and left the whole flat unattended—wreak havoc across every room, topple shelves and lamps, unroll the toilet paper, and tear through the sunny garden!',
     gameOverTitle: "TIME'S UP! FLAT WRECKED",
     gameOverSubtitle: 'Keys are jingling at the front door. Here is the official damage report:',
     bounds: {
