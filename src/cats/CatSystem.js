@@ -1,0 +1,612 @@
+import * as THREE from 'three';
+import { ROOM, CAT_SPECS } from '../core/constants.js';
+import { CatController } from './CatController.js';
+
+const _camFwd = new THREE.Vector3();
+const _camRight = new THREE.Vector3();
+const _worldUp = new THREE.Vector3(0, 1, 0);
+const _moveVec = new THREE.Vector3();
+const _desiredCamPos = new THREE.Vector3();
+const _targetFocus = new THREE.Vector3();
+
+/**
+ * Coordinates Byte & Orange physics/models, responsive player input,
+ * Chaos Buddy AI, cat switching, and the room-clamped third-person / overview
+ * orbit camera.
+ */
+export class CatSystem {
+  constructor({ scene, world, registry, events, camera, domElement }) {
+    this.scene = scene;
+    this.world = world;
+    this.registry = registry;
+    this.events = events;
+    this.camera = camera;
+    this.domElement = domElement || (typeof window !== 'undefined' ? window.document.body : null);
+
+    this.inputEnabled = true;
+    this.buddyAIEnabled = true;
+    this.menuCameraMode = false;
+    this.activeCatId = 'byte';
+
+    // Create Byte & Orange controllers
+    this.controllers = {
+      byte: new CatController({
+        spec: CAT_SPECS.byte,
+        scene,
+        world,
+        registry,
+        events,
+      }),
+      orange: new CatController({
+        spec: CAT_SPECS.orange,
+        scene,
+        world,
+        registry,
+        events,
+      }),
+    };
+
+    this._syncActiveFlags();
+
+    // Input state
+    this.keys = new Set();
+    this._pointerDown = false;
+    this._pointerButton = 0;
+    this._pointerDragging = false;
+    this._pointerStartX = 0;
+    this._pointerStartY = 0;
+    this._pointerLastX = 0;
+    this._pointerLastY = 0;
+    this._pointerDownTime = 0;
+
+    // Third-person orbit camera state
+    this.camYaw = 0.0;
+    this.camPitch = 0.38;
+    this.targetDistance = 3.1;
+    this.currentDistance = 3.1;
+    this.overviewYaw = 0.45;
+    this._switchLerpBoost = 0;
+
+    const active = this.controllers[this.activeCatId];
+    this.cameraFocus = new THREE.Vector3(
+      active.position.x,
+      active.position.y + 0.22,
+      active.position.z
+    );
+    this._smoothedCamPos = new THREE.Vector3(
+      active.position.x,
+      active.position.y + 1.35,
+      active.position.z + this.currentDistance
+    );
+
+    this._bindEvents();
+    this._updateCamera(0.016, 0, true);
+  }
+
+  _syncActiveFlags() {
+    for (const id of ['byte', 'orange']) {
+      const ctrl = this.controllers[id];
+      const active = id === this.activeCatId && !this.menuCameraMode;
+      ctrl.isActive = active;
+      ctrl.mesh.setActiveIndicator(active);
+    }
+  }
+
+  // =========================================================================
+  // Input Listeners (Keyboard + Seamless Drag Orbit + Pointer Lock + Wheel)
+  // =========================================================================
+  _bindEvents() {
+    if (typeof window === 'undefined') return;
+
+    this._onKeyDown = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      const code = e.code;
+      this.keys.add(code);
+
+      if (!this.inputEnabled) return;
+
+      if (
+        code === 'Space' ||
+        code === 'Tab' ||
+        code === 'ArrowUp' ||
+        code === 'ArrowDown' ||
+        code === 'ArrowLeft' ||
+        code === 'ArrowRight'
+      ) {
+        e.preventDefault();
+      }
+
+      if (e.repeat) return;
+
+      switch (code) {
+        case 'Space':
+          this.controllers[this.activeCatId].requestJump();
+          break;
+        case 'KeyF':
+          this.triggerSwipe();
+          break;
+        case 'KeyE':
+          this.triggerInteract();
+          break;
+        case 'KeyM':
+          this.triggerMeow();
+          break;
+        case 'Tab':
+        case 'KeyC':
+          this.switchCat();
+          break;
+        case 'KeyQ':
+          this.callBuddy();
+          break;
+        case 'KeyL':
+          this._togglePointerLock();
+          break;
+        default:
+          break;
+      }
+    };
+
+    this._onKeyUp = (e) => {
+      this.keys.delete(e.code);
+    };
+
+    this._onBlur = () => {
+      this.keys.clear();
+      this._pointerDown = false;
+      this._pointerDragging = false;
+    };
+
+    window.addEventListener('keydown', this._onKeyDown);
+    window.addEventListener('keyup', this._onKeyUp);
+    window.addEventListener('blur', this._onBlur);
+
+    if (!this.domElement) return;
+
+    this._onContextMenu = (e) => {
+      e.preventDefault();
+    };
+
+    this._onMouseDown = (e) => {
+      // Only handle primary/middle/secondary clicks directly on the canvas element
+      if (e.target !== this.domElement) return;
+
+      const isLocked =
+        typeof document !== 'undefined' &&
+        document.pointerLockElement === this.domElement;
+
+      if (isLocked) {
+        if (!this.inputEnabled) return;
+        if (e.button === 0) {
+          this.triggerSwipe();
+        } else if (e.button === 2) {
+          this.triggerInteract();
+        }
+        return;
+      }
+
+      this._pointerDown = true;
+      this._pointerButton = e.button;
+      this._pointerDragging = false;
+      this._pointerStartX = e.clientX;
+      this._pointerStartY = e.clientY;
+      this._pointerLastX = e.clientX;
+      this._pointerLastY = e.clientY;
+      this._pointerDownTime = performance.now();
+    };
+
+    this._onMouseMove = (e) => {
+      if (this.menuCameraMode) return;
+
+      const isLocked =
+        typeof document !== 'undefined' &&
+        document.pointerLockElement === this.domElement;
+
+      if (isLocked) {
+        if (!this.inputEnabled) return;
+        const sens = 0.0028;
+        this.camYaw -= (e.movementX || 0) * sens;
+        this.camPitch = THREE.MathUtils.clamp(
+          this.camPitch + (e.movementY || 0) * sens,
+          -0.08,
+          1.20
+        );
+        return;
+      }
+
+      if (!this._pointerDown) return;
+
+      const dxTotal = e.clientX - this._pointerStartX;
+      const dyTotal = e.clientY - this._pointerStartY;
+      if (!this._pointerDragging && Math.hypot(dxTotal, dyTotal) > 5) {
+        this._pointerDragging = true;
+      }
+
+      if (this._pointerDragging) {
+        const dx = e.clientX - this._pointerLastX;
+        const dy = e.clientY - this._pointerLastY;
+        const dragSens = 0.0052;
+        this.camYaw -= dx * dragSens;
+        this.camPitch = THREE.MathUtils.clamp(
+          this.camPitch + dy * dragSens,
+          -0.08,
+          1.20
+        );
+      }
+
+      this._pointerLastX = e.clientX;
+      this._pointerLastY = e.clientY;
+    };
+
+    this._onMouseUp = (e) => {
+      if (!this._pointerDown) return;
+      const wasDragging = this._pointerDragging;
+      const btn = this._pointerButton;
+      const elapsedMs = performance.now() - this._pointerDownTime;
+
+      this._pointerDown = false;
+      this._pointerDragging = false;
+
+      if (!this.inputEnabled || this.menuCameraMode) return;
+
+      // Quick click without dragging triggers Paw Swipe (Left) or Bite & Yank (Right)!
+      if (!wasDragging && elapsedMs < 360 && e.target === this.domElement) {
+        if (btn === 0) {
+          this.triggerSwipe();
+        } else if (btn === 2) {
+          this.triggerInteract();
+        }
+      }
+    };
+
+    this._onWheel = (e) => {
+      if (this.menuCameraMode) return;
+      if (e.target === this.domElement) {
+        e.preventDefault();
+      }
+      const delta = Math.sign(e.deltaY) * 0.28;
+      this.targetDistance = THREE.MathUtils.clamp(
+        this.targetDistance + delta,
+        1.8,
+        5.2
+      );
+    };
+
+    this.domElement.addEventListener('contextmenu', this._onContextMenu);
+    this.domElement.addEventListener('mousedown', this._onMouseDown);
+    window.addEventListener('mousemove', this._onMouseMove);
+    window.addEventListener('mouseup', this._onMouseUp);
+    this.domElement.addEventListener('wheel', this._onWheel, { passive: false });
+  }
+
+  _togglePointerLock() {
+    if (typeof document === 'undefined' || !this.domElement) return;
+    try {
+      if (document.pointerLockElement === this.domElement) {
+        document.exitPointerLock?.();
+      } else if (this.inputEnabled && !this.menuCameraMode) {
+        const req = this.domElement.requestPointerLock?.();
+        if (req && typeof req.catch === 'function') {
+          req.catch(() => {});
+        }
+      }
+    } catch {
+      // Ignore browser security restrictions on pointer lock
+    }
+  }
+
+  // =========================================================================
+  // Public API Required by Basement Catastrophe
+  // =========================================================================
+  reset() {
+    this.keys.clear();
+    this.controllers.byte.reset();
+    this.controllers.orange.reset();
+    this.activeCatId = 'byte';
+    this._syncActiveFlags();
+
+    this.camYaw = 0.0;
+    this.camPitch = 0.38;
+    this.targetDistance = 3.1;
+    this.currentDistance = 3.1;
+    this._switchLerpBoost = 0;
+
+    const active = this.controllers[this.activeCatId];
+    this.cameraFocus.set(
+      active.position.x,
+      active.position.y + 0.22,
+      active.position.z
+    );
+    this._updateCamera(0.016, 0, true);
+  }
+
+  switchCat(targetId = null) {
+    const nextId =
+      targetId && this.controllers[targetId]
+        ? targetId
+        : this.activeCatId === 'byte'
+          ? 'orange'
+          : 'byte';
+
+    if (nextId !== this.activeCatId) {
+      // Clear movement on the cat we're leaving so it transitions cleanly to AI
+      const prev = this.controllers[this.activeCatId];
+      prev.moveIntent.set(0, 0, 0);
+      prev.isSprinting = false;
+      prev.isCrouching = false;
+
+      this.activeCatId = nextId;
+      this._switchLerpBoost = 0.45;
+      this._syncActiveFlags();
+    }
+
+    const active = this.controllers[this.activeCatId];
+    this.events.emit('cat:switched', {
+      activeCatId: this.activeCatId,
+      worldPos: active.getWorldPosPlain(),
+    });
+
+    return this.getActiveCat();
+  }
+
+  setBuddyAI(enabled) {
+    this.buddyAIEnabled = Boolean(enabled);
+    if (!this.buddyAIEnabled) {
+      const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
+      const buddy = this.controllers[buddyId];
+      buddy.moveIntent.set(0, 0, 0);
+      buddy.isSprinting = false;
+      buddy.isCrouching = false;
+    }
+  }
+
+  setInputEnabled(enabled) {
+    this.inputEnabled = Boolean(enabled);
+    if (!this.inputEnabled) {
+      this.keys.clear();
+      const active = this.controllers[this.activeCatId];
+      active.moveIntent.set(0, 0, 0);
+      active.isSprinting = false;
+      active.isCrouching = false;
+
+      if (
+        typeof document !== 'undefined' &&
+        document.pointerLockElement === this.domElement
+      ) {
+        document.exitPointerLock?.();
+      }
+    }
+  }
+
+  setMenuCameraMode(enabled) {
+    const next = Boolean(enabled);
+    this.menuCameraMode = next;
+    this._syncActiveFlags();
+
+    if (
+      next &&
+      typeof document !== 'undefined' &&
+      document.pointerLockElement === this.domElement
+    ) {
+      document.exitPointerLock?.();
+    } else if (!next) {
+      this._switchLerpBoost = 0.4;
+    }
+  }
+
+  getActiveCat() {
+    return this.controllers[this.activeCatId].getPublicInfo();
+  }
+
+  getCats() {
+    return {
+      byte: this.controllers.byte.getPublicInfo(),
+      orange: this.controllers.orange.getPublicInfo(),
+    };
+  }
+
+  getNearbyInteractable() {
+    const active = this.controllers[this.activeCatId];
+    return this.registry.findNearestInteractable(active.position, 0.25);
+  }
+
+  triggerJump() {
+    if (!this.inputEnabled) return false;
+    return this.controllers[this.activeCatId].requestJump();
+  }
+
+  triggerSwipe() {
+    if (!this.inputEnabled) return false;
+    return this.controllers[this.activeCatId].swipe();
+  }
+
+  triggerInteract() {
+    if (!this.inputEnabled) return false;
+    return this.controllers[this.activeCatId].interact();
+  }
+
+  triggerMeow() {
+    if (!this.inputEnabled) return false;
+    return this.controllers[this.activeCatId].meow();
+  }
+
+  callBuddy() {
+    const active = this.controllers[this.activeCatId];
+    const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
+    const buddy = this.controllers[buddyId];
+    buddy.summonToPartner(active);
+    return true;
+  }
+
+  // =========================================================================
+  // Main Per-Frame Update
+  // =========================================================================
+  update(dt, elapsed) {
+    const clampedDt = Math.min(0.05, Math.max(0.0001, dt));
+    const active = this.controllers[this.activeCatId];
+    const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
+    const buddy = this.controllers[buddyId];
+
+    // 1. Player Controls on Active Cat
+    if (this.inputEnabled && !this.menuCameraMode) {
+      this._applyPlayerMovement(active);
+    } else {
+      active.moveIntent.set(0, 0, 0);
+      active.isSprinting = false;
+      active.isCrouching = false;
+    }
+
+    // 2. Autonomous Chaos Buddy AI on Inactive Cat
+    if (this.buddyAIEnabled && !this.menuCameraMode) {
+      buddy.updateBuddyAI(clampedDt, elapsed, active);
+    } else {
+      buddy.moveIntent.set(0, 0, 0);
+      buddy.isSprinting = false;
+      buddy.isCrouching = false;
+    }
+
+    // 3. Step both cats' locomotion & visual animations
+    this.controllers.byte.update(clampedDt, elapsed);
+    this.controllers.orange.update(clampedDt, elapsed);
+
+    // 4. Update Third-Person / Menu Overview Camera
+    this._updateCamera(clampedDt, elapsed, false);
+  }
+
+  _applyPlayerMovement(activeCat) {
+    // Derive horizontal forward & right directly from current camera orientation
+    this.camera.getWorldDirection(_camFwd);
+    _camFwd.y = 0;
+    if (_camFwd.lengthSq() < 1e-5) {
+      _camFwd.set(-Math.sin(this.camYaw), 0, -Math.cos(this.camYaw));
+    } else {
+      _camFwd.normalize();
+    }
+    _camRight.crossVectors(_camFwd, _worldUp).normalize();
+
+    let moveF = 0;
+    let moveR = 0;
+    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) moveF += 1;
+    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) moveF -= 1;
+    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) moveR += 1;
+    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) moveR -= 1;
+
+    _moveVec.set(0, 0, 0);
+    if (moveF !== 0 || moveR !== 0) {
+      _moveVec
+        .addScaledVector(_camFwd, moveF)
+        .addScaledVector(_camRight, moveR)
+        .normalize();
+    }
+
+    activeCat.moveIntent.copy(_moveVec);
+    activeCat.isSprinting =
+      (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) &&
+      _moveVec.lengthSq() > 0.01;
+
+    // Optional playful pounce crouch/butt-wiggle when holding Control or X
+    activeCat.isCrouching =
+      (this.keys.has('ControlLeft') ||
+        this.keys.has('ControlRight') ||
+        this.keys.has('KeyX')) &&
+      activeCat.isGrounded &&
+      _moveVec.lengthSq() < 0.04;
+  }
+
+  _clampInsideRoom(vec) {
+    vec.x = THREE.MathUtils.clamp(vec.x, -ROOM.halfW + 0.35, ROOM.halfW - 0.35);
+    vec.y = THREE.MathUtils.clamp(vec.y, 0.35, ROOM.height - 0.3);
+    vec.z = THREE.MathUtils.clamp(vec.z, -ROOM.halfD + 0.35, ROOM.halfD - 0.35);
+    return vec;
+  }
+
+  _updateCamera(dt, elapsed, snap = false) {
+    if (!this.camera) return;
+
+    if (this.menuCameraMode) {
+      // Gentle cozy basement overview orbiting both Byte and Orange
+      this.overviewYaw += dt * 0.22;
+      const bPos = this.controllers.byte.position;
+      const oPos = this.controllers.orange.position;
+
+      _targetFocus.set(
+        (bPos.x + oPos.x) * 0.35,
+        0.52,
+        (bPos.z + oPos.z) * 0.35 - 0.35
+      );
+
+      const orbitRadius = 4.9;
+      _desiredCamPos.set(
+        _targetFocus.x + Math.sin(this.overviewYaw) * orbitRadius,
+        2.05 + Math.sin(elapsed * 0.55) * 0.16,
+        _targetFocus.z + Math.cos(this.overviewYaw) * orbitRadius
+      );
+      this._clampInsideRoom(_desiredCamPos);
+
+      const alpha = snap ? 1.0 : 1 - Math.exp(-5.0 * dt);
+      this.cameraFocus.lerp(_targetFocus, alpha);
+      this._smoothedCamPos.lerp(_desiredCamPos, alpha);
+
+      this.camera.position.copy(this._smoothedCamPos);
+      this.camera.lookAt(this.cameraFocus);
+      return;
+    }
+
+    // Gameplay third-person orbit camera around active cat
+    const active = this.controllers[this.activeCatId];
+    _targetFocus.set(
+      active.position.x,
+      active.position.y + 0.22,
+      active.position.z
+    );
+
+    if (this._switchLerpBoost > 0) {
+      this._switchLerpBoost = Math.max(0, this._switchLerpBoost - dt);
+    }
+
+    const focusSpeed = this._switchLerpBoost > 0 ? 10.5 : 18.0;
+    const focusAlpha = snap ? 1.0 : 1 - Math.exp(-focusSpeed * dt);
+    this.cameraFocus.lerp(_targetFocus, focusAlpha);
+
+    const zoomAlpha = snap ? 1.0 : 1 - Math.exp(-12.0 * dt);
+    this.currentDistance = THREE.MathUtils.lerp(
+      this.currentDistance,
+      this.targetDistance,
+      zoomAlpha
+    );
+
+    const cosP = Math.cos(this.camPitch);
+    const sinP = Math.sin(this.camPitch);
+    _desiredCamPos.set(
+      this.cameraFocus.x + this.currentDistance * cosP * Math.sin(this.camYaw),
+      this.cameraFocus.y + this.currentDistance * sinP,
+      this.cameraFocus.z + this.currentDistance * cosP * Math.cos(this.camYaw)
+    );
+
+    // Strictly clamp camera inside basement walls, floor & ceiling
+    this._clampInsideRoom(_desiredCamPos);
+
+    const posAlpha = snap ? 1.0 : 1 - Math.exp(-20.0 * dt);
+    this._smoothedCamPos.lerp(_desiredCamPos, posAlpha);
+    this._clampInsideRoom(this._smoothedCamPos);
+
+    this.camera.position.copy(this._smoothedCamPos);
+    this.camera.lookAt(this.cameraFocus);
+  }
+
+  dispose() {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('keydown', this._onKeyDown);
+      window.removeEventListener('keyup', this._onKeyUp);
+      window.removeEventListener('blur', this._onBlur);
+      window.removeEventListener('mousemove', this._onMouseMove);
+      window.removeEventListener('mouseup', this._onMouseUp);
+    }
+    if (this.domElement) {
+      this.domElement.removeEventListener('contextmenu', this._onContextMenu);
+      this.domElement.removeEventListener('mousedown', this._onMouseDown);
+      this.domElement.removeEventListener('wheel', this._onWheel);
+    }
+  }
+}

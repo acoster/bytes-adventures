@@ -1,0 +1,115 @@
+export const ROOM = {
+  width: 14.0,
+  depth: 11.0,
+  height: 3.6,
+  halfW: 7.0,
+  halfD: 5.5,
+  wallThickness: 0.3,
+};
+
+export const COLLISION_GROUPS = {
+  WORLD: 1 << 0,
+  PROP: 1 << 1,
+  CAT: 1 << 2,
+  DEBRIS: 1 << 3,
+};
+
+export const CAT_SPECS = {
+  byte: {
+    id: 'byte',
+    name: 'Byte',
+    breed: 'Russian Blue',
+    tagline: 'Agile Shelf-Stalker & Cable Menace',
+    coatPrimary: 0x4b586e,
+    coatSecondary: 0x6e7f99,
+    coatBelly: 0x5c6b82,
+    eyeColor: 0x38e58c,
+    noseColor: 0x2a303c,
+    innerEarColor: 0x8d7b8a,
+    mass: 4.2,
+    moveSpeed: 5.8,
+    sprintSpeed: 8.6,
+    jumpImpulse: 6.7,
+    swipeForce: 6.8,
+    scale: [0.95, 1.0, 1.02],
+    meowBaseHz: 620,
+    startPos: [-0.8, 0.35, 0.8],
+  },
+  orange: {
+    id: 'orange',
+    name: 'Orange',
+    breed: 'Orange Tabby',
+    tagline: 'One Shared Braincell, Maximum Knockback',
+    coatPrimary: 0xe67e22,
+    coatSecondary: 0xb84b0b,
+    coatBelly: 0xf7dfc2,
+    eyeColor: 0xf5b935,
+    noseColor: 0xe07a7a,
+    innerEarColor: 0xf2a7a0,
+    mass: 6.0,
+    moveSpeed: 5.1,
+    sprintSpeed: 7.8,
+    jumpImpulse: 6.0,
+    swipeForce: 9.4,
+    scale: [1.14, 1.04, 1.08],
+    meowBaseHz: 430,
+    startPos: [0.8, 0.35, 0.8],
+  },
+};
+
+export const ZONES = {
+  desk: { x: -2.2, z: -4.55, topY: 0.76 },
+  deskWing: { x: -3.9, z: -3.2, topY: 0.76 },
+  serverRack: { x: 2.0, z: -4.75 },
+  stairs: { x: 5.5, z: -2.2 },
+  makerBench: { x: -6.2, z: 1.3, topY: 0.82 },
+  toolChest: { x: -2.8, z: 4.75 },
+  miniFridge: { x: 4.1, z: 4.75, topY: 0.92 },
+  storageSouth: { x: 1.5, z: 4.85 },
+  storageEast: { x: 6.35, z: 2.3 },
+};
+
+export const OBJECTIVES = [
+  {
+    id: 'shelf_cascade',
+    title: 'Shelf Avalanche',
+    description: 'Knock 8 items off storage shelves or benches',
+    target: 8,
+    category: 'shelf_fall',
+  },
+  {
+    id: 'cable_menace',
+    title: 'Unplug Everything',
+    description: 'Yank out 4 power or network cables',
+    target: 4,
+    category: 'cable',
+  },
+  {
+    id: 'lava_topple',
+    title: 'Groovy Meltdown',
+    description: 'Topple 2 glowing lava lamps',
+    target: 2,
+    category: 'lava_lamp',
+  },
+  {
+    id: 'printer_sabotage',
+    title: 'Spaghetti Monster',
+    description: 'Sabotage a live 3D print or knock 3 filament spools',
+    target: 3,
+    category: 'printer',
+  },
+  {
+    id: 'tool_heist',
+    title: 'Red Tool Chest Raid',
+    description: 'Pull open drawers & spill tools from the red chest',
+    target: 3,
+    category: 'tool_chest',
+  },
+  {
+    id: 'desk_havoc',
+    title: 'Work-From-Home Ruined',
+    description: 'Spill coffee, scatter keycaps, or wreck desk gear',
+    target: 5,
+    category: 'desk',
+  },
+];
