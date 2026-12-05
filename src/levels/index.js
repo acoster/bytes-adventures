@@ -1,22 +1,11 @@
 /**
- * Level registry — the single place that maps a level id (see `LEVELS` in
- * core/constants.js) to the code that builds its world.
+ * Level registry — single source of truth wiring JSON maps (`src/levels/maps/*.json`)
+ * into `LEVELS`, `LEVEL_ORDER`, and `LEVEL_DEFINITIONS`.
  *
  * To add a level:
- *   1. Add a config entry to `LEVELS` in src/core/constants.js (name, bounds,
- *      spawn points, sky/fog, objectives, menu + game-over copy).
- *   2. Create src/levels/<id>.js exporting a level definition (see below).
- *   3. Import it and add it to `LEVEL_DEFINITIONS` here.
- * main.js, the HUD level picker, and `npm test` all pick it up automatically.
- *
- * A level definition is plain data:
- *   {
- *     id:     'basement',
- *     shell:  (registry) => roomInfo,          // walls/floor/lights (static)
- *     zones:  [(registry) => zoneInfo, ...],   // furniture & props; may return
- *                                              // { anchors, getAnchor } for cables
- *     cables: (registry, { getDevicePlugPos }) => cableSystem  // optional
- *   }
+ *   1. Create `src/levels/maps/<id>.json` (or export one from the in-game World Editor).
+ *   2. Import it here and call `registerJsonLevel(<id>Map)`.
+ * `main.js`, the HUD level picker, the World Editor, and `npm test` all pick it up automatically.
  */
 import * as THREE from 'three';
 import { LEVELS, LEVEL_ORDER, DEFAULT_LEVEL_ID } from '../core/constants.js';
