@@ -497,7 +497,7 @@ export class WorldEditor {
     if (ref.kind === 'spawn') {
       return ref.id === 'byte' ? this.byteMarker : this.orangeMarker;
     }
-    if (ref.kind === 'prop') {
+    if (ref.kind === 'prop' || ref.kind === 'override') {
       return this.game.registry.propById.get(ref.id)?.mesh || null;
     }
     if (ref.kind === 'cable') {
@@ -526,6 +526,7 @@ export class WorldEditor {
     if (ref.kind === 'strip') return map.cables?.strips?.find((s) => s.id === ref.id) || null;
     if (ref.kind === 'outlet') return map.cables?.outlets?.find((o) => o.id === ref.id) || null;
     if (ref.kind === 'cable') return map.cables?.items?.find((c) => c.id === ref.id) || null;
+    if (ref.kind === 'override') return map.overrides?.[ref.id] || {};
     return null;
   }
 
@@ -542,9 +543,15 @@ export class WorldEditor {
     if (this.selected.kind === 'room') return; // rooms edited via bounds fields
     const obj = this._findObjectForRef(this.selected);
     if (obj) {
-      const noScale = ['prop', 'spawn', 'strip', 'outlet', 'cable', 'anchor'].includes(
-        this.selected.kind
-      );
+      const noScale = [
+        'prop',
+        'spawn',
+        'strip',
+        'outlet',
+        'cable',
+        'anchor',
+        'override',
+      ].includes(this.selected.kind);
       const mode =
         this.gizmoMode === 'scale' && noScale
           ? 'translate'
@@ -589,6 +596,17 @@ export class WorldEditor {
     if (this.selected.kind === 'spawn') {
       const key = this.selected.id === 'byte' ? 'byteStart' : 'orangeStart';
       next.meta[key] = [round3(obj.position.x), 0.35, round3(obj.position.z)];
+      this._applyMapAndRebuild(next, false);
+      return;
+    }
+
+    if (this.selected.kind === 'override') {
+      next.overrides ||= {};
+      next.overrides[this.selected.id] = {
+        ...(next.overrides[this.selected.id] || {}),
+        pos: [round3(obj.position.x), round3(obj.position.y), round3(obj.position.z)],
+        rot: [round3(obj.rotation.x), round3(obj.rotation.y), round3(obj.rotation.z)],
+      };
       this._applyMapAndRebuild(next, false);
       return;
     }
@@ -903,6 +921,15 @@ export class WorldEditor {
       return;
     }
     const next = cloneJson(map);
+    if (this.selected.kind === 'override') {
+      const id = this.selected.id;
+      next.overrides ||= {};
+      next.overrides[id] = { ...(next.overrides[id] || {}), hidden: true };
+      this.selected = null;
+      this._applyMapAndRebuild(next, true);
+      this.toast(`Hid scripted prop "${id}"`);
+      return;
+    }
     const list = this._getListForKind(next, this.selected.kind);
     if (!list) return;
 
@@ -1221,6 +1248,18 @@ export class WorldEditor {
       ${renderList('Blocks / Furniture', 'block', map.blocks, (b) => (b.climbable !== false ? 'climb' : 'static'))}
       ${renderList('Walls', 'wall', map.walls, (w) => w.surface || 'wall')}
       ${renderList('Props', 'prop', map.props, (p) => p.type)}
+      ${renderList(
+        'Scripted Props',
+        'override',
+        this.game.registry.dynamicProps
+          .filter((r) => r.mesh?.userData?.editorRef?.kind === 'override')
+          .map((r) => ({
+            id: r.id,
+            label: r.label || r.id,
+            hidden: Boolean(map.overrides?.[r.id]?.hidden),
+          })),
+        (item) => (item.hidden ? 'hidden' : 'scripted')
+      )}
       ${renderList('Power Strips', 'strip', map.cables?.strips || [], (s) => s.standard || map.cables?.standard || 'nema')}
       ${renderList('Wall Outlets', 'outlet', map.cables?.outlets || [], (o) => o.standard || map.cables?.standard || 'nema')}
       ${renderList('Cables', 'cable', map.cables?.items || [], (c) => c.socketType || 'strip')}
@@ -1586,6 +1625,37 @@ export class WorldEditor {
       `;
     }
 
+    if (kind === 'override') {
+      const rec = this.game.registry.propById.get(id);
+      const ov = map.overrides?.[id] || {};
+      const pos = ov.pos || (rec ? [round3(rec.initPos[0]), round3(rec.initPos[1]), round3(rec.initPos[2])] : [0, 0, 0]);
+      const rot = ov.rot || (rec ? [round3(rec.mesh.rotation.x), round3(rec.mesh.rotation.y), round3(rec.mesh.rotation.z)] : [0, 0, 0]);
+      return `
+        <div class="we-section-title">SCRIPTED PROP: ${escapeHtml(id)}</div>
+        <div style="color:#94a3b8;line-height:1.4">Drag or rotate with the gizmo to override this scripted prop's placement in JSON.</div>
+        <div class="we-row">
+          <label>Position [X, Y, Z]</label>
+          <div class="we-vec3">
+            <input class="we-input" type="number" step="0.02" data-override-vec="pos" data-idx="0" value="${pos[0]}" />
+            <input class="we-input" type="number" step="0.02" data-override-vec="pos" data-idx="1" value="${pos[1]}" />
+            <input class="we-input" type="number" step="0.02" data-override-vec="pos" data-idx="2" value="${pos[2]}" />
+          </div>
+        </div>
+        <div class="we-row">
+          <label>Rotation (rad) [X, Y, Z]</label>
+          <div class="we-vec3">
+            <input class="we-input" type="number" step="0.05" data-override-vec="rot" data-idx="0" value="${rot[0]}" />
+            <input class="we-input" type="number" step="0.05" data-override-vec="rot" data-idx="1" value="${rot[1]}" />
+            <input class="we-input" type="number" step="0.05" data-override-vec="rot" data-idx="2" value="${rot[2]}" />
+          </div>
+        </div>
+        <div class="we-inline" style="margin-top:8px">
+          <button class="we-btn" data-action="reset-override">Reset Default</button>
+          <button class="we-btn danger" data-action="delete-selected">${ov.hidden ? 'Hidden' : 'Hide'}</button>
+        </div>
+      `;
+    }
+
     // Prop inspector
     const pos = entry.pos || [0, 0, 0];
     const rot = entry.rot || [0, 0, 0];
@@ -1771,6 +1841,29 @@ export class WorldEditor {
         }
       });
     });
+
+    this.root.querySelectorAll('[data-override-vec]').forEach((el) => {
+      el.addEventListener('change', () => {
+        const map = this.currentMap;
+        if (!map || this.selected?.kind !== 'override') return;
+        const id = this.selected.id;
+        const rec = this.game.registry.propById.get(id);
+        const next = cloneJson(map);
+        next.overrides ||= {};
+        const ov = (next.overrides[id] ||= {});
+        const key = el.dataset.overrideVec;
+        if (!Array.isArray(ov[key])) {
+          ov[key] =
+            key === 'pos' && rec
+              ? [round3(rec.initPos[0]), round3(rec.initPos[1]), round3(rec.initPos[2])]
+              : key === 'rot' && rec
+              ? [round3(rec.mesh.rotation.x), round3(rec.mesh.rotation.y), round3(rec.mesh.rotation.z)]
+              : [0, 0, 0];
+        }
+        ov[key][Number(el.dataset.idx)] = Number(el.value) || 0;
+        this._applyMapAndRebuild(next, true);
+      });
+    });
   }
 
   _handleAction(action, dataset) {
@@ -1880,6 +1973,15 @@ export class WorldEditor {
       case 'delete-selected':
         this.deleteSelected();
         break;
+      case 'reset-override': {
+        const map = this.currentMap;
+        if (!map || this.selected?.kind !== 'override') break;
+        const next = cloneJson(map);
+        if (next.overrides) delete next.overrides[this.selected.id];
+        this._applyMapAndRebuild(next, true);
+        this.toast(`Reset "${this.selected.id}" to default`);
+        break;
+      }
       default:
         break;
     }

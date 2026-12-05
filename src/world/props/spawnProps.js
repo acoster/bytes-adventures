@@ -73,6 +73,12 @@ export function spawnProp(registry, def, shared = null) {
     throw new Error(`spawnProps: prop definition must be an object, got ${def}`);
   }
   const d = shared ? { ...shared, ...def } : def;
+  if (Array.isArray(registry._capturePropDefs)) {
+    registry._capturePropDefs.push(d);
+  }
+  if (registry.propsManagedByJson) {
+    return d.id && registry.propById ? registry.propById.get(d.id) || null : null;
+  }
   const label = `prop "${d.id ?? '(no id)'}" (type "${d.type}")`;
 
   if (!d.type) {
@@ -147,7 +153,7 @@ export function spawnProps(registry, defs, { defaults = null } = {}) {
   if (!Array.isArray(defs)) {
     throw new Error('spawnProps: defs must be an array of prop definitions');
   }
-  const records = defs.map((def) => spawnProp(registry, def, defaults));
+  const records = defs.map((def) => spawnProp(registry, def, defaults)).filter(Boolean);
   records.byId = Object.fromEntries(records.map((r) => [r.id, r]));
   return records;
 }

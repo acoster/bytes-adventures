@@ -262,6 +262,11 @@ export function normalizeJsonMap(raw) {
           options: a.options ? { ...a.options } : {},
         }))
       : [],
+    propsManagedByJson: Boolean(raw?.propsManagedByJson),
+    overrides:
+      raw?.overrides && typeof raw.overrides === 'object'
+        ? JSON.parse(JSON.stringify(raw.overrides))
+        : {},
     rooms: Array.isArray(raw?.rooms) ? raw.rooms.map((r) => ({ ...r })) : [],
     walls: Array.isArray(raw?.walls) ? raw.walls.map((w) => ({ ...w })) : [],
     blocks: Array.isArray(raw?.blocks) ? raw.blocks.map((b) => ({ ...b })) : [],
@@ -382,26 +387,53 @@ export function buildJsonLevel(rawMap, registry) {
     }
   }
 
+  const spawnMapProps = () => {
+    for (const propDef of map.props) {
+      const converted = convertPropColors(propDef);
+      const record = spawnProp(registry, converted);
+      if (record?.mesh) {
+        record.mesh.name = `prop_${record.id}`;
+        record.mesh.userData.editorRef = { kind: 'prop', id: record.id };
+        record.mesh.traverse((child) => {
+          if (child.isMesh) {
+            child.userData.editorRef = { kind: 'prop', id: record.id };
+          }
+        });
+      }
+    }
+  };
+
+  // When a converted map owns its extracted props in JSON, spawn them first so
+  // scripted zone anchors can look up records by id without duplicating them.
+  if (map.propsManagedByJson) {
+    spawnMapProps();
+  }
+
   // 1b. Scripted anchors / set-pieces (complex interactive objects & bespoke zones)
   const anchorSources = [];
-  for (const anchorDef of map.anchors) {
-    const spec = getAnchorType(anchorDef.type);
-    if (!spec) {
-      throw new Error(
-        `buildJsonLevel("${map.id}"): unknown scripted anchor type "${anchorDef.type}" (id "${anchorDef.id}")`
-      );
+  registry.propsManagedByJson = Boolean(map.propsManagedByJson);
+  try {
+    for (const anchorDef of map.anchors) {
+      const spec = getAnchorType(anchorDef.type);
+      if (!spec) {
+        throw new Error(
+          `buildJsonLevel("${map.id}"): unknown scripted anchor type "${anchorDef.type}" (id "${anchorDef.id}")`
+        );
+      }
+      const result = spec.factory(registry, anchorDef) || {};
+      anchorSources.push(result);
+      if (result.mesh) {
+        result.mesh.name = `anchor_${anchorDef.id}`;
+        result.mesh.userData.editorRef = { kind: 'anchor', id: anchorDef.id };
+        result.mesh.traverse((child) => {
+          if (child.isMesh) {
+            child.userData.editorRef = { kind: 'anchor', id: anchorDef.id };
+          }
+        });
+      }
     }
-    const result = spec.factory(registry, anchorDef) || {};
-    anchorSources.push(result);
-    if (result.mesh) {
-      result.mesh.name = `anchor_${anchorDef.id}`;
-      result.mesh.userData.editorRef = { kind: 'anchor', id: anchorDef.id };
-      result.mesh.traverse((child) => {
-        if (child.isMesh) {
-          child.userData.editorRef = { kind: 'anchor', id: anchorDef.id };
-        }
-      });
-    }
+  } finally {
+    registry.propsManagedByJson = false;
   }
 
   // 2. Rooms (floors + optional ceilings)
@@ -508,18 +540,43 @@ export function buildJsonLevel(rawMap, registry) {
     });
   }
 
-  // 5. Dynamic knockable props via PropLibrary
-  for (const propDef of map.props) {
-    const converted = convertPropColors(propDef);
-    const record = spawnProp(registry, converted);
-    if (record?.mesh) {
-      record.mesh.name = `prop_${record.id}`;
-      record.mesh.userData.editorRef = { kind: 'prop', id: record.id };
-      record.mesh.traverse((child) => {
-        if (child.isMesh) {
-          child.userData.editorRef = { kind: 'prop', id: record.id };
-        }
-      });
+  // 5. Dynamic knockable props via PropLibrary (if not already spawned before anchors)
+  if (!map.propsManagedByJson) {
+    spawnMapProps();
+  }
+
+  // 5b. Make bespoke scripted props (TV, espresso, PCs, lamps, etc.) selectable & overridable
+  for (const rec of registry.dynamicProps) {
+    if (!rec.mesh || rec.mesh.userData?.editorRef) continue;
+    const ref = { kind: 'override', id: rec.id };
+    rec.mesh.userData.editorRef = ref;
+    rec.mesh.traverse((child) => {
+      if (child.isMesh) child.userData.editorRef = ref;
+    });
+
+    const ov = map.overrides?.[rec.id];
+    if (!ov) continue;
+    if (ov.hidden) {
+      rec.mesh.visible = false;
+      rec.body.position.set(0, -100, 0);
+      rec.body.sleep();
+      rec.initPos = [0, -100, 0];
+      rec.scoreValue = 0;
+      continue;
+    }
+    if (Array.isArray(ov.pos) && ov.pos.length === 3) {
+      rec.initPos = [...ov.pos];
+      rec.body.position.set(ov.pos[0], ov.pos[1], ov.pos[2]);
+      rec.mesh.position.set(ov.pos[0], ov.pos[1], ov.pos[2]);
+    }
+    if (Array.isArray(ov.rot) && ov.rot.length === 3) {
+      const q = new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(ov.rot[0], ov.rot[1], ov.rot[2])
+      );
+      rec.initQuat.copy(q);
+      rec.initUp.set(0, 1, 0).applyQuaternion(q).normalize();
+      rec.body.quaternion.set(q.x, q.y, q.z, q.w);
+      rec.mesh.quaternion.copy(q);
     }
   }
 
