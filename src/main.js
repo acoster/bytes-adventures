@@ -23,7 +23,12 @@ class BasementCatastropheGame {
 
     this.events = new EventBus();
     this.mode = 'menu'; // 'menu' | 'rush' | 'sandbox' | 'gameover'
-    this.currentLevelId = DEFAULT_LEVEL_ID;
+    this.editorMode = false;
+    this.editor = null;
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedLevel = urlParams.get('level');
+    this.currentLevelId =
+      requestedLevel && LEVELS[requestedLevel] ? requestedLevel : DEFAULT_LEVEL_ID;
     this.timeRemaining = RUSH_DURATION_SEC;
     this.buddyAIEnabled = true;
     this.elapsed = 0;
@@ -45,10 +50,39 @@ class BasementCatastropheGame {
     this._initSystems();
     this.loadLevel(this.currentLevelId);
     this._bindResize();
+    this._initEditorHooks(urlParams, requestedLevel);
 
     this.timer = new THREE.Timer();
     this._animate = this._animate.bind(this);
     requestAnimationFrame(this._animate);
+  }
+
+  async openWorldEditor(levelId = null) {
+    if (!this.editor) {
+      const { WorldEditor } = await import('./editor/WorldEditor.js');
+      this.editor = new WorldEditor(this);
+    }
+    this.editor.enter(levelId);
+  }
+
+  _initEditorHooks(urlParams, requestedLevel) {
+    const wantsEditor =
+      urlParams.get('edit') === '1' ||
+      urlParams.get('edit') === 'true' ||
+      urlParams.get('editor') === '1';
+
+    if (wantsEditor) {
+      this.openWorldEditor(requestedLevel && LEVELS[requestedLevel] ? requestedLevel : null);
+    }
+
+    if (import.meta.env?.DEV) {
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'F2' && !this.editor) {
+          e.preventDefault();
+          this.openWorldEditor();
+        }
+      });
+    }
   }
 
   _getSafeRenderScale() {
@@ -327,6 +361,13 @@ class BasementCatastropheGame {
     this.timer.update(timestamp);
     const rawDt = this.timer.getDelta();
     const dt = Math.min(rawDt, 0.05);
+
+    if (this.editorMode && this.editor && !this.editor.playtesting) {
+      this.editor.update(dt);
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
+
     this.elapsed += dt;
 
     const gpFrame = this.gamepad.poll(dt, { mode: this.mode });

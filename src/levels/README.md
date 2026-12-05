@@ -77,3 +77,13 @@ Each level has two parts:
 - At most **3 realtime lights** per level (hemisphere + one shadowed directional + one point). Make glowing things with `emissive` materials instead.
 - **Never** use `MeshPhysicalMaterial` or `transmission` (it caused the white-screen bug).
 - Cache procedural textures at module level and mark them `userData.shared = true` (`finalizeCanvasTexture` does this by default). Everything else is disposed automatically when you switch levels.
+
+## JSON Maps & In-Browser World Editor
+
+All levels (`flat`, `basement`, `sunroom`) are authored as JSON files under `src/levels/maps/<id>.json` (built by [`JsonLevelBuilder.js`](../world/json/JsonLevelBuilder.js) + [`AnchorRegistry.js`](../world/json/AnchorRegistry.js)) and registered in [`index.js`](./index.js) via `registerJsonLevel(mapJson)`.
+
+See **[`MAP_EDITING.md`](../../MAP_EDITING.md)** for the full guide covering:
+- Launching & using the in-browser 3D World Editor (`/?edit=1` or `F2`), shortcuts, click-to-place, Playtest (`Tab`), and saving to disk (`Ctrl+S`).
+- Full JSON map schema (`rooms`, `walls`, `blocks`, `props`, `cables`, `anchors`, `lighting`).
+- Creating custom knockable props (`registerPropType`) and interactive scripted assets (`registerAnchorType` + `registerInteractable` + `registerDevice` + cables).
+
