@@ -80,13 +80,10 @@ Each level has two parts:
 
 ## JSON Maps & In-Browser World Editor
 
-Levels can also be authored as pure JSON files under `src/levels/maps/<id>.json` (see [`sunroom.json`](./maps/sunroom.json) and [`JsonLevelBuilder.js`](../world/json/JsonLevelBuilder.js)) and registered in [`index.js`](./index.js) via `registerJsonLevel(mapJson)`.
+All levels (`flat`, `basement`, `sunroom`) are authored as JSON files under `src/levels/maps/<id>.json` (built by [`JsonLevelBuilder.js`](../world/json/JsonLevelBuilder.js) + [`AnchorRegistry.js`](../world/json/AnchorRegistry.js)) and registered in [`index.js`](./index.js) via `registerJsonLevel(mapJson)`.
 
-To visually build or edit JSON maps in the browser:
-
-1. Start the dev server (`npm run dev`) and open `/?edit=1` (or press **`F2`** in dev mode).
-2. Use **Add / Place** to drop furniture blocks, walls, room floors, or any PropLibrary prop directly onto surfaces with click-to-place snapping.
-3. Select objects in the viewport or **Outliner** to move (`W`), rotate (`E`), scale (`R`), toggle grid snap (`X`), inspect physics colliders (`C`), duplicate (`Ctrl+D`), or undo (`Ctrl+Z`).
-4. Press **`Tab`** (or **Playtest**) to immediately drop in as Byte & Orange with live physics, then **`Tab`** again to return to editing.
-5. Click **Save to Disk** (`Ctrl+S`) in dev mode to write directly to `src/levels/maps/<id>.json`, or **Export** / **Import** `.json` files anywhere.
+See **[`MAP_EDITING.md`](../../MAP_EDITING.md)** for the full guide covering:
+- Launching & using the in-browser 3D World Editor (`/?edit=1` or `F2`), shortcuts, click-to-place, Playtest (`Tab`), and saving to disk (`Ctrl+S`).
+- Full JSON map schema (`rooms`, `walls`, `blocks`, `props`, `cables`, `anchors`, `lighting`).
+- Creating custom knockable props (`registerPropType`) and interactive scripted assets (`registerAnchorType` + `registerInteractable` + `registerDevice` + cables).
 
