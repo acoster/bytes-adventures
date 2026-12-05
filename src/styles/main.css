@@ -466,15 +466,31 @@ canvas {
 }
 
 .bc-mobile-options-btn {
-  display: none;
+  display: inline-flex;
+}
+
+.bc-top-right.is-open .bc-mobile-options-btn {
+  border-color: var(--bc-border-strong);
+  background: rgba(34, 38, 46, 0.94);
 }
 
 .bc-top-right-items {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
   gap: 6px;
-  max-width: 460px;
+  background: rgba(20, 22, 26, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--bc-border-strong);
+  border-radius: var(--bc-radius-md);
+  padding: 8px;
+  min-width: 196px;
+  box-shadow: var(--bc-shadow);
+}
+
+.bc-top-right.is-open .bc-top-right-items {
+  display: flex;
 }
 
 .bc-tool-btn {
@@ -928,22 +944,6 @@ canvas {
   font-size: 0.98rem;
   font-weight: 700;
   color: var(--bc-cream);
-}
-
-.bc-level-badge {
-  font-family: var(--bc-font-mono);
-  font-size: 0.66rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: rgba(246, 239, 228, 0.1);
-  color: var(--bc-sand);
-  white-space: nowrap;
-}
-
-.bc-level-badge.is-new {
-  background: rgba(52, 211, 153, 0.22);
-  color: var(--bc-emerald);
 }
 
 .bc-level-desc {
@@ -1467,27 +1467,6 @@ canvas {
 
   .bc-timer-digits {
     font-size: 1.12rem;
-  }
-
-  /* Collapse 6 toolbar pills behind single Options button on mobile */
-  .bc-mobile-options-btn {
-    display: inline-flex;
-  }
-
-  .bc-top-right-items {
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    background: rgba(20, 22, 26, 0.95);
-    border: 1px solid var(--bc-border-strong);
-    border-radius: var(--bc-radius-md);
-    padding: 8px;
-    min-width: 196px;
-    box-shadow: var(--bc-shadow);
-  }
-
-  .bc-top-right.is-open .bc-top-right-items {
-    display: flex;
   }
 
   .bc-modal-backdrop {

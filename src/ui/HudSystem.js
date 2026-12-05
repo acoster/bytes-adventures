@@ -180,7 +180,6 @@ export class HudSystem {
         <button type="button" class="bc-level-choice ${selected ? 'is-selected' : ''}" data-level="${id}" role="radio" aria-checked="${selected}">
           <div class="bc-level-top-row">
             <span class="bc-level-name">${escapeHtml(lvl.name)}</span>
-            ${lvl.badge ? `<span class="bc-level-badge ${lvl.badgeHighlight ? 'is-new' : ''}">${escapeHtml(lvl.badge)}</span>` : ''}
           </div>
           <span class="bc-level-desc">${escapeHtml(lvl.pickerDescription || '')}</span>
         </button>
@@ -650,12 +649,29 @@ export class HudSystem {
       );
     });
 
-    // Mobile collapsible top-right Options drawer
-    this.els.btnMobileOptions?.addEventListener('click', () => {
-      this.mobileMenuOpen = !this.mobileMenuOpen;
+    // Collapsible top-right Options drawer (PC & mobile)
+    this._setOptionsMenuOpen = (open) => {
+      this.mobileMenuOpen = Boolean(open);
       this.els.topRight?.classList.toggle('is-open', this.mobileMenuOpen);
-      this.els.btnMobileOptions.setAttribute('aria-expanded', String(this.mobileMenuOpen));
+      this.els.btnMobileOptions?.setAttribute('aria-expanded', String(this.mobileMenuOpen));
+    };
+
+    this.els.btnMobileOptions?.addEventListener('click', () => {
+      this._setOptionsMenuOpen(!this.mobileMenuOpen);
     });
+
+    this._onDocumentPointerDown = (ev) => {
+      if (this.mobileMenuOpen && this.els.topRight && !this.els.topRight.contains(ev.target)) {
+        this._setOptionsMenuOpen(false);
+      }
+    };
+    this._onDocumentKeyDown = (ev) => {
+      if (ev.key === 'Escape' && this.mobileMenuOpen) {
+        this._setOptionsMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', this._onDocumentPointerDown);
+    document.addEventListener('keydown', this._onDocumentKeyDown);
 
     // Tapping the contextual prompt pill directly triggers Interact / Yank!
     this.els.interactPrompt?.addEventListener('click', () => {
@@ -672,8 +688,7 @@ export class HudSystem {
       const nextLevel = LEVEL_ORDER[(idx + 1) % LEVEL_ORDER.length];
       this.setLevel(nextLevel);
       this.resetScore();
-      this.mobileMenuOpen = false;
-      this.els.topRight?.classList.remove('is-open');
+      this._setOptionsMenuOpen(false);
       this.callbacks.onSwitchLevel?.(nextLevel);
     });
 
@@ -1313,6 +1328,14 @@ export class HudSystem {
 
   dispose() {
     clearTimeout(this._popTimeout);
+    if (this._onDocumentPointerDown) {
+      document.removeEventListener('pointerdown', this._onDocumentPointerDown);
+      this._onDocumentPointerDown = null;
+    }
+    if (this._onDocumentKeyDown) {
+      document.removeEventListener('keydown', this._onDocumentKeyDown);
+      this._onDocumentKeyDown = null;
+    }
     this._unsubChaosScore?.();
     this._unsubCatSwitched?.();
     this._unsubChaosScore = null;

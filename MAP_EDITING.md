@@ -82,8 +82,6 @@ Maps live in `src/levels/maps/<id>.json` and are built by [`JsonLevelBuilder.js`
   "meta": {
     "name": "Dusty Attic",
     "shortName": "Attic",
-    "badge": "JSON · CUSTOM",
-    "badgeHighlight": true,
     "pickerDescription": "Old trunks, shelves & cozy rafters",
     "description": "Long start-screen description...",
     "gameOverTitle": "TIME'S UP! ATTIC WRECKED",

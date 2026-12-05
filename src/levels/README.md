@@ -18,8 +18,6 @@ Each level has two parts:
      id: 'attic',
      name: 'Dusty Attic',
      shortName: 'Attic',
-     badge: 'NEW',
-     badgeHighlight: true,
      pickerDescription: 'Old trunks, a rocking horse, and Christmas decorations',
      description: 'Long text shown on the start screen…',
      gameOverTitle: "TIME'S UP! ATTIC WRECKED",

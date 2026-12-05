@@ -4,8 +4,6 @@
   "meta": {
     "name": "Sunny Loft & Studio",
     "shortName": "Sunny Loft",
-    "badge": "JSON · EDITOR",
-    "badgeHighlight": true,
     "pickerDescription": "Bright parquet studio, kitchenette nook, plant shelves & editable JSON layout",
     "description": "A sunlit loft studio defined entirely in JSON! Knock mugs off the oak desk, topple potted plants on the terraced shelves, raid the kitchenette counter, or open ?edit=1 to redesign the room live.",
     "gameOverTitle": "TIME'S UP! STUDIO WRECKED",
