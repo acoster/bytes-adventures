@@ -1325,6 +1325,16 @@ export function buildFlatShellAndGarden(registry) {
     plane.castShadow = false;
     plane.receiveShadow = false;
     root.add(plane);
+
+    // Solid ceiling physics slab (underside flush at FLAT_WALL_H) so cats & props cannot jump over walls
+    const slabT = 0.24;
+    registry.addStaticBox({
+      size: [w, slabT, d],
+      pos: [(minX + maxX) * 0.5, FLAT_WALL_H + slabT * 0.5, (minZ + maxZ) * 0.5],
+      material: registry.materials.floor,
+      climbable: false,
+      tag: 'ceiling',
+    });
   }
 
   // Indoor Sichtbeton ceiling zones

@@ -468,17 +468,24 @@ export function buildJsonLevel(rawMap, registry) {
 
     if (room.ceiling) {
       const ceilH = room.wallHeight || 2.8;
-      const ceilGeo = new THREE.BoxGeometry(w, 0.16, d);
+      const ceilT = 0.24;
+      const ceilGeo = new THREE.BoxGeometry(w, ceilT, d);
       const ceilMat = makeSurfaceMaterial({
         surface: 'plaster',
         color: room.ceilingColor || '#f2efe9',
         roughness: 0.9,
       });
       const ceilMesh = new THREE.Mesh(ceilGeo, ceilMat);
-      ceilMesh.position.set(cx, ceilH + 0.08, cz);
       ceilMesh.receiveShadow = true;
       ceilMesh.name = `ceiling_${room.id}`;
-      scene.add(ceilMesh);
+      registry.addStaticBox({
+        size: [w, ceilT, d],
+        pos: [cx, ceilH + ceilT * 0.5, cz],
+        mesh: ceilMesh,
+        material: registry.materials.floor,
+        climbable: false,
+        tag: `ceiling:${room.id}`,
+      });
     }
   }
 
