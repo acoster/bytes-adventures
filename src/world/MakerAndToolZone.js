@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { COLLISION_GROUPS } from '../core/constants.js';
+import { registerPropType } from './props/PropLibrary.js';
+import { spawnProps } from './props/spawnProps.js';
 import {
   makeCanvas,
   finalizeCanvasTexture,
@@ -226,29 +228,6 @@ function createPegboardTexture() {
   return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
 
-function createCanLabelTexture(bgHex, accentHex, textTop, textSub) {
-  const canvas = makeCanvas(256, 128);
-  if (!canvas) return null;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = bgHex;
-  ctx.fillRect(0, 0, 256, 128);
-
-  ctx.fillStyle = accentHex;
-  ctx.fillRect(16, 18, 224, 52);
-
-  ctx.fillStyle = '#141619';
-  ctx.font = 'bold 28px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(textTop, 128, 54);
-
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 15px monospace';
-  ctx.fillText(textSub, 128, 98);
-
-  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
-}
-
 // ─── Helper Mesh Builders ────────────────────────────────────────────────────
 
 function createCatBenchyMesh(colorHex = 0x22d3ee, halfPrinted = false) {
@@ -382,38 +361,18 @@ function createSpaghettiMonsterMesh(primaryHex = 0xff7722, secondaryHex = 0x22d3
   return enableSmartShadows(group, true, false);
 }
 
-function createFilamentSpoolMesh(colorHex, sharedGeos, flangeMat, stickerMat) {
-  const group = new THREE.Group();
-
-  const plaMat = new THREE.MeshStandardMaterial({
-    color: colorHex,
-    roughness: 0.28,
-    metalness: 0.08,
-  });
-
-  // Left & right flanges along local Y (matches CANNON.Cylinder axis along Y)
-  const flangeTop = new THREE.Mesh(sharedGeos.flange, flangeMat);
-  flangeTop.position.y = 0.036;
-  const flangeBot = new THREE.Mesh(sharedGeos.flange, flangeMat);
-  flangeBot.position.y = -0.036;
-
-  // Inner hub & wound PLA core
-  const woundCore = new THREE.Mesh(sharedGeos.woundFilament, plaMat);
-  const innerBore = new THREE.Mesh(sharedGeos.bore, flangeMat);
-
-  // Spec label sticker on outer flange face
-  const sticker = new THREE.Mesh(sharedGeos.sticker, stickerMat);
-  sticker.position.set(0.058, 0.0405, 0);
-  sticker.rotation.x = -Math.PI * 0.5;
-
-  // Color swatch dot on flange
-  const swatch = new THREE.Mesh(sharedGeos.swatch, plaMat);
-  swatch.position.set(-0.058, 0.0405, 0);
-  swatch.rotation.x = -Math.PI * 0.5;
-
-  group.add(flangeTop, flangeBot, woundCore, innerBore, sticker, swatch);
-  return enableSmartShadows(group);
-}
+// Custom prop type for the data-driven test-print list (see props/README.md → registerPropType).
+registerPropType('catBenchy', ({ color = 0x22d3ee }) => ({
+  mesh: createCatBenchyMesh(color, false),
+  physics: { boxSize: [0.06, 0.08, 0.085] },
+  defaults: {
+    mass: 0.16,
+    material: 'plastic',
+    scoreValue: 55,
+    label: 'Cat-Benchy Swatted Off!',
+    soundMaterial: 'plastic',
+  },
+}));
 
 function createHandToolMesh(kind, mats) {
   const group = new THREE.Group();
@@ -539,8 +498,6 @@ export function buildMakerAndToolZone(registry) {
   const butcherTex = createButcherBlockTexture();
   const buildPlateTex = createBuildPlateTexture();
   const pegboardTex = createPegboardTexture();
-  const wd40Tex = createCanLabelTexture('#1d4ed8', '#facc15', 'CAT-40', 'PENETRATING OIL');
-  const ipaTex = createCanLabelTexture('#e2e8f0', '#0284c7', 'IPA 99%', 'BUILD PLATE CLEAN');
 
   const matWoodTop = new THREE.MeshStandardMaterial({
     map: butcherTex,
@@ -783,44 +740,24 @@ export function buildMakerAndToolZone(registry) {
     tag: 'maker_bench_lower_shelf',
   });
 
-  // Spare filament spool boxes on the lower shelf (y = 0.25)
-  const boxPalette = [0xf97316, 0x06b6d4, 0x84cc16, 0xeab308];
-  const cardMat = new THREE.MeshStandardMaterial({
+  // Spare filament spool boxes on the lower shelf (y = 0.25); box #4 is stacked on box #2.
+  const FILAMENT_BOX = {
+    type: 'cardboardBox',
+    size: [0.22, 0.085, 0.22],
     color: 0xc29b6d,
     roughness: 0.78,
-    metalness: 0.02,
-  });
-  for (let i = 0; i < 4; i++) {
-    const fBoxGroup = new THREE.Group();
-    const boxW = 0.22;
-    const boxH = 0.085;
-    const boxD = 0.22;
-    const mainBox = new THREE.Mesh(new THREE.BoxGeometry(boxW, boxH, boxD), cardMat);
-    const swatchSticker = new THREE.Mesh(
-      new THREE.BoxGeometry(0.006, 0.048, 0.14),
-      new THREE.MeshStandardMaterial({ color: boxPalette[i], roughness: 0.4 })
-    );
-    swatchSticker.position.set(boxW * 0.5 + 0.001, 0, 0);
-    fBoxGroup.add(mainBox, swatchSticker);
-    enableSmartShadows(fBoxGroup);
-
-    const stackLayer = i === 3 ? 1 : 0;
-    const bz = 1.68 + (i === 3 ? 0.34 : i * 0.34);
-    const by = 0.25 + boxH * 0.5 + stackLayer * (boxH + 0.004);
-    registry.addDynamicProp({
-      id: `spare_filament_box_${i + 1}`,
-      mesh: fBoxGroup,
-      boxSize: [boxW, boxH, boxD],
-      mass: 0.45,
-      pos: [benchX + 0.12, by, bz],
-      rot: [0, (i - 1.5) * 0.08, 0],
-      material: materials.wood,
-      scoreValue: 45,
-      label: 'Scattered Spare Filament Box!',
-      category: 'printer',
-      soundMaterial: 'cardboard',
-    });
-  }
+    mass: 0.45,
+    scoreValue: 45,
+    label: 'Scattered Spare Filament Box!',
+    category: 'printer',
+  };
+  const fBoxY = 0.25 + 0.085 * 0.5;
+  spawnProps(registry, [
+    { ...FILAMENT_BOX, id: 'spare_filament_box_1', pos: [benchX + 0.12, fBoxY, 1.68], rot: [0, -0.12, 0], sticker: 0xf97316 },
+    { ...FILAMENT_BOX, id: 'spare_filament_box_2', pos: [benchX + 0.12, fBoxY, 1.68 + 0.34], rot: [0, -0.04, 0], sticker: 0x06b6d4 },
+    { ...FILAMENT_BOX, id: 'spare_filament_box_3', pos: [benchX + 0.12, fBoxY, 1.68 + 2 * 0.34], rot: [0, 0.04, 0], sticker: 0x84cc16 },
+    { ...FILAMENT_BOX, id: 'spare_filament_box_4', pos: [benchX + 0.12, fBoxY + (0.085 + 0.004), 1.68 + 0.34], rot: [0, 0.12, 0], sticker: 0xeab308 },
+  ]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // 3D Printer #1 — Open-Frame Cartesian Printer (`printer_cartesian`)
@@ -1500,47 +1437,19 @@ export function buildMakerAndToolZone(registry) {
   });
 
   // 8 Vivid PLA Filament Spools rotated onto their rims so they ROLL across the basement floor!
-  const spoolGeos = {
-    flange: new THREE.CylinderGeometry(0.11, 0.11, 0.008, 20),
-    woundFilament: new THREE.CylinderGeometry(0.097, 0.097, 0.064, 20),
-    bore: new THREE.CylinderGeometry(0.034, 0.034, 0.081, 14),
-    sticker: new THREE.PlaneGeometry(0.038, 0.024),
-    swatch: new THREE.CircleGeometry(0.013, 12),
-  };
-  const stickerMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.7 });
-  const spoolColors = [
-    { name: 'Tangerine', hex: 0xff6b1a },
-    { name: 'Cyan', hex: 0x06b6d4 },
-    { name: 'Lime', hex: 0x84cc16 },
-    { name: 'Magenta', hex: 0xf43f5e },
-    { name: 'Gold', hex: 0xf59e0b },
-    { name: 'White', hex: 0xf5f5f0 },
-    { name: 'Crimson', hex: 0xdc2626 },
-    { name: 'Cobalt', hex: 0x2563eb },
-  ];
-
-  for (let i = 0; i < spoolColors.length; i++) {
-    const sp = spoolColors[i];
-    const sz = 0.14 + i * 0.345;
-    const spoolMesh = createFilamentSpoolMesh(sp.hex, spoolGeos, matBlackSteel, stickerMat);
-
-    registry.addDynamicProp({
-      id: `filament_spool_${i + 1}`,
-      mesh: spoolMesh,
-      cylinder: { radiusTop: 0.11, radiusBottom: 0.11, height: 0.08, segments: 16 },
-      mass: 0.72,
-      // Rotated 90 deg around X so cylinder axle is along Z -> rolls freely East (+X) across floor!
-      pos: [-6.58, 1.82 + 0.11, sz],
-      rot: [Math.PI * 0.5, 0, 0],
-      material: materials.plastic,
-      linearDamping: 0.07,
-      angularDamping: 0.06,
-      scoreValue: 85,
-      label: 'Runaway Filament Spool!',
-      category: 'printer',
-      soundMaterial: 'plastic',
-    });
-  }
+  // (`filamentSpool` defaults: rot [PI/2, 0, 0] so the axle lies along Z, low damping, 'printer'-style score.)
+  const SPOOL = { type: 'filamentSpool', category: 'printer' };
+  const spoolY = 1.82 + 0.11;
+  spawnProps(registry, [
+    { ...SPOOL, id: 'filament_spool_1', pos: [-6.58, spoolY, 0.14 + 0 * 0.345], color: 0xff6b1a }, // Tangerine
+    { ...SPOOL, id: 'filament_spool_2', pos: [-6.58, spoolY, 0.14 + 1 * 0.345], color: 0x06b6d4 }, // Cyan
+    { ...SPOOL, id: 'filament_spool_3', pos: [-6.58, spoolY, 0.14 + 2 * 0.345], color: 0x84cc16 }, // Lime
+    { ...SPOOL, id: 'filament_spool_4', pos: [-6.58, spoolY, 0.14 + 3 * 0.345], color: 0xf43f5e }, // Magenta
+    { ...SPOOL, id: 'filament_spool_5', pos: [-6.58, spoolY, 0.14 + 4 * 0.345], color: 0xf59e0b }, // Gold
+    { ...SPOOL, id: 'filament_spool_6', pos: [-6.58, spoolY, 0.14 + 5 * 0.345], color: 0xf5f5f0 }, // White
+    { ...SPOOL, id: 'filament_spool_7', pos: [-6.58, spoolY, 0.14 + 6 * 0.345], color: 0xdc2626 }, // Crimson
+    { ...SPOOL, id: 'filament_spool_8', pos: [-6.58, spoolY, 0.14 + 7 * 0.345], color: 0x2563eb }, // Cobalt
+  ]);
 
   // ─────────────────────────────────────────────────────────────────────────
   // Maker Workbench Props (Soldering Station, IPA Bottle, Calipers, Nozzle Box, 4 Benchies/Cubes)
@@ -1589,43 +1498,21 @@ export function buildMakerAndToolZone(registry) {
   });
 
   // 2. Isopropyl Alcohol Spray Bottle
-  const ipaGroup = new THREE.Group();
-  const bottleCyl = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.034, 0.042, 0.15, 14),
-    new THREE.MeshStandardMaterial({
-      map: ipaTex,
-      roughness: 0.26,
-      transparent: true,
+  spawnProps(registry, [
+    {
+      type: 'bottle',
+      id: 'ipa_spray_bottle',
+      pos: [-5.82, benchTopY + 0.105, -0.14],
+      rot: [0, 0.4, 0],
+      style: 'spray',
       opacity: 0.92,
-    })
-  );
-  bottleCyl.position.y = -0.025;
-  const bottleNeck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.015, 0.028, 0.035, 12),
-    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 })
-  );
-  bottleNeck.position.y = 0.065;
-  const sprayerHead = new THREE.Mesh(
-    new THREE.BoxGeometry(0.065, 0.032, 0.026),
-    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
-  );
-  sprayerHead.position.set(0.014, 0.092, 0);
-  ipaGroup.add(bottleCyl, bottleNeck, sprayerHead);
-  enableSmartShadows(ipaGroup);
-
-  registry.addDynamicProp({
-    id: 'ipa_spray_bottle',
-    mesh: ipaGroup,
-    cylinder: { radiusTop: 0.034, radiusBottom: 0.042, height: 0.21, segments: 12 },
-    mass: 0.38,
-    pos: [-5.82, benchTopY + 0.105, -0.14],
-    rot: [0, 0.4, 0],
-    material: materials.plastic,
-    scoreValue: 55,
-    label: 'IPA Spray Bottle Knocked Off!',
-    category: 'printer',
-    soundMaterial: 'plastic',
-  });
+      capColor: 0x0284c7,
+      art: { style: 'band', bg: '#e2e8f0', accent: '#0284c7', title: 'IPA 99%', sub: 'BUILD PLATE CLEAN' },
+      scoreValue: 55,
+      label: 'IPA Spray Bottle Knocked Off!',
+      category: 'printer',
+    },
+  ]);
 
   // 3. Digital Calipers
   const caliperGroup = new THREE.Group();
@@ -1701,50 +1588,22 @@ export function buildMakerAndToolZone(registry) {
   });
 
   // 5. Four Colorful Test-Print Benchies & XYZ Calibration Cubes along East bench edge!
-  const testPrints = [
-    { id: 'test_print_1', kind: 'benchy', color: 0xff6b1a, z: -0.34, label: 'Tangerine Benchy Swatted Off!' },
-    { id: 'test_print_2', kind: 'cube', color: 0x84cc16, z: 0.98, label: 'XYZ Calibration Cube Yeeted!' },
-    { id: 'test_print_3', kind: 'benchy', color: 0xf59e0b, z: 1.58, label: 'Gold Cat-Benchy Batted Off!' },
-    { id: 'test_print_4', kind: 'cube', color: 0xf43f5e, z: 2.78, label: 'Test Calibration Print Knocked Off!' },
-  ];
-
-  for (const tp of testPrints) {
-    let mesh;
-    let size;
-    if (tp.kind === 'benchy') {
-      mesh = createCatBenchyMesh(tp.color, false);
-      size = [0.06, 0.08, 0.085];
-    } else {
-      mesh = new THREE.Group();
-      const cubeMat = new THREE.MeshStandardMaterial({
-        color: tp.color,
-        roughness: 0.32,
-        metalness: 0.06,
-      });
-      const cMesh = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.056, 0.056), cubeMat);
-      const inset = new THREE.Mesh(
-        new THREE.BoxGeometry(0.060, 0.026, 0.026),
-        matBlackSteel
-      );
-      mesh.add(cMesh, inset);
-      enableSmartShadows(mesh);
-      size = [0.058, 0.058, 0.058];
-    }
-
-    registry.addDynamicProp({
-      id: tp.id,
-      mesh,
-      boxSize: size,
-      mass: 0.16,
-      pos: [-5.75, benchTopY + size[1] * 0.5 + 0.002, tp.z],
-      rot: [0, 0.65, 0],
-      material: materials.plastic,
-      scoreValue: 55,
-      label: tp.label,
-      category: 'printer',
-      soundMaterial: 'plastic',
-    });
-  }
+  const TEST_PRINT = {
+    onSurface: true,
+    rot: [0, 0.65, 0],
+    mass: 0.16,
+    material: 'plastic',
+    soundMaterial: 'plastic',
+    scoreValue: 55,
+    category: 'printer',
+  };
+  const CALIBRATION_CUBE = { type: 'toyBlock', size: 0.056, bandColor: 0x1c1f24, roughness: 0.32, boxSize: [0.058, 0.058, 0.058] };
+  spawnProps(registry, [
+    { ...TEST_PRINT, type: 'catBenchy', id: 'test_print_1', pos: [-5.75, benchTopY, -0.34], color: 0xff6b1a, label: 'Tangerine Benchy Swatted Off!' },
+    { ...TEST_PRINT, ...CALIBRATION_CUBE, id: 'test_print_2', pos: [-5.75, benchTopY, 0.98], color: 0x84cc16, label: 'XYZ Calibration Cube Yeeted!' },
+    { ...TEST_PRINT, type: 'catBenchy', id: 'test_print_3', pos: [-5.75, benchTopY, 1.58], color: 0xf59e0b, label: 'Gold Cat-Benchy Batted Off!' },
+    { ...TEST_PRINT, ...CALIBRATION_CUBE, id: 'test_print_4', pos: [-5.75, benchTopY, 2.78], color: 0xf43f5e, label: 'Test Calibration Print Knocked Off!' },
+  ]);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2. GLOSSY RED MECHANIC'S TOOL CHEST & PEGBOARD (South-West Wall)
@@ -2183,92 +2042,25 @@ export function buildMakerAndToolZone(registry) {
     tag: 'pegboard_shelf',
   });
 
-  // 3 Fragile Hardware Screw/Nut Jars on the Pegboard Shelf (y = 1.72)
-  const jarGlassMat = new THREE.MeshStandardMaterial({
-    color: 0xdbeafe,
-    transparent: true,
-    opacity: 0.55,
-    roughness: 0.14,
-    metalness: 0.1,
-  });
-  for (let j = 0; j < 3; j++) {
-    const jarGroup = new THREE.Group();
-    const jarBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.042, 0.042, 0.105, 14),
-      jarGlassMat
-    );
-    const jarContents = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.036, 0.037, 0.068, 12),
-      j % 2 === 0 ? matBrass : matChrome
-    );
-    jarContents.position.y = -0.014;
-    const jarLid = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.044, 0.044, 0.022, 14),
-      matToolCrimson
-    );
-    jarLid.position.y = 0.056;
-    jarGroup.add(jarBody, jarContents, jarLid);
-    enableSmartShadows(jarGroup);
-
-    registry.addDynamicProp({
-      id: `pegboard_hardware_jar_${j + 1}`,
-      mesh: jarGroup,
-      cylinder: { radiusTop: 0.044, radiusBottom: 0.042, height: 0.125, segments: 12 },
-      mass: 0.36,
-      pos: [pegX - 0.44 + j * 0.24, 1.72 + 0.063, 5.13],
-      material: materials.glass,
-      fragile: true,
-      breakEffect: 'screws',
-      breakColor: j % 2 === 0 ? 0xd9a438 : 0xcbd5e1,
-      scoreValue: 95,
-      breakBonus: 80,
-      label: 'Hardware Screw Jar Knocked Off!',
-      breakLabel: 'Shattered Hardware Jar — Nuts & Bolts Everywhere!',
-      category: 'tool_chest',
-      soundMaterial: 'glass',
-    });
-  }
-
-  // 2 Knockable WD-40 / Lubricant Spray Cans on the Pegboard Shelf
-  const wdBodyMat = new THREE.MeshStandardMaterial({
-    map: wd40Tex,
-    roughness: 0.28,
-    metalness: 0.35,
-  });
-  for (let c = 0; c < 2; c++) {
-    const canGroup = new THREE.Group();
-    const canCyl = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.034, 0.034, 0.145, 14),
-      wdBodyMat
-    );
-    canCyl.position.y = -0.015;
-    const canCap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.033, 0.034, 0.038, 14),
-      matToolCrimson
-    );
-    canCap.position.y = 0.074;
-    const redStraw = new THREE.Mesh(
-      new THREE.BoxGeometry(0.004, 0.135, 0.004),
-      matToolCrimson
-    );
-    redStraw.position.set(0.036, -0.01, 0);
-    canGroup.add(canCyl, canCap, redStraw);
-    enableSmartShadows(canGroup);
-
-    registry.addDynamicProp({
-      id: `pegboard_lube_can_${c + 1}`,
-      mesh: canGroup,
-      cylinder: { radiusTop: 0.034, radiusBottom: 0.034, height: 0.185, segments: 12 },
-      mass: 0.34,
-      pos: [pegX + 0.24 + c * 0.22, 1.72 + 0.093, 5.13],
-      rot: [0, c * 0.8 - 0.3, 0],
-      material: materials.metal,
-      scoreValue: 80,
-      label: 'Lubricant Spray Can Sent Flying!',
-      category: 'tool_chest',
-      soundMaterial: 'metal',
-    });
-  }
+  // 3 Fragile Hardware Screw/Nut Jars + 2 Knockable WD-40 / Lubricant Spray Cans on the Pegboard Shelf (y = 1.72)
+  const PEG_JAR = {
+    type: 'jar',
+    category: 'tool_chest',
+    label: 'Hardware Screw Jar Knocked Off!',
+    breakLabel: 'Shattered Hardware Jar — Nuts & Bolts Everywhere!',
+  };
+  const PEG_LUBE = {
+    type: 'sprayCan',
+    category: 'tool_chest',
+    art: { style: 'band', bg: '#1d4ed8', accent: '#facc15', title: 'CAT-40', sub: 'PENETRATING OIL' },
+  };
+  spawnProps(registry, [
+    { ...PEG_JAR, id: 'pegboard_hardware_jar_1', pos: [pegX - 0.44, 1.72 + 0.063, 5.13], contents: 'brass' },
+    { ...PEG_JAR, id: 'pegboard_hardware_jar_2', pos: [pegX - 0.44 + 0.24, 1.72 + 0.063, 5.13], contents: 'chrome' },
+    { ...PEG_JAR, id: 'pegboard_hardware_jar_3', pos: [pegX - 0.44 + 0.48, 1.72 + 0.063, 5.13], contents: 'brass' },
+    { ...PEG_LUBE, id: 'pegboard_lube_can_1', pos: [pegX + 0.24, 1.72 + 0.093, 5.13], rot: [0, -0.3, 0] },
+    { ...PEG_LUBE, id: 'pegboard_lube_can_2', pos: [pegX + 0.24 + 0.22, 1.72 + 0.093, 5.13], rot: [0, 0.5, 0] },
+  ]);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 3. CONTINUOUS ANIMATIONS (`registry.registerUpdatable`)

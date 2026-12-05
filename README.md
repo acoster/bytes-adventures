@@ -42,3 +42,8 @@ npm run build
 - **Switch Active Cat (Byte <-> Orange)**: `Tab` or `C` *(or `LB` / `RB`)*
 - **Summon Partner Cat**: `Q`
 - **Meow**: `M`
+
+## Adding or Modifying Levels
+- **Level Registry & Authoring Guide**: [`src/levels/README.md`](src/levels/README.md) — add a level config to `LEVELS` in `src/core/constants.js` and register its builder definition in `src/levels/index.js`; the game loop, HUD level picker, level switcher, game-over copy, and `npm test` all pick it up automatically.
+- **Data-Driven Prop Library**: [`src/world/props/README.md`](src/world/props/README.md) — spawn recurring props (`mug`, `book`, `bookStack`, `bottle`, `jug`, `can`, `pottedPlant`, `cardboardBox`, `storageBin`, `keyboard`, `mouse`, `gameCase`, `toyBlock`, `fruit`, `plate`, `bowl`, etc.) from plain data arrays via `spawnProps(registry, defs)`, or register custom prop types via `registerPropType(name, factory)`.
+

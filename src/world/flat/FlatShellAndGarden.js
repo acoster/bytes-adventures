@@ -23,9 +23,149 @@ import {
   createDoormatTextures,
   createSoccerBallTexture,
 } from './FlatTextures.js';
+import {
+  registerPropType,
+  sharedGeometry,
+  sharedStandardMaterial,
+} from '../props/PropLibrary.js';
+import { spawnProps } from '../props/spawnProps.js';
 
 const DOOR_OPEN_H = 2.22;
 const PATIO_SLIDER_TOP_Y = 2.42;
+
+// ─── Flat-level prop types (registered once at module load) ──────────────────
+// `flatShapes` is shared by all three Flat zone files (FlatLivingAndKitchen.js and
+// FlatRoomsAndBaths.js import this module for its side effect), so one-off props can
+// be described as plain data: a list of cached primitives instead of hand-built meshes.
+
+const _flatGeoCache = new Map();
+const _flatBasicMatCache = new Map();
+
+/** Cached + shared geometry from a spec like ['cyl', rTop, rBot, h, seg] or ['box', w, h, d]. */
+function flatGeometry([kind, ...args]) {
+  if (kind === 'dodeca') {
+    const key = `dodeca|${args.join('|')}`;
+    let g = _flatGeoCache.get(key);
+    if (!g) {
+      g = new THREE.DodecahedronGeometry(...args);
+      g.userData.shared = true;
+      _flatGeoCache.set(key, g);
+    }
+    return g;
+  }
+  const build = sharedGeometry[kind];
+  if (!build) throw new Error(`flatShapes: unknown primitive "${kind}"`);
+  return build(...args);
+}
+
+/** Shared material from a params object; `{ basic: true, ... }` selects MeshBasicMaterial. */
+export function flatMaterial(spec) {
+  if (spec && spec.isMaterial) return spec;
+  if (!spec.basic) return sharedStandardMaterial(spec);
+  const { basic, ...params } = spec;
+  const key = JSON.stringify(params);
+  let m = _flatBasicMatCache.get(key);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial(params);
+    m.userData.shared = true;
+    _flatBasicMatCache.set(key, m);
+  }
+  return m;
+}
+
+/**
+ * Builds a THREE.Group from a part list. Each part:
+ *   { g: ['cyl'|'box'|'sphere'|'torus'|'circle'|'plane'|'ring'|'cone'|'capsule'|'dodeca', ...ctorArgs],
+ *     m: materialParams, p?: [x,y,z], r?: [rx,ry,rz], s?: [sx,sy,sz], noShadow?, tag? }
+ * Returns { group, tagged } where tagged[tag] is an array of meshes.
+ */
+export function buildFlatShapes(parts) {
+  const group = new THREE.Group();
+  const tagged = {};
+  for (const part of parts) {
+    const mesh = new THREE.Mesh(flatGeometry(part.g), flatMaterial(part.m));
+    if (part.p) mesh.position.set(part.p[0], part.p[1], part.p[2]);
+    if (part.r) mesh.rotation.set(part.r[0], part.r[1], part.r[2]);
+    if (part.s) mesh.scale.set(part.s[0], part.s[1], part.s[2]);
+    if (part.noShadow) mesh.userData.noShadow = true;
+    if (part.tag) (tagged[part.tag] ||= []).push(mesh);
+    group.add(mesh);
+  }
+  enableSmartShadows(group);
+  return { group, tagged };
+}
+
+/**
+ * Generic data-described prop: `{ type: 'flatShapes', parts: [...], boxSize | cylinder | sphereRadius | shapes, ... }`.
+ * Physics must come from the def. Tagged meshes are exposed as `record.parts[tag]`.
+ */
+registerPropType('flatShapes', (opts) => {
+  if (!Array.isArray(opts.parts)) {
+    throw new Error(`flatShapes "${opts.id}": needs a parts array`);
+  }
+  const { group, tagged } = buildFlatShapes(opts.parts);
+  return { mesh: group, physics: {}, parts: tagged };
+});
+
+const TERRACOTTA = { color: 0xb85d38, roughness: 0.76, metalness: 0.02 };
+const POT_FOLIAGE = { color: 0x3b7a31, roughness: 0.82 };
+
+/**
+ * Garden terracotta flowerpot with blooms that shatters into shards + spilled soil.
+ * opts: { scale, flowerColor, soilMaterial }. `onSurface` places the pot base on pos[1].
+ */
+registerPropType('flatTerracottaPot', (opts) => {
+  const { scale: k = 1, flowerColor = 0xd9342b, soilMaterial } = opts;
+  const potH = 0.22 * k;
+  const rTop = 0.115 * k;
+  const rBot = 0.078 * k;
+  const soil = soilMaterial || { color: 0x4a3322, roughness: 0.94 };
+  const bloom = { color: flowerColor, roughness: 0.65 };
+  const top = potH * 0.5;
+  const intact = buildFlatShapes([
+    { g: ['cyl', rTop, rBot, potH, 14], m: TERRACOTTA },
+    { g: ['cyl', rTop * 1.08, rTop * 1.05, 0.034 * k, 14], m: TERRACOTTA, p: [0, top - 0.017 * k, 0] },
+    { g: ['cyl', rTop * 0.94, rTop * 0.94, 0.02 * k, 12], m: soil, p: [0, top - 0.012 * k, 0] },
+    { g: ['dodeca', 0.115 * k, 0], m: POT_FOLIAGE, p: [0, top + 0.075 * k, 0] },
+    ...[[-0.04, 0.14, 0.03], [0.045, 0.15, -0.02], [0.0, 0.17, 0.03]].map(([bx, by, bz]) => ({
+      g: ['sphere', 0.032 * k, 7, 6], m: bloom, p: [bx * k, top + by * k, bz * k],
+    })),
+  ]).group;
+  const broken = buildFlatShapes([
+    { g: ['dodeca', 0.095 * k, 0], m: soil, s: [1.3, 0.5, 1.2] },
+    ...[0, 1, 2].map((s) => ({
+      g: ['box', 0.075 * k, 0.018 * k, 0.065 * k], m: TERRACOTTA,
+      p: [(s - 1) * 0.06 * k, 0.02, (s % 2) * 0.04], r: [0.3 * s, 0.9 * s, 0.4],
+    })),
+  ]).group;
+  broken.visible = false;
+  const g = new THREE.Group();
+  g.add(intact, broken);
+  const setBroken = (on) => {
+    intact.visible = !on;
+    broken.visible = on;
+  };
+  return {
+    mesh: g,
+    physics: { cylinder: { radiusTop: rTop, radiusBottom: rBot, height: potH, segments: 10 } },
+    halfHeight: potH * 0.5,
+    defaults: {
+      mass: 0.85 * k,
+      material: 'glass',
+      scoreValue: 95,
+      label: 'Smashed Terracotta Flowerpot!',
+      breakLabel: 'Smashed Terracotta Flowerpot!',
+      soundMaterial: 'glass',
+      fragile: true,
+      breakBonus: 65,
+      breakEffect: 'screws',
+      breakColor: 0x5c3a21,
+      onBreak: () => setBroken(true),
+    },
+    parts: { intact, broken },
+    onReset: () => setBroken(false),
+  };
+});
 
 /**
  * Builds the entire Ground-Floor Swiss Flat ("Wohnung 1") architectural shell,
@@ -2047,575 +2187,159 @@ export function buildFlatShellAndGarden(registry) {
   // =========================================================================
   // 7. 15 DYNAMIC GARDEN / PATIO CHAOS PROPS (`category: 'garden'`)
   // =========================================================================
-  const terracottaMat = new THREE.MeshStandardMaterial({
-    color: 0xb85d38,
-    roughness: 0.76,
-    metalness: 0.02,
-  });
-  const clearDrinkGlassMat = new THREE.MeshStandardMaterial({
-    color: 0xdff2fc,
-    transparent: true,
-    opacity: 0.46,
-    roughness: 0.14,
-    metalness: 0.1,
-  });
-  const roseWineMat = new THREE.MeshStandardMaterial({
-    color: 0xd96b68,
-    transparent: true,
-    opacity: 0.72,
-    roughness: 0.2,
-  });
-  const lemonadeMat = new THREE.MeshStandardMaterial({
-    color: 0xf2c94c,
-    transparent: true,
-    opacity: 0.78,
-    roughness: 0.2,
-  });
+  // Shared garden prop materials (plain params → cached shared materials via flatShapes)
+  const GARDEN_MAT = {
+    glass: { color: 0xdff2fc, transparent: true, opacity: 0.46, roughness: 0.14, metalness: 0.1 },
+    roseWine: { color: 0xd96b68, transparent: true, opacity: 0.72, roughness: 0.2 },
+    lemonade: { color: 0xf2c94c, transparent: true, opacity: 0.78, roughness: 0.2 },
+    greenMetal: { color: 0x2f6e49, roughness: 0.38, metalness: 0.58 },
+    brassRose: { color: 0xd4a448, roughness: 0.32, metalness: 0.78 },
+    gnomeHat: { color: 0xd62828, roughness: 0.45 },
+    gnomeTunic: { color: 0x2563eb, roughness: 0.52 },
+    gnomeBeard: { color: 0xf4f1ea, roughness: 0.7 },
+    gnomeSkin: { color: 0xf2bfa0, roughness: 0.55 },
+    gnomeBoot: { color: 0x2b2623, roughness: 0.65 },
+    soccer: { map: createSoccerBallTexture(), roughness: 0.46, metalness: 0.04 },
+    candle: { color: 0xfff1c1, emissive: 0xffb340, emissiveIntensity: 0.85, roughness: 0.4 },
+    bowl: { color: 0xe8dfd1, roughness: 0.42 },
+    olive: { color: 0x5d782e, roughness: 0.48 },
+  };
+  const G = GARDEN_MAT;
 
-  // 1–5: Terracotta Flowerpots (4 large/medium + 1 table herb pot, fragile: true)
-  const potBloomMats = new Map();
-  function spawnTerracottaFlowerpot({ id, pos, scale = 1.0, flowerColor = 0xd9342b }) {
-    const potH = 0.22 * scale;
-    const rTop = 0.115 * scale;
-    const rBot = 0.078 * scale;
-    const g = new THREE.Group();
-
-    const intact = new THREE.Group();
-    const body = new THREE.Mesh(
-      new THREE.CylinderGeometry(rTop, rBot, potH, 14),
-      terracottaMat
-    );
-    intact.add(body);
-
-    const rim = new THREE.Mesh(
-      new THREE.CylinderGeometry(rTop * 1.08, rTop * 1.05, 0.034 * scale, 14),
-      terracottaMat
-    );
-    rim.position.y = potH * 0.5 - 0.017 * scale;
-    intact.add(rim);
-
-    const soil = new THREE.Mesh(
-      new THREE.CylinderGeometry(rTop * 0.94, rTop * 0.94, 0.02 * scale, 12),
-      soilMat
-    );
-    soil.position.y = potH * 0.5 - 0.012 * scale;
-    intact.add(soil);
-
-    const bush = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.115 * scale, 0),
-      stemGreenMat
-    );
-    bush.position.y = potH * 0.5 + 0.075 * scale;
-    intact.add(bush);
-
-    let bloomMat = potBloomMats.get(flowerColor);
-    if (!bloomMat) {
-      bloomMat = new THREE.MeshStandardMaterial({ color: flowerColor, roughness: 0.65 });
-      potBloomMats.set(flowerColor, bloomMat);
-    }
-    for (const [bx, by, bz] of [
-      [-0.04, 0.14, 0.03],
-      [0.045, 0.15, -0.02],
-      [0.0, 0.17, 0.03],
-    ]) {
-      const fl = new THREE.Mesh(
-        new THREE.SphereGeometry(0.032 * scale, 7, 6),
-        bloomMat
-      );
-      fl.position.set(bx * scale, potH * 0.5 + by * scale, bz * scale);
-      intact.add(fl);
-    }
-    g.add(intact);
-
-    // Cracked shard + spilled soil state shown on break
-    const brokenGroup = new THREE.Group();
-    brokenGroup.visible = false;
-    const spilledSoil = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.095 * scale, 0),
-      soilMat
-    );
-    spilledSoil.scale.set(1.3, 0.5, 1.2);
-    brokenGroup.add(spilledSoil);
-    for (let s = 0; s < 3; s++) {
-      const shard = new THREE.Mesh(
-        new THREE.BoxGeometry(0.075 * scale, 0.018 * scale, 0.065 * scale),
-        terracottaMat
-      );
-      shard.position.set((s - 1) * 0.06 * scale, 0.02, (s % 2) * 0.04);
-      shard.rotation.set(0.3 * s, 0.9 * s, 0.4);
-      brokenGroup.add(shard);
-    }
-    g.add(brokenGroup);
-    enableSmartShadows(g);
-
-    const rec = registry.addDynamicProp({
-      id,
-      mesh: g,
-      cylinder: { radiusTop: rTop, radiusBottom: rBot, height: potH, segments: 10 },
-      mass: 0.85 * scale,
-      pos: [pos[0], pos[1] + potH * 0.5, pos[2]],
-      material: registry.materials.glass,
-      category: 'garden',
-      scoreValue: 95,
-      label: 'Smashed Terracotta Flowerpot!',
-      breakLabel: 'Smashed Terracotta Flowerpot!',
-      soundMaterial: 'glass',
-      fragile: true,
-      breakBonus: 65,
-      breakEffect: 'screws',
-      breakColor: 0x5c3a21,
-      onBreak: () => {
-        intact.visible = false;
-        brokenGroup.visible = true;
-      },
-    });
-
-    registry.registerReset(() => {
-      intact.visible = true;
-      brokenGroup.visible = false;
-    });
-
-    return rec;
-  }
-
-  spawnTerracottaFlowerpot({
-    id: 'garden_pot_1',
-    pos: [-6.95, standTopY, 4.38],
-    scale: 1.05,
-    flowerColor: 0xd9342b,
-  });
-  spawnTerracottaFlowerpot({
-    id: 'garden_pot_2',
-    pos: [benchX - 0.02, benchSeatTopY, benchZ + 0.52],
-    scale: 0.92,
-    flowerColor: 0xf5f2e6,
-  });
-  spawnTerracottaFlowerpot({
-    id: 'garden_pot_3',
-    pos: [-2.35, -0.01, 7.28],
-    scale: 1.12,
-    flowerColor: 0xd9342b,
-  });
-  spawnTerracottaFlowerpot({
-    id: 'garden_pot_4',
-    pos: [-7.05, -0.01, 7.25],
-    scale: 1.1,
-    flowerColor: 0x7668b8,
-  });
-  spawnTerracottaFlowerpot({
-    id: 'garden_pot_herb_5',
-    pos: [tableX - 0.55, tableTopY, tableZ - 0.22],
-    scale: 0.75,
-    flowerColor: 0xeab308,
+  // Patio wine glass (h = 0.17), body centered
+  const PATIO_WINE_GLASS = [
+    { g: ['cyl', 0.036, 0.036, 0.006, 12], m: G.glass, p: [0, -0.082, 0] },
+    { g: ['cyl', 0.005, 0.005, 0.075, 8], m: G.glass, p: [0, -0.043, 0] },
+    { g: ['cyl', 0.038, 0.022, 0.085, 12], m: G.glass, p: [0, 0.042, 0] },
+    { g: ['cyl', 0.032, 0.02, 0.042, 10], m: G.roseWine, p: [0, 0.029, 0] },
+  ];
+  const patioWineGlass = (id, x, z) => ({
+    type: 'flatShapes', id, pos: [x, tableTopY, z], parts: PATIO_WINE_GLASS,
+    cylinder: { radiusTop: 0.038, radiusBottom: 0.036, height: 0.17, segments: 10 },
+    mass: 0.22, material: 'glass', scoreValue: 85, fragile: true, breakBonus: 65,
+    label: 'Knocked Patio Wine Glass!', breakLabel: 'Shattered Patio Wine Glass!',
+    soundMaterial: 'glass', breakEffect: 'sparks', breakColor: 0xe8f6ff,
   });
 
-  // 6–8: 3 Patio Wine Glasses on the Patio Dining Table
-  function spawnPatioWineGlass(id, x, z) {
-    const h = 0.17;
-    const g = new THREE.Group();
+  const GARDEN_PROPS = [
+    // 1–5: Terracotta Flowerpots (4 large/medium + 1 table herb pot); pos[1] = pot base
+    { type: 'flatTerracottaPot', id: 'garden_pot_1', pos: [-6.95, standTopY, 4.38], scale: 1.05, flowerColor: 0xd9342b },
+    { type: 'flatTerracottaPot', id: 'garden_pot_2', pos: [benchX - 0.02, benchSeatTopY, benchZ + 0.52], scale: 0.92, flowerColor: 0xf5f2e6 },
+    { type: 'flatTerracottaPot', id: 'garden_pot_3', pos: [-2.35, -0.01, 7.28], scale: 1.12, flowerColor: 0xd9342b },
+    { type: 'flatTerracottaPot', id: 'garden_pot_4', pos: [-7.05, -0.01, 7.25], scale: 1.1, flowerColor: 0x7668b8 },
+    { type: 'flatTerracottaPot', id: 'garden_pot_herb_5', pos: [tableX - 0.55, tableTopY, tableZ - 0.22], scale: 0.75, flowerColor: 0xeab308 },
 
-    const foot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.036, 0.036, 0.006, 12),
-      clearDrinkGlassMat
-    );
-    foot.position.y = -h * 0.5 + 0.003;
-    g.add(foot);
+    // 6–8: 3 Patio Wine Glasses on the Patio Dining Table
+    patioWineGlass('patio_wine_1', tableX - 0.22, tableZ - 0.24),
+    patioWineGlass('patio_wine_2', tableX + 0.24, tableZ - 0.22),
+    patioWineGlass('patio_wine_3', tableX + 0.32, tableZ + 0.22),
 
-    const stem = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.005, 0.005, 0.075, 8),
-      clearDrinkGlassMat
-    );
-    stem.position.y = -h * 0.5 + 0.042;
-    g.add(stem);
+    // 9: Glass Patio Lemonade Pitcher on Patio Dining Table
+    {
+      type: 'flatShapes', id: 'patio_pitcher', pos: [tableX + 0.02, tableTopY, tableZ + 0.04],
+      parts: [
+        { g: ['cyl', 0.068, 0.076, 0.24, 14], m: G.glass },
+        { g: ['cyl', 0.062, 0.068, 0.156, 12], m: G.lemonade, p: [0, -0.0336, 0] },
+        { g: ['torus', 0.052, 0.009, 6, 12, Math.PI], m: G.glass, p: [0.068, 0.01, 0], r: [0, 0, -Math.PI * 0.5] },
+      ],
+      cylinder: { radiusTop: 0.072, radiusBottom: 0.078, height: 0.24, segments: 12 },
+      mass: 0.68, material: 'glass', scoreValue: 85, fragile: true, breakBonus: 75,
+      label: 'Spilled Patio Pitcher!', breakLabel: 'Smashed Patio Glass Pitcher!',
+      soundMaterial: 'glass', breakEffect: 'coffee_spill', breakColor: 0xf2c94c,
+    },
 
-    const bowl = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.038, 0.022, 0.085, 12),
-      clearDrinkGlassMat
-    );
-    bowl.position.y = h * 0.5 - 0.043;
-    g.add(bowl);
+    // 10: Vintage Green Metal Garden Watering Can
+    {
+      type: 'flatShapes', id: 'garden_watering_can', pos: [-6.92, standTopY, 4.62], rot: [0, 0.45, 0],
+      parts: [
+        { g: ['cyl', 0.095, 0.105, 0.24, 14], m: G.greenMetal },
+        { g: ['cyl', 0.014, 0.026, 0.24, 8], m: G.greenMetal, p: [0.145, 0.02, 0], r: [0, 0, -0.78] },
+        { g: ['cone', 0.038, 0.045, 10], m: G.brassRose, p: [0.235, 0.11, 0], r: [0, 0, 0.78] },
+        { g: ['torus', 0.088, 0.011, 6, 14, Math.PI * 1.15], m: G.greenMetal, p: [-0.025, 0.1104, 0] },
+      ],
+      boxSize: [0.32, 0.24, 0.21],
+      mass: 0.72, material: 'metal', scoreValue: 70,
+      label: 'Toppled Garden Watering Can!', soundMaterial: 'metal',
+    },
 
-    const wine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.032, 0.02, 0.042, 10),
-      roseWineMat
-    );
-    wine.position.y = h * 0.5 - 0.056;
-    g.add(wine);
-    enableSmartShadows(g);
+    // 11: Cheeky Ceramic Garden Gnome perched on the Garden Plinth (h = 0.38)
+    {
+      type: 'flatShapes', id: 'ceramic_garden_gnome', pos: [-1.52, 0.28, 7.45], rot: [0, -0.35, 0],
+      parts: [
+        { g: ['box', 0.055, 0.06, 0.085], m: G.gnomeBoot, p: [-0.038, -0.16, 0.015] },
+        { g: ['box', 0.055, 0.06, 0.085], m: G.gnomeBoot, p: [0.038, -0.16, 0.015] },
+        { g: ['cyl', 0.068, 0.082, 0.145, 12], m: G.gnomeTunic, p: [0, -0.06, 0] },
+        { g: ['sphere', 0.058, 12, 10], m: G.gnomeSkin, p: [0, 0.04, 0] },
+        { g: ['sphere', 0.021, 8, 8], m: G.gnomeSkin, p: [0, 0.04, 0.06] },
+        { g: ['cone', 0.062, 0.12, 10], m: G.gnomeBeard, p: [0, -0.005, 0.028], r: [Math.PI, 0, 0] },
+        { g: ['cone', 0.068, 0.16, 12], m: G.gnomeHat, p: [0, 0.135, 0], r: [-0.08, 0, 0] },
+      ],
+      cylinder: { radiusTop: 0.065, radiusBottom: 0.085, height: 0.38, segments: 10 },
+      mass: 0.95, material: 'glass', scoreValue: 180, fragile: true, breakBonus: 100,
+      label: 'Toppled Ceramic Garden Gnome!', breakLabel: 'Garden Gnome Dethroned!',
+      soundMaterial: 'glass', breakEffect: 'screws', breakColor: 0xd62828,
+    },
 
-    return registry.addDynamicProp({
-      id,
-      mesh: g,
-      cylinder: { radiusTop: 0.038, radiusBottom: 0.036, height: h, segments: 10 },
-      mass: 0.22,
-      pos: [x, tableTopY + h * 0.5, z],
-      material: registry.materials.glass,
-      category: 'garden',
-      scoreValue: 85,
-      breakBonus: 65,
-      label: 'Knocked Patio Wine Glass!',
-      breakLabel: 'Shattered Patio Wine Glass!',
-      soundMaterial: 'glass',
-      fragile: true,
-      breakEffect: 'sparks',
-      breakColor: 0xe8f6ff,
-    });
-  }
+    // 12: Bouncy Garden Soccer Ball on the Sunny South Lawn
+    {
+      type: 'flatShapes', id: 'garden_soccer_ball', pos: [-3.45, -0.03, 8.65],
+      parts: [{ g: ['sphere', 0.11, 18, 14], m: G.soccer }],
+      sphereRadius: 0.11,
+      mass: 0.36, material: 'rubber', linearDamping: 0.09, angularDamping: 0.14, scoreValue: 60,
+      label: 'Kicked Garden Soccer Ball!', soundMaterial: 'rubber',
+      fallDropThreshold: 99, // scores on horizontal kick (>0.85m) rather than vertical drop
+    },
 
-  spawnPatioWineGlass('patio_wine_1', tableX - 0.22, tableZ - 0.24);
-  spawnPatioWineGlass('patio_wine_2', tableX + 0.24, tableZ - 0.22);
-  spawnPatioWineGlass('patio_wine_3', tableX + 0.32, tableZ + 0.22);
+    // 13: Glowing Citronella Patio Candle Lantern on Patio Dining Table (h = 0.18)
+    {
+      type: 'flatShapes', id: 'patio_citronella_lantern', pos: [tableX - 0.28, tableTopY, tableZ + 0.18],
+      parts: [
+        { g: ['box', 0.11, 0.18, 0.11], m: G.glass },
+        { g: ['cone', 0.085, 0.045, 4], m: anthraciteMat, p: [0, 0.105, 0], r: [0, Math.PI * 0.25, 0] },
+        { g: ['box', 0.12, 0.018, 0.12], m: anthraciteMat, p: [0, -0.081, 0] },
+        { g: ['cyl', 0.028, 0.028, 0.085, 10], m: G.candle, p: [0, -0.02, 0] },
+      ],
+      boxSize: [0.12, 0.18, 0.12],
+      mass: 0.48, material: 'glass', scoreValue: 80, fragile: true, breakBonus: 55,
+      label: 'Knocked Patio Citronella Lantern!', breakLabel: 'Shattered Patio Lantern!',
+      soundMaterial: 'glass', breakEffect: 'sparks', breakColor: 0xffc14d,
+    },
 
-  // 9: Glass Patio Lemonade Pitcher on Patio Dining Table
-  {
-    const ph = 0.24;
-    const pg = new THREE.Group();
-    const vessel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.068, 0.076, ph, 14),
-      clearDrinkGlassMat
-    );
-    pg.add(vessel);
+    // 14: Ceramic Patio Snack & Olive Bowl on Patio Dining Table (h = 0.075)
+    {
+      type: 'flatShapes', id: 'patio_olive_bowl', pos: [tableX + 0.52, tableTopY, tableZ - 0.04],
+      parts: [
+        { g: ['cyl', 0.092, 0.055, 0.075, 14], m: G.bowl },
+        ...[[-0.03, 0.01], [0.028, -0.02], [0.01, 0.032], [-0.015, -0.028]].map(([ox, oz]) => ({
+          g: ['sphere', 0.017, 7, 6], m: G.olive, p: [ox, 0.02625, oz],
+        })),
+      ],
+      cylinder: { radiusTop: 0.092, radiusBottom: 0.055, height: 0.075, segments: 10 },
+      mass: 0.34, material: 'glass', scoreValue: 75, fragile: true, breakBonus: 50,
+      label: 'Scattered Patio Olive Bowl!', breakLabel: 'Smashed Ceramic Olive Bowl!',
+      soundMaterial: 'glass', breakEffect: 'screws', breakColor: 0x6b8e23,
+    },
 
-    const juice = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.062, 0.068, ph * 0.65, 12),
-      lemonadeMat
-    );
-    juice.position.y = -ph * 0.14;
-    pg.add(juice);
-
-    const handle = new THREE.Mesh(
-      new THREE.TorusGeometry(0.052, 0.009, 6, 12, Math.PI),
-      clearDrinkGlassMat
-    );
-    handle.rotation.z = -Math.PI * 0.5;
-    handle.position.set(0.068, 0.01, 0);
-    pg.add(handle);
-    enableSmartShadows(pg);
-
-    registry.addDynamicProp({
-      id: 'patio_pitcher',
-      mesh: pg,
-      cylinder: { radiusTop: 0.072, radiusBottom: 0.078, height: ph, segments: 12 },
-      mass: 0.68,
-      pos: [tableX + 0.02, tableTopY + ph * 0.5, tableZ + 0.04],
-      material: registry.materials.glass,
-      category: 'garden',
-      scoreValue: 85,
-      breakBonus: 75,
-      label: 'Spilled Patio Pitcher!',
-      breakLabel: 'Smashed Patio Glass Pitcher!',
-      soundMaterial: 'glass',
-      fragile: true,
-      breakEffect: 'coffee_spill',
-      breakColor: 0xf2c94c,
-    });
-  }
-
-  // 10: Vintage Green Metal Garden Watering Can
-  {
-    const wh = 0.24;
-    const wg = new THREE.Group();
-    const greenMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x2f6e49,
-      roughness: 0.38,
-      metalness: 0.58,
-    });
-    const brassRoseMat = new THREE.MeshStandardMaterial({
-      color: 0xd4a448,
-      roughness: 0.32,
-      metalness: 0.78,
-    });
-
-    const drum = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.095, 0.105, wh, 14),
-      greenMetalMat
-    );
-    wg.add(drum);
-
-    const spout = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.014, 0.026, 0.24, 8),
-      greenMetalMat
-    );
-    spout.position.set(0.145, 0.02, 0);
-    spout.rotation.z = -0.78;
-    wg.add(spout);
-
-    const rose = new THREE.Mesh(
-      new THREE.ConeGeometry(0.038, 0.045, 10),
-      brassRoseMat
-    );
-    rose.position.set(0.235, 0.11, 0);
-    rose.rotation.z = 0.78;
-    wg.add(rose);
-
-    const arch = new THREE.Mesh(
-      new THREE.TorusGeometry(0.088, 0.011, 6, 14, Math.PI * 1.15),
-      greenMetalMat
-    );
-    arch.position.set(-0.025, wh * 0.46, 0);
-    wg.add(arch);
-    enableSmartShadows(wg);
-
-    registry.addDynamicProp({
-      id: 'garden_watering_can',
-      mesh: wg,
-      boxSize: [0.32, wh, 0.21],
-      mass: 0.72,
-      pos: [-6.92, standTopY + wh * 0.5, 4.62],
-      rot: [0, 0.45, 0],
-      material: registry.materials.metal,
-      category: 'garden',
-      scoreValue: 70,
-      label: 'Toppled Garden Watering Can!',
-      soundMaterial: 'metal',
-    });
-  }
-
-  // 11: Cheeky Ceramic Garden Gnome perched on the Garden Plinth (`scoreValue: 180, breakBonus: 100`)
-  {
-    const gh = 0.38;
-    const gg = new THREE.Group();
-
-    const hatMat = new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.45 });
-    const tunicMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.52 });
-    const beardMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.7 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2bfa0, roughness: 0.55 });
-    const bootMat = new THREE.MeshStandardMaterial({ color: 0x2b2623, roughness: 0.65 });
-
-    // Boots
-    for (const bx of [-0.038, 0.038]) {
-      const boot = new THREE.Mesh(
-        new THREE.BoxGeometry(0.055, 0.06, 0.085),
-        bootMat
-      );
-      boot.position.set(bx, -gh * 0.5 + 0.03, 0.015);
-      gg.add(boot);
-    }
-
-    // Plump blue ceramic tunic + belt
-    const belly = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.068, 0.082, 0.145, 12),
-      tunicMat
-    );
-    belly.position.y = -gh * 0.5 + 0.13;
-    gg.add(belly);
-
-    // Head, rosy bulb nose & fluffy white beard
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), skinMat);
-    head.position.y = -gh * 0.5 + 0.23;
-    gg.add(head);
-
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.021, 8, 8), skinMat);
-    nose.position.set(0, -gh * 0.5 + 0.23, 0.06);
-    gg.add(nose);
-
-    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.12, 10), beardMat);
-    beard.rotation.x = Math.PI;
-    beard.position.set(0, -gh * 0.5 + 0.185, 0.028);
-    gg.add(beard);
-
-    // Tall pointy red gnome hat
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.16, 12), hatMat);
-    hat.position.y = -gh * 0.5 + 0.325;
-    hat.rotation.x = -0.08;
-    gg.add(hat);
-    enableSmartShadows(gg);
-
-    registry.addDynamicProp({
-      id: 'ceramic_garden_gnome',
-      mesh: gg,
-      cylinder: { radiusTop: 0.065, radiusBottom: 0.085, height: gh, segments: 10 },
-      mass: 0.95,
-      pos: [-1.52, 0.28 + gh * 0.5, 7.45],
-      rot: [0, -0.35, 0],
-      material: registry.materials.glass,
-      category: 'garden',
-      scoreValue: 180,
-      breakBonus: 100,
-      label: 'Toppled Ceramic Garden Gnome!',
-      breakLabel: 'Garden Gnome Dethroned!',
-      soundMaterial: 'glass',
-      fragile: true,
-      breakEffect: 'screws',
-      breakColor: 0xd62828,
-    });
-  }
-
-  // 12: Bouncy Garden Soccer Ball on the Sunny South Lawn (`sphereRadius: 0.11, scoreValue: 60`)
-  {
-    const ballR = 0.11;
-    const ballMat = new THREE.MeshStandardMaterial({
-      map: createSoccerBallTexture(),
-      roughness: 0.46,
-      metalness: 0.04,
-    });
-    const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(ballR, 18, 14), ballMat);
-    enableSmartShadows(ballMesh);
-
-    registry.addDynamicProp({
-      id: 'garden_soccer_ball',
-      mesh: ballMesh,
-      sphereRadius: ballR,
-      mass: 0.36,
-      pos: [-3.45, -0.03 + ballR, 8.65],
-      material: registry.materials.rubber,
-      linearDamping: 0.09,
-      angularDamping: 0.14,
-      category: 'garden',
-      scoreValue: 60,
-      label: 'Kicked Garden Soccer Ball!',
-      soundMaterial: 'rubber',
-      fallDropThreshold: 99, // scores on horizontal kick (>0.85m2) rather than vertical drop
-    });
-  }
-
-  // 13: Glowing Citronella Patio Candle Lantern on Patio Dining Table
-  {
-    const lh = 0.18;
-    const lg = new THREE.Group();
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(0.11, lh, 0.11),
-      clearDrinkGlassMat
-    );
-    lg.add(frame);
-
-    const cap = new THREE.Mesh(
-      new THREE.ConeGeometry(0.085, 0.045, 4),
-      anthraciteMat
-    );
-    cap.rotation.y = Math.PI * 0.25;
-    cap.position.y = lh * 0.5 + 0.015;
-    lg.add(cap);
-
-    const base = new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 0.018, 0.12),
-      anthraciteMat
-    );
-    base.position.y = -lh * 0.5 + 0.009;
-    lg.add(base);
-
-    const candleMat = new THREE.MeshStandardMaterial({
-      color: 0xfff1c1,
-      emissive: 0xffb340,
-      emissiveIntensity: 0.85,
-      roughness: 0.4,
-    });
-    const candle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.028, 0.028, 0.085, 10),
-      candleMat
-    );
-    candle.position.y = -0.02;
-    lg.add(candle);
-    enableSmartShadows(lg);
-
-    registry.addDynamicProp({
-      id: 'patio_citronella_lantern',
-      mesh: lg,
-      boxSize: [0.12, lh, 0.12],
-      mass: 0.48,
-      pos: [tableX - 0.28, tableTopY + lh * 0.5, tableZ + 0.18],
-      material: registry.materials.glass,
-      category: 'garden',
-      scoreValue: 80,
-      breakBonus: 55,
-      label: 'Knocked Patio Citronella Lantern!',
-      breakLabel: 'Shattered Patio Lantern!',
-      soundMaterial: 'glass',
-      fragile: true,
-      breakEffect: 'sparks',
-      breakColor: 0xffc14d,
-    });
-  }
-
-  // 14: Ceramic Patio Snack & Olive Bowl on Patio Dining Table
-  {
-    const bh = 0.075;
-    const bg = new THREE.Group();
-    const ceramicBowlMat = new THREE.MeshStandardMaterial({
-      color: 0xe8dfd1,
-      roughness: 0.42,
-    });
-    const bowl = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.092, 0.055, bh, 14),
-      ceramicBowlMat
-    );
-    bg.add(bowl);
-
-    const oliveMat = new THREE.MeshStandardMaterial({ color: 0x5d782e, roughness: 0.48 });
-    for (const [ox, oz] of [[-0.03, 0.01], [0.028, -0.02], [0.01, 0.032], [-0.015, -0.028]]) {
-      const olive = new THREE.Mesh(new THREE.SphereGeometry(0.017, 7, 6), oliveMat);
-      olive.position.set(ox, bh * 0.35, oz);
-      bg.add(olive);
-    }
-    enableSmartShadows(bg);
-
-    registry.addDynamicProp({
-      id: 'patio_olive_bowl',
-      mesh: bg,
-      cylinder: { radiusTop: 0.092, radiusBottom: 0.055, height: bh, segments: 10 },
-      mass: 0.34,
-      pos: [tableX + 0.52, tableTopY + bh * 0.5, tableZ - 0.04],
-      material: registry.materials.glass,
-      category: 'garden',
-      scoreValue: 75,
-      breakBonus: 50,
-      label: 'Scattered Patio Olive Bowl!',
-      breakLabel: 'Smashed Ceramic Olive Bowl!',
-      soundMaterial: 'glass',
-      fragile: true,
-      breakEffect: 'screws',
-      breakColor: 0x6b8e23,
-    });
-  }
-
-  // 15: Wooden Garden Trowel & Seed Packet Caddy on Lounge Bench
-  {
-    const ch = 0.13;
-    const cg = new THREE.Group();
-    const box = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, ch, 0.16),
-      teakMat
-    );
-    cg.add(box);
-
-    const handleBar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.01, 0.01, 0.24, 8),
-      teakMat
-    );
-    handleBar.rotation.z = Math.PI * 0.5;
-    handleBar.position.y = ch * 0.5 + 0.04;
-    cg.add(handleBar);
-
-    const packetColors = [0xeab308, 0xef4444, 0x22c55e];
-    for (let i = 0; i < 3; i++) {
-      const pkt = new THREE.Mesh(
-        new THREE.BoxGeometry(0.055, 0.085, 0.012),
-        new THREE.MeshStandardMaterial({ color: packetColors[i], roughness: 0.7 })
-      );
-      pkt.position.set(-0.06 + i * 0.06, ch * 0.42, 0.01 * i);
-      pkt.rotation.z = (i - 1) * 0.12;
-      cg.add(pkt);
-    }
-    enableSmartShadows(cg);
-
-    registry.addDynamicProp({
-      id: 'garden_seed_caddy',
-      mesh: cg,
-      boxSize: [0.24, ch + 0.05, 0.16],
-      mass: 0.52,
-      pos: [benchX - 0.02, benchSeatTopY + (ch + 0.05) * 0.5, benchZ - 0.46],
-      rot: [0, 0.2, 0],
-      material: registry.materials.wood,
-      category: 'garden',
-      scoreValue: 70,
-      label: 'Spilled Garden Seed Caddy!',
-      soundMaterial: 'wood',
-      fragile: true,
-      breakBonus: 45,
-      breakEffect: 'screws',
-      breakColor: 0xd4a373,
-    });
-  }
+    // 15: Wooden Garden Trowel & Seed Packet Caddy on Lounge Bench (box h = 0.13 + handle)
+    {
+      type: 'flatShapes', id: 'garden_seed_caddy', pos: [benchX - 0.02, benchSeatTopY, benchZ - 0.46], rot: [0, 0.2, 0],
+      parts: [
+        { g: ['box', 0.24, 0.13, 0.16], m: teakMat },
+        { g: ['cyl', 0.01, 0.01, 0.24, 8], m: teakMat, p: [0, 0.105, 0], r: [0, 0, Math.PI * 0.5] },
+        ...[0xeab308, 0xef4444, 0x22c55e].map((color, i) => ({
+          g: ['box', 0.055, 0.085, 0.012], m: { color, roughness: 0.7 },
+          p: [-0.06 + i * 0.06, 0.0546, 0.01 * i], r: [0, 0, (i - 1) * 0.12],
+        })),
+      ],
+      boxSize: [0.24, 0.18, 0.16],
+      mass: 0.52, material: 'wood', scoreValue: 70, fragile: true, breakBonus: 45,
+      label: 'Spilled Garden Seed Caddy!', soundMaterial: 'wood', breakEffect: 'screws', breakColor: 0xd4a373,
+    },
+  ];
+  // pos[1] is the supporting surface; bodies rest exactly on it (half-height lift, no gap)
+  spawnProps(registry, GARDEN_PROPS, {
+    defaults: { category: 'garden', onSurface: true, surfaceGap: 0, soilMaterial: soilMat },
+  });
 
   // =========================================================================
   // 8. STRICT 3-LIGHT BUDGET FOR ENTIRE FLAT & GARDEN LEVEL

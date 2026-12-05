@@ -1,10 +1,16 @@
 import * as THREE from 'three';
-import { LEVELS } from '../core/constants.js';
+import { LEVELS, LEVEL_ORDER, DEFAULT_LEVEL_ID } from '../core/constants.js';
 
 const COMBO_DECAY_SECONDS = 6.5;
 const MAX_COMBO = 8;
 
 const _projVec = new THREE.Vector3();
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[c]);
+}
 
 function getByteSvg() {
   return `
@@ -122,8 +128,8 @@ export class HudSystem {
     this._scoreHasStartedCombo = false;
 
     // Active level & objective definitions
-    this.selectedLevelId = 'flat';
-    this.currentObjectives = LEVELS.flat.objectives;
+    this.selectedLevelId = DEFAULT_LEVEL_ID;
+    this.currentObjectives = LEVELS[DEFAULT_LEVEL_ID].objectives;
 
     this.objectiveState = new Map();
     for (const obj of this.currentObjectives) {
@@ -160,6 +166,22 @@ export class HudSystem {
     this._bindDomActions();
     this._bindGameEvents();
     this.showStartScreen();
+  }
+
+  _renderLevelPickerMarkup() {
+    return LEVEL_ORDER.map((id) => {
+      const lvl = LEVELS[id];
+      const selected = id === this.selectedLevelId;
+      return `
+        <button type="button" class="bc-level-choice ${selected ? 'is-selected' : ''}" data-level="${id}" role="radio" aria-checked="${selected}">
+          <div class="bc-level-top-row">
+            <span class="bc-level-name">${escapeHtml(lvl.name)}</span>
+            ${lvl.badge ? `<span class="bc-level-badge ${lvl.badgeHighlight ? 'is-new' : ''}">${escapeHtml(lvl.badge)}</span>` : ''}
+          </div>
+          <span class="bc-level-desc">${escapeHtml(lvl.pickerDescription || '')}</span>
+        </button>
+      `;
+    }).join('');
   }
 
   _renderChecklistMarkup(objectivesList) {
@@ -236,8 +258,8 @@ export class HudSystem {
             ⚙ Options
           </button>
           <div class="bc-top-right-items" id="hud-top-right-items">
-            <button type="button" class="bc-tool-btn" id="btn-switch-level" title="Switch between Ground-Floor Flat &amp; Basement Workshop">
-              <span id="lbl-switch-level">Level: Flat &amp; Garden ⇄</span>
+            <button type="button" class="bc-tool-btn" id="btn-switch-level" title="Cycle to the next level">
+              <span id="lbl-switch-level">Level: ${escapeHtml(LEVELS[this.selectedLevelId].shortName)} ⇄</span>
             </button>
             <button type="button" class="bc-tool-btn" id="btn-switch-mode" title="Switch between 3:00 Rush and Endless Sandbox">
               <span id="lbl-switch-mode">Mode: Rush</span>
@@ -332,28 +354,14 @@ export class HudSystem {
           <div>
             <h1 class="bc-title-heading" id="start-modal-title">BYTE &amp; ORANGE: CAT CATASTROPHE</h1>
             <p class="bc-title-subtitle" id="start-modal-subtitle">
-              ${LEVELS.flat.description}
+              ${escapeHtml(LEVELS[this.selectedLevelId].description)}
             </p>
           </div>
 
           <div>
             <p class="bc-section-label">Choose Level</p>
-            <div class="bc-level-picker-grid" role="radiogroup" aria-label="Choose Level">
-              <button type="button" class="bc-level-choice is-selected" data-level="flat" id="select-level-flat" role="radio" aria-checked="true">
-                <div class="bc-level-top-row">
-                  <span class="bc-level-name">Ground-Floor Flat &amp; Garden</span>
-                  <span class="bc-level-badge is-new" id="tag-level-flat">NEW · BLUEPRINT</span>
-                </div>
-                <span class="bc-level-desc">Kitchen Island, 4 Oak Parquet Rooms, 2 Baths, Sitzplatz &amp; Grassy Lawn</span>
-              </button>
-
-              <button type="button" class="bc-level-choice" data-level="basement" id="select-level-basement" role="radio" aria-checked="false">
-                <div class="bc-level-top-row">
-                  <span class="bc-level-name">Basement Workshop</span>
-                  <span class="bc-level-badge" id="tag-level-basement">CLASSIC</span>
-                </div>
-                <span class="bc-level-desc">3D Printers, Blinking Servers, Red Tool Chest, Storage Racks &amp; Lava Lamps</span>
-              </button>
+            <div class="bc-level-picker-grid" id="hud-level-picker" role="radiogroup" aria-label="Choose Level">
+              ${this._renderLevelPickerMarkup()}
             </div>
           </div>
 
@@ -406,8 +414,8 @@ export class HudSystem {
       <div class="bc-modal-backdrop is-hidden" id="modal-game-over" role="dialog" aria-modal="true" aria-labelledby="gameover-modal-title">
         <div class="bc-modal-dialog">
           <div>
-            <h2 class="bc-title-heading" id="gameover-modal-title">TIME'S UP! BASEMENT WRECKED</h2>
-            <p class="bc-title-subtitle">The footsteps are coming down the wooden stairs. Here is the official damage report:</p>
+            <h2 class="bc-title-heading" id="gameover-modal-title"></h2>
+            <p class="bc-title-subtitle" id="gameover-modal-subtitle"></p>
           </div>
 
           <div class="bc-rank-banner">
@@ -496,8 +504,9 @@ export class HudSystem {
       btnActMeow: this.root.querySelector('#btn-act-meow'),
       startModal: this.root.querySelector('#modal-start-screen'),
       startSubtitle: this.root.querySelector('#start-modal-subtitle'),
-      selectLevelFlat: this.root.querySelector('#select-level-flat'),
-      selectLevelBasement: this.root.querySelector('#select-level-basement'),
+      levelPicker: this.root.querySelector('#hud-level-picker'),
+      gameOverTitle: this.root.querySelector('#gameover-modal-title'),
+      gameOverSubtitle: this.root.querySelector('#gameover-modal-subtitle'),
       selectByte: this.root.querySelector('#select-cat-byte'),
       selectOrange: this.root.querySelector('#select-cat-orange'),
       tagSelectByte: this.root.querySelector('#tag-select-byte'),
@@ -534,7 +543,7 @@ export class HudSystem {
   }
 
   setLevel(levelId) {
-    const cfg = LEVELS[levelId] || LEVELS.flat;
+    const cfg = LEVELS[levelId] || LEVELS[DEFAULT_LEVEL_ID];
     this.selectedLevelId = cfg.id;
     this.currentObjectives = cfg.objectives;
 
@@ -553,11 +562,11 @@ export class HudSystem {
       this._updateChecklistHeader();
     }
 
-    const isFlat = cfg.id === 'flat';
-    this.els.selectLevelFlat?.classList.toggle('is-selected', isFlat);
-    this.els.selectLevelFlat?.setAttribute('aria-checked', String(isFlat));
-    this.els.selectLevelBasement?.classList.toggle('is-selected', !isFlat);
-    this.els.selectLevelBasement?.setAttribute('aria-checked', String(!isFlat));
+    this.els.levelPicker?.querySelectorAll('.bc-level-choice').forEach((btn) => {
+      const isSelected = btn.dataset.level === cfg.id;
+      btn.classList.toggle('is-selected', isSelected);
+      btn.setAttribute('aria-checked', String(isSelected));
+    });
 
     if (this.els.startSubtitle) {
       this.els.startSubtitle.textContent = cfg.description;
@@ -586,8 +595,9 @@ export class HudSystem {
       this.callbacks.onSelectLevel?.(levelId);
     };
 
-    this.els.selectLevelFlat?.addEventListener('click', () => chooseLevel('flat'));
-    this.els.selectLevelBasement?.addEventListener('click', () => chooseLevel('basement'));
+    this.els.levelPicker?.querySelectorAll('.bc-level-choice').forEach((btn) => {
+      btn.addEventListener('click', () => chooseLevel(btn.dataset.level));
+    });
 
     // Start Screen character selection
     const chooseStartCat = (catId) => {
@@ -654,7 +664,8 @@ export class HudSystem {
 
     // Top-right toolbar buttons
     this.els.btnSwitchLevel?.addEventListener('click', () => {
-      const nextLevel = this.selectedLevelId === 'flat' ? 'basement' : 'flat';
+      const idx = LEVEL_ORDER.indexOf(this.selectedLevelId);
+      const nextLevel = LEVEL_ORDER[(idx + 1) % LEVEL_ORDER.length];
       this.setLevel(nextLevel);
       this.resetScore();
       this.mobileMenuOpen = false;
@@ -1277,6 +1288,10 @@ export class HudSystem {
       this.getScoreState();
     const { rank, flavor } = computeCatastropheRank(score, completedObjectives);
 
+    const levelCfg = LEVELS[this.selectedLevelId] || LEVELS[DEFAULT_LEVEL_ID];
+    this.els.gameOverTitle.textContent = levelCfg.gameOverTitle || "TIME'S UP!";
+    this.els.gameOverSubtitle.textContent =
+      levelCfg.gameOverSubtitle || 'Here is the official damage report:';
     this.els.summaryRankTitle.textContent = rank;
     this.els.summaryRankFlavor.textContent = flavor;
     this.els.summaryFinalScore.textContent = score.toLocaleString();

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { COLLISION_GROUPS } from '../core/constants.js';
+import { spawnProps } from './props/spawnProps.js';
 import {
   makeCanvas,
   finalizeCanvasTexture,
@@ -350,78 +351,6 @@ function createCrackedScreenTexture() {
     }
     ctx.stroke();
   }
-
-  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
-}
-
-function createEnergyCanTexture(variant = 0) {
-  const canvas = makeCanvas(256, 256);
-  if (!canvas) return null;
-  const ctx = canvas.getContext('2d');
-
-  const bg = variant === 0 ? '#111a14' : '#101b24';
-  const accent = variant === 0 ? '#84cc16' : '#22d3ee';
-  const stripe = variant === 0 ? '#facc15' : '#f97316';
-  const title = variant === 0 ? 'ZOOMIE' : '9 LIVES';
-  const sub = variant === 0 ? 'LIME SURGE' : 'MANGO NITRO';
-
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 256, 256);
-
-  ctx.fillStyle = accent;
-  ctx.fillRect(0, 18, 256, 18);
-  ctx.fillRect(0, 220, 256, 18);
-
-  ctx.fillStyle = stripe;
-  ctx.beginPath();
-  ctx.moveTo(110, 48);
-  ctx.lineTo(156, 48);
-  ctx.lineTo(128, 118);
-  ctx.lineTo(164, 118);
-  ctx.lineTo(96, 206);
-  ctx.lineTo(120, 134);
-  ctx.lineTo(88, 134);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 28px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(title, 128, 116);
-  ctx.fillStyle = accent;
-  ctx.font = 'bold 16px monospace';
-  ctx.fillText(sub, 128, 146);
-
-  return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
-}
-
-function createHardwareBoxTexture(title, subtitle, accentHex) {
-  const canvas = makeCanvas(256, 192);
-  if (!canvas) return null;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = '#181c22';
-  ctx.fillRect(0, 0, 256, 192);
-
-  ctx.fillStyle = accentHex;
-  ctx.fillRect(0, 0, 256, 22);
-  ctx.fillRect(14, 148, 228, 26);
-
-  ctx.strokeStyle = accentHex;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(8, 8, 240, 176);
-
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 21px sans-serif';
-  ctx.fillText(title, 20, 74);
-
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = 'bold 13px monospace';
-  ctx.fillText(subtitle, 20, 102);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 12px monospace';
-  ctx.fillText('HANDLE WITH CARE - FRAGILE PCB', 22, 165);
 
   return finalizeCanvasTexture(canvas, { srgb: true, shared: false });
 }
@@ -1220,135 +1149,47 @@ export function buildComputerZone(registry) {
     },
   });
 
-  // 4b. Wireless RGB Gaming Mouse (`gaming_mouse`)
-  const mouseGroup = new THREE.Group();
-  const mouseShell = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.034, 0.115), darkPlasticMat);
-  const mouseWheel = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.008, 0.008, 0.008, 10),
-    new THREE.MeshStandardMaterial({
-      color: 0x22d3ee,
-      emissive: 0x22d3ee,
-      emissiveIntensity: 1.1,
-    })
-  );
-  mouseWheel.rotation.z = Math.PI * 0.5;
-  mouseWheel.position.set(0, 0.016, -0.028);
-  mouseGroup.add(mouseShell, mouseWheel);
-  enableSmartShadows(mouseGroup);
-
-  registry.addDynamicProp({
-    id: 'gaming_mouse',
-    mesh: mouseGroup,
-    boxSize: [0.066, 0.036, 0.116],
-    mass: 0.18,
-    pos: [-1.76, 0.76 + 0.019, -4.32],
-    material: registry.materials.plastic,
-    scoreValue: 65,
-    label: 'Batted Wireless Gaming Mouse!',
-    category: 'desk',
-    soundMaterial: 'plastic',
-  });
-
-  // 4c. Steaming Ceramic Coffee Mug (`desk_coffee_mug`) at [-1.55, 0.76 + 0.06, -4.28]
-  const mugGroup = new THREE.Group();
-  const mugCeramicMat = new THREE.MeshStandardMaterial({
-    color: 0xf3e9dc,
-    roughness: 0.25,
-    metalness: 0.04,
-  });
-  const mugStripeMat = new THREE.MeshStandardMaterial({
-    color: 0xd96b1f,
-    roughness: 0.3,
-  });
-  const mugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.043, 0.116, 16), mugCeramicMat);
-  const mugBand = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.046, 0.028, 16), mugStripeMat);
-  mugBand.position.y = -0.005;
-  const coffeeSurface = new THREE.Mesh(
-    new THREE.CircleGeometry(0.041, 16),
-    new THREE.MeshStandardMaterial({ color: 0x2a1509, roughness: 0.12, metalness: 0.1 })
-  );
-  coffeeSurface.rotation.x = -Math.PI * 0.5;
-  coffeeSurface.position.y = 0.048;
-  const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.007, 8, 14, Math.PI), mugCeramicMat);
-  mugHandle.rotation.z = -Math.PI * 0.5;
-  mugHandle.position.set(0.046, 0.0, 0);
-  mugGroup.add(mugBody, mugBand, coffeeSurface, mugHandle);
-
-  // Rising steam wisps above the mug
-  const steamWisps = [];
-  const steamMat = new THREE.MeshBasicMaterial({
-    color: 0xf8fafc,
-    transparent: true,
-    opacity: 0.28,
-    depthWrite: false,
-  });
-  for (let s = 0; s < 3; s++) {
-    const wisp = new THREE.Mesh(new THREE.SphereGeometry(0.016 + s * 0.004, 8, 8), steamMat);
-    wisp.userData.noShadow = true;
-    wisp.position.set(0, 0.075 + s * 0.035, 0);
-    mugGroup.add(wisp);
-    steamWisps.push(wisp);
-  }
-  enableSmartShadows(mugGroup);
-
-  const mugRecord = registry.addDynamicProp({
-    id: 'desk_coffee_mug',
-    mesh: mugGroup,
-    cylinder: { radiusTop: 0.048, radiusBottom: 0.044, height: 0.116, segments: 14 },
-    mass: 0.38,
-    pos: [-1.55, 0.76 + 0.06, -4.28],
-    material: registry.materials.glass,
-    scoreValue: 120,
-    label: 'Knocked Over Hot Espresso!',
-    category: 'desk',
-    soundMaterial: 'ceramic',
-    fragile: true,
-    breakBonus: 100,
-    breakLabel: 'Spilled Hot Espresso on Desk!',
-    breakEffect: 'coffee_spill',
-    breakColor: 0x3a2010,
-    onBreak: () => {
-      coffeeSurface.visible = false;
-      for (const w of steamWisps) w.visible = false;
+  // 4b–4d. Gaming Mouse, Steaming Espresso Mug (steam animation, spill-on-break & reset are
+  // built into the `mug` type) and 2 Neon Energy Drink Cans — declarative desk props.
+  const DESK_SMALL_PROPS = [
+    {
+      type: 'mouse',
+      id: 'gaming_mouse',
+      pos: [-1.76, 0.76 + 0.019, -4.32],
+      wheelColor: 0x22d3ee,
+      label: 'Batted Wireless Gaming Mouse!',
     },
-  });
-
-  // 4d. 2 Neon Energy Drink Cans (`energy_can_1`, `energy_can_2`)
-  const canConfigs = [
-    { id: 'energy_can_1', pos: [-1.36, 0.76 + 0.08, -4.24], variant: 0, label: 'Sent Zoomie Fuel Can Flying!' },
-    { id: 'energy_can_2', pos: [-1.24, 0.76 + 0.08, -4.36], variant: 1, label: 'Knocked Over Energy Drink Can!' },
-  ];
-  for (const cfg of canConfigs) {
-    const canGroup = new THREE.Group();
-    const canTex = createEnergyCanTexture(cfg.variant);
-    const labelMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: canTex,
-      roughness: 0.32,
-      metalness: 0.45,
-    });
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.142, 16, 1, true), labelMat);
-    const topRim = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.032, 0.012, 16), brushedSilverMat);
-    topRim.position.y = 0.074;
-    const botRim = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.029, 0.01, 16), brushedSilverMat);
-    botRim.position.y = -0.073;
-    canGroup.add(cyl, topRim, botRim);
-    enableSmartShadows(canGroup);
-
-    registry.addDynamicProp({
-      id: cfg.id,
-      mesh: canGroup,
-      cylinder: { radiusTop: 0.033, radiusBottom: 0.033, height: 0.16, segments: 12 },
-      mass: 0.28,
-      pos: cfg.pos,
-      rot: [0, cfg.variant * 0.9, 0],
-      material: registry.materials.metal,
+    {
+      type: 'mug',
+      id: 'desk_coffee_mug',
+      pos: [-1.55, 0.76 + 0.06, -4.28],
+      color: 0xf3e9dc,
+      bandColor: 0xd96b1f,
+      steam: true,
+      label: 'Knocked Over Hot Espresso!',
+      breakLabel: 'Spilled Hot Espresso on Desk!',
+    },
+    {
+      type: 'can',
+      id: 'energy_can_1',
+      pos: [-1.36, 0.76 + 0.08, -4.24],
+      height: 0.142,
+      art: { style: 'energy', bg: '#111a14', accent: '#84cc16', stripe: '#facc15', title: 'ZOOMIE', sub: 'LIME SURGE' },
       scoreValue: 65,
-      label: cfg.label,
-      category: 'desk',
-      soundMaterial: 'metal',
-    });
-  }
+      label: 'Sent Zoomie Fuel Can Flying!',
+    },
+    {
+      type: 'can',
+      id: 'energy_can_2',
+      pos: [-1.24, 0.76 + 0.08, -4.36],
+      rot: [0, 0.9, 0],
+      height: 0.142,
+      art: { style: 'energy', bg: '#101b24', accent: '#22d3ee', stripe: '#f97316', title: '9 LIVES', sub: 'MANGO NITRO' },
+      scoreValue: 65,
+      label: 'Knocked Over Energy Drink Can!',
+    },
+  ];
+  spawnProps(registry, DESK_SMALL_PROPS, { defaults: { category: 'desk' } });
 
   // 4e. Studio Bookshelf Speakers (Left & Right)
   const wooferConeMat = new THREE.MeshStandardMaterial({
@@ -1445,35 +1286,15 @@ export function buildComputerZone(registry) {
   });
 
   // 4g. Cup of Pens & Styluses (`pen_cup`)
-  const cupGroup = new THREE.Group();
-  const cupMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.105, 14), gunmetalMat);
-  cupMesh.position.y = -0.012;
-  cupGroup.add(cupMesh);
-  const penColors = [0xe87a24, 0x38bdf8, 0xfacc15, 0xef4444, 0x34d399, 0xe2e8f0];
-  for (let p = 0; p < 6; p++) {
-    const ang = (p / 6) * Math.PI * 2;
-    const pen = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.0045, 0.004, 0.135, 8),
-      new THREE.MeshStandardMaterial({ color: penColors[p], roughness: 0.35 })
-    );
-    pen.position.set(Math.cos(ang) * 0.016, 0.022, Math.sin(ang) * 0.016);
-    pen.rotation.set(Math.sin(ang) * 0.18, 0, -Math.cos(ang) * 0.18);
-    cupGroup.add(pen);
-  }
-  enableSmartShadows(cupGroup);
-
-  registry.addDynamicProp({
-    id: 'pen_cup',
-    mesh: cupGroup,
-    cylinder: { radiusTop: 0.044, radiusBottom: 0.039, height: 0.13, segments: 12 },
-    mass: 0.3,
-    pos: [-1.22, 0.76 + 0.065, -4.62],
-    material: registry.materials.metal,
-    scoreValue: 75,
-    label: 'Scattered Cup of Pens & Styluses!',
-    category: 'desk',
-    soundMaterial: 'plastic',
-  });
+  spawnProps(registry, [
+    {
+      type: 'penCup',
+      id: 'pen_cup',
+      pos: [-1.22, 0.76 + 0.065, -4.62],
+      label: 'Scattered Cup of Pens & Styluses!',
+      category: 'desk',
+    },
+  ]);
 
   // 4h. Headphone Stand + Wireless Headphones on Left Return Wing
   // (Kept well south of z = -3.90 so [-3.75, -4.25] stays 100% open for Lava Lamp #1!)
@@ -1541,40 +1362,14 @@ export function buildComputerZone(registry) {
   });
 
   // 4i. External Hard Drives (x2) on Return Wing Edge
-  const hddSpecs = [
-    { id: 'ext_hdd_1', pos: [-3.6, 0.76 + 0.016, -3.12], rotY: 0.08, bumper: 0xe87a24, label: '4TB Rugged Backup Drive Knocked Off!' },
-    { id: 'ext_hdd_2', pos: [-3.64, 0.76 + 0.016, -2.9], rotY: -0.22, bumper: 0x38bdf8, label: 'External NVMe Drive Sent Flying!' },
-  ];
-  for (const spec of hddSpecs) {
-    const hddGroup = new THREE.Group();
-    const core = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.022, 0.13), gunmetalMat);
-    const bumper = new THREE.Mesh(
-      new THREE.BoxGeometry(0.094, 0.026, 0.14),
-      new THREE.MeshStandardMaterial({ color: spec.bumper, roughness: 0.7 })
-    );
-    core.scale.set(1.01, 1.12, 1.01);
-    const led = new THREE.Mesh(
-      new THREE.BoxGeometry(0.012, 0.004, 0.005),
-      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 1.0 })
-    );
-    led.position.set(0.02, 0.014, 0.055);
-    hddGroup.add(bumper, core, led);
-    enableSmartShadows(hddGroup);
-
-    registry.addDynamicProp({
-      id: spec.id,
-      mesh: hddGroup,
-      boxSize: [0.095, 0.028, 0.14],
-      mass: 0.26,
-      pos: spec.pos,
-      rot: [0, spec.rotY, 0],
-      material: registry.materials.rubber,
-      scoreValue: 85,
-      label: spec.label,
-      category: 'desk',
-      soundMaterial: 'electronics',
-    });
-  }
+  spawnProps(
+    registry,
+    [
+      { type: 'externalDrive', id: 'ext_hdd_1', pos: [-3.6, 0.76 + 0.016, -3.12], rot: [0, 0.08, 0], bumperColor: 0xe87a24, label: '4TB Rugged Backup Drive Knocked Off!' },
+      { type: 'externalDrive', id: 'ext_hdd_2', pos: [-3.64, 0.76 + 0.016, -2.9], rot: [0, -0.22, 0], bumperColor: 0x38bdf8, label: 'External NVMe Drive Sent Flying!' },
+    ],
+    { defaults: { category: 'desk' } }
+  );
 
   // =========================================================================
   // 5. 19" SERVER RACK, UPS STEPPING TOWER & WI-FI 7 ROUTER (`x = 2.0, z = -4.75`)
@@ -1909,46 +1704,36 @@ export function buildComputerZone(registry) {
   });
 
   // 5d. Spare Cardboard Motherboard / Hardware Boxes (stacked on top of Server Rack)
-  const moboTex1 = createHardwareBoxTexture('Z890 CAT-APEX', 'ATX GAMING MOTHERBOARD', '#dc2626');
-  const moboTex2 = createHardwareBoxTexture('RTX 5090 OC', '32GB GDDR7 EDITION', '#16a34a');
-
-  const box1Mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.32, 0.09, 0.26),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, map: moboTex1, roughness: 0.65 })
+  spawnProps(
+    registry,
+    [
+      {
+        type: 'cardboardBox',
+        id: 'mobo_box_1',
+        pos: [2.02, 1.85 + 0.045, -4.96],
+        rot: [0, 0.06, 0],
+        size: [0.32, 0.09, 0.26],
+        print: { title: 'Z890 CAT-APEX', subtitle: 'ATX GAMING MOTHERBOARD', accent: '#dc2626' },
+        roughness: 0.65,
+        mass: 0.35,
+        scoreValue: 75,
+        label: 'Motherboard Box Knocked Off Rack!',
+      },
+      {
+        type: 'cardboardBox',
+        id: 'mobo_box_2',
+        pos: [2.04, 1.85 + 0.09 + 0.04, -4.95],
+        rot: [0, -0.18, 0],
+        size: [0.28, 0.08, 0.22],
+        print: { title: 'RTX 5090 OC', subtitle: '32GB GDDR7 EDITION', accent: '#16a34a' },
+        roughness: 0.62,
+        mass: 0.3,
+        scoreValue: 80,
+        label: 'GPU Collector Box Sent Flying!',
+      },
+    ],
+    { defaults: { category: 'desk' } }
   );
-  enableSmartShadows(box1Mesh);
-  registry.addDynamicProp({
-    id: 'mobo_box_1',
-    mesh: box1Mesh,
-    boxSize: [0.32, 0.09, 0.26],
-    mass: 0.35,
-    pos: [2.02, 1.85 + 0.045, -4.96],
-    rot: [0, 0.06, 0],
-    material: registry.materials.wood,
-    scoreValue: 75,
-    label: 'Motherboard Box Knocked Off Rack!',
-    category: 'desk',
-    soundMaterial: 'cardboard',
-  });
-
-  const box2Mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.28, 0.08, 0.22),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, map: moboTex2, roughness: 0.62 })
-  );
-  enableSmartShadows(box2Mesh);
-  registry.addDynamicProp({
-    id: 'mobo_box_2',
-    mesh: box2Mesh,
-    boxSize: [0.28, 0.08, 0.22],
-    mass: 0.3,
-    pos: [2.04, 1.85 + 0.09 + 0.04, -4.95],
-    rot: [0, -0.18, 0],
-    material: registry.materials.wood,
-    scoreValue: 80,
-    label: 'GPU Collector Box Sent Flying!',
-    category: 'desk',
-    soundMaterial: 'cardboard',
-  });
 
   // =========================================================================
   // 6. DYNAMIC CABLE ANCHORS & ANIMATION LOOP + RESET HOOKS
@@ -2006,18 +1791,7 @@ export function buildComputerZone(registry) {
       }
     }
 
-    // 4. Animate rising coffee steam wisps while mug is unbroken
-    if (!mugRecord.broken) {
-      for (let s = 0; s < steamWisps.length; s++) {
-        const phase = (elapsed * 0.75 + s * 0.33) % 1.0;
-        const w = steamWisps[s];
-        w.position.y = 0.065 + phase * 0.13;
-        w.position.x = Math.sin(elapsed * 2.4 + s * 1.7) * 0.014;
-        w.position.z = Math.cos(elapsed * 2.1 + s * 1.4) * 0.012;
-        const sc = 0.7 + phase * 0.85;
-        w.scale.setScalar(sc);
-      }
-    }
+    // 4. (Coffee mug steam is animated by the `mug` prop type's own onUpdate.)
 
     // 5. Blink 19" Server Rack activity LEDs
     if (serverPowered) {
@@ -2043,10 +1817,8 @@ export function buildComputerZone(registry) {
     }
   });
 
-  // Restore cracked monitor textures, mug steam, and anchors on room reset
+  // Restore cracked monitor textures and anchors on room reset (mug steam resets via its prop type)
   registry.registerReset(() => {
-    coffeeSurface.visible = true;
-    for (const w of steamWisps) w.visible = true;
     refreshMonitorsVisual();
     syncAllAnchors();
   });

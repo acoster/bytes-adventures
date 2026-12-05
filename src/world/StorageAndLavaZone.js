@@ -5,53 +5,13 @@ import {
   enableSmartShadows,
 } from '../core/gfxUtils.js';
 import { createLavaLampProp } from './shared/LavaLampProp.js';
+import { getLabelTexture } from './props/PropLibrary.js';
+import { spawnProps } from './props/spawnProps.js';
 
 const _storageTexCache = new Map();
 
-function createLabelTexture({
-  bg = '#f4efe4',
-  border = '#d1432a',
-  text = 'FRAGILE',
-  subtext = '',
-  textColor = '#1c1e22',
-  stripe = false,
-}) {
-  const cacheKey = `label_${bg}_${border}_${text}_${subtext}_${textColor}_${stripe}`;
-  if (_storageTexCache.has(cacheKey)) return _storageTexCache.get(cacheKey);
-
-  const canvas = makeCanvas(256, 128);
-  if (!canvas) return null;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 256, 128);
-
-  if (stripe) {
-    ctx.fillStyle = border;
-    ctx.fillRect(0, 0, 256, 22);
-    ctx.fillRect(0, 106, 256, 22);
-  } else {
-    ctx.strokeStyle = border;
-    ctx.lineWidth = 8;
-    ctx.strokeRect(8, 8, 240, 112);
-  }
-
-  ctx.fillStyle = textColor;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '900 34px "Impact", "Arial Black", sans-serif';
-  ctx.fillText(text, 128, subtext ? 54 : 64, 224);
-
-  if (subtext) {
-    ctx.fillStyle = border;
-    ctx.font = 'bold 18px monospace';
-    ctx.fillText(subtext, 128, 92, 224);
-  }
-
-  const tex = finalizeCanvasTexture(canvas, { srgb: true });
-  _storageTexCache.set(cacheKey, tex);
-  return tex;
-}
+/** Box/jar label art now lives in the shared prop library (cached & shared). */
+const createLabelTexture = (params) => getLabelTexture('tag', params);
 
 function createFridgeNoteTexture() {
   const cacheKey = 'fridge_note';
@@ -468,64 +428,11 @@ function buildMiniFridgeAndTopProps(registry) {
   });
 
   // 3 Soda Cans on top of Mini-Fridge
-  const sodaSpecs = [
-    { id: 'fridge_soda_1', pos: [4.37, 0.94 + 0.06, 4.52], color: 0xdc2626, stripe: 0xfef2f2, name: 'Cherry Fizz Can' },
-    { id: 'fridge_soda_2', pos: [4.39, 0.94 + 0.06, 4.67], color: 0x16a34a, stripe: 0xfef08a, name: 'Citrus Volt Can' },
-    { id: 'fridge_soda_3', pos: [4.34, 0.94 + 0.06, 4.82], color: 0xeab308, stripe: 0x1e293b, name: 'Ginger Spark Can' },
-  ];
-
-  const canBodyGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.104, 14);
-  const canRimGeo = new THREE.CylinderGeometry(0.029, 0.032, 0.008, 14);
-  const alumMat = new THREE.MeshStandardMaterial({
-    color: 0xd8dee6,
-    metalness: 0.88,
-    roughness: 0.2,
-  });
-
-  for (const s of sodaSpecs) {
-    const canGroup = new THREE.Group();
-    const wrapMat = new THREE.MeshStandardMaterial({
-      color: s.color,
-      metalness: 0.45,
-      roughness: 0.3,
-    });
-    const bandMat = new THREE.MeshStandardMaterial({
-      color: s.stripe,
-      metalness: 0.35,
-      roughness: 0.35,
-    });
-    const body = new THREE.Mesh(canBodyGeo, wrapMat);
-    const band = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.0325, 0.0325, 0.026, 14),
-      bandMat
-    );
-    const topRim = new THREE.Mesh(canRimGeo, alumMat);
-    topRim.position.y = 0.056;
-    const botRim = new THREE.Mesh(canRimGeo, alumMat);
-    botRim.rotation.x = Math.PI;
-    botRim.position.y = -0.056;
-
-    canGroup.add(body, band, topRim, botRim);
-    enableSmartShadows(canGroup, true, true);
-
-    registry.addDynamicProp({
-      id: s.id,
-      mesh: canGroup,
-      cylinder: {
-        radiusTop: 0.031,
-        radiusBottom: 0.032,
-        height: 0.12,
-        segments: 12,
-      },
-      mass: 0.28,
-      pos: s.pos,
-      material: registry.materials.metal,
-      category: 'shelf_fall',
-      scoreValue: 55,
-      label: `${s.name} Sent Flying!`,
-      soundMaterial: 'metal',
-    });
-  }
+  spawnProps(registry, [
+    { type: 'can', id: 'fridge_soda_1', pos: [4.37, 0.94 + 0.06, 4.52], color: 0xdc2626, bandColor: 0xfef2f2, label: 'Cherry Fizz Can Sent Flying!' },
+    { type: 'can', id: 'fridge_soda_2', pos: [4.39, 0.94 + 0.06, 4.67], color: 0x16a34a, bandColor: 0xfef08a, label: 'Citrus Volt Can Sent Flying!' },
+    { type: 'can', id: 'fridge_soda_3', pos: [4.34, 0.94 + 0.06, 4.82], color: 0xeab308, bandColor: 0x1e293b, label: 'Ginger Spark Can Sent Flying!' },
+  ]);
 
   return new THREE.Vector3(4.15, 0.18, 5.05);
 }
@@ -734,602 +641,161 @@ function buildClimbableStepCrates(registry) {
  * Populates the 4 tiers across both Storage Rack South and Storage Rack East
  * with 38 varied dynamic storage props (category: 'shelf_fall').
  */
-function populateStorageRacks(registry) {
-  const getBoxLabelTex = (title) => {
-    const urgent = title === 'FRAGILE' || title === 'DO NOT DROP';
-    return createLabelTexture({
-      bg: urgent ? '#fff4f2' : '#f7f3e8',
-      border: urgent ? '#d92626' : '#2b303a',
-      text: title,
-      subtext: urgent ? 'HANDLE WITH CARE' : 'BASEMENT ARCHIVE',
-      textColor: urgent ? '#b91c1c' : '#1b1e24',
-      stripe: urgent,
-    });
-  };
+// ---------------------------------------------------------------------------
+// Declarative storage-rack contents (38 props). `onSurface: true` → pos[1] is the
+// tier's top surface; the prop is lifted by its half-height + 2 mm.
+// ---------------------------------------------------------------------------
+const ARCHIVE = { type: 'cardboardBox', boxName: 'Archive Box', lid: true, tape: true, onSurface: true };
+const PAINT = { type: 'paintCan', onSurface: true };
+const BIN = { type: 'storageBin', onSurface: true };
+const ORGANIZER = { type: 'partsOrganizer', onSurface: true };
+const CONSOLE = { type: 'gameConsole', onSurface: true };
+const SPARE_KB = { type: 'keyboard', onSurface: true };
+const TAPE = { type: 'tapeRoll', onSurface: true };
+const WRAP = { type: 'bubbleWrap', onSurface: true };
 
-  const cardboardShades = [0xb98b56, 0xa97c48, 0xc49a68, 0x9e7240];
-  const tapeMat = new THREE.MeshStandardMaterial({
-    color: 0xd4b483,
-    roughness: 0.42,
+const STORAGE_RACK_PROPS = [
+  // ---------------- STORAGE RACK SOUTH (20 props across 4 tiers) ----------------
+  // Tier 1 (y = 0.16)
+  { ...ARCHIVE, id: 'archive_box_1', pos: [-0.02, 0.16, 4.72], size: [0.36, 0.26, 0.30], color: 0xa97c48, labelText: 'TAXES' },
+  { ...PAINT, id: 'paint_can_2', pos: [0.48, 0.16, 4.64], paintColor: 0xef4444 },
+  { ...PAINT, id: 'paint_can_3', pos: [0.72, 0.16, 4.68], paintColor: 0xf59e0b },
+  { ...BIN, id: 'storage_bin_4', pos: [1.35, 0.16, 4.72], size: [0.38, 0.22, 0.28], lidColor: 0xf59e0b },
+  { ...ARCHIVE, id: 'archive_box_5', pos: [2.25, 0.16, 4.72], size: [0.38, 0.26, 0.30], color: 0xa97c48, labelText: 'CABLES 2008' },
+  // Tier 2 (y = 0.94) — retro CRT monitor at [1.85, 0.94, 4.72] is built in code
+  { ...ORGANIZER, id: 'parts_organizer_6', pos: [0.02, 0.94, 4.68], size: [0.30, 0.09, 0.24] },
+  { ...CONSOLE, id: 'retro_console_7', pos: [0.56, 0.94, 4.66], variant: 0 },
+  { ...SPARE_KB, id: 'spare_keyboard_8', pos: [1.12, 0.94, 4.64], style: 'vintage' },
+  { ...TAPE, id: 'duct_tape_9', pos: [2.46, 0.94, 4.64], color: 0x9ca3af },
+  // Tier 3 (y = 1.70)
+  { ...ARCHIVE, id: 'archive_box_10', pos: [0.00, 1.70, 4.72], size: [0.36, 0.25, 0.30], color: 0xc49a68, labelText: 'OLD GPUs' },
+  { ...TAPE, id: 'duct_tape_11', pos: [0.55, 1.70, 4.64], color: 0x2563eb },
+  { ...ORGANIZER, id: 'parts_organizer_12', pos: [1.05, 1.70, 4.68], size: [0.30, 0.09, 0.24] },
+  { ...BIN, id: 'storage_bin_13', pos: [1.68, 1.70, 4.72], size: [0.36, 0.22, 0.28], lidColor: 0x10b981 },
+  { ...CONSOLE, id: 'retro_console_14', pos: [2.34, 1.70, 4.66], variant: 1 },
+  // Tier 4 (y = 2.46)
+  { ...WRAP, id: 'bubble_wrap_15', pos: [-0.02, 2.46, 4.68] },
+  { ...ARCHIVE, id: 'archive_box_16', pos: [0.56, 2.46, 4.72], size: [0.36, 0.26, 0.30], color: 0xb98b56, labelText: 'FRAGILE' },
+  { ...SPARE_KB, id: 'spare_keyboard_17', pos: [1.18, 2.46, 4.64], style: 'modern' },
+  { ...ARCHIVE, id: 'archive_box_18', pos: [1.82, 2.46, 4.72], size: [0.36, 0.26, 0.30], color: 0xc49a68, labelText: 'DO NOT DROP' },
+  { ...PAINT, id: 'paint_can_19', pos: [2.45, 2.46, 4.66], paintColor: 0x06b6d4 },
+
+  // ---------------- STORAGE RACK EAST (18 props across 4 tiers) ----------------
+  // Tier 1 (y = 0.16)
+  { ...BIN, id: 'storage_bin_20', pos: [6.26, 0.16, 0.85], size: [0.28, 0.22, 0.38], lidColor: 0xef4444 },
+  { ...PAINT, id: 'paint_can_21', pos: [6.18, 0.16, 1.55], paintColor: 0x84cc16 },
+  { ...PAINT, id: 'paint_can_22', pos: [6.20, 0.16, 1.82], paintColor: 0xf8fafc },
+  { ...ARCHIVE, id: 'archive_box_23', pos: [6.26, 0.16, 2.65], size: [0.30, 0.26, 0.38], color: 0x9e7240, labelText: 'CABLES 2008', faceAxis: '-x' },
+  { ...BIN, id: 'storage_bin_24', pos: [6.24, 0.16, 3.45], size: [0.28, 0.22, 0.36], lidColor: 0xf59e0b },
+  // Tier 2 (y = 0.94)
+  { ...ORGANIZER, id: 'parts_organizer_25', pos: [6.22, 0.94, 0.85], size: [0.24, 0.09, 0.30] },
+  { ...SPARE_KB, id: 'spare_keyboard_26', pos: [6.18, 0.94, 1.50], style: 'vintage', size: [0.16, 0.048, 0.42] },
+  { ...ARCHIVE, id: 'archive_box_27', pos: [6.24, 0.94, 2.30], size: [0.30, 0.25, 0.36], color: 0x9e7240, labelText: 'OLD GPUs', faceAxis: '-x' },
+  { ...TAPE, id: 'duct_tape_28', pos: [6.18, 0.94, 3.05], color: 0x9ca3af },
+  { ...CONSOLE, id: 'retro_console_29', pos: [6.20, 0.94, 3.55], variant: 2 },
+  // Tier 3 (y = 1.70)
+  { ...WRAP, id: 'bubble_wrap_30', pos: [6.20, 1.70, 0.82] },
+  { ...ARCHIVE, id: 'archive_box_31', pos: [6.24, 1.70, 1.55], size: [0.30, 0.26, 0.36], color: 0x9e7240, labelText: 'TAXES', faceAxis: '-x' },
+  { ...ORGANIZER, id: 'parts_organizer_32', pos: [6.20, 1.70, 2.35], size: [0.24, 0.09, 0.30] },
+  { ...BIN, id: 'storage_bin_33', pos: [6.24, 1.70, 3.18], size: [0.28, 0.22, 0.36], lidColor: 0x38bdf8 },
+  // Tier 4 (y = 2.46)
+  { ...ARCHIVE, id: 'archive_box_34', pos: [6.24, 2.46, 0.88], size: [0.30, 0.26, 0.36], color: 0xc49a68, labelText: 'DO NOT DROP', faceAxis: '-x' },
+  { ...TAPE, id: 'duct_tape_35', pos: [6.18, 2.46, 1.65], color: 0x9ca3af },
+  { ...ARCHIVE, id: 'archive_box_36', pos: [6.24, 2.46, 2.42], size: [0.30, 0.26, 0.36], color: 0xb98b56, labelText: 'FRAGILE', faceAxis: '-x' },
+  { ...WRAP, id: 'bubble_wrap_37', pos: [6.20, 2.46, 3.25] },
+];
+
+/**
+ * Heavy Retro Beige CRT Monitor (unique hero prop, kept as code).
+ * `pos[1]` is the shelf surface Y.
+ */
+function spawnRetroCrtMonitor(registry, pos) {
+  const size = [0.38, 0.38, 0.38];
+  const [w, h, d] = size;
+  const group = new THREE.Group();
+
+  const beigeMat = new THREE.MeshStandardMaterial({
+    color: 0xd8ceb8,
+    roughness: 0.62,
+    metalness: 0.06,
+  });
+  const darkBeigeMat = new THREE.MeshStandardMaterial({
+    color: 0xb5a88f,
+    roughness: 0.72,
     metalness: 0.05,
   });
 
-  let propCounter = 0;
+  // Front monitor bezel box
+  const frontBox = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h * 0.88, d * 0.56),
+    beigeMat
+  );
+  frontBox.position.set(0, 0.02, -d * 0.22);
+  group.add(frontBox);
 
-  // 1. Labeled Cardboard Archive Box builder
-  const spawnArchiveBox = ({ pos, size, labelText, faceAxis = '-z', rotY = 0 }) => {
-    propCounter++;
-    const [w, h, d] = size;
-    const group = new THREE.Group();
-    const boxMat = new THREE.MeshStandardMaterial({
-      color: cardboardShades[propCounter % cardboardShades.length],
-      roughness: 0.85,
-      metalness: 0.02,
-    });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
-    group.add(body);
+  // Tapered CRT rear tube housing
+  const rearHousing = new THREE.Mesh(
+    new THREE.BoxGeometry(w * 0.72, h * 0.64, d * 0.44),
+    darkBeigeMat
+  );
+  rearHousing.position.set(0, 0.02, d * 0.25);
+  group.add(rearHousing);
 
-    // Removable lid lip + packing tape strip
-    const lid = new THREE.Mesh(
-      new THREE.BoxGeometry(w + 0.012, 0.042, d + 0.012),
-      boxMat
-    );
-    lid.position.y = h * 0.5 - 0.02;
-    group.add(lid);
+  // Swivel pedestal foot
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.14, 0.045, 16),
+    darkBeigeMat
+  );
+  pedestal.position.set(0, -h * 0.5 + 0.022, -0.02);
+  group.add(pedestal);
 
-    const tape = new THREE.Mesh(
-      new THREE.BoxGeometry(faceAxis === '-z' ? 0.048 : w + 0.015, 0.046, faceAxis === '-z' ? d + 0.015 : 0.048),
-      tapeMat
-    );
-    tape.position.y = h * 0.5 - 0.018;
-    group.add(tape);
+  // Glass phosphor CRT screen facing North (-z)
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(w * 0.78, h * 0.64),
+    new THREE.MeshStandardMaterial({
+      map: createCrtScreenTexture(),
+      roughness: 0.14,
+      metalness: 0.2,
+    })
+  );
+  screen.rotation.y = Math.PI;
+  screen.position.set(0, 0.04, -d * 0.5 - 0.002);
+  group.add(screen);
 
-    const labelMat = new THREE.MeshStandardMaterial({
-      map: getBoxLabelTex(labelText),
-      roughness: 0.65,
-    });
-    const labelPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(Math.min(w, d) * 0.78, h * 0.48),
-      labelMat
-    );
-    if (faceAxis === '-z') {
-      labelPlane.rotation.y = Math.PI;
-      labelPlane.position.set(0, -0.01, -d * 0.5 - 0.002);
-    } else {
-      labelPlane.rotation.y = -Math.PI * 0.5;
-      labelPlane.position.set(-w * 0.5 - 0.002, -0.01, 0);
-    }
-    group.add(labelPlane);
+  // Chunky power button & LED
+  const pwrBtn = new THREE.Mesh(
+    new THREE.BoxGeometry(0.026, 0.018, 0.012),
+    darkBeigeMat
+  );
+  pwrBtn.position.set(0.13, -0.115, -d * 0.5 - 0.004);
+  group.add(pwrBtn);
 
-    enableSmartShadows(group, true, true);
-    registry.addDynamicProp({
-      id: `archive_box_${propCounter}`,
-      mesh: group,
-      boxSize: size,
-      mass: 0.72,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      rot: [0, rotY, 0],
-      material: registry.materials.wood,
-      category: 'shelf_fall',
-      scoreValue: labelText === 'FRAGILE' || labelText === 'DO NOT DROP' ? 95 : 80,
-      label: `Archive Box "${labelText}" Tumbled!`,
-      soundMaterial: 'cardboard',
-    });
-  };
+  enableSmartShadows(group, true, true);
+  registry.addDynamicProp({
+    id: 'retro_crt_monitor',
+    mesh: group,
+    boxSize: size,
+    mass: 2.1,
+    pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
+    material: registry.materials.plastic,
+    category: 'shelf_fall',
+    scoreValue: 220,
+    label: 'Vintage CRT Monitor Crashed!',
+    fragile: true,
+    breakBonus: 130,
+    breakLabel: 'Vintage CRT Monitor Crashed!',
+    breakEffect: 'sparks',
+    breakColor: 0x66ffcc,
+    soundMaterial: 'electronics',
+  });
+}
 
-  // 2. Translucent Plastic Parts Organizer builder (fragile -> scatters 1,000 screws!)
-  const spawnPartsOrganizer = ({ pos, size }) => {
-    propCounter++;
-    const [w, h, d] = size;
-    const group = new THREE.Group();
-
-    const clearCase = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      new THREE.MeshStandardMaterial({
-        color: 0xdbeafe,
-        transparent: true,
-        opacity: 0.46,
-        roughness: 0.18,
-        metalness: 0.05,
-        depthWrite: false,
-      })
-    );
-    group.add(clearCase);
-
-    // Orange compartment dividers + latches + metallic screw piles inside
-    const latchMat = new THREE.MeshStandardMaterial({
-      color: 0xf97316,
-      roughness: 0.45,
-    });
-    const screwMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      metalness: 0.85,
-      roughness: 0.28,
-    });
-    const brassMat = new THREE.MeshStandardMaterial({
-      color: 0xd97706,
-      metalness: 0.8,
-      roughness: 0.3,
-    });
-
-    for (let gx = -1; gx <= 1; gx++) {
-      for (let gz = -1; gz <= 1; gz++) {
-        const pile = new THREE.Mesh(
-          new THREE.BoxGeometry(w * 0.22, h * 0.42, d * 0.22),
-          (gx + gz) % 2 === 0 ? screwMetalMat : brassMat
-        );
-        pile.position.set(gx * w * 0.28, -h * 0.16, gz * d * 0.28);
-        group.add(pile);
-      }
-    }
-
-    for (const s of [-0.26, 0.26]) {
-      const latch = new THREE.Mesh(
-        new THREE.BoxGeometry(0.036, h * 0.55, 0.018),
-        latchMat
-      );
-      if (w >= d) {
-        latch.position.set(s * w, 0, -d * 0.5 - 0.004);
-      } else {
-        latch.rotation.y = Math.PI * 0.5;
-        latch.position.set(-w * 0.5 - 0.004, 0, s * d);
-      }
-      group.add(latch);
-    }
-
-    enableSmartShadows(group, true, true);
-    clearCase.castShadow = false;
-
-    registry.addDynamicProp({
-      id: `parts_organizer_${propCounter}`,
-      mesh: group,
-      boxSize: size,
-      mass: 0.6,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      material: registry.materials.plastic,
-      category: 'shelf_fall',
-      scoreValue: 95,
-      label: 'Hardware Organizer Knocked Off Shelf!',
-      fragile: true,
-      breakBonus: 90,
-      breakLabel: '1,000 Screws Scattered Everywhere!',
-      breakEffect: 'screws',
-      breakColor: 0xcbd5e1,
-      soundMaterial: 'plastic',
-    });
-  };
-
-  // 3. Heavy Retro Beige CRT Monitor
-  const spawnRetroCrtMonitor = ({ pos }) => {
-    const size = [0.38, 0.38, 0.38];
-    const [w, h, d] = size;
-    const group = new THREE.Group();
-
-    const beigeMat = new THREE.MeshStandardMaterial({
-      color: 0xd8ceb8,
-      roughness: 0.62,
-      metalness: 0.06,
-    });
-    const darkBeigeMat = new THREE.MeshStandardMaterial({
-      color: 0xb5a88f,
-      roughness: 0.72,
-      metalness: 0.05,
-    });
-
-    // Front monitor bezel box
-    const frontBox = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h * 0.88, d * 0.56),
-      beigeMat
-    );
-    frontBox.position.set(0, 0.02, -d * 0.22);
-    group.add(frontBox);
-
-    // Tapered CRT rear tube housing
-    const rearHousing = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.72, h * 0.64, d * 0.44),
-      darkBeigeMat
-    );
-    rearHousing.position.set(0, 0.02, d * 0.25);
-    group.add(rearHousing);
-
-    // Swivel pedestal foot
-    const pedestal = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.14, 0.045, 16),
-      darkBeigeMat
-    );
-    pedestal.position.set(0, -h * 0.5 + 0.022, -0.02);
-    group.add(pedestal);
-
-    // Glass phosphor CRT screen facing North (-z)
-    const screen = new THREE.Mesh(
-      new THREE.PlaneGeometry(w * 0.78, h * 0.64),
-      new THREE.MeshStandardMaterial({
-        map: createCrtScreenTexture(),
-        roughness: 0.14,
-        metalness: 0.2,
-      })
-    );
-    screen.rotation.y = Math.PI;
-    screen.position.set(0, 0.04, -d * 0.5 - 0.002);
-    group.add(screen);
-
-    // Chunky power button & LED
-    const pwrBtn = new THREE.Mesh(
-      new THREE.BoxGeometry(0.026, 0.018, 0.012),
-      darkBeigeMat
-    );
-    pwrBtn.position.set(0.13, -0.115, -d * 0.5 - 0.004);
-    group.add(pwrBtn);
-
-    enableSmartShadows(group, true, true);
-    registry.addDynamicProp({
-      id: 'retro_crt_monitor',
-      mesh: group,
-      boxSize: size,
-      mass: 2.1,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      material: registry.materials.plastic,
-      category: 'shelf_fall',
-      scoreValue: 220,
-      label: 'Vintage CRT Monitor Crashed!',
-      fragile: true,
-      breakBonus: 130,
-      breakLabel: 'Vintage CRT Monitor Crashed!',
-      breakEffect: 'sparks',
-      breakColor: 0x66ffcc,
-      soundMaterial: 'electronics',
-    });
-  };
-
-  // 4. Spare Keyboards
-  const spawnSpareKeyboard = ({ pos, alongZ = false, vintage = true }) => {
-    propCounter++;
-    const size = alongZ ? [0.16, 0.048, 0.42] : [0.42, 0.048, 0.16];
-    const [w, h, d] = size;
-    const group = new THREE.Group();
-
-    const chassisMat = new THREE.MeshStandardMaterial({
-      color: vintage ? 0xd5ccb8 : 0x22262e,
-      roughness: 0.58,
-      metalness: 0.08,
-    });
-    const keysMat = new THREE.MeshStandardMaterial({
-      color: vintage ? 0xebe5d5 : 0x323844,
-      roughness: 0.65,
-    });
-
-    const base = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.65, d), chassisMat);
-    base.position.y = -h * 0.15;
-    group.add(base);
-
-    const keyBlock = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.9, h * 0.45, d * 0.78),
-      keysMat
-    );
-    keyBlock.position.y = h * 0.2;
-    group.add(keyBlock);
-
-    enableSmartShadows(group, true, true);
-    registry.addDynamicProp({
-      id: `spare_keyboard_${propCounter}`,
-      mesh: group,
-      boxSize: size,
-      mass: 0.5,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      material: registry.materials.plastic,
-      category: 'shelf_fall',
-      scoreValue: 80,
-      label: 'Spare Keyboard Clattered Down!',
-      fragile: true,
-      breakBonus: 65,
-      breakLabel: 'Spare Keyboard Keycaps Exploded!',
-      breakEffect: 'keycaps',
-      breakColor: vintage ? 0xd5ccb8 : 0x38bdf8,
-      soundMaterial: 'plastic',
-    });
-  };
-
-  // 5. Retro Game Consoles
-  const spawnRetroConsole = ({ pos, variant = 0 }) => {
-    propCounter++;
-    const size = variant === 2 ? [0.21, 0.14, 0.21] : [0.26, 0.082, 0.21];
-    const [w, h, d] = size;
-    const group = new THREE.Group();
-
-    const bodyColors = [0xbec4ce, 0x252932, 0x3b82f6];
-    const accentColors = [0xd946ef, 0xef4444, 0xfacc15];
-    const shell = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      new THREE.MeshStandardMaterial({
-        color: bodyColors[variant % 3],
-        roughness: 0.46,
-        metalness: 0.14,
-      })
-    );
-    group.add(shell);
-
-    // Game cartridge sticking out top slot!
-    const cart = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.52, 0.036, 0.032),
-      new THREE.MeshStandardMaterial({
-        color: 0x475569,
-        roughness: 0.55,
-      })
-    );
-    cart.position.set(0, h * 0.5 + 0.014, 0);
-    group.add(cart);
-
-    const btn = new THREE.Mesh(
-      new THREE.BoxGeometry(0.036, 0.012, 0.024),
-      new THREE.MeshStandardMaterial({ color: accentColors[variant % 3], roughness: 0.35 })
-    );
-    btn.position.set(-w * 0.28, h * 0.5 + 0.004, -d * 0.28);
-    group.add(btn);
-
-    enableSmartShadows(group, true, true);
-    registry.addDynamicProp({
-      id: `retro_console_${propCounter}`,
-      mesh: group,
-      boxSize: size,
-      mass: 0.68,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      material: registry.materials.plastic,
-      category: 'shelf_fall',
-      scoreValue: 135,
-      label: 'Classic Retro Console Knocked Down!',
-      soundMaterial: 'electronics',
-    });
-  };
-
-  // 6. Duct Tape Rolls
-  const spawnDuctTape = ({ pos, color = 0x9ca3af }) => {
-    propCounter++;
-    const r = 0.075;
-    const h = 0.055;
-    const group = new THREE.Group();
-
-    const outer = new THREE.Mesh(
-      new THREE.CylinderGeometry(r, r, h, 18, 1, true),
-      new THREE.MeshStandardMaterial({
-        color,
-        metalness: 0.42,
-        roughness: 0.28,
-        side: THREE.DoubleSide,
-      })
-    );
-    const inner = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.042, 0.042, h, 16, 1, true),
-      new THREE.MeshStandardMaterial({
-        color: 0xa67c52,
-        roughness: 0.85,
-        side: THREE.DoubleSide,
-      })
-    );
-    const ringGeo = new THREE.RingGeometry(0.042, r, 18);
-    const ringMat = new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.48,
-      side: THREE.DoubleSide,
-    });
-    const topCap = new THREE.Mesh(ringGeo, ringMat);
-    topCap.rotation.x = -Math.PI * 0.5;
-    topCap.position.y = h * 0.5;
-    const botCap = new THREE.Mesh(ringGeo, ringMat);
-    botCap.rotation.x = Math.PI * 0.5;
-    botCap.position.y = -h * 0.5;
-
-    group.add(outer, inner, topCap, botCap);
-    enableSmartShadows(group, true, true);
-
-    registry.addDynamicProp({
-      id: `duct_tape_${propCounter}`,
-      mesh: group,
-      cylinder: { radiusTop: r, radiusBottom: r, height: h, segments: 14 },
-      mass: 0.34,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      material: registry.materials.rubber,
-      category: 'shelf_fall',
-      scoreValue: 55,
-      label: 'Duct Tape Roll Sent Rolling!',
-      soundMaterial: 'plastic',
-    });
-  };
-
-  // 7. Metal Paint Cans
-  const spawnPaintCan = ({ pos, paintColor }) => {
-    propCounter++;
-    const r = 0.084;
-    const h = 0.19;
-    const group = new THREE.Group();
-
-    const tinMat = new THREE.MeshStandardMaterial({
-      color: 0xcbd5e1,
-      metalness: 0.82,
-      roughness: 0.26,
-    });
-    const paintMat = new THREE.MeshStandardMaterial({
-      color: paintColor,
-      roughness: 0.32,
-      metalness: 0.08,
-    });
-
-    const can = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), tinMat);
-    const labelBand = new THREE.Mesh(
-      new THREE.CylinderGeometry(r + 0.001, r + 0.001, h * 0.56, 16),
-      paintMat
-    );
-    const topRim = new THREE.Mesh(
-      new THREE.TorusGeometry(r - 0.004, 0.006, 8, 16),
-      tinMat
-    );
-    topRim.rotation.x = Math.PI * 0.5;
-    topRim.position.y = h * 0.5;
-
-    // Dried paint drip down side of can
-    const drip = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.008, 0.06, 4, 8),
-      paintMat
-    );
-    drip.position.set(0, 0.03, -r - 0.002);
-
-    group.add(can, labelBand, topRim, drip);
-    enableSmartShadows(group, true, true);
-
-    registry.addDynamicProp({
-      id: `paint_can_${propCounter}`,
-      mesh: group,
-      cylinder: { radiusTop: r, radiusBottom: r, height: h, segments: 14 },
-      mass: 0.85,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      material: registry.materials.metal,
-      category: 'shelf_fall',
-      scoreValue: 85,
-      label: 'Paint Can Clanged Off Shelf!',
-      soundMaterial: 'metal',
-    });
-  };
-
-  // 8. Bubble Wrap Cylinders
-  const spawnBubbleWrap = ({ pos }) => {
-    propCounter++;
-    const r = 0.105;
-    const h = 0.41;
-    const group = new THREE.Group();
-
-    const wrap = new THREE.Mesh(
-      new THREE.CylinderGeometry(r, r, h, 18),
-      new THREE.MeshStandardMaterial({
-        color: 0xe0f2fe,
-        transparent: true,
-        opacity: 0.58,
-        roughness: 0.28,
-        metalness: 0.02,
-      })
-    );
-    const core = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.038, 0.038, h + 0.004, 12),
-      new THREE.MeshStandardMaterial({ color: 0x9c7448, roughness: 0.85 })
-    );
-    const redBand = new THREE.Mesh(
-      new THREE.CylinderGeometry(r + 0.002, r + 0.002, 0.042, 18),
-      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 })
-    );
-
-    group.add(wrap, core, redBand);
-    enableSmartShadows(group, true, true);
-
-    registry.addDynamicProp({
-      id: `bubble_wrap_${propCounter}`,
-      mesh: group,
-      cylinder: { radiusTop: r, radiusBottom: r, height: h, segments: 14 },
-      mass: 0.26,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      material: registry.materials.plastic,
-      category: 'shelf_fall',
-      scoreValue: 65,
-      label: 'Giant Bubble Wrap Roll Launched!',
-      soundMaterial: 'plastic',
-    });
-  };
-
-  // 9. Heavy-Duty Plastic Storage Bins
-  const spawnStorageBin = ({ pos, size, lidColor = 0xf59e0b }) => {
-    propCounter++;
-    const [w, h, d] = size;
-    const group = new THREE.Group();
-
-    const tub = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.94, h * 0.86, d * 0.94),
-      new THREE.MeshStandardMaterial({
-        color: 0x242b35,
-        roughness: 0.55,
-        metalness: 0.06,
-      })
-    );
-    tub.position.y = -h * 0.07;
-
-    const lid = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h * 0.18, d),
-      new THREE.MeshStandardMaterial({
-        color: lidColor,
-        roughness: 0.42,
-        metalness: 0.05,
-      })
-    );
-    lid.position.y = h * 0.41;
-
-    group.add(tub, lid);
-    enableSmartShadows(group, true, true);
-
-    registry.addDynamicProp({
-      id: `storage_bin_${propCounter}`,
-      mesh: group,
-      boxSize: size,
-      mass: 0.78,
-      pos: [pos[0], pos[1] + h * 0.5 + 0.002, pos[2]],
-      material: registry.materials.plastic,
-      category: 'shelf_fall',
-      scoreValue: 75,
-      label: 'Snap-Top Storage Tote Toppled!',
-      soundMaterial: 'plastic',
-    });
-  };
-
-  // ---------------- POPULATE STORAGE RACK SOUTH (20 props across 4 tiers) ----------------
-  // Tier 1 (y = 0.16)
-  spawnArchiveBox({ pos: [-0.02, 0.16, 4.72], size: [0.36, 0.26, 0.30], labelText: 'TAXES', faceAxis: '-z' });
-  spawnPaintCan({ pos: [0.48, 0.16, 4.64], paintColor: 0xef4444 });
-  spawnPaintCan({ pos: [0.72, 0.16, 4.68], paintColor: 0xf59e0b });
-  spawnStorageBin({ pos: [1.35, 0.16, 4.72], size: [0.38, 0.22, 0.28], lidColor: 0xf59e0b });
-  spawnArchiveBox({ pos: [2.25, 0.16, 4.72], size: [0.38, 0.26, 0.30], labelText: 'CABLES 2008', faceAxis: '-z' });
-
-  // Tier 2 (y = 0.94)
-  spawnPartsOrganizer({ pos: [0.02, 0.94, 4.68], size: [0.30, 0.09, 0.24] });
-  spawnRetroConsole({ pos: [0.56, 0.94, 4.66], variant: 0 });
-  spawnSpareKeyboard({ pos: [1.12, 0.94, 4.64], alongZ: false, vintage: true });
-  spawnRetroCrtMonitor({ pos: [1.85, 0.94, 4.72] });
-  spawnDuctTape({ pos: [2.46, 0.94, 4.64], color: 0x9ca3af });
-
-  // Tier 3 (y = 1.70)
-  spawnArchiveBox({ pos: [0.00, 1.70, 4.72], size: [0.36, 0.25, 0.30], labelText: 'OLD GPUs', faceAxis: '-z' });
-  spawnDuctTape({ pos: [0.55, 1.70, 4.64], color: 0x2563eb });
-  spawnPartsOrganizer({ pos: [1.05, 1.70, 4.68], size: [0.30, 0.09, 0.24] });
-  spawnStorageBin({ pos: [1.68, 1.70, 4.72], size: [0.36, 0.22, 0.28], lidColor: 0x10b981 });
-  spawnRetroConsole({ pos: [2.34, 1.70, 4.66], variant: 1 });
-
-  // Tier 4 (y = 2.46)
-  spawnBubbleWrap({ pos: [-0.02, 2.46, 4.68] });
-  spawnArchiveBox({ pos: [0.56, 2.46, 4.72], size: [0.36, 0.26, 0.30], labelText: 'FRAGILE', faceAxis: '-z' });
-  spawnSpareKeyboard({ pos: [1.18, 2.46, 4.64], alongZ: false, vintage: false });
-  spawnArchiveBox({ pos: [1.82, 2.46, 4.72], size: [0.36, 0.26, 0.30], labelText: 'DO NOT DROP', faceAxis: '-z' });
-  spawnPaintCan({ pos: [2.45, 2.46, 4.66], paintColor: 0x06b6d4 });
-
-  // ---------------- POPULATE STORAGE RACK EAST (18 props across 4 tiers) ----------------
-  // Tier 1 (y = 0.16)
-  spawnStorageBin({ pos: [6.26, 0.16, 0.85], size: [0.28, 0.22, 0.38], lidColor: 0xef4444 });
-  spawnPaintCan({ pos: [6.18, 0.16, 1.55], paintColor: 0x84cc16 });
-  spawnPaintCan({ pos: [6.20, 0.16, 1.82], paintColor: 0xf8fafc });
-  spawnArchiveBox({ pos: [6.26, 0.16, 2.65], size: [0.30, 0.26, 0.38], labelText: 'CABLES 2008', faceAxis: '-x' });
-  spawnStorageBin({ pos: [6.24, 0.16, 3.45], size: [0.28, 0.22, 0.36], lidColor: 0xf59e0b });
-
-  // Tier 2 (y = 0.94)
-  spawnPartsOrganizer({ pos: [6.22, 0.94, 0.85], size: [0.24, 0.09, 0.30] });
-  spawnSpareKeyboard({ pos: [6.18, 0.94, 1.50], alongZ: true, vintage: true });
-  spawnArchiveBox({ pos: [6.24, 0.94, 2.30], size: [0.30, 0.25, 0.36], labelText: 'OLD GPUs', faceAxis: '-x' });
-  spawnDuctTape({ pos: [6.18, 0.94, 3.05], color: 0x9ca3af });
-  spawnRetroConsole({ pos: [6.20, 0.94, 3.55], variant: 2 });
-
-  // Tier 3 (y = 1.70)
-  spawnBubbleWrap({ pos: [6.20, 1.70, 0.82] });
-  spawnArchiveBox({ pos: [6.24, 1.70, 1.55], size: [0.30, 0.26, 0.36], labelText: 'TAXES', faceAxis: '-x' });
-  spawnPartsOrganizer({ pos: [6.20, 1.70, 2.35], size: [0.24, 0.09, 0.30] });
-  spawnStorageBin({ pos: [6.24, 1.70, 3.18], size: [0.28, 0.22, 0.36], lidColor: 0x38bdf8 });
-
-  // Tier 4 (y = 2.46)
-  spawnArchiveBox({ pos: [6.24, 2.46, 0.88], size: [0.30, 0.26, 0.36], labelText: 'DO NOT DROP', faceAxis: '-x' });
-  spawnDuctTape({ pos: [6.18, 2.46, 1.65], color: 0x9ca3af });
-  spawnArchiveBox({ pos: [6.24, 2.46, 2.42], size: [0.30, 0.26, 0.36], labelText: 'FRAGILE', faceAxis: '-x' });
-  spawnBubbleWrap({ pos: [6.20, 2.46, 3.25] });
+function populateStorageRacks(registry) {
+  // Spawn order matches the original layout so prop ids & registry order stay stable.
+  const splitAt = STORAGE_RACK_PROPS.findIndex((p) => p.id === 'duct_tape_9');
+  spawnProps(registry, STORAGE_RACK_PROPS.slice(0, splitAt));
+  spawnRetroCrtMonitor(registry, [1.85, 0.94, 4.72]);
+  spawnProps(registry, STORAGE_RACK_PROPS.slice(splitAt));
 }
 
 export function buildStorageAndLavaZone(registry) {

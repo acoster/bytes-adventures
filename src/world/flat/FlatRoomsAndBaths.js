@@ -5,6 +5,14 @@ import {
   enableSmartShadows,
 } from '../../core/gfxUtils.js';
 import { createLavaLampProp } from '../shared/LavaLampProp.js';
+import './FlatShellAndGarden.js';
+import {
+  registerPropType,
+  getLabelTexture,
+  sharedGeometry,
+  sharedStandardMaterial,
+} from '../props/PropLibrary.js';
+import { spawnProps } from '../props/spawnProps.js';
 
 const _tmpVec = new THREE.Vector3();
 const _roomsTexCache = new Map();
@@ -113,40 +121,13 @@ function createHobbyRugTexture() {
   return tex;
 }
 
-function createLabelTexture({
+const createLabelTexture = ({
   bg = '#f8f5ee',
   border = '#d97706',
   title = 'CATNIP',
   sub = 'SWISS RESERVE',
   textColor = '#1e293b',
-}) {
-  const key = `label_${bg}_${border}_${title}_${sub}_${textColor}`;
-  if (_roomsTexCache.has(key)) return _roomsTexCache.get(key);
-
-  const canvas = makeCanvas(256, 128);
-  if (!canvas) return null;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 256, 128);
-  ctx.strokeStyle = border;
-  ctx.lineWidth = 8;
-  ctx.strokeRect(8, 8, 240, 112);
-  ctx.fillStyle = textColor;
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 30px sans-serif';
-  ctx.fillText(title, 128, 60, 216);
-  ctx.fillStyle = border;
-  ctx.font = 'bold 17px monospace';
-  ctx.fillText(sub, 128, 94, 216);
-
-  const tex = finalizeCanvasTexture(canvas, {
-    srgb: true,
-    repeat: null,
-    shared: true,
-  });
-  _roomsTexCache.set(key, tex);
-  return tex;
-}
+}) => getLabelTexture('tag', { bg, border, text: title, subtext: sub, textColor });
 
 function createOfficeScreenTexture(mode = 'cad') {
   const canvas = makeCanvas(512, 256);
@@ -398,11 +379,6 @@ function createSharedMaterials() {
       roughness: 0.86,
       metalness: 0.02,
     }),
-    foliage: new THREE.MeshStandardMaterial({
-      color: 0x2f7d44,
-      roughness: 0.65,
-      metalness: 0.02,
-    }),
     terracotta: new THREE.MeshStandardMaterial({
       color: 0xb85d3b,
       roughness: 0.68,
@@ -411,85 +387,98 @@ function createSharedMaterials() {
   };
 }
 
-function createTpRollMesh(mats) {
+// ─── Shared Flat Room Prop Types (cached & shared across level switches) ─────
+
+registerPropType('flatRoomTpRoll', () => {
   const g = new THREE.Group();
-  const outer = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.056, 0.056, 0.112, 16),
-    mats.tpWhite
+  g.add(
+    new THREE.Mesh(
+      sharedGeometry.cyl(0.056, 0.056, 0.112, 16),
+      sharedStandardMaterial({ color: 0xfaf8f5, roughness: 0.88, metalness: 0.0 })
+    ),
+    new THREE.Mesh(
+      sharedGeometry.cyl(0.022, 0.022, 0.115, 12),
+      sharedStandardMaterial({ color: 0xb08968, roughness: 0.85, metalness: 0.02 })
+    )
   );
-  const core = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.022, 0.022, 0.115, 12),
-    mats.cardboard
-  );
-  g.add(outer, core);
   enableSmartShadows(g);
-  return g;
-}
+  return {
+    mesh: g,
+    physics: { cylinder: { radiusTop: 0.056, radiusBottom: 0.056, height: 0.112, segments: 12 } },
+    defaults: {
+      mass: 0.16,
+      material: 'plastic',
+      scoreValue: 65,
+      label: 'Toppled Extra Toilet Paper Roll!',
+      soundMaterial: 'cardboard',
+    },
+  };
+});
 
-function createBottleMesh(mats, {
-  radius = 0.036,
-  height = 0.17,
-  color = 0x38bdf8,
-  capColor = 0xf8fafc,
-  pump = false,
-  spray = false,
-  glass = false,
-}) {
+registerPropType('flatRoomMiniCactus', () => {
+  const terracotta = sharedStandardMaterial({ color: 0xb85d3b, roughness: 0.68, metalness: 0.04 });
+  const foliage = sharedStandardMaterial({ color: 0x2f7d44, roughness: 0.65, metalness: 0.02 });
   const g = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({
-    color,
-    roughness: glass ? 0.14 : 0.32,
-    metalness: glass ? 0.12 : 0.05,
-    transparent: glass,
-    opacity: glass ? 0.78 : 1.0,
-  });
-  const capMat = new THREE.MeshStandardMaterial({
-    color: capColor,
-    roughness: 0.35,
-    metalness: 0.2,
-  });
-
-  const bodyH = height * 0.76;
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.92, radius, bodyH, 14),
-    bodyMat
-  );
-  body.position.y = -height * 0.5 + bodyH * 0.5;
-  g.add(body);
-
-  const neck = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.38, radius * 0.45, height * 0.16, 12),
-    capMat
-  );
-  neck.position.y = body.position.y + bodyH * 0.5 + height * 0.07;
-  g.add(neck);
-
-  if (pump) {
-    const spout = new THREE.Mesh(
-      new THREE.BoxGeometry(radius * 1.1, 0.012, 0.014),
-      mats.chrome
-    );
-    spout.position.set(radius * 0.35, height * 0.46, 0);
-    g.add(spout);
-  } else if (spray) {
-    const triggerHead = new THREE.Mesh(
-      new THREE.BoxGeometry(radius * 1.4, 0.028, radius * 0.7),
-      capMat
-    );
-    triggerHead.position.set(radius * 0.2, height * 0.43, 0);
-    g.add(triggerHead);
-  } else {
-    const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(radius * 0.42, radius * 0.42, height * 0.1, 12),
-       glass ? mats.brass : capMat
-    );
-    cap.position.y = height * 0.45;
-    g.add(cap);
-  }
-
+  const pot = new THREE.Mesh(sharedGeometry.cyl(0.055, 0.042, 0.09, 12), terracotta);
+  pot.position.y = -0.045;
+  const cactus = new THREE.Mesh(sharedGeometry.cyl(0.032, 0.036, 0.10, 10), foliage);
+  cactus.position.y = 0.04;
+  const cactusTop = new THREE.Mesh(sharedGeometry.sphere(0.032, 10, 8), foliage);
+  cactusTop.position.y = 0.09;
+  g.add(pot, cactus, cactusTop);
   enableSmartShadows(g);
-  return g;
-}
+  return {
+    mesh: g,
+    physics: { cylinder: { radiusTop: 0.055, radiusBottom: 0.045, height: 0.18, segments: 10 } },
+    defaults: {
+      mass: 0.32,
+      material: 'glass',
+      scoreValue: 90,
+      label: 'Smashed Mini Terracotta Cactus Pot!',
+      fragile: true,
+      breakBonus: 65,
+      breakLabel: 'Shattered Mini Cactus Pot!',
+      breakEffect: 'screws',
+      breakColor: 0x6b4423,
+      soundMaterial: 'ceramic',
+    },
+  };
+});
+
+registerPropType('flatRoomFramedPhoto', ({ variant = 0 }) => {
+  const g = new THREE.Group();
+  const oakTex = createOakTexture();
+  const frameMat =
+    variant === 0
+      ? sharedStandardMaterial({ color: 0xd9a441, roughness: 0.24, metalness: 0.84 })
+      : sharedStandardMaterial({
+          color: oakTex ? 0xb58d67 : 0x7c5836,
+          map: oakTex,
+          roughness: 0.48,
+          metalness: 0.06,
+        });
+  const frameBorder = new THREE.Mesh(sharedGeometry.box(0.024, 0.18, 0.15), frameMat);
+  const photoTex = createPhotoCanvasTexture(variant);
+  const photoArt = new THREE.Mesh(
+    sharedGeometry.plane(0.12, 0.15),
+    sharedStandardMaterial(photoTex ? { map: photoTex, roughness: 0.4 } : { color: 0xdbeafe, roughness: 0.4 })
+  );
+  photoArt.rotation.y = Math.PI * 0.5;
+  photoArt.position.x = 0.013;
+  g.add(frameBorder, photoArt);
+  enableSmartShadows(g);
+  return {
+    mesh: g,
+    physics: { boxSize: [0.04, 0.18, 0.15] },
+    defaults: {
+      mass: 0.22,
+      material: 'glass',
+      scoreValue: 80,
+      label: 'Toppled Framed Cat Portrait!',
+      soundMaterial: 'glass',
+    },
+  };
+});
 
 /**
  * Builds a sleek Swiss wall-hung ceramic WC with concealed flush plate (topY = 0.44, climbable: true).
@@ -554,6 +543,52 @@ function buildWallHungWc(registry, rootGroup, mats, { x, z, rotY = 0, tag = 'wal
 // ============================================================================
 // 1. L 0.02 ABSTELLRAUM (x: -1.92..-0.31, z: -5.80..-3.29, category: 'bathroom')
 // ============================================================================
+const DETERGENT_JUG_PRESET = {
+  type: 'jug',
+  height: 0.24,
+  radius: 0.068,
+  boxSize: [0.13, 0.25, 0.16],
+  mass: 0.65,
+  material: 'plastic',
+  scoreValue: 75,
+  soundMaterial: 'plastic',
+  fragile: false,
+  breakBonus: 80,
+  breakLabel: null,
+  breakEffect: null,
+  breakColor: 0xffaa33,
+};
+
+const CLEAN_SPRAY_PRESET = {
+  type: 'bottle',
+  style: 'spray',
+  radiusTop: 0.035,
+  radiusBottom: 0.04,
+  height: 0.16,
+  cylinder: { radiusTop: 0.035, radiusBottom: 0.04, height: 0.21, segments: 10 },
+  mass: 0.35,
+  material: 'plastic',
+  scoreValue: 70,
+  label: 'Knocked Cleaning Spray Bottle!',
+  soundMaterial: 'plastic',
+};
+
+const ABSTELLRAUM_PROPS = [
+  { ...DETERGENT_JUG_PRESET, id: 'laundry_jug_1', pos: [-0.58, 0.64 + 0.13, -4.38], color: 0x2563eb, label: 'Spilled Laundry Detergent Jug!' },
+  { ...DETERGENT_JUG_PRESET, id: 'laundry_jug_2', pos: [-0.56, 0.64 + 0.13, -4.08], color: 0x16a34a, label: 'Toppled Eco Detergent Jug!' },
+  { ...DETERGENT_JUG_PRESET, id: 'softener_jug_1', pos: [-0.60, 1.10 + 0.12, -4.36], color: 0xec4899, label: 'Knocked Fabric Softener Bottle!' },
+  { ...DETERGENT_JUG_PRESET, id: 'softener_jug_2', pos: [-0.56, 1.10 + 0.12, -4.12], color: 0x38bdf8, label: 'Batted Alpine Fresh Softener!' },
+  { ...CLEAN_SPRAY_PRESET, id: 'clean_spray_1', pos: [-0.62, 1.10 + 0.105, -3.82], color: 0xfacc15, capColor: 0x1e293b, neckColor: 0x1e293b },
+  { ...CLEAN_SPRAY_PRESET, id: 'clean_spray_2', pos: [-0.55, 1.10 + 0.105, -3.60], color: 0x06b6d4, capColor: 0xf8fafc, neckColor: 0xf8fafc },
+  { ...CLEAN_SPRAY_PRESET, id: 'clean_spray_sink', pos: [-0.92, 0.86 + 0.105, -5.18], color: 0x22c55e, capColor: 0xf8fafc, neckColor: 0xf8fafc },
+  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_0', pos: [-0.58, 1.56 + 0.056, -4.34] },
+  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_1', pos: [-0.58, 1.56 + 0.056, -4.18] },
+  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_2', pos: [-0.58, 1.56 + 0.056, -4.02] },
+  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_3', pos: [-0.58, 1.56 + 0.168, -4.26] },
+  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_4', pos: [-0.58, 1.56 + 0.168, -4.10] },
+  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_5', pos: [-0.58, 0.64 + 0.056, -3.66] },
+];
+
 function buildAbstellraum(registry, rootGroup, mats) {
   // 1A. WM/T Stacked Washer & Tumble Dryer Tower (x = -1.42, z = -5.25, size: [0.64, 1.72, 0.64])
   const wmtPos = [-1.42, 0.86, -5.25];
@@ -779,108 +814,97 @@ function buildAbstellraum(registry, rootGroup, mats) {
     });
   }
 
-  // Stock shelves with Laundry Detergent Jugs, Fabric Softener, Cleaning Sprays, & Stacked Extra TP Rolls!
-  const jugConfigs = [
-    { id: 'laundry_jug_1', pos: [-0.58, 0.64 + 0.13, -4.38], col: 0x2563eb, cap: 0xef4444, label: 'Spilled Laundry Detergent Jug!' },
-    { id: 'laundry_jug_2', pos: [-0.56, 0.64 + 0.13, -4.08], col: 0x16a34a, cap: 0xfacc15, label: 'Toppled Eco Detergent Jug!' },
-    { id: 'softener_jug_1', pos: [-0.60, 1.10 + 0.12, -4.36], col: 0xec4899, cap: 0xfdf2f8, label: 'Knocked Fabric Softener Bottle!' },
-    { id: 'softener_jug_2', pos: [-0.56, 1.10 + 0.12, -4.12], col: 0x38bdf8, cap: 0xf8fafc, label: 'Batted Alpine Fresh Softener!' },
-  ];
-  for (const jc of jugConfigs) {
-    const g = new THREE.Group();
-    const jugMat = new THREE.MeshStandardMaterial({
-      color: jc.col,
-      roughness: 0.34,
-      metalness: 0.05,
-    });
-    const jugBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.13, 0.22, 0.16),
-      jugMat
-    );
-    jugBody.position.y = -0.02;
-    const jugCap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.026, 0.028, 0.04, 12),
-      new THREE.MeshStandardMaterial({ color: jc.cap, roughness: 0.3 })
-    );
-    jugCap.position.set(0, 0.11, -0.03);
-    const jugHandle = new THREE.Mesh(
-      new THREE.BoxGeometry(0.025, 0.09, 0.045),
-      jugMat
-    );
-    jugHandle.position.set(0, 0.04, 0.07);
-    g.add(jugBody, jugCap, jugHandle);
-    enableSmartShadows(g);
-
-    registry.addDynamicProp({
-      id: jc.id,
-      mesh: g,
-      boxSize: [0.13, 0.25, 0.16],
-      mass: 0.65,
-      pos: jc.pos,
-      material: registry.materials.plastic,
-      category: 'bathroom',
-      scoreValue: 75,
-      label: jc.label,
-      soundMaterial: 'plastic',
-    });
-  }
-
-  // Cleaning Spray Bottles on Tier 2 & Utility Sink
-  const sprays = [
-    { id: 'clean_spray_1', pos: [-0.62, 1.10 + 0.105, -3.82], col: 0xfacc15, cap: 0x1e293b },
-    { id: 'clean_spray_2', pos: [-0.55, 1.10 + 0.105, -3.60], col: 0x06b6d4, cap: 0xf8fafc },
-    { id: 'clean_spray_sink', pos: [-0.92, 0.86 + 0.105, -5.18], col: 0x22c55e, cap: 0xf8fafc },
-  ];
-  for (const sp of sprays) {
-    const mesh = createBottleMesh(mats, {
-      radius: 0.038,
-      height: 0.21,
-      color: sp.col,
-      capColor: sp.cap,
-      spray: true,
-    });
-    registry.addDynamicProp({
-      id: sp.id,
-      mesh,
-      cylinder: { radiusTop: 0.035, radiusBottom: 0.04, height: 0.21, segments: 10 },
-      mass: 0.35,
-      pos: sp.pos,
-      material: registry.materials.plastic,
-      category: 'bathroom',
-      scoreValue: 70,
-      label: 'Knocked Cleaning Spray Bottle!',
-      soundMaterial: 'plastic',
-    });
-  }
-
-  // Stacked Extra Toilet Paper Rolls (category: 'bathroom', scoreValue: 65)
-  const tpPositions = [
-    [-0.58, 1.56 + 0.056, -4.34],
-    [-0.58, 1.56 + 0.056, -4.18],
-    [-0.58, 1.56 + 0.056, -4.02],
-    [-0.58, 1.56 + 0.168, -4.26],
-    [-0.58, 1.56 + 0.168, -4.10],
-    [-0.58, 0.64 + 0.056, -3.66],
-  ];
-  tpPositions.forEach((p, idx) => {
-    registry.addDynamicProp({
-      id: `abstell_tp_roll_${idx}`,
-      mesh: createTpRollMesh(mats),
-      cylinder: { radiusTop: 0.056, radiusBottom: 0.056, height: 0.112, segments: 12 },
-      mass: 0.16,
-      pos: p,
-      material: registry.materials.plastic,
-      category: 'bathroom',
-      scoreValue: 65,
-      label: 'Toppled Extra Toilet Paper Roll!',
-      soundMaterial: 'cardboard',
-    });
-  });
+  // Stock shelves & utility sink with declarative utility props
+  spawnProps(registry, ABSTELLRAUM_PROPS, { defaults: { category: 'bathroom' } });
 }
 
 // ============================================================================
 // 2. L 0.08 BAD / WC (x: -1.92..+1.07, z: -3.14..-1.42, category: 'bathroom')
 // ============================================================================
+const TUB_BOTTLE_PRESET = {
+  type: 'bottle',
+  radiusTop: 0.032,
+  radiusBottom: 0.035,
+  height: 0.125,
+  capColor: 0xf8fafc,
+  neckColor: 0xf8fafc,
+  cylinder: { radiusTop: 0.032, radiusBottom: 0.035, height: 0.175, segments: 10 },
+  mass: 0.26,
+  material: 'plastic',
+  scoreValue: 75,
+  soundMaterial: 'plastic',
+};
+
+const BAD_WC_PROPS = [
+  // 4 Shampoo / Bubble-Bath Bottles perched along the tub rim (rimY = 0.56)
+  { ...TUB_BOTTLE_PRESET, id: 'tub_shampoo_1', pos: [-1.13, 0.56 + 0.09, -2.65], color: 0x06b6d4, style: 'spray', label: 'Knocked Bubble-Bath Bottle!' },
+  { ...TUB_BOTTLE_PRESET, id: 'tub_shampoo_2', pos: [-1.13, 0.56 + 0.085, -2.02], color: 0xf472b6, style: 'cap', label: 'Swiped Herbal Shampoo!' },
+  { ...TUB_BOTTLE_PRESET, id: 'tub_shampoo_3', pos: [-1.46, 0.56 + 0.09, -3.02], color: 0xa3e635, style: 'spray', label: 'Toppled Aloe Conditioner!' },
+  { ...TUB_BOTTLE_PRESET, id: 'tub_shampoo_4', pos: [-1.46, 0.56 + 0.085, -1.54], color: 0xfbbf24, style: 'cap', label: 'Dumped Honey Body Wash!' },
+  // Dynamic TP Roll on WC back ledge (also launched across tile floor when unroll_tp_bad is swiped!)
+  {
+    type: 'flatRoomTpRoll',
+    id: 'bad_wc_launched_tp',
+    pos: [-0.55, 0.44 + 0.056, -2.96],
+    cylinder: { radiusTop: 0.054, radiusBottom: 0.054, height: 0.11, segments: 12 },
+    mass: 0.18,
+    label: 'Batted Bathroom TP Roll!',
+  },
+  // Ceramic Toothbrush Cup + 2 Toothbrushes on Vanity
+  {
+    type: 'penCup',
+    id: 'bad_toothbrush_cup',
+    pos: [0.10, 0.84 + 0.075, -2.92],
+    cupColor: 0xf7f8fa,
+    penColors: [0xef4444, 0x10b981],
+    scale: 0.9,
+    cylinder: { radiusTop: 0.038, radiusBottom: 0.032, height: 0.15, segments: 10 },
+    mass: 0.25,
+    material: 'glass',
+    scoreValue: 90,
+    label: 'Knocked Over Toothbrush Cup!',
+    fragile: true,
+    breakBonus: 60,
+    breakLabel: 'Smashed Ceramic Toothbrush Cup!',
+    soundMaterial: 'ceramic',
+  },
+  // Soap Pump on Vanity
+  {
+    type: 'bottle',
+    style: 'spray',
+    id: 'bad_soap_pump',
+    pos: [0.68, 0.84 + 0.075, -2.92],
+    radiusTop: 0.034,
+    radiusBottom: 0.036,
+    height: 0.10,
+    color: 0x2dd4bf,
+    capColor: 0xe2e8f0,
+    neckColor: 0xf8fafc,
+    cylinder: { radiusTop: 0.034, radiusBottom: 0.036, height: 0.15, segments: 10 },
+    mass: 0.24,
+    material: 'plastic',
+    scoreValue: 70,
+    label: 'Swiped Bathroom Soap Dispenser!',
+    soundMaterial: 'plastic',
+  },
+  // Folded Spa Towels on Vanity edge
+  {
+    type: 'flatShapes',
+    id: 'bad_folded_towels',
+    pos: [0.74, 0.84 + 0.042, -2.72],
+    parts: [
+      { g: ['box', 0.20, 0.042, 0.15], m: { color: 0xf3efe8, roughness: 0.86, metalness: 0.02 }, p: [0, -0.021, 0] },
+      { g: ['box', 0.19, 0.042, 0.14], m: { color: 0xe6eef6, roughness: 0.84, metalness: 0.02 }, p: [0, 0.021, 0] },
+    ],
+    boxSize: [0.20, 0.084, 0.15],
+    mass: 0.28,
+    material: 'plastic',
+    scoreValue: 65,
+    label: 'Dumped Folded Spa Towels!',
+    soundMaterial: 'cardboard',
+  },
+];
+
 function buildBadWc(registry, rootGroup, mats) {
   // 2A. Built-in White Acrylic Bathtub (1.72m) along West wall (x = -1.48, z = -2.28, rimY = 0.56)
   const tubX = -1.48;
@@ -1013,33 +1037,8 @@ function buildBadWc(registry, rootGroup, mats) {
     fallDropThreshold: 0.22,
   });
 
-  // 4 Shampoo / Bubble-Bath Bottles perched along the tub rim!
-  const tubBottles = [
-    { id: 'tub_shampoo_1', pos: [-1.13, rimY + 0.09, -2.65], col: 0x06b6d4, pump: true, label: 'Knocked Bubble-Bath Bottle!' },
-    { id: 'tub_shampoo_2', pos: [-1.13, rimY + 0.085, -2.02], col: 0xf472b6, pump: false, label: 'Swiped Herbal Shampoo!' },
-    { id: 'tub_shampoo_3', pos: [-1.46, rimY + 0.09, -3.02], col: 0xa3e635, pump: true, label: 'Toppled Aloe Conditioner!' },
-    { id: 'tub_shampoo_4', pos: [-1.46, rimY + 0.085, -1.54], col: 0xfbbf24, pump: false, label: 'Dumped Honey Body Wash!' },
-  ];
-  for (const tb of tubBottles) {
-    const bMesh = createBottleMesh(mats, {
-      radius: 0.034,
-      height: 0.175,
-      color: tb.col,
-      pump: tb.pump,
-    });
-    registry.addDynamicProp({
-      id: tb.id,
-      mesh: bMesh,
-      cylinder: { radiusTop: 0.032, radiusBottom: 0.035, height: 0.175, segments: 10 },
-      mass: 0.26,
-      pos: tb.pos,
-      material: registry.materials.plastic,
-      category: 'bathroom',
-      scoreValue: 75,
-      label: tb.label,
-      soundMaterial: 'plastic',
-    });
-  }
+  const badProps = spawnProps(registry, BAD_WC_PROPS, { defaults: { category: 'bathroom' } });
+  const launchedTpRecord = badProps.byId.bad_wc_launched_tp;
 
   // 2B. Wall-Hung Ceramic WC along North wall (x = -0.55, z = -2.86, topY = 0.44, facing +Z)
   buildWallHungWc(registry, rootGroup, mats, {
@@ -1102,20 +1101,6 @@ function buildBadWc(registry, rootGroup, mats) {
   }
   enableSmartShadows(unrolledPileGroup);
   rootGroup.add(unrolledPileGroup);
-
-  // Dynamic TP Roll that launches off onto the tile floor when shredded!
-  const launchedTpRecord = registry.addDynamicProp({
-    id: 'bad_wc_launched_tp',
-    mesh: createTpRollMesh(mats),
-    cylinder: { radiusTop: 0.054, radiusBottom: 0.054, height: 0.11, segments: 12 },
-    mass: 0.18,
-    pos: [-0.55, 0.44 + 0.056, -2.96], // Resting neatly on WC back ledge initially, also launches on shred!
-    material: registry.materials.plastic,
-    category: 'bathroom',
-    scoreValue: 65,
-    label: 'Batted Bathroom TP Roll!',
-    soundMaterial: 'cardboard',
-  });
 
   let tpUnrolled = false;
   registry.registerInteractable({
@@ -1203,76 +1188,43 @@ function buildBadWc(registry, rootGroup, mats) {
   mirrorCab.add(mcBox, mcGlass, mcLed);
   enableSmartShadows(mirrorCab);
   rootGroup.add(mirrorCab);
-
-  // Toothbrush Cup + 2 Toothbrushes (fragile ceramic cup)
-  const cupGroup = new THREE.Group();
-  const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.105, 14), mats.ceramicWhite);
-  cupGroup.add(cupBody);
-  for (const [bx, col] of [[-0.014, 0xef4444], [0.014, 0x10b981]]) {
-    const brush = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.005, 0.005, 0.16, 8),
-      new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 })
-    );
-    brush.position.set(bx, 0.045, 0);
-    brush.rotation.z = bx * 4.5;
-    cupGroup.add(brush);
-  }
-  enableSmartShadows(cupGroup);
-  registry.addDynamicProp({
-    id: 'bad_toothbrush_cup',
-    mesh: cupGroup,
-    cylinder: { radiusTop: 0.038, radiusBottom: 0.032, height: 0.15, segments: 10 },
-    mass: 0.25,
-    pos: [0.10, 0.84 + 0.075, -2.92],
-    material: registry.materials.glass,
-    category: 'bathroom',
-    scoreValue: 90,
-    label: 'Knocked Over Toothbrush Cup!',
-    fragile: true,
-    breakBonus: 60,
-    breakLabel: 'Smashed Ceramic Toothbrush Cup!',
-    soundMaterial: 'ceramic',
-  });
-
-  // Soap Pump on Vanity
-  registry.addDynamicProp({
-    id: 'bad_soap_pump',
-    mesh: createBottleMesh(mats, { radius: 0.036, height: 0.15, color: 0x2dd4bf, pump: true }),
-    cylinder: { radiusTop: 0.034, radiusBottom: 0.036, height: 0.15, segments: 10 },
-    mass: 0.24,
-    pos: [0.68, 0.84 + 0.075, -2.92],
-    material: registry.materials.plastic,
-    category: 'bathroom',
-    scoreValue: 70,
-    label: 'Swiped Bathroom Soap Dispenser!',
-    soundMaterial: 'plastic',
-  });
-
-  // Folded Spa Towels on Vanity edge
-  const towelGroup = new THREE.Group();
-  const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.042, 0.15), mats.linen);
-  t1.position.y = -0.021;
-  const t2 = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.042, 0.14), mats.duvet);
-  t2.position.y = 0.021;
-  towelGroup.add(t1, t2);
-  enableSmartShadows(towelGroup);
-  registry.addDynamicProp({
-    id: 'bad_folded_towels',
-    mesh: towelGroup,
-    boxSize: [0.20, 0.084, 0.15],
-    mass: 0.28,
-    pos: [0.74, 0.84 + 0.042, -2.72],
-    material: registry.materials.plastic,
-    category: 'bathroom',
-    scoreValue: 65,
-    label: 'Dumped Folded Spa Towels!',
-    soundMaterial: 'cardboard',
-  });
 }
 
 // ============================================================================
 // 3. L 0.03 DUSCHE / WC (x: -0.16..+1.79, z: -5.80..-3.29, category: 'bathroom')
 // ============================================================================
+const glassVanityBottle = (id, pos, h, color, label) => ({
+  type: 'bottle',
+  style: 'cap',
+  id,
+  pos,
+  radiusTop: 0.03,
+  radiusBottom: 0.033,
+  height: h - 0.05,
+  color,
+  opacity: 0.78,
+  capColor: 0xd9a441,
+  neckColor: 0xd9a441,
+  cylinder: { radiusTop: 0.03, radiusBottom: 0.033, height: h, segments: 10 },
+  mass: 0.24,
+  material: 'glass',
+  scoreValue: 95,
+  label,
+  fragile: true,
+  breakBonus: 65,
+  breakLabel: label,
+  breakEffect: 'screws',
+  breakColor: color,
+  soundMaterial: 'glass',
+});
+
+const DUSCHE_WC_PROPS = [
+  glassVanityBottle('dusche_perfume_1', [0.92, 0.84 + 0.075, -3.55], 0.15, 0xf9a8d4, 'Smashed Rose Eau de Parfum!'),
+  glassVanityBottle('dusche_perfume_2', [1.04, 0.84 + 0.08, -3.68], 0.16, 0xfde047, 'Shattered Bergamot Cologne!'),
+  glassVanityBottle('dusche_skincare_1', [1.44, 0.84 + 0.07, -3.54], 0.14, 0x93c5fd, 'Smashed Hyaluronic Glass Serum!'),
+  glassVanityBottle('dusche_skincare_2', [1.54, 0.84 + 0.065, -3.68], 0.13, 0x6ee7b7, 'Broken Botanical Toner Bottle!'),
+];
+
 function buildDuscheWc(registry, rootGroup, mats) {
   // 3A. Walk-in Frameless Glass Shower (x = 0.35, z = -5.15)
   const showerGroup = new THREE.Group();
@@ -1374,38 +1326,8 @@ function buildDuscheWc(registry, rootGroup, mats) {
   roundMirror.add(halo, disc);
   rootGroup.add(roundMirror);
 
-  // Fragile Glass Perfume & Skincare Bottles on Dusche/WC Vanity (scoreValue: 95, soundMaterial: 'glass')
-  const perfumes = [
-    { id: 'dusche_perfume_1', pos: [0.92, 0.84 + 0.075, -3.55], col: 0xf9a8d4, h: 0.15, label: 'Smashed Rose Eau de Parfum!' },
-    { id: 'dusche_perfume_2', pos: [1.04, 0.84 + 0.08, -3.68], col: 0xfde047, h: 0.16, label: 'Shattered Bergamot Cologne!' },
-    { id: 'dusche_skincare_1', pos: [1.44, 0.84 + 0.07, -3.54], col: 0x93c5fd, h: 0.14, label: 'Smashed Hyaluronic Glass Serum!' },
-    { id: 'dusche_skincare_2', pos: [1.54, 0.84 + 0.065, -3.68], col: 0x6ee7b7, h: 0.13, label: 'Broken Botanical Toner Bottle!' },
-  ];
-  for (const pf of perfumes) {
-    const pMesh = createBottleMesh(mats, {
-      radius: 0.032,
-      height: pf.h,
-      color: pf.col,
-      glass: true,
-    });
-    registry.addDynamicProp({
-      id: pf.id,
-      mesh: pMesh,
-      cylinder: { radiusTop: 0.03, radiusBottom: 0.033, height: pf.h, segments: 10 },
-      mass: 0.24,
-      pos: pf.pos,
-      material: registry.materials.glass,
-      category: 'bathroom',
-      scoreValue: 95,
-      label: pf.label,
-      fragile: true,
-      breakBonus: 65,
-      breakLabel: pf.label,
-      breakEffect: 'screws',
-      breakColor: pf.col,
-      soundMaterial: 'glass',
-    });
-  }
+  // Fragile Glass Perfume & Skincare Bottles on Dusche/WC Vanity
+  spawnProps(registry, DUSCHE_WC_PROPS, { defaults: { category: 'bathroom' } });
 
   // Bathroom Laundry Stool in NE corner (x = 1.36, z = -5.35, topY = 0.46, climbable: true)
   const stoolGroup = new THREE.Group();
@@ -1432,6 +1354,86 @@ function buildDuscheWc(registry, rootGroup, mats) {
 // ============================================================================
 // 4. L 0.04 ZIMMER 01 — MASTER BEDROOM (x: 1.94..5.35, z: -5.80..-0.74, 'bedroom')
 // ============================================================================
+const ZIMMER01_PROPS = [
+  // Digital Alarm Clock on North Nightstand
+  {
+    type: 'flatShapes',
+    id: 'z01_alarm_clock',
+    pos: [4.76, 0.54 + 0.033, -4.70],
+    parts: [
+      { g: ['box', 0.075, 0.065, 0.13], m: { color: 0x1b1f27, roughness: 0.52, metalness: 0.14 } },
+      {
+        g: ['plane', 0.11, 0.045],
+        m: { color: 0xff5533, emissive: 0xff3b1f, emissiveIntensity: 1.25, roughness: 0.25 },
+        p: [-0.038, 0.004, 0],
+        r: [0, -Math.PI * 0.5, 0],
+      },
+    ],
+    boxSize: [0.08, 0.065, 0.13],
+    mass: 0.24,
+    material: 'plastic',
+    scoreValue: 75,
+    label: 'Silenced Digital Alarm Clock!',
+    soundMaterial: 'plastic',
+  },
+  // South Nightstand props: Glass Water Carafe, Hardcover Book, Charging Smartphone
+  {
+    type: 'jug',
+    id: 'z01_water_carafe',
+    pos: [4.90, 0.54 + 0.105, -2.52],
+    color: 0xbae6fd,
+    opacity: 0.78,
+    height: 0.21,
+    radius: 0.046,
+    cylinder: { radiusTop: 0.036, radiusBottom: 0.048, height: 0.21, segments: 12 },
+    mass: 0.38,
+    material: 'glass',
+    scoreValue: 115,
+    label: 'Knocked Over Bedside Water Carafe!',
+    fragile: true,
+    breakBonus: 75,
+    breakLabel: 'Shattered Glass Water Carafe!',
+    breakEffect: 'screws',
+    breakColor: 0xbae6fd,
+    soundMaterial: 'glass',
+  },
+  {
+    type: 'book',
+    id: 'z01_bedside_book',
+    pos: [4.80, 0.54 + 0.018, -2.32],
+    rot: [0, 0.18, 0],
+    size: [0.18, 0.036, 0.23],
+    coverColor: 0x7c2d12,
+    boxSize: [0.18, 0.036, 0.23],
+    mass: 0.32,
+    material: 'wood',
+    scoreValue: 65,
+    label: 'Batted Bedtime Novel Off Nightstand!',
+    soundMaterial: 'cardboard',
+  },
+  {
+    type: 'flatShapes',
+    id: 'z01_smartphone',
+    pos: [4.76, 0.54 + 0.045, -2.32],
+    rot: [0, -0.1, 0],
+    parts: [
+      { g: ['box', 0.08, 0.012, 0.155], m: { color: 0x242933, roughness: 0.4, metalness: 0.68 } },
+      {
+        g: ['plane', 0.072, 0.142],
+        m: { color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9, roughness: 0.18 },
+        p: [0, 0.0065, 0],
+        r: [-Math.PI * 0.5, 0, 0],
+      },
+    ],
+    boxSize: [0.08, 0.015, 0.155],
+    mass: 0.18,
+    material: 'glass',
+    scoreValue: 95,
+    label: 'Swiped Charging Smartphone!',
+    soundMaterial: 'plastic',
+  },
+];
+
 function buildZimmer01(registry, rootGroup, mats) {
   // Soft woven bedroom area rug beneath King Platform Bed
   const rug = new THREE.Mesh(
@@ -1576,109 +1578,7 @@ function buildZimmer01(registry, rootGroup, mats) {
     },
   });
 
-  // Digital Alarm Clock on North Nightstand
-  const clockGroup = new THREE.Group();
-  const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.065, 0.13), mats.charcoalPlastic);
-  const clockFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.11, 0.045),
-    new THREE.MeshStandardMaterial({
-      color: 0xff5533,
-      emissive: 0xff3b1f,
-      emissiveIntensity: 1.25,
-      roughness: 0.25,
-    })
-  );
-  clockFace.rotation.y = -Math.PI * 0.5;
-  clockFace.position.set(-0.038, 0.004, 0);
-  clockGroup.add(clockBody, clockFace);
-  enableSmartShadows(clockGroup);
-
-  registry.addDynamicProp({
-    id: 'z01_alarm_clock',
-    mesh: clockGroup,
-    boxSize: [0.08, 0.065, 0.13],
-    mass: 0.24,
-    pos: [4.76, 0.54 + 0.033, -4.70],
-    material: registry.materials.plastic,
-    category: 'bedroom',
-    scoreValue: 75,
-    label: 'Silenced Digital Alarm Clock!',
-    soundMaterial: 'plastic',
-  });
-
-  // South Nightstand props: Glass Water Carafe (fragile: true), Hardcover Book, Charging Smartphone
-  const carafeMesh = createBottleMesh(mats, {
-    radius: 0.046,
-    height: 0.21,
-    color: 0xbae6fd,
-    capColor: 0xd9a441,
-    glass: true,
-  });
-  registry.addDynamicProp({
-    id: 'z01_water_carafe',
-    mesh: carafeMesh,
-    cylinder: { radiusTop: 0.036, radiusBottom: 0.048, height: 0.21, segments: 12 },
-    mass: 0.38,
-    pos: [4.90, 0.54 + 0.105, -2.52],
-    material: registry.materials.glass,
-    category: 'bedroom',
-    scoreValue: 115,
-    label: 'Knocked Over Bedside Water Carafe!',
-    fragile: true,
-    breakBonus: 75,
-    breakLabel: 'Shattered Glass Water Carafe!',
-    breakEffect: 'screws',
-    breakColor: 0xbae6fd,
-    soundMaterial: 'glass',
-  });
-
-  const bookMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.18, 0.036, 0.23),
-    new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.65 })
-  );
-  enableSmartShadows(bookMesh);
-  registry.addDynamicProp({
-    id: 'z01_bedside_book',
-    mesh: bookMesh,
-    boxSize: [0.18, 0.036, 0.23],
-    mass: 0.32,
-    pos: [4.80, 0.54 + 0.018, -2.32],
-    rot: [0, 0.18, 0],
-    material: registry.materials.wood,
-    category: 'bedroom',
-    scoreValue: 65,
-    label: 'Batted Bedtime Novel Off Nightstand!',
-    soundMaterial: 'cardboard',
-  });
-
-  const phoneGroup = new THREE.Group();
-  const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.155), mats.darkMetal);
-  const phoneScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.072, 0.142),
-    new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x0284c7,
-      emissiveIntensity: 0.9,
-      roughness: 0.18,
-    })
-  );
-  phoneScreen.rotation.x = -Math.PI * 0.5;
-  phoneScreen.position.y = 0.0065;
-  phoneGroup.add(phoneBody, phoneScreen);
-  enableSmartShadows(phoneGroup);
-  registry.addDynamicProp({
-    id: 'z01_smartphone',
-    mesh: phoneGroup,
-    boxSize: [0.08, 0.015, 0.155],
-    mass: 0.18,
-    pos: [4.76, 0.54 + 0.045, -2.32],
-    rot: [0, -0.1, 0],
-    material: registry.materials.glass,
-    category: 'bedroom',
-    scoreValue: 95,
-    label: 'Swiped Charging Smartphone!',
-    soundMaterial: 'plastic',
-  });
+  spawnProps(registry, ZIMMER01_PROPS, { defaults: { category: 'bedroom' } });
 
   // 4C. Blueprint 2.50m Built-in Floor-to-Ceiling Wardrobe along South-East niche
   // Spans x = 3.35 .. 5.25 (width 1.90m), z = -1.12 (depth 0.58m -> z: -1.41..-0.83), leaving zimmer01 door at x=2.48 completely clear!
@@ -1717,6 +1617,100 @@ function buildZimmer01(registry, rootGroup, mats) {
 // ============================================================================
 // 5. L 0.05 ZIMMER 02 — HOME OFFICE STUDIO (x: -1.82..+0.885, z: 0.89..6.12, 'bedroom')
 // ============================================================================
+const ZIMMER02_DESK_PROPS = [
+  {
+    type: 'keyboard',
+    id: 'z02_mech_keyboard',
+    pos: [-1.14, 0.75 + 0.018, 3.42],
+    size: [0.14, 0.036, 0.36],
+    style: 'modern',
+    chassisColor: 0x242933,
+    keysColor: 0xf1f5f9,
+    boxSize: [0.14, 0.036, 0.36],
+    mass: 0.48,
+    material: 'plastic',
+    scoreValue: 95,
+    label: 'Swiped Mechanical Keyboard!',
+    fragile: true,
+    breakBonus: 70,
+    breakLabel: 'Scattered Custom Mechanical Keycaps!',
+    breakEffect: 'keycaps',
+    breakColor: 0xffaa33,
+    soundMaterial: 'plastic',
+  },
+  {
+    type: 'mouse',
+    id: 'z02_office_mouse',
+    pos: [-1.14, 0.75 + 0.017, 3.74],
+    shellColor: 0x1b1f27,
+    boxSize: [0.11, 0.034, 0.064],
+    mass: 0.14,
+    material: 'plastic',
+    scoreValue: 65,
+    label: 'Batted Wireless Office Mouse!',
+    soundMaterial: 'plastic',
+  },
+  {
+    type: 'mug',
+    id: 'z02_coffee_mug',
+    pos: [-1.08, 0.75 + 0.05, 4.02],
+    color: 0xf7f8fa,
+    bandColor: null,
+    coffee: true,
+    coffeeColor: 0x2c1608,
+    scale: [0.95, 0.862, 0.95],
+    cylinder: { radiusTop: 0.046, radiusBottom: 0.042, height: 0.10, segments: 12 },
+    mass: 0.34,
+    material: 'glass',
+    scoreValue: 105,
+    label: 'Knocked Over Office Coffee Mug!',
+    fragile: true,
+    breakBonus: 85,
+    breakLabel: 'Hot Espresso Spilled Across Home Office!',
+    breakEffect: 'coffee_spill',
+    breakColor: 0x2c1608,
+    soundMaterial: 'ceramic',
+  },
+];
+
+const OFFICE_BOOK_PRESET = {
+  type: 'book',
+  size: [0.17, 0.22, 0.045],
+  boxSize: [0.17, 0.22, 0.045],
+  mass: 0.28,
+  material: 'wood',
+  scoreValue: 60,
+  label: 'Pulled Hardcover Book Off Shelf!',
+  soundMaterial: 'cardboard',
+};
+
+const ZIMMER02_BOOKCASE_PROPS = [
+  { ...OFFICE_BOOK_PRESET, id: 'z02_book_0', pos: [0.62, 0.50 + 0.11, 2.84], coverColor: 0xdc2626 },
+  { ...OFFICE_BOOK_PRESET, id: 'z02_book_1', pos: [0.62, 0.50 + 0.11, 2.98], coverColor: 0x2563eb },
+  { ...OFFICE_BOOK_PRESET, id: 'z02_book_2', pos: [0.62, 0.96 + 0.11, 3.30], coverColor: 0xd97706 },
+  { ...OFFICE_BOOK_PRESET, id: 'z02_book_3', pos: [0.62, 0.96 + 0.11, 3.44], coverColor: 0x059669 },
+  { ...OFFICE_BOOK_PRESET, id: 'z02_book_4', pos: [0.62, 1.42 + 0.11, 3.82], coverColor: 0x7c3aed },
+  { ...OFFICE_BOOK_PRESET, id: 'z02_book_5', pos: [0.62, 1.42 + 0.11, 3.96], coverColor: 0x0f766e },
+  {
+    type: 'flatShapes',
+    id: 'z02_globe',
+    pos: [0.62, 0.96 + 0.125, 3.56],
+    parts: [
+      { g: ['cyl', 0.055, 0.068, 0.025, 14], m: { color: 0xd9a441, roughness: 0.24, metalness: 0.84 }, p: [0, -0.115, 0] },
+      { g: ['sphere', 0.095, 16, 14], m: { color: 0x0284c7, roughness: 0.35 }, p: [0, 0.01, 0] },
+      { g: ['torus', 0.108, 0.007, 8, 20], m: { color: 0xd9a441, roughness: 0.24, metalness: 0.84 }, p: [0, 0.01, 0], r: [0, 0, 0.4] },
+    ],
+    sphereRadius: 0.11,
+    mass: 0.42,
+    material: 'plastic',
+    scoreValue: 115,
+    label: 'Sent World Globe Rolling!',
+    soundMaterial: 'plastic',
+  },
+  { type: 'flatRoomMiniCactus', id: 'z02_mini_cactus_0', pos: [0.62, 1.42 + 0.09, 4.08] },
+  { type: 'flatRoomMiniCactus', id: 'z02_mini_cactus_1', pos: [0.62, 1.88 + 0.09, 4.42] },
+];
+
 function buildZimmer02(registry, rootGroup, mats) {
   // 5A. Workstation Desk along West wall (x = -1.35, z = 3.45, width: 0.82, depth: 1.85, topY = 0.75)
   // Legs placed at North/South ends ONLY so under-desk floor [-1.55, 0.04, 3.05..3.65] stays wide open for cables!
@@ -1986,84 +1980,8 @@ function buildZimmer02(registry, rootGroup, mats) {
     },
   });
 
-  // 5E. Mechanical Keyboard (fragile: true, breakEffect: 'keycaps', scoreValue: 95) + Mouse + Coffee Mug
-  const kbGroup = new THREE.Group();
-  const kbCase = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.024, 0.36), mats.darkMetal);
-  const kbKeys = new THREE.Mesh(
-    new THREE.BoxGeometry(0.115, 0.014, 0.335),
-    new THREE.MeshStandardMaterial({
-      color: 0xf1f5f9,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.22,
-      roughness: 0.45,
-    })
-  );
-  kbKeys.position.y = 0.014;
-  kbGroup.add(kbCase, kbKeys);
-  enableSmartShadows(kbGroup);
-
-  registry.addDynamicProp({
-    id: 'z02_mech_keyboard',
-    mesh: kbGroup,
-    boxSize: [0.14, 0.036, 0.36],
-    mass: 0.48,
-    pos: [-1.14, 0.75 + 0.018, 3.42],
-    material: registry.materials.plastic,
-    category: 'bedroom',
-    scoreValue: 95,
-    label: 'Swiped Mechanical Keyboard!',
-    fragile: true,
-    breakBonus: 70,
-    breakLabel: 'Scattered Custom Mechanical Keycaps!',
-    breakEffect: 'keycaps',
-    soundMaterial: 'plastic',
-  });
-
-  const mouseMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.034, 0.064), mats.charcoalPlastic);
-  enableSmartShadows(mouseMesh);
-  registry.addDynamicProp({
-    id: 'z02_office_mouse',
-    mesh: mouseMesh,
-    boxSize: [0.11, 0.034, 0.064],
-    mass: 0.14,
-    pos: [-1.14, 0.75 + 0.017, 3.74],
-    material: registry.materials.plastic,
-    category: 'bedroom',
-    scoreValue: 65,
-    label: 'Batted Wireless Office Mouse!',
-    soundMaterial: 'plastic',
-  });
-
-  // Coffee Mug (coffee_spill)
-  const mugGroup = new THREE.Group();
-  const mugCup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.04, 0.10, 14), mats.ceramicWhite);
-  const espressoTop = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.038, 0.038, 0.008, 12),
-    new THREE.MeshStandardMaterial({ color: 0x2c1608, roughness: 0.12 })
-  );
-  espressoTop.position.y = 0.044;
-  const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.007, 8, 12), mats.ceramicWhite);
-  mugHandle.position.set(0.048, 0, 0);
-  mugGroup.add(mugCup, espressoTop, mugHandle);
-  enableSmartShadows(mugGroup);
-
-  registry.addDynamicProp({
-    id: 'z02_coffee_mug',
-    mesh: mugGroup,
-    cylinder: { radiusTop: 0.046, radiusBottom: 0.042, height: 0.10, segments: 12 },
-    mass: 0.34,
-    pos: [-1.08, 0.75 + 0.05, 4.02],
-    material: registry.materials.glass,
-    category: 'bedroom',
-    scoreValue: 105,
-    label: 'Knocked Over Office Coffee Mug!',
-    fragile: true,
-    breakBonus: 85,
-    breakLabel: 'Hot Espresso Spilled Across Home Office!',
-    breakEffect: 'coffee_spill',
-    breakColor: 0x2c1608,
-    soundMaterial: 'ceramic',
-  });
+  // 5E. Mechanical Keyboard + Mouse + Coffee Mug
+  spawnProps(registry, ZIMMER02_DESK_PROPS, { defaults: { category: 'bedroom' } });
 
   // 5F. Fiber Wi-Fi Router ('flat_router') with blinking cyan LEDs (scoreValue: 190)
   const routerGroup = new THREE.Group();
@@ -2142,93 +2060,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   }
 
   // Knockable Books, Globe, and 2 Mini Cactus Pots on Stepped Bookcase
-  const bookCols = [0xdc2626, 0x2563eb, 0xd97706, 0x059669, 0x7c3aed, 0x0f766e];
-  const bookSpots = [
-    [bcX, 0.50 + 0.11, 2.84],
-    [bcX, 0.50 + 0.11, 2.98],
-    [bcX, 0.96 + 0.11, 3.30],
-    [bcX, 0.96 + 0.11, 3.44],
-    [bcX, 1.42 + 0.11, 3.82],
-    [bcX, 1.42 + 0.11, 3.96],
-  ];
-  bookSpots.forEach((bp, idx) => {
-    const bm = new THREE.Mesh(
-      new THREE.BoxGeometry(0.17, 0.22, 0.044),
-      new THREE.MeshStandardMaterial({ color: bookCols[idx % bookCols.length], roughness: 0.62 })
-    );
-    enableSmartShadows(bm);
-    registry.addDynamicProp({
-      id: `z02_book_${idx}`,
-      mesh: bm,
-      boxSize: [0.17, 0.22, 0.045],
-      mass: 0.28,
-      pos: bp,
-      material: registry.materials.wood,
-      category: 'bedroom',
-      scoreValue: 60,
-      label: 'Pulled Hardcover Book Off Shelf!',
-      soundMaterial: 'cardboard',
-    });
-  });
-
-  // Desktop Globe on Tier 2
-  const globeGroup = new THREE.Group();
-  const gBase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.025, 14), mats.brass);
-  gBase.position.y = -0.115;
-  const gOrb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.095, 16, 14),
-    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
-  );
-  gOrb.position.y = 0.01;
-  const gRing = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.007, 8, 20), mats.brass);
-  gRing.position.y = 0.01;
-  gRing.rotation.z = 0.4;
-  globeGroup.add(gBase, gOrb, gRing);
-  enableSmartShadows(globeGroup);
-
-  registry.addDynamicProp({
-    id: 'z02_globe',
-    mesh: globeGroup,
-    sphereRadius: 0.11,
-    mass: 0.42,
-    pos: [bcX, 0.96 + 0.125, 3.56],
-    material: registry.materials.plastic,
-    category: 'bedroom',
-    scoreValue: 115,
-    label: 'Sent World Globe Rolling!',
-    soundMaterial: 'plastic',
-  });
-
-  // 2 Mini Cactus Pots on Stepped Bookcase
-  for (const [idx, cp] of [[0, [bcX, 1.42 + 0.09, 4.08]], [1, [bcX, 1.88 + 0.09, 4.42]]]) {
-    const cGroup = new THREE.Group();
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.042, 0.09, 12), mats.terracotta);
-    pot.position.y = -0.045;
-    const cactus = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.10, 10), mats.foliage);
-    cactus.position.y = 0.04;
-    const cactusTop = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), mats.foliage);
-    cactusTop.position.y = 0.09;
-    cGroup.add(pot, cactus, cactusTop);
-    enableSmartShadows(cGroup);
-
-    registry.addDynamicProp({
-      id: `z02_mini_cactus_${idx}`,
-      mesh: cGroup,
-      cylinder: { radiusTop: 0.055, radiusBottom: 0.045, height: 0.18, segments: 10 },
-      mass: 0.32,
-      pos: cp,
-      material: registry.materials.glass,
-      category: 'bedroom',
-      scoreValue: 90,
-      label: 'Smashed Mini Terracotta Cactus Pot!',
-      fragile: true,
-      breakBonus: 65,
-      breakLabel: 'Shattered Mini Cactus Pot!',
-      breakEffect: 'screws',
-      breakColor: 0x6b4423,
-      soundMaterial: 'ceramic',
-    });
-  }
+  spawnProps(registry, ZIMMER02_BOOKCASE_PROPS, { defaults: { category: 'bedroom' } });
 
   // Zimmer 02 updatables (chair spin, PC fans, router LEDs)
   registry.registerUpdatable((dt, elapsed) => {
@@ -2270,6 +2102,41 @@ function buildZimmer02(registry, rootGroup, mats) {
 // ============================================================================
 // 6. L 0.06 ZIMMER 03 — HOBBY, MUSIC & LAVA LAMP ROOM (x: 1.035..3.84, z: 0.89..6.12)
 // ============================================================================
+const BOARD_GAME_PRESET = {
+  type: 'gameCase',
+  size: [0.26, 0.062, 0.26],
+  boxSize: [0.26, 0.062, 0.26],
+  mass: 0.34,
+  rot: [0, 0.08, 0],
+  material: 'wood',
+  scoreValue: 75,
+  soundMaterial: 'cardboard',
+};
+
+const TOY_BLOCK_PRESET = {
+  type: 'toyBlock',
+  size: 0.064,
+  boxSize: [0.064, 0.064, 0.064],
+  mass: 0.16,
+  material: 'wood',
+  scoreValue: 60,
+  label: 'Toppled Wooden Toy Block Tower!',
+  soundMaterial: 'wood',
+};
+
+const ZIMMER03_PROPS = [
+  // Board Game Boxes on Kallax top (kallaxX = 3.44, kallaxH = 0.90)
+  { ...BOARD_GAME_PRESET, id: 'z03_game_1', pos: [3.44, 0.90 + 0.032, 3.68], title: 'CATAN-STROPHE', color: 0xdc2626, shellColor: 0xfef2f2, label: 'Scattered CATAN-STROPHE Board Game!' },
+  { ...BOARD_GAME_PRESET, id: 'z03_game_2', pos: [3.43, 0.90 + 0.096, 3.66], title: 'MEOW-NOPOLY', color: 0x0284c7, shellColor: 0xf0f9ff, label: 'Scattered MEOW-NOPOLY Board Game!' },
+  { ...BOARD_GAME_PRESET, id: 'z03_game_3', pos: [3.44, 0.90 + 0.032, 3.96], title: 'ZOOMIE QUEST', color: 0xd97706, shellColor: 0xfffbeb, label: 'Scattered ZOOMIE QUEST Board Game!' },
+  // Stacked Wooden Toy Blocks on Kallax center & South step cube
+  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_0', pos: [3.40, 0.90 + 0.032, 3.24], color: 0xef4444 },
+  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_1', pos: [3.48, 0.90 + 0.032, 3.24], color: 0xf59e0b },
+  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_2', pos: [3.44, 0.90 + 0.096, 3.24], color: 0x10b981 },
+  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_3', pos: [3.44, 0.90 + 0.160, 3.24], color: 0x3b82f6 },
+  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_4', pos: [3.44, 0.46 + 0.032, 4.30], color: 0xa855f7 },
+];
+
 function buildZimmer03(registry, rootGroup, mats) {
   // Colorful mid-century patterned hobby rug (512x512 canvas)
   const hobbyRugTex = createHobbyRugTexture();
@@ -2422,68 +2289,8 @@ function buildZimmer03(registry, rootGroup, mats) {
     tag: 'zimmer03_kallax_step',
   });
 
-  // Board Game Boxes on Kallax top
-  const boardGames = [
-    { id: 'z03_game_1', pos: [kallaxX, kallaxH + 0.032, 3.68], title: 'CATAN-STROPHE', col: '#dc2626', bg: '#fef2f2' },
-    { id: 'z03_game_2', pos: [kallaxX - 0.01, kallaxH + 0.096, 3.66], title: 'MEOW-NOPOLY', col: '#0284c7', bg: '#f0f9ff' },
-    { id: 'z03_game_3', pos: [kallaxX, kallaxH + 0.032, 3.96], title: 'ZOOMIE QUEST', col: '#d97706', bg: '#fffbeb' },
-  ];
-  for (const bg of boardGames) {
-    const tex = createLabelTexture({
-      bg: bg.bg,
-      border: bg.col,
-      title: bg.title,
-      sub: '2-4 FELINES',
-      textColor: '#0f172a',
-    });
-    const boxMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.26, 0.062, 0.26),
-      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.52 })
-    );
-    enableSmartShadows(boxMesh);
-    registry.addDynamicProp({
-      id: bg.id,
-      mesh: boxMesh,
-      boxSize: [0.26, 0.062, 0.26],
-      mass: 0.34,
-      pos: bg.pos,
-      rot: [0, 0.08, 0],
-      material: registry.materials.wood,
-      category: 'bedroom',
-      scoreValue: 75,
-      label: `Scattered ${bg.title} Board Game!`,
-      soundMaterial: 'cardboard',
-    });
-  }
-
-  // Stacked Wooden Toy Blocks on Kallax center
-  const blockPalette = [0xef4444, 0xf59e0b, 0x10b981, 0x3b82f6, 0xa855f7];
-  const blockCoords = [
-    [kallaxX - 0.04, kallaxH + 0.032, 3.24],
-    [kallaxX + 0.04, kallaxH + 0.032, 3.24],
-    [kallaxX, kallaxH + 0.096, 3.24],
-    [kallaxX, kallaxH + 0.160, 3.24],
-    [kallaxX, 0.46 + 0.032, 4.30],
-  ];
-  blockCoords.forEach((bp, idx) => {
-    const blk = new THREE.Mesh(
-      new THREE.BoxGeometry(0.064, 0.064, 0.064),
-      new THREE.MeshStandardMaterial({ color: blockPalette[idx % blockPalette.length], roughness: 0.45 })
-    );
-    enableSmartShadows(blk);
-    registry.addDynamicProp({
-      id: `z03_toy_block_${idx}`,
-      mesh: blk,
-      boxSize: [0.064, 0.064, 0.064],
-      mass: 0.16,
-      pos: bp,
-      material: registry.materials.wood,
-      category: 'bedroom',
-      scoreValue: 60,
-      label: 'Toppled Wooden Toy Block Tower!',
-      soundMaterial: 'wood',
-    });
-  });
+  // Board Game Boxes & Stacked Wooden Toy Blocks on Kallax
+  spawnProps(registry, ZIMMER03_PROPS, { defaults: { category: 'bedroom' } });
 
   // Model Train (Swiss SBB Red Locomotive) & Retro Robot Figurine
   const trainGroup = new THREE.Group();
@@ -2563,6 +2370,72 @@ function buildZimmer03(registry, rootGroup, mats) {
 // 7. L 0.07 ZIMMER 04 — SUNNY GARDEN LOUNGE & CAT ROOM
 //    Neck (x: 3.99..5.35, z: 0.89..2.74) + Main (x: 3.99..6.935, z: 2.74..6.12)
 // ============================================================================
+const ZIMMER04_DRESSER_PROPS = [
+  // Jewelry Box on Oak Dresser
+  {
+    type: 'flatShapes',
+    id: 'z04_jewelry_box',
+    pos: [4.46, 0.82 + 0.04, 4.22],
+    parts: [
+      { g: ['box', 0.18, 0.075, 0.24], m: { color: 0x7c5836, roughness: 0.48, metalness: 0.06 } },
+      { g: ['box', 0.186, 0.014, 0.246], m: { color: 0xd9a441, roughness: 0.24, metalness: 0.84 }, p: [0, 0.022, 0] },
+      { g: ['box', 0.016, 0.026, 0.032], m: { color: 0xd9a441, roughness: 0.24, metalness: 0.84 }, p: [0.092, 0.015, 0] },
+    ],
+    boxSize: [0.185, 0.08, 0.245],
+    mass: 0.36,
+    material: 'wood',
+    scoreValue: 110,
+    label: 'Swiped Wooden Jewelry Box!',
+    fragile: true,
+    breakBonus: 75,
+    breakLabel: 'Jewelry Box Trinkets Scattered!',
+    breakEffect: 'screws',
+    breakColor: 0xfbbf24,
+    soundMaterial: 'wood',
+  },
+  // 2 Framed Cat Photos on Oak Dresser
+  { type: 'flatRoomFramedPhoto', id: 'z04_framed_photo_0', pos: [4.38, 0.82 + 0.09, 4.54], rot: [0, -0.22, 0], variant: 0 },
+  { type: 'flatRoomFramedPhoto', id: 'z04_framed_photo_1', pos: [4.38, 0.82 + 0.09, 4.76], rot: [0, 0.18, 0], variant: 1 },
+];
+
+const LOUNGE_PLANT_PRESET = {
+  type: 'pottedPlant',
+  potColor: 0xf7f8fa,
+  foliageColor: 0x2f7d44,
+  cylinder: { radiusTop: 0.13, radiusBottom: 0.10, height: 0.38, segments: 12 },
+  mass: 0.68,
+  material: 'glass',
+  scoreValue: 95,
+  label: 'Toppled Lounge Houseplant!',
+  fragile: true,
+  breakBonus: 70,
+  breakLabel: 'Smashed Ceramic Plant Pot & Potting Soil!',
+  breakEffect: 'screws',
+  breakColor: 0x5c3a21,
+  soundMaterial: 'ceramic',
+};
+
+const ZIMMER04_FLOOR_PROPS = [
+  { ...LOUNGE_PLANT_PRESET, id: 'z04_potted_plant_0', pos: [6.54, 0.30 + 0.19, 3.02] },
+  { ...LOUNGE_PLANT_PRESET, id: 'z04_potted_plant_1', pos: [4.28, 0.30 + 0.19, 5.66] },
+  // Woven Seagrass Laundry Hamper
+  {
+    type: 'flatShapes',
+    id: 'z04_laundry_hamper',
+    pos: [6.56, 0.26, 4.58],
+    parts: [
+      { g: ['cyl', 0.20, 0.17, 0.48, 16], m: { color: 0xc59b63, roughness: 0.86, metalness: 0.02 } },
+      { g: ['cyl', 0.21, 0.21, 0.036, 16], m: { color: 0xba8d5b, roughness: 0.52, metalness: 0.05 }, p: [0, 0.25, 0] },
+    ],
+    cylinder: { radiusTop: 0.20, radiusBottom: 0.17, height: 0.52, segments: 12 },
+    mass: 0.65,
+    material: 'wood',
+    scoreValue: 85,
+    label: 'Toppled Woven Laundry Hamper!',
+    soundMaterial: 'cardboard',
+  },
+];
+
 function buildZimmer04(registry, rootGroup, mats) {
   // Round woven jute rug under reading nook
   const nookRug = new THREE.Mesh(
@@ -2737,64 +2610,8 @@ function buildZimmer04(registry, rootGroup, mats) {
     soundMaterial: 'glass',
   });
 
-  // Jewelry Box on Oak Dresser
-  const jBoxGroup = new THREE.Group();
-  const jBase = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.075, 0.24), mats.darkOak);
-  const jTrim = new THREE.Mesh(new THREE.BoxGeometry(0.186, 0.014, 0.246), mats.brass);
-  jTrim.position.y = 0.022;
-  const jClasp = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.026, 0.032), mats.brass);
-  jClasp.position.set(0.092, 0.015, 0);
-  jBoxGroup.add(jBase, jTrim, jClasp);
-  enableSmartShadows(jBoxGroup);
-
-  registry.addDynamicProp({
-    id: 'z04_jewelry_box',
-    mesh: jBoxGroup,
-    boxSize: [0.185, 0.08, 0.245],
-    mass: 0.36,
-    pos: [4.46, 0.82 + 0.04, 4.22],
-    material: registry.materials.wood,
-    category: 'bedroom',
-    scoreValue: 110,
-    label: 'Swiped Wooden Jewelry Box!',
-    fragile: true,
-    breakBonus: 75,
-    breakLabel: 'Jewelry Box Trinkets Scattered!',
-    breakEffect: 'screws',
-    breakColor: 0xfbbf24,
-    soundMaterial: 'wood',
-  });
-
-  // 2 Framed Cat Photos on Oak Dresser
-  for (let p = 0; p < 2; p++) {
-    const fGroup = new THREE.Group();
-    const frameBorder = new THREE.Mesh(
-      new THREE.BoxGeometry(0.024, 0.18, 0.15),
-      p === 0 ? mats.brass : mats.darkOak
-    );
-    const photoArt = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.12, 0.15),
-      new THREE.MeshStandardMaterial({ map: createPhotoCanvasTexture(p), roughness: 0.4 })
-    );
-    photoArt.rotation.y = Math.PI * 0.5;
-    photoArt.position.x = 0.013;
-    fGroup.add(frameBorder, photoArt);
-    enableSmartShadows(fGroup);
-
-    registry.addDynamicProp({
-      id: `z04_framed_photo_${p}`,
-      mesh: fGroup,
-      boxSize: [0.04, 0.18, 0.15],
-      mass: 0.22,
-      pos: [4.38, 0.82 + 0.09, 4.54 + p * 0.22],
-      rot: [0, p === 0 ? -0.22 : 0.18, 0],
-      material: registry.materials.glass,
-      category: 'bedroom',
-      scoreValue: 80,
-      label: 'Toppled Framed Cat Portrait!',
-      soundMaterial: 'glass',
-    });
-  }
+  // Jewelry Box & 2 Framed Cat Photos on Oak Dresser
+  spawnProps(registry, ZIMMER04_DRESSER_PROPS, { defaults: { category: 'bedroom' } });
 
   // Ceramic Table Lamp on Oak Dresser (emissive warm shade, ZERO PointLight!)
   const cLampGroup = new THREE.Group();
@@ -2830,7 +2647,7 @@ function buildZimmer04(registry, rootGroup, mats) {
     soundMaterial: 'ceramic',
   });
 
-  // 7C. 2 Potted Plants on Stands + Woven Laundry Hamper (scoreValue: 85)
+  // 7C. 2 Climbable Plant Stands + Potted Houseplants & Woven Laundry Hamper
   const plantLocations = [
     [6.54, 3.02], // NE corner of Zimmer 04 Main
     [4.28, 5.66], // SW corner beside French garden window (clear of win_z04_south x:4.38..6.38)
@@ -2846,60 +2663,9 @@ function buildZimmer04(registry, rootGroup, mats) {
       climbable: true,
       tag: `zimmer04_plant_stand_${idx}`,
     });
-
-    const pGroup = new THREE.Group();
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.10, 0.22, 14), mats.ceramicWhite);
-    pot.position.y = -0.08;
-    pGroup.add(pot);
-    for (let l = 0; l < 6; l++) {
-      const a = (l / 6) * Math.PI * 2;
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), mats.foliage);
-      leaf.scale.set(1.2, 0.35, 0.75);
-      leaf.position.set(Math.cos(a) * 0.09, 0.09 + (l % 2) * 0.05, Math.sin(a) * 0.09);
-      leaf.rotation.set(0.3, -a, 0.35);
-      pGroup.add(leaf);
-    }
-    enableSmartShadows(pGroup);
-
-    registry.addDynamicProp({
-      id: `z04_potted_plant_${idx}`,
-      mesh: pGroup,
-      cylinder: { radiusTop: 0.13, radiusBottom: 0.10, height: 0.38, segments: 12 },
-      mass: 0.68,
-      pos: [px, 0.30 + 0.19, pz],
-      material: registry.materials.glass,
-      category: 'bedroom',
-      scoreValue: 95,
-      label: 'Toppled Lounge Houseplant!',
-      fragile: true,
-      breakBonus: 70,
-      breakLabel: 'Smashed Ceramic Plant Pot & Potting Soil!',
-      breakEffect: 'screws',
-      breakColor: 0x5c3a21,
-      soundMaterial: 'ceramic',
-    });
   });
 
-  // Woven Seagrass Laundry Hamper (scoreValue: 85)
-  const hamperGroup = new THREE.Group();
-  const hBasket = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.17, 0.48, 16), mats.seagrass);
-  const hLid = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.036, 16), mats.oak);
-  hLid.position.y = 0.25;
-  hamperGroup.add(hBasket, hLid);
-  enableSmartShadows(hamperGroup);
-
-  registry.addDynamicProp({
-    id: 'z04_laundry_hamper',
-    mesh: hamperGroup,
-    cylinder: { radiusTop: 0.20, radiusBottom: 0.17, height: 0.52, segments: 12 },
-    mass: 0.65,
-    pos: [6.56, 0.26, 4.58],
-    material: registry.materials.wood,
-    category: 'bedroom',
-    scoreValue: 85,
-    label: 'Toppled Woven Laundry Hamper!',
-    soundMaterial: 'cardboard',
-  });
+  spawnProps(registry, ZIMMER04_FLOOR_PROPS, { defaults: { category: 'bedroom' } });
 }
 
 // ============================================================================

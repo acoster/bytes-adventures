@@ -65,18 +65,10 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 
-import { LEVELS } from '../src/core/constants.js';
+import { LEVELS, LEVEL_ORDER } from '../src/core/constants.js';
 import { EventBus } from '../src/core/events.js';
 import { WorldRegistry } from '../src/core/registry.js';
-import { buildBasementRoom } from '../src/world/BasementRoom.js';
-import { buildComputerZone } from '../src/world/ComputerZone.js';
-import { buildMakerAndToolZone } from '../src/world/MakerAndToolZone.js';
-import { buildStorageAndLavaZone } from '../src/world/StorageAndLavaZone.js';
-import { buildCableSystem } from '../src/world/CableSystem.js';
-import { buildFlatShellAndGarden } from '../src/world/flat/FlatShellAndGarden.js';
-import { buildFlatLivingAndKitchen } from '../src/world/flat/FlatLivingAndKitchen.js';
-import { buildFlatRoomsAndBaths } from '../src/world/flat/FlatRoomsAndBaths.js';
-import { buildFlatCableSystem } from '../src/world/flat/FlatCableSystem.js';
+import { buildLevel } from '../src/levels/index.js';
 import { CatSystem } from '../src/cats/CatSystem.js';
 import { GamepadManager } from '../src/cats/GamepadManager.js';
 import { TouchControls } from '../src/cats/TouchControls.js';
@@ -110,36 +102,44 @@ const vfx = new VfxSystem({ scene, events });
 const gamepad = new GamepadManager({ events });
 const touch = new TouchControls({ container: makeMockElement(), domElement: makeMockElement() });
 
-function resolveAnchor(zones, id) {
-  for (const z of zones) {
-    if (typeof z.getAnchor === 'function') {
-      const v = z.getAnchor(id);
-      if (v) return v;
-    }
-    if (z.anchors && z.anchors[id]) return z.anchors[id];
-  }
-  return null;
-}
-
 function loadLevel(levelId) {
   const cats = catSystem.getCats();
   registry.clearLevel({ keepBodies: new Set([cats.byte.body, cats.orange.body]) });
   vfx.reset();
   scores.length = 0;
-
-  if (levelId === 'flat') {
-    buildFlatShellAndGarden(registry);
-    const l = buildFlatLivingAndKitchen(registry);
-    const r = buildFlatRoomsAndBaths(registry);
-    buildFlatCableSystem(registry, { getDevicePlugPos: (id) => resolveAnchor([l, r], id) });
-  } else {
-    buildBasementRoom(registry);
-    const c = buildComputerZone(registry);
-    const m = buildMakerAndToolZone(registry);
-    const s = buildStorageAndLavaZone(registry);
-    buildCableSystem(registry, { getDevicePlugPos: (id) => resolveAnchor([c, m, s], id) });
-  }
+  buildLevel(levelId, registry);
   catSystem.setLevelConfig(LEVELS[levelId]);
+}
+
+// 0. Generic contract for EVERY level registered in LEVELS (new levels are tested automatically)
+const REQUIRED_LEVEL_FIELDS = [
+  'name', 'shortName', 'description', 'pickerDescription', 'bounds',
+  'skyColor', 'fogColor', 'fogDensity', 'exposure', 'byteStart', 'orangeStart', 'objectives',
+];
+function validateLevel(levelId) {
+  const cfg = LEVELS[levelId];
+  for (const f of REQUIRED_LEVEL_FIELDS) {
+    assert(cfg[f] !== undefined, `LEVELS.${levelId}.${f} is missing`);
+  }
+  loadLevel(levelId);
+  assert(registry.dynamicProps.length > 0, `${levelId}: no dynamic props`);
+  let lights = 0;
+  levelGroup.traverse((o) => {
+    if (o.isLight) lights++;
+    assert(
+      !(o.isMesh && o.material?.type === 'MeshPhysicalMaterial'),
+      `${levelId}: MeshPhysicalMaterial on ${o.name || o.uuid} (breaks Edge/Xbox)`
+    );
+  });
+  assert(lights <= 3, `${levelId}: ${lights} lights (max 3)`);
+  const ids = new Set();
+  for (const p of registry.dynamicProps) {
+    assert(!ids.has(p.id), `${levelId}: duplicate prop id ${p.id}`);
+    ids.add(p.id);
+  }
+  stepSimulation(90);
+  assert.equal(scores.length, 0, `${levelId}: ${scores.length} spurious settle scores`);
+  return registry.dynamicProps.length;
 }
 
 function stepSimulation(frames = 90) {
@@ -152,6 +152,11 @@ function stepSimulation(frames = 90) {
     catSystem.update(dt, elapsed, gamepad.poll(dt, { mode: 'rush' }), touch.poll());
     vfx.update(dt, elapsed);
   }
+}
+
+const genericCounts = {};
+for (const levelId of LEVEL_ORDER) {
+  genericCounts[levelId] = validateLevel(levelId);
 }
 
 // 1. Verify Level 2 (Ground-Floor Flat & Garden)
@@ -197,5 +202,5 @@ loadLevel('flat');
 assert.equal(registry.dynamicProps.length, flatPropCount, 'Prop count mismatch on reload');
 
 console.log(
-  `[smoke-test] PASS — Flat: ${flatPropCount} props (${flatLights} lights), Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified.`
+  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(", ")} — Flat: ${flatPropCount} props (${flatLights} lights), Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified.`
 );

@@ -2,22 +2,10 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import './styles/main.css';
 
-import { LEVELS } from './core/constants.js';
+import { LEVELS, DEFAULT_LEVEL_ID } from './core/constants.js';
 import { EventBus } from './core/events.js';
 import { WorldRegistry } from './core/registry.js';
-
-// Level 1: Classic Basement Workshop
-import { buildBasementRoom } from './world/BasementRoom.js';
-import { buildComputerZone } from './world/ComputerZone.js';
-import { buildMakerAndToolZone } from './world/MakerAndToolZone.js';
-import { buildStorageAndLavaZone } from './world/StorageAndLavaZone.js';
-import { buildCableSystem } from './world/CableSystem.js';
-
-// Level 2: Swiss Blueprint Ground-Floor Flat & Grassy Garden (Wohnung 1)
-import { buildFlatShellAndGarden } from './world/flat/FlatShellAndGarden.js';
-import { buildFlatLivingAndKitchen } from './world/flat/FlatLivingAndKitchen.js';
-import { buildFlatRoomsAndBaths } from './world/flat/FlatRoomsAndBaths.js';
-import { buildFlatCableSystem } from './world/flat/FlatCableSystem.js';
+import { buildLevel } from './levels/index.js';
 
 import { CatSystem } from './cats/CatSystem.js';
 import { GamepadManager } from './cats/GamepadManager.js';
@@ -35,7 +23,7 @@ class BasementCatastropheGame {
 
     this.events = new EventBus();
     this.mode = 'menu'; // 'menu' | 'rush' | 'sandbox' | 'gameover'
-    this.currentLevelId = 'flat';
+    this.currentLevelId = DEFAULT_LEVEL_ID;
     this.timeRemaining = RUSH_DURATION_SEC;
     this.buddyAIEnabled = true;
     this.elapsed = 0;
@@ -77,8 +65,8 @@ class BasementCatastropheGame {
 
   _initRendererAndScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(LEVELS.flat.skyColor);
-    this.scene.fog = new THREE.FogExp2(LEVELS.flat.fogColor, LEVELS.flat.fogDensity);
+    this.scene.background = new THREE.Color(LEVELS[DEFAULT_LEVEL_ID].skyColor);
+    this.scene.fog = new THREE.FogExp2(LEVELS[DEFAULT_LEVEL_ID].fogColor, LEVELS[DEFAULT_LEVEL_ID].fogDensity);
 
     this.camera = new THREE.PerspectiveCamera(
       58,
@@ -95,14 +83,14 @@ class BasementCatastropheGame {
       depth: true,
       powerPreference: 'default',
     });
-    this.renderer.setClearColor(LEVELS.flat.skyColor, 1);
+    this.renderer.setClearColor(LEVELS[DEFAULT_LEVEL_ID].skyColor, 1);
     this.renderer.setPixelRatio(this._getSafeRenderScale());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = LEVELS.flat.exposure;
+    this.renderer.toneMappingExposure = LEVELS[DEFAULT_LEVEL_ID].exposure;
 
     const canvas = this.renderer.domElement;
     canvas.addEventListener(
@@ -134,8 +122,8 @@ class BasementCatastropheGame {
     this.world.defaultContactMaterial.restitution = 0.22;
   }
 
-  loadLevel(levelId = 'flat') {
-    const cfg = LEVELS[levelId] || LEVELS.flat;
+  loadLevel(levelId = DEFAULT_LEVEL_ID) {
+    const cfg = LEVELS[levelId] || LEVELS[DEFAULT_LEVEL_ID];
     this.currentLevelId = cfg.id;
     this.elapsed = 0;
 
@@ -157,11 +145,8 @@ class BasementCatastropheGame {
     this.renderer.setClearColor(cfg.skyColor, 1);
     this.renderer.toneMappingExposure = cfg.exposure;
 
-    if (cfg.id === 'flat') {
-      this._buildFlatWorld();
-    } else {
-      this._buildBasementWorld();
-    }
+    // World geometry, props, and cables come from the level registry (src/levels/)
+    this.level = buildLevel(cfg.id, this.registry);
 
     if (this.catSystem) {
       this.catSystem.setLevelConfig(cfg);
@@ -170,48 +155,6 @@ class BasementCatastropheGame {
       this.hud.setLevel(cfg.id);
     }
     this.renderer.shadowMap.needsUpdate = true;
-  }
-
-  _buildBasementWorld() {
-    this.roomInfo = buildBasementRoom(this.registry);
-    this.computerZone = buildComputerZone(this.registry) || {};
-    this.makerZone = buildMakerAndToolZone(this.registry) || {};
-    this.storageZone = buildStorageAndLavaZone(this.registry) || {};
-
-    const zones = [this.computerZone, this.makerZone, this.storageZone];
-    const getDevicePlugPos = (deviceId) => this._resolveAnchorFromZones(zones, deviceId);
-    this.cableSystem = buildCableSystem(this.registry, { getDevicePlugPos });
-  }
-
-  _buildFlatWorld() {
-    this.roomInfo = buildFlatShellAndGarden(this.registry);
-    this.flatLivingZone = buildFlatLivingAndKitchen(this.registry) || {};
-    this.flatRoomsZone = buildFlatRoomsAndBaths(this.registry) || {};
-
-    const zones = [this.flatLivingZone, this.flatRoomsZone];
-    const getDevicePlugPos = (deviceId) => this._resolveAnchorFromZones(zones, deviceId);
-    this.cableSystem = buildFlatCableSystem(this.registry, { getDevicePlugPos });
-  }
-
-  _resolveAnchorFromZones(zones, deviceId) {
-    for (const z of zones) {
-      if (typeof z.getAnchor === 'function') {
-        const v = z.getAnchor(deviceId);
-        if (v) return v;
-      }
-      if (z.anchors && z.anchors[deviceId]) {
-        return z.anchors[deviceId];
-      }
-    }
-    const prop = this.registry.propById.get(deviceId);
-    if (prop) {
-      return new THREE.Vector3(
-        prop.body.position.x,
-        prop.body.position.y,
-        prop.body.position.z
-      );
-    }
-    return null;
   }
 
   _initSystems() {
