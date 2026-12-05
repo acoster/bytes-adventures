@@ -110,6 +110,9 @@ export class VfxSystem {
         case 'screws':
           this._spawnScrews(pos, color);
           break;
+        case 'lamp_shatter':
+          this._spawnLampShatter(pos, color);
+          break;
         default:
           this._spawnSwipePuff(pos);
           break;
@@ -197,6 +200,64 @@ export class VfxSystem {
         baseScale: 0.8 + Math.random() * 0.65,
       });
     }
+  }
+
+  /**
+   * 1b. 'lamp_shatter': frosted white diffuser shards scattering onto the floor + bright bulb-pop sparks!
+   */
+  _spawnLampShatter(origin, color) {
+    const shadeHex = color || 0xfbfaf6;
+    const count = 16;
+
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: i % 3 === 0 ? 0xeef2f6 : shadeHex,
+        emissive: 0xfff3d6,
+        emissiveIntensity: i < 4 ? 0.35 : 0.08,
+        roughness: 0.22,
+        metalness: 0.12,
+        transparent: true,
+        opacity: 0.92,
+      });
+      const mesh = new THREE.Mesh(
+        i % 2 === 0 ? this.geos.glassShard : this.geos.shard,
+        mat
+      );
+      mesh.position.copy(origin);
+      mesh.position.y = Math.max(0.06, origin.y);
+
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 0.85 + Math.random() * 2.5;
+      const persist = i < 8;
+      this.root.add(mesh);
+      this.particles.push({
+        mesh,
+        materials: [mat],
+        vel: new THREE.Vector3(
+          Math.cos(angle) * spd,
+          1.1 + Math.random() * 2.3,
+          Math.sin(angle) * spd
+        ),
+        rotVel: new THREE.Vector3(
+          (Math.random() - 0.5) * 16,
+          (Math.random() - 0.5) * 16,
+          (Math.random() - 0.5) * 16
+        ),
+        gravity: -12.5,
+        bounceY: 0.014,
+        restitution: 0.44,
+        friction: 0.78,
+        age: 0,
+        life: persist ? 2.6 + Math.random() * 0.9 : 1.1 + Math.random() * 0.5,
+        settleAsPersistent: persist,
+        fadeOut: !persist,
+        shrinkOut: false,
+        baseScale: 0.75 + Math.random() * 0.75,
+      });
+    }
+
+    // Crisp warm-white electric bulb-pop spark burst
+    this._spawnSparks(origin, 0xfff5e0);
   }
 
   /**
