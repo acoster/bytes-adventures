@@ -77,3 +77,16 @@ Each level has two parts:
 - At most **3 realtime lights** per level (hemisphere + one shadowed directional + one point). Make glowing things with `emissive` materials instead.
 - **Never** use `MeshPhysicalMaterial` or `transmission` (it caused the white-screen bug).
 - Cache procedural textures at module level and mark them `userData.shared = true` (`finalizeCanvasTexture` does this by default). Everything else is disposed automatically when you switch levels.
+
+## JSON Maps & In-Browser World Editor
+
+Levels can also be authored as pure JSON files under `src/levels/maps/<id>.json` (see [`sunroom.json`](./maps/sunroom.json) and [`JsonLevelBuilder.js`](../world/json/JsonLevelBuilder.js)) and registered in [`index.js`](./index.js) via `registerJsonLevel(mapJson)`.
+
+To visually build or edit JSON maps in the browser:
+
+1. Start the dev server (`npm run dev`) and open `/?edit=1` (or press **`F2`** in dev mode).
+2. Use **Add / Place** to drop furniture blocks, walls, room floors, or any PropLibrary prop directly onto surfaces with click-to-place snapping.
+3. Select objects in the viewport or **Outliner** to move (`W`), rotate (`E`), scale (`R`), toggle grid snap (`X`), inspect physics colliders (`C`), duplicate (`Ctrl+D`), or undo (`Ctrl+Z`).
+4. Press **`Tab`** (or **Playtest**) to immediately drop in as Byte & Orange with live physics, then **`Tab`** again to return to editing.
+5. Click **Save to Disk** (`Ctrl+S`) in dev mode to write directly to `src/levels/maps/<id>.json`, or **Export** / **Import** `.json` files anywhere.
+

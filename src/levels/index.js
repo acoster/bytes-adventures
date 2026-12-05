@@ -19,11 +19,54 @@
  *   }
  */
 import * as THREE from 'three';
-import { LEVELS, DEFAULT_LEVEL_ID } from '../core/constants.js';
+import { LEVELS, LEVEL_ORDER, DEFAULT_LEVEL_ID } from '../core/constants.js';
+import {
+  buildJsonLevel,
+  normalizeJsonMap,
+  toLevelConfig,
+} from '../world/json/JsonLevelBuilder.js';
 import flat from './flat.js';
 import basement from './basement.js';
+import sunroomMap from './maps/sunroom.json' with { type: 'json' };
 
 export const LEVEL_DEFINITIONS = { flat, basement };
+export const JSON_MAPS = new Map();
+
+/**
+ * Registers (or updates) a JSON-defined level in `LEVELS`, `LEVEL_ORDER`, and `LEVEL_DEFINITIONS`.
+ * Returns the normalized JSON map object.
+ */
+export function registerJsonLevel(rawMap) {
+  const map = normalizeJsonMap(rawMap);
+  JSON_MAPS.set(map.id, map);
+  LEVELS[map.id] = toLevelConfig(map);
+  if (!LEVEL_ORDER.includes(map.id)) {
+    LEVEL_ORDER.push(map.id);
+  }
+  LEVEL_DEFINITIONS[map.id] = {
+    id: map.id,
+    isJsonMap: true,
+    shell: (registry) => buildJsonLevel(JSON_MAPS.get(map.id), registry),
+    zones: [],
+    cables: null,
+  };
+  return map;
+}
+
+export function isJsonLevel(levelId) {
+  return JSON_MAPS.has(levelId);
+}
+
+export function getJsonMap(levelId) {
+  return JSON_MAPS.get(levelId) || null;
+}
+
+export function listJsonLevelIds() {
+  return Array.from(JSON_MAPS.keys());
+}
+
+// Built-in JSON maps
+registerJsonLevel(sunroomMap);
 
 for (const id of Object.keys(LEVELS)) {
   if (!LEVEL_DEFINITIONS[id]) {

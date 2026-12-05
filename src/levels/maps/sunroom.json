@@ -1,0 +1,506 @@
+{
+  "schemaVersion": 1,
+  "id": "sunroom",
+  "meta": {
+    "name": "Sunny Loft & Studio",
+    "shortName": "Sunny Loft",
+    "badge": "JSON · EDITOR",
+    "badgeHighlight": true,
+    "pickerDescription": "Bright parquet studio, kitchenette nook, plant shelves & editable JSON layout",
+    "description": "A sunlit loft studio defined entirely in JSON! Knock mugs off the oak desk, topple potted plants on the terraced shelves, raid the kitchenette counter, or open ?edit=1 to redesign the room live.",
+    "gameOverTitle": "TIME'S UP! STUDIO WRECKED",
+    "gameOverSubtitle": "The espresso machine is hissing… here is the official damage report:",
+    "bounds": {
+      "minX": -5.1,
+      "maxX": 5.1,
+      "minZ": -4.1,
+      "maxZ": 4.1,
+      "minY": 0.35,
+      "maxY": 2.7
+    },
+    "skyColor": "#a8d8f8",
+    "fogColor": "#d2ecfc",
+    "fogDensity": 0.0065,
+    "exposure": 0.95,
+    "byteStart": [-1.2, 0.35, 2.25],
+    "orangeStart": [1.2, 0.35, 2.25],
+    "menuOrbitCenter": [0, 0.68, 0],
+    "menuOrbitRadius": 5.2,
+    "menuOrbitHeight": 2.2,
+    "objectives": [
+      {
+        "id": "loft_desk",
+        "title": "Creative Sabotage",
+        "description": "Knock 5 mugs, keyboards, or desk gear off the studio desk",
+        "target": 5,
+        "category": "desk"
+      },
+      {
+        "id": "loft_plants",
+        "title": "Botanical Catastrophe",
+        "description": "Topple 5 plants, jars, or books off the shelves & bench",
+        "target": 5,
+        "category": "shelf_fall"
+      },
+      {
+        "id": "loft_kitchen",
+        "title": "Kitchenette Chaos",
+        "description": "Sweep 5 plates, bowls, bottles, or fruit off the counter",
+        "target": 5,
+        "category": "kitchen"
+      }
+    ]
+  },
+  "lighting": {
+    "hemi": {
+      "sky": "#fffaf0",
+      "ground": "#6b5d4d",
+      "intensity": 0.88
+    },
+    "sun": {
+      "color": "#fff3da",
+      "intensity": 1.38,
+      "pos": [6.5, 9.5, 5.5],
+      "shadowSize": 9.5
+    },
+    "point": {
+      "color": "#ffd38c",
+      "intensity": 0.95,
+      "distance": 12,
+      "pos": [-2.2, 2.45, -2.5]
+    }
+  },
+  "rooms": [
+    {
+      "id": "studio_floor",
+      "minX": -5.4,
+      "maxX": 1.2,
+      "minZ": -4.4,
+      "maxZ": 4.4,
+      "floor": "parquet",
+      "floorColor": "#dec39e",
+      "wallHeight": 2.9,
+      "ceiling": false
+    },
+    {
+      "id": "kitchen_nook_floor",
+      "minX": 1.2,
+      "maxX": 5.4,
+      "minZ": -4.4,
+      "maxZ": 4.4,
+      "floor": "terrazzo",
+      "floorColor": "#e7e3db",
+      "wallHeight": 2.9,
+      "ceiling": false
+    }
+  ],
+  "walls": [
+    {
+      "id": "wall_north",
+      "pos": [0, 1.45, -4.4],
+      "size": [11.0, 2.9, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#f3eee5",
+      "surface": "plaster"
+    },
+    {
+      "id": "wall_south_low",
+      "pos": [0, 0.45, 4.4],
+      "size": [11.0, 0.9, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#ede7dc",
+      "surface": "plaster"
+    },
+    {
+      "id": "wall_west",
+      "pos": [-5.4, 1.45, 0],
+      "size": [0.22, 2.9, 8.8],
+      "rot": [0, 0, 0],
+      "color": "#ebe4d8",
+      "surface": "plaster"
+    },
+    {
+      "id": "wall_east",
+      "pos": [5.4, 1.45, 0],
+      "size": [0.22, 2.9, 8.8],
+      "rot": [0, 0, 0],
+      "color": "#e9e3d9",
+      "surface": "plaster"
+    },
+    {
+      "id": "divider_pillar",
+      "pos": [1.15, 1.45, -3.55],
+      "size": [0.26, 2.9, 1.5],
+      "rot": [0, 0, 0],
+      "color": "#dcd4c7",
+      "surface": "concrete"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "coffee_table",
+      "label": "Oak Coffee Table",
+      "pos": [0, 0.25, 0.65],
+      "size": [1.75, 0.5, 0.95],
+      "rot": [0, 0, 0],
+      "color": "#b88454",
+      "surface": "wood_oak",
+      "roughness": 0.62,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "studio_desk",
+      "label": "Studio Work Desk",
+      "pos": [-2.6, 0.39, -3.55],
+      "size": [2.25, 0.78, 0.85],
+      "rot": [0, 0, 0],
+      "color": "#a87449",
+      "surface": "wood_teak",
+      "roughness": 0.58,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "desk_chair_seat",
+      "label": "Studio Stool",
+      "pos": [-2.55, 0.23, -2.65],
+      "size": [0.56, 0.46, 0.56],
+      "rot": [0, 0.2, 0],
+      "color": "#455a6e",
+      "surface": "none",
+      "roughness": 0.78,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "kitchen_counter",
+      "label": "Kitchenette Counter",
+      "pos": [3.2, 0.45, -3.55],
+      "size": [2.7, 0.9, 0.85],
+      "rot": [0, 0, 0],
+      "color": "#e5e0d5",
+      "surface": "terrazzo",
+      "roughness": 0.52,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "kitchen_step_stool",
+      "label": "Counter Step Stool",
+      "pos": [2.15, 0.24, -2.65],
+      "size": [0.55, 0.48, 0.55],
+      "rot": [0, 0, 0],
+      "color": "#c99663",
+      "surface": "wood_oak",
+      "roughness": 0.65,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "window_bench",
+      "label": "Sunroom Window Bench",
+      "pos": [0, 0.24, 3.75],
+      "size": [3.4, 0.48, 0.74],
+      "rot": [0, 0, 0],
+      "color": "#c79a6b",
+      "surface": "wood_oak",
+      "roughness": 0.66,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "plant_stand_low",
+      "label": "Low Plant Shelf",
+      "pos": [-4.65, 0.3, 0.95],
+      "size": [0.85, 0.6, 1.9],
+      "rot": [0, 0, 0],
+      "color": "#8c613e",
+      "surface": "wood_walnut",
+      "roughness": 0.68,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "plant_stand_high",
+      "label": "Tall Plant Shelf",
+      "pos": [-4.72, 0.58, -1.05],
+      "size": [0.72, 1.16, 1.3],
+      "rot": [0, 0, 0],
+      "color": "#7b5435",
+      "surface": "wood_walnut",
+      "roughness": 0.68,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "storage_console",
+      "label": "Sideboard Console",
+      "pos": [4.65, 0.42, 0.85],
+      "size": [0.82, 0.84, 2.3],
+      "rot": [0, 0, 0],
+      "color": "#4f635d",
+      "surface": "none",
+      "roughness": 0.62,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "cat_step_cube",
+      "label": "Cat Step Ottoman",
+      "pos": [3.85, 0.22, 0.85],
+      "size": [0.6, 0.44, 0.65],
+      "rot": [0, 0, 0],
+      "color": "#d4a65a",
+      "surface": "none",
+      "roughness": 0.85,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    }
+  ],
+  "props": [
+    {
+      "id": "loft_desk_keyboard",
+      "type": "keyboard",
+      "pos": [-2.65, 0.78, -3.45],
+      "rot": [0, 0.04, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "loft_desk_mouse",
+      "type": "mouse",
+      "pos": [-2.18, 0.78, -3.45],
+      "rot": [0, -0.1, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "loft_desk_mug",
+      "type": "mug",
+      "pos": [-1.82, 0.78, -3.6],
+      "rot": [0, 0.5, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#d9342b",
+      "steam": true
+    },
+    {
+      "id": "loft_desk_pencup",
+      "type": "penCup",
+      "pos": [-3.32, 0.78, -3.65],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "loft_desk_drive",
+      "type": "externalDrive",
+      "pos": [-3.05, 0.78, -3.72],
+      "rot": [0, 0.15, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "loft_desk_books",
+      "type": "bookStack",
+      "pos": [-3.42, 0.78, -3.32],
+      "rot": [0, 0.1, 0],
+      "onSurface": true,
+      "category": "desk",
+      "count": 3
+    },
+    {
+      "id": "loft_table_mug",
+      "type": "mug",
+      "pos": [-0.45, 0.5, 0.62],
+      "rot": [0, 1.1, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "color": "#2f80ed",
+      "steam": true
+    },
+    {
+      "id": "loft_table_books",
+      "type": "bookStack",
+      "pos": [0.35, 0.5, 0.55],
+      "rot": [0, -0.2, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "count": 4
+    },
+    {
+      "id": "loft_table_plant",
+      "type": "pottedPlant",
+      "pos": [0.02, 0.5, 0.82],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 0.9
+    },
+    {
+      "id": "loft_table_can",
+      "type": "can",
+      "pos": [-0.18, 0.5, 0.42],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "color": "#27ae60"
+    },
+    {
+      "id": "loft_plant_low_1",
+      "type": "pottedPlant",
+      "pos": [-4.62, 0.6, 0.35],
+      "rot": [0, 0.3, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 1.05
+    },
+    {
+      "id": "loft_plant_low_2",
+      "type": "pottedPlant",
+      "pos": [-4.65, 0.6, 1.05],
+      "rot": [0, 1.2, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 0.95
+    },
+    {
+      "id": "loft_plant_low_3",
+      "type": "jar",
+      "pos": [-4.58, 0.6, 1.58],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "shelf_fall"
+    },
+    {
+      "id": "loft_plant_high_1",
+      "type": "pottedPlant",
+      "pos": [-4.7, 1.16, -0.75],
+      "rot": [0, 0.8, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 1.0
+    },
+    {
+      "id": "loft_plant_high_2",
+      "type": "bookStack",
+      "pos": [-4.72, 1.16, -1.35],
+      "rot": [0, 0.05, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "count": 3
+    },
+    {
+      "id": "loft_bench_plant_1",
+      "type": "pottedPlant",
+      "pos": [-1.15, 0.48, 3.74],
+      "rot": [0, 0.2, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 1.0
+    },
+    {
+      "id": "loft_bench_box",
+      "type": "cardboardBox",
+      "pos": [0.95, 0.48, 3.75],
+      "rot": [0, -0.12, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "size": [0.38, 0.26, 0.3],
+      "lid": true,
+      "tape": true,
+      "labelText": "CAT TOYS"
+    },
+    {
+      "id": "loft_bench_toy",
+      "type": "toyBlock",
+      "pos": [0.05, 0.48, 3.72],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "color": "#f2994a"
+    },
+    {
+      "id": "loft_kitchen_plate_1",
+      "type": "plate",
+      "pos": [2.25, 0.9, -3.52],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen"
+    },
+    {
+      "id": "loft_kitchen_bowl_1",
+      "type": "bowl",
+      "pos": [2.72, 0.9, -3.55],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#f2c94c"
+    },
+    {
+      "id": "loft_kitchen_mug",
+      "type": "mug",
+      "pos": [3.12, 0.9, -3.45],
+      "rot": [0, -0.7, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#27ae60",
+      "steam": true
+    },
+    {
+      "id": "loft_kitchen_bottle",
+      "type": "bottle",
+      "pos": [3.58, 0.9, -3.65],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#2f9e44"
+    },
+    {
+      "id": "loft_kitchen_orange",
+      "type": "fruit",
+      "pos": [3.95, 0.9, -3.45],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "kind": "orange"
+    },
+    {
+      "id": "loft_kitchen_apple",
+      "type": "fruit",
+      "pos": [4.18, 0.9, -3.52],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "kind": "apple"
+    },
+    {
+      "id": "loft_console_console",
+      "type": "gameConsole",
+      "pos": [4.62, 0.84, 0.35],
+      "rot": [0, 1.57, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "loft_console_case",
+      "type": "gameCase",
+      "pos": [4.62, 0.84, 0.95],
+      "rot": [0, 1.4, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "color": "#9b51e0"
+    },
+    {
+      "id": "loft_console_bottle",
+      "type": "bottle",
+      "pos": [4.65, 0.84, 1.55],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#e67e22"
+    }
+  ]
+}
