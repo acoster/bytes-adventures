@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { enableSmartShadows } from '../../core/gfxUtils.js';
 import { spawnProp } from '../props/spawnProps.js';
+import { buildLevelCables } from '../shared/CableEngine.js';
 import {
   createTerrazzoTextures,
   createParquetTextures,
@@ -254,6 +255,27 @@ export function normalizeJsonMap(raw) {
     walls: Array.isArray(raw?.walls) ? raw.walls.map((w) => ({ ...w })) : [],
     blocks: Array.isArray(raw?.blocks) ? raw.blocks.map((b) => ({ ...b })) : [],
     props: Array.isArray(raw?.props) ? raw.props.map((p) => ({ ...p })) : [],
+    cables: {
+      standard: raw?.cables?.standard || 'nema',
+      strips: Array.isArray(raw?.cables?.strips)
+        ? raw.cables.strips.map((s, i) => ({
+            id: s.id || `strip_${i + 1}`,
+            ...s,
+          }))
+        : [],
+      outlets: Array.isArray(raw?.cables?.outlets)
+        ? raw.cables.outlets.map((o, i) => ({
+            id: o.id || `outlet_${i + 1}`,
+            ...o,
+          }))
+        : [],
+      items: Array.isArray(raw?.cables?.items)
+        ? raw.cables.items.map((c, i) => ({
+            id: c.id || `cable_${i + 1}`,
+            ...c,
+          }))
+        : [],
+    },
   };
 }
 
@@ -466,7 +488,85 @@ export function buildJsonLevel(rawMap, registry) {
     }
   }
 
-  return { map };
+  // 6. Power strips, outlets & interactive braided cables via CableEngine
+  let cableSystem = null;
+  const cableCfg = map.cables;
+  if (
+    cableCfg &&
+    (cableCfg.strips.length > 0 ||
+      cableCfg.outlets.length > 0 ||
+      cableCfg.items.length > 0)
+  ) {
+    const startChildCount = scene.children.length;
+    const cableSpecs = cableCfg.items.map((c) => ({
+      ...c,
+      collarColor: parseColor(c.collarColor, 0x38bdf8),
+    }));
+
+    cableSystem = buildLevelCables(registry, {
+      standard: cableCfg.standard || 'nema',
+      strips: cableCfg.strips,
+      outlets: cableCfg.outlets,
+      cables: cableSpecs,
+    });
+
+    const tagTree = (obj, ref) => {
+      if (!obj) return;
+      obj.userData.editorRef = ref;
+      obj.traverse((child) => {
+        if (child.isMesh) child.userData.editorRef = ref;
+      });
+    };
+
+    // Tag newly added strip and outlet groups by matching their world position
+    const addedGroups = scene.children
+      .slice(startChildCount)
+      .filter((o) => o.isGroup);
+    for (const strip of cableCfg.strips) {
+      const grp = addedGroups.find(
+        (g) =>
+          !g.userData.editorRef &&
+          Math.abs(g.position.x - strip.pos[0]) < 0.002 &&
+          Math.abs(g.position.y - strip.pos[1]) < 0.002 &&
+          Math.abs(g.position.z - strip.pos[2]) < 0.002
+      );
+      if (grp) {
+        grp.name = `strip_${strip.id}`;
+        tagTree(grp, { kind: 'strip', id: strip.id });
+      }
+    }
+    for (const outlet of cableCfg.outlets) {
+      const grp = addedGroups.find(
+        (g) =>
+          !g.userData.editorRef &&
+          Math.abs(g.position.x - outlet.pos[0]) < 0.002 &&
+          Math.abs(g.position.y - outlet.pos[1]) < 0.002 &&
+          Math.abs(g.position.z - outlet.pos[2]) < 0.002
+      );
+      if (grp) {
+        grp.name = `outlet_${outlet.id}`;
+        tagTree(grp, { kind: 'outlet', id: outlet.id });
+      }
+    }
+
+    // Tag cable plug groups & braided tubes
+    for (let i = 0; i < cableCfg.items.length; i++) {
+      const spec = cableCfg.items[i];
+      const rec = cableSystem.cables[i];
+      if (!rec) continue;
+      const ref = { kind: 'cable', id: spec.id };
+      if (rec.plugGroup) {
+        rec.plugGroup.name = `cable_plug_${spec.id}`;
+        tagTree(rec.plugGroup, ref);
+      }
+      if (rec.tubeMesh) {
+        rec.tubeMesh.name = `cable_tube_${spec.id}`;
+        rec.tubeMesh.userData.editorRef = ref;
+      }
+    }
+  }
+
+  return { map, cableSystem };
 }
 
 /**

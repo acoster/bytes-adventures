@@ -499,6 +499,9 @@ export class WorldEditor {
     if (ref.kind === 'prop') {
       return this.game.registry.propById.get(ref.id)?.mesh || null;
     }
+    if (ref.kind === 'cable') {
+      return this.game.levelSceneGroup.getObjectByName(`cable_plug_${ref.id}`) || null;
+    }
     let found = null;
     this.game.levelSceneGroup.traverse((obj) => {
       if (
@@ -518,6 +521,9 @@ export class WorldEditor {
     if (ref.kind === 'wall') return map.walls.find((w) => w.id === ref.id) || null;
     if (ref.kind === 'prop') return map.props.find((p) => p.id === ref.id) || null;
     if (ref.kind === 'room') return map.rooms.find((r) => r.id === ref.id) || null;
+    if (ref.kind === 'strip') return map.cables?.strips?.find((s) => s.id === ref.id) || null;
+    if (ref.kind === 'outlet') return map.cables?.outlets?.find((o) => o.id === ref.id) || null;
+    if (ref.kind === 'cable') return map.cables?.items?.find((c) => c.id === ref.id) || null;
     return null;
   }
 
@@ -534,9 +540,11 @@ export class WorldEditor {
     if (this.selected.kind === 'room') return; // rooms edited via bounds fields
     const obj = this._findObjectForRef(this.selected);
     if (obj) {
+      const noScale = ['prop', 'spawn', 'strip', 'outlet', 'cable'].includes(this.selected.kind);
       const mode =
-        this.gizmoMode === 'scale' &&
-        (this.selected.kind === 'prop' || this.selected.kind === 'spawn')
+        this.gizmoMode === 'scale' && noScale
+          ? 'translate'
+          : this.gizmoMode === 'rotate' && this.selected.kind === 'cable'
           ? 'translate'
           : this.gizmoMode;
       this.transform.setMode(mode);
@@ -587,6 +595,22 @@ export class WorldEditor {
         : round3(obj.position.y);
       entry.pos = [round3(obj.position.x), y, round3(obj.position.z)];
       entry.rot = [round3(obj.rotation.x), round3(obj.rotation.y), round3(obj.rotation.z)];
+    } else if (this.selected.kind === 'strip' || this.selected.kind === 'outlet') {
+      entry.pos = [round3(obj.position.x), round3(obj.position.y), round3(obj.position.z)];
+      entry.rotY = round3(obj.rotation.y);
+    } else if (this.selected.kind === 'cable') {
+      const prev = entry.socketPos || [0, 0.05, 0];
+      const dx = obj.position.x - prev[0];
+      const dy = obj.position.y - prev[1];
+      const dz = obj.position.z - prev[2];
+      entry.socketPos = [round3(obj.position.x), round3(obj.position.y), round3(obj.position.z)];
+      if (Array.isArray(entry.unpluggedPos)) {
+        entry.unpluggedPos = [
+          round3(entry.unpluggedPos[0] + dx),
+          round3(Math.max(0.025, entry.unpluggedPos[1] + dy)),
+          round3(entry.unpluggedPos[2] + dz),
+        ];
+      }
     } else if (this.selected.kind === 'block' || this.selected.kind === 'wall') {
       entry.pos = [round3(obj.position.x), round3(obj.position.y), round3(obj.position.z)];
       entry.rot = [round3(obj.rotation.x), round3(obj.rotation.y), round3(obj.rotation.z)];
@@ -715,6 +739,62 @@ export class WorldEditor {
       this.selected = { kind: 'wall', id };
       this._applyMapAndRebuild(next, true);
       this.toast(`Added wall (${id})`);
+    } else if (this.placeSpec.kind === 'strip') {
+      next.cables ||= { standard: 'nema', strips: [], outlets: [], items: [] };
+      const id = uniqueId('strip', new Set(next.cables.strips.map((s) => s.id)));
+      next.cables.strips.push({
+        id,
+        pos: [round3(pt.x), round3(Math.max(0.04, hit.point.y + 0.04)), round3(pt.z)],
+        rotY: 0,
+      });
+      this.placeSpec = null;
+      this.placeMarker.visible = false;
+      this.selected = { kind: 'strip', id };
+      this._applyMapAndRebuild(next, true);
+      this.toast(`Added power strip (${id})`);
+    } else if (this.placeSpec.kind === 'outlet') {
+      next.cables ||= { standard: 'nema', strips: [], outlets: [], items: [] };
+      const id = uniqueId('outlet', new Set(next.cables.outlets.map((o) => o.id)));
+      next.cables.outlets.push({
+        id,
+        pos: [round3(pt.x), round3(Math.max(0.28, hit.point.y)), round3(pt.z)],
+        rotY: 0,
+      });
+      this.placeSpec = null;
+      this.placeMarker.visible = false;
+      this.selected = { kind: 'outlet', id };
+      this._applyMapAndRebuild(next, true);
+      this.toast(`Added wall outlet (${id})`);
+    } else if (this.placeSpec.kind === 'cable') {
+      next.cables ||= { standard: 'nema', strips: [], outlets: [], items: [] };
+      const id = uniqueId('cable', new Set(next.cables.items.map((c) => c.id)));
+      const linkedProp =
+        this.selected?.kind === 'prop'
+          ? next.props.find((p) => p.id === this.selected.id)
+          : next.props[0];
+      const sockY = round3(Math.max(0.046, hit.point.y + 0.02));
+      next.cables.items.push({
+        id,
+        deviceId: linkedProp ? linkedProp.id : `device_${id}`,
+        friendlyName: linkedProp ? `${linkedProp.type} Cable` : 'Power Cable',
+        chaosLabel: `Unplugged ${linkedProp ? linkedProp.type : 'Power Cable'}!`,
+        socketPos: [round3(pt.x), sockY, round3(pt.z)],
+        unpluggedPos: [round3(pt.x), 0.025, round3(pt.z + 0.45)],
+        floorMidOffset: [0, 0, 0.16],
+        fallbackAnchor: linkedProp
+          ? [linkedProp.pos[0], round3(linkedProp.pos[1] + 0.08), linkedProp.pos[2]]
+          : [round3(pt.x), round3(sockY + 0.6), round3(pt.z - 0.8)],
+        socketType: 'strip',
+        collarColor: '#38bdf8',
+        braidColors: ['#1b1f27', '#2f3746'],
+        interactRadius: 1.15,
+        isDynamic: Boolean(linkedProp),
+      });
+      this.placeSpec = null;
+      this.placeMarker.visible = false;
+      this.selected = { kind: 'cable', id };
+      this._applyMapAndRebuild(next, true);
+      this.toast(`Added cable (${id})`);
     }
   }
 
@@ -750,26 +830,40 @@ export class WorldEditor {
     this.orbit.update();
   }
 
+  _getListForKind(map, kind) {
+    if (kind === 'prop') return map.props;
+    if (kind === 'block') return map.blocks;
+    if (kind === 'wall') return map.walls;
+    if (kind === 'room') return map.rooms;
+    if (kind === 'strip') return map.cables?.strips;
+    if (kind === 'outlet') return map.cables?.outlets;
+    if (kind === 'cable') return map.cables?.items;
+    return null;
+  }
+
   duplicateSelected() {
     const map = this.currentMap;
     if (!map || !this.selected) return;
     if (this.selected.kind === 'spawn' || this.selected.kind === 'room') return;
 
     const next = cloneJson(map);
-    const listKey =
-      this.selected.kind === 'prop'
-        ? 'props'
-        : this.selected.kind === 'block'
-        ? 'blocks'
-        : 'walls';
-    const src = next[listKey].find((item) => item.id === this.selected.id);
+    const list = this._getListForKind(next, this.selected.kind);
+    if (!list) return;
+    const src = list.find((item) => item.id === this.selected.id);
     if (!src) return;
 
-    const existing = new Set(next[listKey].map((item) => item.id));
+    const existing = new Set(list.map((item) => item.id));
     const copy = cloneJson(src);
     copy.id = uniqueId(src.type || this.selected.kind, existing);
-    copy.pos = [round3(copy.pos[0] + 0.35), copy.pos[1], round3(copy.pos[2] + 0.2)];
-    next[listKey].push(copy);
+    if (this.selected.kind === 'cable') {
+      copy.socketPos = [round3(copy.socketPos[0] + 0.2), copy.socketPos[1], round3(copy.socketPos[2] + 0.1)];
+      if (Array.isArray(copy.unpluggedPos)) {
+        copy.unpluggedPos = [round3(copy.unpluggedPos[0] + 0.2), copy.unpluggedPos[1], round3(copy.unpluggedPos[2] + 0.1)];
+      }
+    } else {
+      copy.pos = [round3(copy.pos[0] + 0.35), copy.pos[1], round3(copy.pos[2] + 0.2)];
+    }
+    list.push(copy);
 
     this.selected = { kind: this.selected.kind, id: copy.id };
     this._applyMapAndRebuild(next, true);
@@ -784,24 +878,18 @@ export class WorldEditor {
       return;
     }
     const next = cloneJson(map);
-    const listKey =
-      this.selected.kind === 'prop'
-        ? 'props'
-        : this.selected.kind === 'block'
-        ? 'blocks'
-        : this.selected.kind === 'wall'
-        ? 'walls'
-        : 'rooms';
+    const list = this._getListForKind(next, this.selected.kind);
+    if (!list) return;
 
-    if (listKey === 'rooms' && next.rooms.length <= 1) {
+    if (this.selected.kind === 'room' && list.length <= 1) {
       this.toast('Keep at least one floor room', true);
       return;
     }
 
-    const idx = next[listKey].findIndex((item) => item.id === this.selected.id);
+    const idx = list.findIndex((item) => item.id === this.selected.id);
     if (idx < 0) return;
     const removedId = this.selected.id;
-    next[listKey].splice(idx, 1);
+    list.splice(idx, 1);
     this.selected = null;
     this._applyMapAndRebuild(next, true);
     this.toast(`Deleted ${removedId}`);
@@ -983,7 +1071,7 @@ export class WorldEditor {
         }</span>
         <span>${
           map
-            ? `${map.id}.json · ${map.blocks.length} blocks · ${map.walls.length} walls · ${map.props.length} props`
+            ? `${map.id}.json · ${map.blocks.length} blocks · ${map.walls.length} walls · ${map.props.length} props · ${map.cables?.items?.length || 0} cables`
             : 'Read-only JS level'
         }</span>
       </div>
@@ -1028,6 +1116,14 @@ export class WorldEditor {
           </div>
         </div>
         <div>
+          <div class="we-section-title">Power & Cables</div>
+          <div class="we-inline" style="flex-wrap:wrap">
+            <button class="we-btn ${this.placeSpec?.kind === 'strip' ? 'active' : ''}" data-action="arm-place" data-kind="strip">+ Power Strip</button>
+            <button class="we-btn ${this.placeSpec?.kind === 'outlet' ? 'active' : ''}" data-action="arm-place" data-kind="outlet">+ Wall Outlet</button>
+            <button class="we-btn ${this.placeSpec?.kind === 'cable' ? 'active' : ''}" data-action="arm-place" data-kind="cable">+ Cable</button>
+          </div>
+        </div>
+        <div>
           <div class="we-section-title">Knockable Props (Click to Place)</div>
           <input class="we-input" style="width:100%;margin-bottom:6px" placeholder="Filter prop types..." value="${escapeHtml(
             this.propFilter
@@ -1061,7 +1157,7 @@ export class WorldEditor {
               item.id
             )}">
             <span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(
-              item.label || item.id
+              item.friendlyName || item.label || item.id
             )}</span>
             <span class="we-badge">${escapeHtml(badgeFn(item))}</span>
           </div>`
@@ -1084,6 +1180,9 @@ export class WorldEditor {
       ${renderList('Blocks / Furniture', 'block', map.blocks, (b) => (b.climbable !== false ? 'climb' : 'static'))}
       ${renderList('Walls', 'wall', map.walls, (w) => w.surface || 'wall')}
       ${renderList('Props', 'prop', map.props, (p) => p.type)}
+      ${renderList('Power Strips', 'strip', map.cables?.strips || [], (s) => s.standard || map.cables?.standard || 'nema')}
+      ${renderList('Wall Outlets', 'outlet', map.cables?.outlets || [], (o) => o.standard || map.cables?.standard || 'nema')}
+      ${renderList('Cables', 'cable', map.cables?.items || [], (c) => c.socketType || 'strip')}
     `;
   }
 
@@ -1255,6 +1354,149 @@ export class WorldEditor {
           } />
           Climbable by Cats
         </label>
+        <div class="we-inline" style="margin-top:8px">
+          <button class="we-btn" data-action="duplicate-selected">Duplicate</button>
+          <button class="we-btn danger" data-action="delete-selected">Delete</button>
+        </div>
+      `;
+    }
+
+    if (kind === 'strip' || kind === 'outlet') {
+      const pos = entry.pos || [0, 0.04, 0];
+      const std = entry.standard || map.cables?.standard || 'nema';
+      return `
+        <div class="we-section-title">${kind === 'strip' ? 'POWER STRIP' : 'WALL OUTLET'}: ${escapeHtml(entry.id)}</div>
+        <div class="we-row">
+          <label>Position [X, Y, Z]</label>
+          <div class="we-vec3">
+            <input class="we-input" type="number" step="0.02" data-vec="pos" data-idx="0" value="${pos[0]}" />
+            <input class="we-input" type="number" step="0.02" data-vec="pos" data-idx="1" value="${pos[1]}" />
+            <input class="we-input" type="number" step="0.02" data-vec="pos" data-idx="2" value="${pos[2]}" />
+          </div>
+        </div>
+        <div class="we-row">
+          <label>Rotation Y (rad)</label>
+          <input class="we-input" type="number" step="0.1" data-field="rotY" value="${entry.rotY ?? 0}" />
+        </div>
+        <div class="we-row">
+          <label>Plug Standard</label>
+          <select class="we-select" data-field="standard">
+            <option value="nema" ${std === 'nema' ? 'selected' : ''}>US NEMA (3-prong)</option>
+            <option value="type_j" ${std === 'type_j' ? 'selected' : ''}>Swiss Type J</option>
+          </select>
+        </div>
+        ${
+          kind === 'outlet'
+            ? `<label class="we-checkbox">
+                <input type="checkbox" data-field="isCounterPillar" ${entry.isCounterPillar ? 'checked' : ''} />
+                Countertop Pillar Style
+              </label>
+              <label class="we-checkbox">
+                <input type="checkbox" data-field="isFloorPedestal" ${entry.isFloorPedestal ? 'checked' : ''} />
+                Floor Pedestal Style
+              </label>`
+            : ''
+        }
+        <div class="we-inline" style="margin-top:8px">
+          <button class="we-btn" data-action="duplicate-selected">Duplicate</button>
+          <button class="we-btn danger" data-action="delete-selected">Delete</button>
+        </div>
+      `;
+    }
+
+    if (kind === 'cable') {
+      const sock = entry.socketPos || [0, 0.05, 0];
+      const unp = entry.unpluggedPos || [0, 0.025, 0.4];
+      const fb = entry.fallbackAnchor || [0, 0.7, 0];
+      const socketTypes = [
+        'strip',
+        'north_wall',
+        'south_wall',
+        'west_wall',
+        'east_wall',
+        'west_pillar',
+        'east_pillar',
+      ];
+      const propIds = map.props.map((p) => p.id);
+      const hasLinked = propIds.includes(entry.deviceId);
+      return `
+        <div class="we-section-title">CABLE: ${escapeHtml(entry.id)}</div>
+        <div class="we-row">
+          <label>Friendly Name</label>
+          <input class="we-input" data-field="friendlyName" value="${escapeHtml(entry.friendlyName || '')}" />
+        </div>
+        <div class="we-row">
+          <label>Connected Prop / Device ID</label>
+          <select class="we-select" data-field="deviceId">
+            ${
+              !hasLinked
+                ? `<option value="${escapeHtml(entry.deviceId || '')}" selected>${escapeHtml(
+                    entry.deviceId || '(custom)'
+                  )} (custom)</option>`
+                : ''
+            }
+            ${propIds
+              .map(
+                (pid) =>
+                  `<option value="${escapeHtml(pid)}" ${entry.deviceId === pid ? 'selected' : ''}>${escapeHtml(
+                    pid
+                  )}</option>`
+              )
+              .join('')}
+          </select>
+        </div>
+        <div class="we-row">
+          <label>Socket Type</label>
+          <select class="we-select" data-field="socketType">
+            ${socketTypes
+              .map(
+                (st) =>
+                  `<option value="${st}" ${(entry.socketType || 'strip') === st ? 'selected' : ''}>${st}</option>`
+              )
+              .join('')}
+          </select>
+        </div>
+        <div class="we-row">
+          <label>Socket Position [X, Y, Z]</label>
+          <div class="we-vec3">
+            <input class="we-input" type="number" step="0.02" data-vec="socketPos" data-idx="0" value="${sock[0]}" />
+            <input class="we-input" type="number" step="0.02" data-vec="socketPos" data-idx="1" value="${sock[1]}" />
+            <input class="we-input" type="number" step="0.02" data-vec="socketPos" data-idx="2" value="${sock[2]}" />
+          </div>
+        </div>
+        <div class="we-row">
+          <label>Unplugged Recoil Pos [X, Y, Z]</label>
+          <div class="we-vec3">
+            <input class="we-input" type="number" step="0.02" data-vec="unpluggedPos" data-idx="0" value="${unp[0]}" />
+            <input class="we-input" type="number" step="0.02" data-vec="unpluggedPos" data-idx="1" value="${unp[1]}" />
+            <input class="we-input" type="number" step="0.02" data-vec="unpluggedPos" data-idx="2" value="${unp[2]}" />
+          </div>
+        </div>
+        <div class="we-row">
+          <label>Fallback Device Anchor [X, Y, Z]</label>
+          <div class="we-vec3">
+            <input class="we-input" type="number" step="0.02" data-vec="fallbackAnchor" data-idx="0" value="${fb[0]}" />
+            <input class="we-input" type="number" step="0.02" data-vec="fallbackAnchor" data-idx="1" value="${fb[1]}" />
+            <input class="we-input" type="number" step="0.02" data-vec="fallbackAnchor" data-idx="2" value="${fb[2]}" />
+          </div>
+        </div>
+        <div class="we-row">
+          <label>Collar Color & Interact Radius</label>
+          <div class="we-inline">
+            <input type="color" data-field="collarColor" value="${colorToHexString(entry.collarColor || '#38bdf8')}" />
+            <input class="we-input" type="number" step="0.05" style="flex:1" data-field="interactRadius" value="${
+              entry.interactRadius ?? 1.15
+            }" />
+          </div>
+        </div>
+        <label class="we-checkbox">
+          <input type="checkbox" data-field="isDynamic" ${entry.isDynamic ? 'checked' : ''} />
+          Track Dynamic Prop (auto-yank if knocked)
+        </label>
+        <div class="we-row">
+          <label>Chaos Toast Label</label>
+          <input class="we-input" data-field="chaosLabel" value="${escapeHtml(entry.chaosLabel || '')}" />
+        </div>
         <div class="we-inline" style="margin-top:8px">
           <button class="we-btn" data-action="duplicate-selected">Duplicate</button>
           <button class="we-btn danger" data-action="delete-selected">Delete</button>

@@ -48,6 +48,13 @@
         "description": "Sweep 5 plates, bowls, bottles, or fruit off the counter",
         "target": 5,
         "category": "kitchen"
+      },
+      {
+        "id": "loft_cables",
+        "title": "Studio Unplugged",
+        "description": "Yank out 3 studio power & desk cables",
+        "target": 3,
+        "category": "cable"
       }
     ]
   },
@@ -502,5 +509,75 @@
       "category": "kitchen",
       "color": "#e67e22"
     }
-  ]
+  ],
+  "cables": {
+    "standard": "type_j",
+    "strips": [
+      {
+        "id": "strip_studio_desk",
+        "pos": [-2.1, 0.04, -3.05],
+        "rotY": 0,
+        "feedTarget": [-2.1, 0.28, -4.28]
+      }
+    ],
+    "outlets": [
+      {
+        "id": "outlet_desk_north",
+        "pos": [-2.1, 0.28, -4.28],
+        "rotY": 0
+      },
+      {
+        "id": "outlet_console_east",
+        "pos": [5.28, 0.34, 0.35],
+        "rotY": -1.5708
+      }
+    ],
+    "items": [
+      {
+        "id": "cable_desk_drive",
+        "deviceId": "loft_desk_drive",
+        "friendlyName": "Studio Backup Drive",
+        "chaosLabel": "Yanked Studio Backup Drive Cord! Unsaved Renders Gone!",
+        "socketPos": [-2.22, 0.046, -3.05],
+        "unpluggedPos": [-2.45, 0.025, -2.55],
+        "floorMidOffset": [-0.15, 0, 0.18],
+        "fallbackAnchor": [-3.05, 0.82, -3.72],
+        "socketType": "strip",
+        "collarColor": "#38bdf8",
+        "braidColors": ["#16232b", "#0e7490"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_desk_keyboard",
+        "deviceId": "loft_desk_keyboard",
+        "friendlyName": "Studio Keyboard",
+        "chaosLabel": "Unplugged Studio Keyboard! Dead Air!",
+        "socketPos": [-1.98, 0.046, -3.05],
+        "unpluggedPos": [-1.72, 0.025, -2.55],
+        "floorMidOffset": [0.12, 0, 0.16],
+        "fallbackAnchor": [-2.65, 0.82, -3.45],
+        "socketType": "strip",
+        "collarColor": "#f97316",
+        "braidColors": ["#241e18", "#b45309"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_console_power",
+        "deviceId": "loft_console_console",
+        "friendlyName": "Retro Game Console",
+        "chaosLabel": "Pulled Game Console Power Cord! Progress Lost!",
+        "socketPos": [5.26, 0.34, 0.35],
+        "unpluggedPos": [4.75, 0.025, 0.35],
+        "floorMidOffset": [-0.16, 0, 0.12],
+        "fallbackAnchor": [4.62, 0.88, 0.35],
+        "socketType": "east_wall",
+        "collarColor": "#a855f7",
+        "braidColors": ["#1b1f27", "#2f3746"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      }
+    ]
+  }
 }
