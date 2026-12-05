@@ -408,7 +408,10 @@ export class CatSystem {
 
   getNearbyInteractable() {
     const active = this.controllers[this.activeCatId];
-    return this.registry.findNearestInteractable(active.position, 0.25);
+    const primary = this.registry.findNearestInteractable(active.position, 0.25);
+    if (primary || !this._coopActive) return primary;
+    const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
+    return this.registry.findNearestInteractable(this.controllers[buddyId].position, 0.25);
   }
 
   triggerJump() {
@@ -442,23 +445,75 @@ export class CatSystem {
   // =========================================================================
   // Main Per-Frame Update
   // =========================================================================
-  update(dt, elapsed) {
+  update(dt, elapsed, gamepadFrame = null) {
     const clampedDt = Math.min(0.05, Math.max(0.0001, dt));
     const active = this.controllers[this.activeCatId];
     const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
     const buddy = this.controllers[buddyId];
 
-    // 1. Player Controls on Active Cat
+    const p1 = gamepadFrame && gamepadFrame.p1 ? gamepadFrame.p1 : null;
+    const p2 =
+      gamepadFrame && gamepadFrame.coopActive && gamepadFrame.p2
+        ? gamepadFrame.p2
+        : null;
+
+    const prevCoop = Boolean(this._coopActive);
+    this._coopActive = Boolean(p2 && this.inputEnabled && !this.menuCameraMode);
+    if (prevCoop !== this._coopActive) {
+      for (const id of ['byte', 'orange']) {
+        const ctrl = this.controllers[id];
+        const showRing =
+          !this.menuCameraMode && (id === this.activeCatId || this._coopActive);
+        ctrl.isActive = showRing;
+        ctrl.mesh.setActiveIndicator(showRing);
+      }
+    }
+
+    // Apply Right-Stick analog camera orbit & D-Pad zoom from Controller 1
+    if (p1 && this.inputEnabled && !this.menuCameraMode) {
+      if (Math.abs(p1.lookX) > 0.001 || Math.abs(p1.lookY) > 0.001) {
+        const yawSpeed = 2.65;
+        const pitchSpeed = 1.85;
+        this.camYaw -= p1.lookX * yawSpeed * clampedDt;
+        this.camPitch = THREE.MathUtils.clamp(
+          this.camPitch + p1.lookY * pitchSpeed * clampedDt,
+          -0.08,
+          1.20
+        );
+      }
+      if (p1.zoomDelta) {
+        this.targetDistance = THREE.MathUtils.clamp(
+          this.targetDistance + p1.zoomDelta,
+          1.8,
+          5.2
+        );
+      }
+
+      if (p1.swapJust) this.switchCat();
+      if (p1.callBuddyJust) this.callBuddy();
+      if (p1.jumpJust) active.requestJump();
+      if (p1.swipeJust) active.swipe();
+      if (p1.interactJust) active.interact();
+      if (p1.meowJust) active.meow();
+    }
+
+    // 1. Player 1 Controls on Active Cat (Keyboard + Controller 1)
     if (this.inputEnabled && !this.menuCameraMode) {
-      this._applyPlayerMovement(active);
+      this._applyPlayerMovement(active, p1);
     } else {
       active.moveIntent.set(0, 0, 0);
       active.isSprinting = false;
       active.isCrouching = false;
     }
 
-    // 2. Autonomous Chaos Buddy AI on Inactive Cat
-    if (this.buddyAIEnabled && !this.menuCameraMode) {
+    // 2. Player 2 Couch Co-Op OR Autonomous Chaos Buddy AI on Second Cat
+    if (this._coopActive && p2) {
+      if (p2.jumpJust) buddy.requestJump();
+      if (p2.swipeJust) buddy.swipe();
+      if (p2.interactJust) buddy.interact();
+      if (p2.meowJust) buddy.meow();
+      this._applyGamepadMovementOnly(buddy, p2);
+    } else if (this.buddyAIEnabled && !this.menuCameraMode) {
       buddy.updateBuddyAI(clampedDt, elapsed, active);
     } else {
       buddy.moveIntent.set(0, 0, 0);
@@ -470,12 +525,11 @@ export class CatSystem {
     this.controllers.byte.update(clampedDt, elapsed);
     this.controllers.orange.update(clampedDt, elapsed);
 
-    // 4. Update Third-Person / Menu Overview Camera
+    // 4. Update Third-Person / Co-Op / Menu Overview Camera
     this._updateCamera(clampedDt, elapsed, false);
   }
 
-  _applyPlayerMovement(activeCat) {
-    // Derive horizontal forward & right directly from current camera orientation
+  _computeCameraAxes() {
     this.camera.getWorldDirection(_camFwd);
     _camFwd.y = 0;
     if (_camFwd.lengthSq() < 1e-5) {
@@ -484,6 +538,10 @@ export class CatSystem {
       _camFwd.normalize();
     }
     _camRight.crossVectors(_camFwd, _worldUp).normalize();
+  }
+
+  _applyPlayerMovement(activeCat, p1 = null) {
+    this._computeCameraAxes();
 
     let moveF = 0;
     let moveR = 0;
@@ -498,19 +556,44 @@ export class CatSystem {
         .addScaledVector(_camFwd, moveF)
         .addScaledVector(_camRight, moveR)
         .normalize();
+    } else if (p1 && p1.moveMag > 0.01) {
+      // Analog stick preserves smooth 0..1 walk/stalk/trot magnitude!
+      _moveVec
+        .addScaledVector(_camFwd, p1.moveY)
+        .addScaledVector(_camRight, p1.moveX);
+      if (_moveVec.lengthSq() > 1.0) _moveVec.normalize();
     }
 
     activeCat.moveIntent.copy(_moveVec);
-    activeCat.isSprinting =
-      (this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')) &&
-      _moveVec.lengthSq() > 0.01;
+    const kbSprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+    const padSprint = Boolean(p1 && p1.sprint);
+    activeCat.isSprinting = (kbSprint || padSprint) && _moveVec.lengthSq() > 0.01;
 
-    // Optional playful pounce crouch/butt-wiggle when holding Control or X
+    const kbCrouch =
+      this.keys.has('ControlLeft') ||
+      this.keys.has('ControlRight') ||
+      this.keys.has('KeyX');
+    const padCrouch = Boolean(p1 && p1.crouch);
     activeCat.isCrouching =
-      (this.keys.has('ControlLeft') ||
-        this.keys.has('ControlRight') ||
-        this.keys.has('KeyX')) &&
+      (kbCrouch || padCrouch) &&
       activeCat.isGrounded &&
+      _moveVec.lengthSq() < 0.04;
+  }
+
+  _applyGamepadMovementOnly(catCtrl, padState) {
+    this._computeCameraAxes();
+    _moveVec.set(0, 0, 0);
+    if (padState.moveMag > 0.01) {
+      _moveVec
+        .addScaledVector(_camFwd, padState.moveY)
+        .addScaledVector(_camRight, padState.moveX);
+      if (_moveVec.lengthSq() > 1.0) _moveVec.normalize();
+    }
+    catCtrl.moveIntent.copy(_moveVec);
+    catCtrl.isSprinting = Boolean(padState.sprint) && _moveVec.lengthSq() > 0.01;
+    catCtrl.isCrouching =
+      Boolean(padState.crouch) &&
+      catCtrl.isGrounded &&
       _moveVec.lengthSq() < 0.04;
   }
 
@@ -553,13 +636,29 @@ export class CatSystem {
       return;
     }
 
-    // Gameplay third-person orbit camera around active cat
+    // Gameplay third-person orbit camera (frames both cats smoothly in 2P Co-Op!)
     const active = this.controllers[this.activeCatId];
-    _targetFocus.set(
-      active.position.x,
-      active.position.y + 0.22,
-      active.position.z
-    );
+    const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
+    const buddy = this.controllers[buddyId];
+
+    let coopExtraDist = 0;
+    if (this._coopActive) {
+      _targetFocus.set(
+        active.position.x * 0.62 + buddy.position.x * 0.38,
+        Math.max(active.position.y, buddy.position.y) * 0.5 +
+          Math.min(active.position.y, buddy.position.y) * 0.5 +
+          0.24,
+        active.position.z * 0.62 + buddy.position.z * 0.38
+      );
+      const sep = active.position.distanceTo(buddy.position);
+      coopExtraDist = THREE.MathUtils.clamp((sep - 1.6) * 0.45, 0, 2.2);
+    } else {
+      _targetFocus.set(
+        active.position.x,
+        active.position.y + 0.22,
+        active.position.z
+      );
+    }
 
     if (this._switchLerpBoost > 0) {
       this._switchLerpBoost = Math.max(0, this._switchLerpBoost - dt);
@@ -569,10 +668,11 @@ export class CatSystem {
     const focusAlpha = snap ? 1.0 : 1 - Math.exp(-focusSpeed * dt);
     this.cameraFocus.lerp(_targetFocus, focusAlpha);
 
+    const effectiveTargetDist = Math.min(5.6, this.targetDistance + coopExtraDist);
     const zoomAlpha = snap ? 1.0 : 1 - Math.exp(-12.0 * dt);
     this.currentDistance = THREE.MathUtils.lerp(
       this.currentDistance,
-      this.targetDistance,
+      effectiveTargetDist,
       zoomAlpha
     );
 

@@ -270,28 +270,28 @@ export class HudSystem {
         <!-- Bottom-Center: Contextual Interaction Prompt + Quick Action Bar -->
         <section class="bc-bottom-center" aria-label="Cat Actions">
           <div class="bc-interact-prompt is-hidden" id="hud-interact-prompt">
-            <kbd class="bc-kbd">E</kbd>
+            <kbd class="bc-kbd" id="hud-interact-key">E</kbd>
             <span id="hud-interact-text">Interact</span>
           </div>
           <div class="bc-panel bc-quick-actions bc-interactive">
             <button type="button" class="bc-action-btn" id="btn-act-swipe">
-              Swipe <kbd class="bc-kbd">F</kbd>
+              Swipe <kbd class="bc-kbd" id="kbd-act-swipe">F</kbd>
             </button>
             <button type="button" class="bc-action-btn" id="btn-act-jump">
-              Jump <kbd class="bc-kbd">Space</kbd>
+              Jump <kbd class="bc-kbd" id="kbd-act-jump">Space</kbd>
             </button>
             <button type="button" class="bc-action-btn" id="btn-act-yank">
-              Yank <kbd class="bc-kbd">E</kbd>
+              Yank <kbd class="bc-kbd" id="kbd-act-yank">E</kbd>
             </button>
             <button type="button" class="bc-action-btn" id="btn-act-meow">
-              Meow <kbd class="bc-kbd">M</kbd>
+              Meow <kbd class="bc-kbd" id="kbd-act-meow">M</kbd>
             </button>
           </div>
         </section>
 
         <!-- Bottom-Right: Compact Controls Legend -->
-        <aside class="bc-bottom-right" aria-label="Keyboard and Mouse Controls">
-          <div class="bc-panel bc-controls-legend">
+        <aside class="bc-bottom-right" aria-label="Keyboard, Mouse, and Xbox Controller Controls">
+          <div class="bc-panel bc-controls-legend" id="hud-controls-legend">
             <span class="bc-legend-item"><kbd class="bc-kbd">WASD</kbd> Move</span>
             <span class="bc-legend-item"><kbd class="bc-kbd">Drag / Mouse</kbd> Look</span>
             <span class="bc-legend-item"><kbd class="bc-kbd">Space</kbd> Jump</span>
@@ -314,7 +314,7 @@ export class HudSystem {
           </div>
 
           <div>
-            <p class="bc-section-label">Choose Starting Cat (Swap Anytime with Tab)</p>
+            <p class="bc-section-label">Choose Starting Cat (Swap Anytime with Tab or LB/RB)</p>
             <div class="bc-cat-picker-grid" role="radiogroup" aria-label="Choose Starting Cat">
               <button type="button" class="bc-cat-choice is-selected" data-cat="byte" id="select-cat-byte" role="radio" aria-checked="true">
                 <div class="bc-cat-portrait">${getByteSvg()}</div>
@@ -344,16 +344,16 @@ export class HudSystem {
 
           <div class="bc-modal-actions">
             <button type="button" class="bc-btn-primary" id="btn-start-rush">
-              Start 3:00 Catastrophe Rush
+              Start 3:00 Catastrophe Rush <kbd class="bc-kbd" style="margin-left:6px;">A</kbd>
             </button>
             <button type="button" class="bc-btn-secondary" id="btn-start-sandbox">
-              Endless Sandbox Mode
+              Endless Sandbox Mode <kbd class="bc-kbd" style="margin-left:6px;">Y</kbd>
             </button>
           </div>
 
           <div class="bc-start-footnote">
-            <span>Partner cat roams with autonomous Chaos Buddy AI!</span>
-            <span>Yank glowing power plugs · Open tool drawers · Sabotage 3D prints</span>
+            <span>Xbox &amp; Gamepad Ready (1P or 2P Couch Co-Op)!</span>
+            <span>On Xbox Edge: hold <kbd class="bc-kbd">≡</kbd> Menu → "Use game controls"</span>
           </div>
         </div>
       </div>
@@ -434,7 +434,13 @@ export class HudSystem {
       btnSwapCat: this.root.querySelector('#btn-swap-cat'),
       btnCallBuddy: this.root.querySelector('#btn-call-buddy'),
       interactPrompt: this.root.querySelector('#hud-interact-prompt'),
+      interactKey: this.root.querySelector('#hud-interact-key'),
       interactText: this.root.querySelector('#hud-interact-text'),
+      kbdActSwipe: this.root.querySelector('#kbd-act-swipe'),
+      kbdActJump: this.root.querySelector('#kbd-act-jump'),
+      kbdActYank: this.root.querySelector('#kbd-act-yank'),
+      kbdActMeow: this.root.querySelector('#kbd-act-meow'),
+      controlsLegend: this.root.querySelector('#hud-controls-legend'),
       btnActSwipe: this.root.querySelector('#btn-act-swipe'),
       btnActJump: this.root.querySelector('#btn-act-jump'),
       btnActYank: this.root.querySelector('#btn-act-yank'),
@@ -863,6 +869,13 @@ export class HudSystem {
 
   _syncActiveCatUi() {
     const isByte = this.activeCatId === 'byte';
+    if (this.coopActive) {
+      this.els.pillByte.classList.add('is-active');
+      this.els.pillOrange.classList.add('is-active');
+      this.els.statusByte.textContent = isByte ? 'PLAYER 1' : 'PLAYER 2';
+      this.els.statusOrange.textContent = !isByte ? 'PLAYER 1' : 'PLAYER 2';
+      return;
+    }
     this.els.pillByte.classList.toggle('is-active', isByte);
     this.els.pillOrange.classList.toggle('is-active', !isByte);
     this.els.statusByte.textContent = isByte
@@ -875,6 +888,83 @@ export class HudSystem {
       : this.buddyAIEnabled
       ? 'BUDDY AI'
       : 'RESTING';
+  }
+
+  _syncGamepadUi(gamepadActive, coopActive) {
+    if (
+      gamepadActive === this._lastGamepadActive &&
+      coopActive === this._lastCoopActive
+    ) {
+      return;
+    }
+    this._lastGamepadActive = gamepadActive;
+    this._lastCoopActive = coopActive;
+    this.coopActive = Boolean(coopActive);
+    this._syncActiveCatUi();
+
+    if (this.els.interactKey) {
+      this.els.interactKey.textContent = gamepadActive ? 'B / E' : 'E';
+    }
+    if (this.els.kbdActSwipe) {
+      this.els.kbdActSwipe.textContent = gamepadActive ? 'X / RT' : 'F';
+    }
+    if (this.els.kbdActJump) {
+      this.els.kbdActJump.textContent = gamepadActive ? 'A' : 'Space';
+    }
+    if (this.els.kbdActYank) {
+      this.els.kbdActYank.textContent = gamepadActive ? 'B / Y' : 'E';
+    }
+    if (this.els.kbdActMeow) {
+      this.els.kbdActMeow.textContent = gamepadActive ? 'D-Down' : 'M';
+    }
+    if (this.els.controlsLegend) {
+      this.els.controlsLegend.innerHTML = gamepadActive
+        ? `
+            <span class="bc-legend-item"><kbd class="bc-kbd">${coopActive ? '🎮 2P Co-Op' : '🎮 Pad'}</kbd> Active</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">L-Stick</kbd> Move</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">R-Stick</kbd> Look</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">A</kbd> Jump</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">LT</kbd> Zoomies</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">X / RT</kbd> Swipe</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">B / Y</kbd> Yank/Open</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">${coopActive ? 'LB / RB' : 'LB / RB'}</kbd> ${coopActive ? 'Meow' : 'Swap Cat'}</span>
+          `
+        : `
+            <span class="bc-legend-item"><kbd class="bc-kbd">WASD</kbd> Move</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">Drag / Mouse</kbd> Look</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">Space</kbd> Jump</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">Shift</kbd> Zoomies</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">Click / F</kbd> Swipe</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">Right-Click / E</kbd> Yank/Open</span>
+            <span class="bc-legend-item"><kbd class="bc-kbd">Tab</kbd> Swap Cat</span>
+          `;
+    }
+  }
+
+  handleGamepadMenuAction(action) {
+    if (!action) return;
+    switch (action) {
+      case 'select_byte':
+        this.els.selectByte?.click();
+        break;
+      case 'select_orange':
+        this.els.selectOrange?.click();
+        break;
+      case 'start_rush':
+        this.els.btnStartRush?.click();
+        break;
+      case 'start_sandbox':
+        this.els.btnStartSandbox?.click();
+        break;
+      case 'play_again':
+        this.els.btnPlayAgain?.click();
+        break;
+      case 'continue_sandbox':
+        this.els.btnContinueSandbox?.click();
+        break;
+      default:
+        break;
+    }
   }
 
   _syncToolbarToggles() {
@@ -921,9 +1011,12 @@ export class HudSystem {
       activeCatId,
       nearbyInteractable = null,
       buddyAIEnabled,
+      gamepadActive = false,
+      coopActive = false,
     } = {}
   ) {
     const step = Math.min(Math.max(dt, 0.001), 0.1);
+    this._syncGamepadUi(Boolean(gamepadActive), Boolean(coopActive));
 
     // Smooth rolling score digits
     if (this.displayedScore < this.score) {

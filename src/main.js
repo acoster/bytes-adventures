@@ -10,6 +10,7 @@ import { buildMakerAndToolZone } from './world/MakerAndToolZone.js';
 import { buildStorageAndLavaZone } from './world/StorageAndLavaZone.js';
 import { buildCableSystem } from './world/CableSystem.js';
 import { CatSystem } from './cats/CatSystem.js';
+import { GamepadManager } from './cats/GamepadManager.js';
 import { VfxSystem } from './fx/VfxSystem.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { HudSystem } from './ui/HudSystem.js';
@@ -62,7 +63,7 @@ class BasementCatastropheGame {
       powerPreference: 'high-performance',
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -122,6 +123,10 @@ class BasementCatastropheGame {
     });
     this.catSystem.setInputEnabled(false);
     this.catSystem.setMenuCameraMode(true);
+
+    this.gamepad = new GamepadManager({
+      events: this.events,
+    });
 
     this.vfx = new VfxSystem({
       scene: this.scene,
@@ -236,6 +241,16 @@ class BasementCatastropheGame {
     const dt = Math.min(rawDt, 0.05);
     this.elapsed += dt;
 
+    const gpFrame = this.gamepad.poll(dt, { mode: this.mode });
+    if (gpFrame.menuAction) {
+      this.sound.unlock();
+      this.hud.handleGamepadMenuAction(gpFrame.menuAction);
+    }
+    if (gpFrame.resetRequested) {
+      this.sound.unlock();
+      this.resetRoom();
+    }
+
     if (this.mode === 'rush') {
       this.timeRemaining = Math.max(0, this.timeRemaining - dt);
       if (this.timeRemaining <= 0) {
@@ -252,7 +267,7 @@ class BasementCatastropheGame {
 
     this.world.step(1 / 60, dt, 4);
     this.registry.update(dt, this.elapsed);
-    this.catSystem.update(dt, this.elapsed);
+    this.catSystem.update(dt, this.elapsed, gpFrame);
     this.vfx.update(dt, this.elapsed);
 
     const activeCat = this.catSystem.getActiveCat();
@@ -267,6 +282,8 @@ class BasementCatastropheGame {
       activeCatId: activeCat ? activeCat.id : 'byte',
       nearbyInteractable,
       buddyAIEnabled: this.buddyAIEnabled,
+      gamepadActive: gpFrame.gamepadActive,
+      coopActive: gpFrame.coopActive,
     });
 
     this.renderer.render(this.scene, this.camera);
