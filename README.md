@@ -1,4 +1,4 @@
-# Byte & Orange: Cat Catastrophe (`bytes-adventures`)
+# Byte's Adventures (`bytes-adventures`)
 
 A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Russian Blue) and **Orange** (a chonky Orange Tabby) across **two playable levels**:
 

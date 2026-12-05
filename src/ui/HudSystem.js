@@ -355,7 +355,7 @@ export class HudSystem {
       <div class="bc-modal-backdrop" id="modal-start-screen" role="dialog" aria-modal="true" aria-labelledby="start-modal-title">
         <div class="bc-modal-dialog">
           <div>
-            <h1 class="bc-title-heading" id="start-modal-title">BYTE &amp; ORANGE: CAT CATASTROPHE</h1>
+            <h1 class="bc-title-heading" id="start-modal-title">BYTE'S ADVENTURES</h1>
             <p class="bc-title-subtitle" id="start-modal-subtitle">
               ${escapeHtml(LEVELS[this.selectedLevelId].description)}
             </p>
