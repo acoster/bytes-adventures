@@ -15,29 +15,33 @@ function escapeHtml(str) {
 function getByteSvg() {
   return `
     <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="40" cy="42" r="34" fill="#232a34" stroke="#6d8fa8" stroke-width="2"/>
-      <!-- Sleek pointed Russian Blue ears -->
-      <polygon points="16,34 19,10 35,24" fill="#4b5a70" stroke="#6d8fa8" stroke-width="1.5" stroke-linejoin="round"/>
-      <polygon points="64,34 61,10 45,24" fill="#4b5a70" stroke="#6d8fa8" stroke-width="1.5" stroke-linejoin="round"/>
-      <polygon points="20,30 22,15 32,25" fill="#b88480"/>
-      <polygon points="60,30 58,15 48,25" fill="#b88480"/>
-      <!-- Sleek angular head -->
-      <ellipse cx="40" cy="45" rx="23" ry="20" fill="#566882"/>
-      <ellipse cx="40" cy="49" rx="14" ry="11" fill="#687c97"/>
+      <circle cx="40" cy="42" r="34" fill="#272b2f" stroke="#78b37d" stroke-width="2"/>
+      <!-- Greenish collar with reflective stripe & lime buckle -->
+      <path d="M24 61 Q40 69 56 61 L54 67 Q40 74 26 67 Z" fill="#4f8355"/>
+      <path d="M28 63.5 Q40 69.5 52 63.5" stroke="#dff5e3" stroke-width="2.1" stroke-linecap="round"/>
+      <rect x="24" y="60.5" width="5.5" height="5.5" rx="1.4" transform="rotate(16 24 60.5)" fill="#c2e83a"/>
+      <!-- Sleek pointed silver-grey Russian Blue ears -->
+      <polygon points="16,34 19,10 35,24" fill="#7c8086" stroke="#a5a9af" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="64,34 61,10 45,24" fill="#7c8086" stroke="#a5a9af" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="20,30 22,15 32,25" fill="#ab9a9e"/>
+      <polygon points="60,30 58,15 48,25" fill="#ab9a9e"/>
+      <!-- Sleek silver-grey angular head -->
+      <ellipse cx="40" cy="44.5" rx="23" ry="19.5" fill="#8a8e94"/>
+      <ellipse cx="40" cy="48.5" rx="14" ry="10.5" fill="#9ea2a8"/>
       <!-- Subtle silver brow sheen -->
-      <path d="M31 31 L36 36 M49 31 L44 36" stroke="#8fa6c2" stroke-width="2" stroke-linecap="round"/>
-      <!-- Vivid emerald-green almond eyes -->
-      <ellipse cx="30.5" cy="42" rx="6" ry="5.2" fill="#34d399" transform="rotate(-8 30.5 42)"/>
-      <ellipse cx="49.5" cy="42" rx="6" ry="5.2" fill="#34d399" transform="rotate(8 49.5 42)"/>
-      <ellipse cx="30.5" cy="42" rx="1.7" ry="4.1" fill="#12181f"/>
-      <ellipse cx="49.5" cy="42" rx="1.7" ry="4.1" fill="#12181f"/>
-      <circle cx="32.2" cy="40.1" r="1.3" fill="#f6efe4"/>
-      <circle cx="51.2" cy="40.1" r="1.3" fill="#f6efe4"/>
+      <path d="M31 31 L36 36 M49 31 L44 36" stroke="#bcbec4" stroke-width="2" stroke-linecap="round"/>
+      <!-- Pale sage-lime Russian Blue eyes -->
+      <ellipse cx="30.5" cy="41.5" rx="6" ry="5.2" fill="#9ed670" transform="rotate(-8 30.5 41.5)"/>
+      <ellipse cx="49.5" cy="41.5" rx="6" ry="5.2" fill="#9ed670" transform="rotate(8 49.5 41.5)"/>
+      <ellipse cx="30.5" cy="41.5" rx="1.7" ry="4.1" fill="#12181f"/>
+      <ellipse cx="49.5" cy="41.5" rx="1.7" ry="4.1" fill="#12181f"/>
+      <circle cx="32.2" cy="39.6" r="1.3" fill="#f6efe4"/>
+      <circle cx="51.2" cy="39.6" r="1.3" fill="#f6efe4"/>
       <!-- Charcoal nose & sly smile -->
-      <polygon points="37,49 43,49 40,52.8" fill="#232832"/>
-      <path d="M40 52.6 Q36.5 56.5 33 54.5 M40 52.6 Q43.5 56.5 47 54.5" stroke="#232832" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <polygon points="37,48.5 43,48.5 40,52.3" fill="#32353b"/>
+      <path d="M40 52.1 Q36.5 56 33 54 M40 52.1 Q43.5 56 47 54" stroke="#32353b" stroke-width="1.8" stroke-linecap="round" fill="none"/>
       <!-- Silver whiskers -->
-      <path d="M12 47 L25 49 M11 52 L25 52 M68 47 L55 49 M69 52 L55 52" stroke="#dce5f0" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M12 46.5 L25 48.5 M11 51.5 L25 51.5 M68 46.5 L55 48.5 M69 51.5 L55 51.5" stroke="#e4e7ec" stroke-width="1.4" stroke-linecap="round"/>
     </svg>
   `;
 }

@@ -29,12 +29,12 @@ const FLAT_OUTLETS = [
 const FLAT_CABLES = [
   {
     deviceId: 'flat_tv',
-    friendlyName: '65" Bird-Doc TV',
-    chaosLabel: 'Unplugged 65" Bird Documentary TV! Instant Blackout!',
+    friendlyName: '65" Split-Screen TV',
+    chaosLabel: 'Unplugged 65" Split-Screen Craft TV! Instant Ragequit!',
     socketPos: [-2.35, 0.046, 1.45],
     unpluggedPos: [-2.82, 0.025, 1.52],
     floorMidOffset: [-0.14, 0, 0.14],
-    fallbackAnchor: [-2.3, 0.72, 2.18],
+    fallbackAnchor: [-2.25, 0.76, 1.90],
     restSurfaceY: 0.018,
     socketType: 'strip',
     collarColor: 0x38bdf8,

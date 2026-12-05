@@ -15,8 +15,9 @@ const _livingTexCache = new Map();
 
 // Shared surface coordinates referenced by both static furniture and prop tables
 const DINING_TBL = { x: -5.65, z: -0.15, w: 2.0, d: 0.98, topY: 0.76 };
-const COFFEE_TBL = { x: -5.38, z: 2.22, w: 0.64, d: 0.96, topY: 0.40 };
-const MEDIA_CON = { x: -2.36, z: 2.32, w: 0.46, d: 1.52, topY: 0.52 };
+const MEDIA_CON = { x: -2.28, z: 2.28, w: 0.46, d: 1.48, topY: 0.56 };
+const NORTH_OTTOMAN = { x: -5.56, z: 1.18, w: 1.28, d: 0.70, topY: 0.42 };
+const SW_SIDE_TBL = { x: -6.78, z: 3.24, r: 0.17, topY: 0.48 };
 const ENTREE_CON = { x: 3.95, z: -0.50, w: 1.04, d: 0.30, topY: 0.78 };
 
 // Shared material parameter specs (cached & flagged userData.shared = true via flatMaterial)
@@ -94,26 +95,38 @@ registerPropType('flatLivingHotCup', (opts) => {
 /** Tall ceramic/terracotta floor planter with radiating stems and broad leaves. */
 registerPropType('flatLivingHouseplant', (opts) => {
   const { potMat = PROP_MAT.ceramicCream, leafCount = 7, heightScale = 1.15 } = opts;
+  const tall = heightScale > 1.8;
+  const potCenterY = tall ? -0.14 : -0.14;
   const parts = [
-    { g: ['cyl', 0.145, 0.115, 0.26, 16], m: potMat, p: [0, -0.14, 0] },
-    { g: ['circle', 0.135, 14], m: PROP_MAT.soil, p: [0, -0.012, 0], r: [-Math.PI * 0.5, 0, 0] },
+    ...(tall
+      ? [
+          // Slim black plant-stand pedestal base so the planter rises to patio-sill height
+          { g: ['cyl', 0.11, 0.13, 0.28, 12], m: PROP_MAT.anthracite, p: [0, -0.27, 0] },
+          { g: ['cyl', 0.155, 0.125, 0.28, 16], m: potMat, p: [0, 0.01, 0] },
+          { g: ['circle', 0.142, 14], m: PROP_MAT.soil, p: [0, 0.152, 0], r: [-Math.PI * 0.5, 0, 0] },
+        ]
+      : [
+          { g: ['cyl', 0.145, 0.115, 0.26, 16], m: potMat, p: [0, potCenterY, 0] },
+          { g: ['circle', 0.135, 14], m: PROP_MAT.soil, p: [0, -0.012, 0], r: [-Math.PI * 0.5, 0, 0] },
+        ]),
   ];
+  const stemBaseY = tall ? 0.14 : -0.02;
   for (let l = 0; l < leafCount; l++) {
     const ang = (l / leafCount) * Math.PI * 2 + 0.3;
-    const h = (0.18 + (l % 3) * 0.09) * heightScale;
+    const h = (0.18 + (l % 3) * 0.09) * (tall ? heightScale * 0.72 : heightScale);
     parts.push(
       {
         g: ['cyl', 0.006, 0.008, h, 6],
         m: PROP_MAT.plantLeaf,
-        p: [Math.cos(ang) * 0.04, h * 0.5 - 0.02, Math.sin(ang) * 0.04],
+        p: [Math.cos(ang) * 0.04, stemBaseY + h * 0.5, Math.sin(ang) * 0.04],
         r: [Math.sin(ang) * 0.34, 0, -Math.cos(ang) * 0.34],
       },
       {
-        g: ['circle', 0.085, 10],
+        g: ['circle', 0.088, 10],
         m: PROP_MAT.plantLeaf,
-        p: [Math.cos(ang) * 0.12, h - 0.01, Math.sin(ang) * 0.12],
+        p: [Math.cos(ang) * 0.13, stemBaseY + h + 0.01, Math.sin(ang) * 0.13],
         r: [-Math.PI * 0.35 + Math.sin(ang) * 0.25, ang, 0],
-        s: [0.82, 1.28, 1],
+        s: [0.82, 1.32, 1],
       }
     );
   }
@@ -341,71 +354,234 @@ const DINING_PROPS = [
   },
 ];
 
+const catScratcherBowl = (id, pos) => ({
+  type: 'flatShapes', id, pos,
+  parts: [
+    { g: ['cyl', 0.175, 0.14, 0.078, 20], m: { color: 0x8b6946, roughness: 0.9 } },
+    { g: ['cyl', 0.155, 0.125, 0.032, 18], m: { color: 0xa6825b, roughness: 0.94 }, p: [0, 0.026, 0] },
+    { g: ['torus', 0.11, 0.008, 6, 18], m: { color: 0x6f5133, roughness: 0.92 }, p: [0, 0.04, 0], r: [Math.PI * 0.5, 0, 0] },
+    { g: ['sphere', 0.016, 8, 8], m: { color: 0xf97316, roughness: 0.65 }, p: [0.18, -0.01, 0.04] },
+  ],
+  cylinder: { radiusTop: 0.175, radiusBottom: 0.14, height: 0.08, segments: 14 },
+  mass: 0.42, material: 'wood', scoreValue: 65,
+  label: 'Sent Cardboard Cat Scratcher Sliding!', soundMaterial: 'cardboard',
+});
+
 const LIVING_PROPS = [
-  // Coffee Table Props (0..3)
+  // ── Sofa Armrest, Ottoman & SW Side Table Props (IMG_6011) ──
   {
     type: 'flatShapes', id: 'living_tv_remote',
-    pos: [COFFEE_TBL.x + 0.14, COFFEE_TBL.topY + 0.012, COFFEE_TBL.z - 0.22], rot: [0, 0.32, 0],
+    pos: [-4.94, 0.62 + 0.012, 3.12], rot: [0, 0.18, 0],
     parts: [
       { g: ['box', 0.046, 0.016, 0.17], m: PROP_MAT.anthracite },
       { g: ['cyl', 0.006, 0.006, 0.006, 8], m: { color: 0xef4444, roughness: 0.4 }, p: [0, 0.01, -0.062] },
     ],
     boxSize: [0.05, 0.02, 0.17], mass: 0.14, material: 'plastic',
-    scoreValue: 65, label: 'Batted Smart TV Remote Under Sofa!', soundMaterial: 'plastic',
+    scoreValue: 65, label: 'Batted Smart TV Remote Off Sofa Armrest!', soundMaterial: 'plastic',
   },
   {
-    type: 'book', id: 'living_art_book',
-    size: [0.24, 0.036, 0.30], coverColor: 0x2d4a5e, pageColor: 0xf2efe9,
-    pos: [COFFEE_TBL.x - 0.08, COFFEE_TBL.topY + 0.019, COFFEE_TBL.z + 0.18], rot: [0, -0.14, 0],
-    label: 'Knocked Swiss Design Book Off Table!',
-  },
-  {
-    type: 'flatLivingHotCup', id: 'living_teacup',
-    pos: [COFFEE_TBL.x + 0.15, COFFEE_TBL.topY + 0.042, COFFEE_TBL.z + 0.12],
-    scoreValue: 95, label: 'Spilled Living-Room Teacup!', breakLabel: 'Herbal Tea Spilled Across Woven Rug!', phaseOffset: 0.6,
-  },
-  {
-    type: 'flatShapes', id: 'living_snack_bowl',
-    pos: [COFFEE_TBL.x - 0.12, COFFEE_TBL.topY + 0.03, COFFEE_TBL.z - 0.24],
+    type: 'flatShapes', id: 'living_ornament_box',
+    pos: [-5.84, NORTH_OTTOMAN.topY + 0.036, 1.18], rot: [0, 0.24, 0],
     parts: [
-      { g: ['cyl', 0.085, 0.055, 0.052, 16], m: PROP_MAT.terracotta },
-      { g: ['sphere', 0.068, 12, 8], m: { color: 0xdca14c, roughness: 0.72 }, p: [0, 0.014, 0], s: [1, 0.42, 1] },
+      { g: ['box', 0.26, 0.065, 0.22], m: { color: 0xb88b5a, roughness: 0.84 } },
+      { g: ['sphere', 0.024, 10, 10], m: { color: 0xf472b6, roughness: 0.18, metalness: 0.72 }, p: [-0.06, 0.028, -0.04] },
+      { g: ['sphere', 0.024, 10, 10], m: { color: 0x38bdf8, roughness: 0.18, metalness: 0.72 }, p: [0.01, 0.028, 0.03] },
+      { g: ['sphere', 0.024, 10, 10], m: { color: 0xc084fc, roughness: 0.18, metalness: 0.72 }, p: [0.07, 0.028, -0.03] },
+      { g: ['sphere', 0.022, 10, 10], m: { color: 0x34d399, roughness: 0.18, metalness: 0.72 }, p: [-0.02, 0.028, 0.06] },
     ],
-    cylinder: { radiusTop: 0.085, radiusBottom: 0.055, height: 0.055, segments: 12 },
-    mass: 0.28, material: 'glass', scoreValue: 85,
-    label: 'Knocked Over Snack Bowl!', soundMaterial: 'ceramic',
-    fragile: true, breakBonus: 70, breakLabel: 'Scattered Pretzel Bowl!',
-    breakEffect: 'screws', breakColor: 0xdca14c,
+    boxSize: [0.26, 0.068, 0.22], mass: 0.34, material: 'glass',
+    scoreValue: 115, label: 'Knocked Bauble Box Off Ottoman!', soundMaterial: 'glass',
+    fragile: true, breakBonus: 85, breakLabel: 'Shattered Shiny Glass Ornaments!',
+    breakEffect: 'sparks', breakColor: 0xf472b6,
+  },
+  {
+    type: 'bottle', id: 'living_water_bottle',
+    pos: [SW_SIDE_TBL.x, SW_SIDE_TBL.topY + 0.112, SW_SIDE_TBL.z],
+    radiusTop: 0.024, radiusBottom: 0.032, height: 0.22,
+    color: 0xd8f3e5, opacity: 0.72, capColor: 0x16a34a,
+    cylinder: { radiusTop: 0.028, radiusBottom: 0.032, height: 0.22, segments: 12 },
+    mass: 0.28, material: 'plastic', scoreValue: 65,
+    label: 'Batted Sparkling Water Bottle Off Side Table!', soundMaterial: 'plastic',
   },
 
-  // Media Console & Floor Planters (4..7)
+  // ── Open Vintage Rug Floor Props (IMG_6011 foreground: white speaker, bowls, sippy cup) ──
   {
-    type: 'flatShapes', id: 'living_soundbar',
-    pos: [-2.51, MEDIA_CON.topY + 0.029, MEDIA_CON.z],
-    parts: [{ g: ['box', 0.075, 0.055, 0.72], m: PROP_MAT.anthracite }],
-    boxSize: [0.078, 0.056, 0.72], mass: 0.65, material: 'plastic',
-    scoreValue: 85, label: 'Knocked Dolby Soundbar Off Console!', soundMaterial: 'electronics',
+    type: 'flatShapes', id: 'living_white_speaker',
+    pos: [-6.02, 0.082, 2.38], rot: [0, 1.22, 0],
+    parts: [
+      { g: ['box', 0.32, 0.155, 0.085], m: PROP_MAT.ceramicWhite },
+      ...[-0.095, 0.095].flatMap((sx) =>
+        [-0.036, 0.036].map((sy) => ({
+          g: ['circle', 0.028, 14],
+          m: { color: 0xcbd5e1, roughness: 0.5 },
+          p: [sx, sy, 0.044],
+        }))
+      ),
+    ],
+    boxSize: [0.32, 0.155, 0.088], mass: 0.88, material: 'plastic',
+    scoreValue: 95, label: 'Toppled Portable White Hi-Fi Speaker!', soundMaterial: 'electronics',
+  },
+  {
+    type: 'bowl', id: 'living_cereal_bowl_1',
+    pos: [-5.78, 0.034, 2.16], color: 0xf5f3ee, innerColor: 0xe7e2d8,
+    radiusTop: 0.072, radiusBottom: 0.045, height: 0.056,
+    cylinder: { radiusTop: 0.072, radiusBottom: 0.045, height: 0.056, segments: 12 },
+    mass: 0.24, scoreValue: 80, label: 'Kicked Snack Bowl Across Rug!',
+    breakBonus: 65, breakLabel: 'Shattered Ceramic Snack Bowl!',
+  },
+  {
+    type: 'bowl', id: 'living_cereal_bowl_2',
+    pos: [-5.50, 0.036, 2.08], color: 0xd6d3cd, innerColor: 0xfef08a,
+    radiusTop: 0.088, radiusBottom: 0.055, height: 0.06,
+    cylinder: { radiusTop: 0.088, radiusBottom: 0.055, height: 0.06, segments: 12 },
+    mass: 0.28, scoreValue: 85, label: 'Spilled Kids Cereal Bowl on Rug!',
+    breakBonus: 70, breakLabel: 'Smashed Porcelain Cereal Bowl!',
+  },
+  {
+    type: 'flatShapes', id: 'living_sippy_cup',
+    pos: [-5.88, 0.062, 1.98],
+    parts: [
+      { g: ['cyl', 0.03, 0.026, 0.095, 12], m: { color: 0xfde68a, roughness: 0.35, transparent: true, opacity: 0.78 }, p: [0, -0.01, 0] },
+      { g: ['cyl', 0.033, 0.032, 0.024, 12], m: { color: 0x3b82f6, roughness: 0.4 }, p: [0, 0.045, 0] },
+    ],
+    cylinder: { radiusTop: 0.033, radiusBottom: 0.026, height: 0.115, segments: 10 },
+    mass: 0.16, material: 'plastic', scoreValue: 60,
+    label: 'Knocked Over Kids Sippy Cup!', soundMaterial: 'plastic',
+  },
+  {
+    type: 'bowl', id: 'living_green_bowl',
+    pos: [-5.18, 0.03, 1.56], color: 0x65c447, innerColor: 0x4da832,
+    radiusTop: 0.064, radiusBottom: 0.044, height: 0.048,
+    cylinder: { radiusTop: 0.064, radiusBottom: 0.044, height: 0.048, segments: 12 },
+    mass: 0.14, fragile: false, material: 'plastic', soundMaterial: 'plastic',
+    scoreValue: 55, label: 'Batted Green Plastic Bowl Across Floor!',
+  },
+
+  // ── 4 Wall Bookshelves Knockables on West Sichtbeton Wall (IMG_6011 upper-right) ──
+  {
+    type: 'flatShapes', id: 'living_piggy_bank',
+    pos: [-7.09, 2.16 + 0.088, 2.36], rot: [0, 0.25, 0],
+    parts: [
+      { g: ['sphere', 0.078, 14, 12], m: PROP_MAT.ceramicWhite, s: [0.92, 0.88, 1.18] },
+      { g: ['cyl', 0.024, 0.028, 0.028, 10], m: { color: 0xfda4af, roughness: 0.35 }, p: [0, -0.005, 0.092], r: [Math.PI * 0.5, 0, 0] },
+      { g: ['cone', 0.018, 0.032, 6], m: { color: 0xef4444, roughness: 0.35 }, p: [0.032, 0.062, 0.045], r: [0.3, 0, -0.3] },
+      { g: ['cone', 0.018, 0.032, 6], m: { color: 0x2563eb, roughness: 0.35 }, p: [-0.032, 0.062, 0.045], r: [0.3, 0, 0.3] },
+      { g: ['sphere', 0.018, 8, 8], m: { color: 0xef4444, roughness: 0.35 }, p: [0.055, 0.015, -0.02] },
+    ],
+    cylinder: { radiusTop: 0.075, radiusBottom: 0.075, height: 0.165, segments: 12 },
+    mass: 0.45, material: 'glass', scoreValue: 165,
+    label: 'Knocked Spotted Piggy Bank Off Top Shelf!', soundMaterial: 'ceramic',
+    fragile: true, breakBonus: 120, breakLabel: 'Shattered Ceramic Piggy Bank! Coins Everywhere!',
+    breakEffect: 'screws', breakColor: 0xeab308,
+  },
+  {
+    type: 'gameCase', id: 'living_shelf_game_box',
+    size: [0.21, 0.058, 0.28], color: 0xdc2626, title: 'LABYRINTH',
+    pos: [-7.09, 2.16 + 0.032, 1.68], rot: [0, 0.04, 0],
+    boxSize: [0.21, 0.058, 0.28], mass: 0.32, material: 'wood',
+    scoreValue: 80, label: 'Pushed Board Game Off High Bookshelf!', soundMaterial: 'cardboard',
+  },
+  {
+    type: 'flatShapes', id: 'living_blue_birdhouse',
+    pos: [-7.09, 1.08 + 0.085, 1.48],
+    parts: [
+      { g: ['box', 0.11, 0.12, 0.11], m: { color: 0x2563eb, roughness: 0.55 }, p: [0, -0.02, 0] },
+      { g: ['cone', 0.092, 0.065, 4], m: { color: 0x1e40af, roughness: 0.6 }, p: [0, 0.07, 0], r: [0, Math.PI * 0.25, 0] },
+      { g: ['circle', 0.018, 12], m: PROP_MAT.anthracite, p: [0.056, -0.01, 0], r: [0, Math.PI * 0.5, 0] },
+    ],
+    boxSize: [0.12, 0.165, 0.12], mass: 0.28, material: 'wood',
+    scoreValue: 85, label: 'Knocked Blue Wooden Birdhouse Off Shelf!', soundMaterial: 'wood',
+  },
+
+  // ── Walnut Media Console Props (IMG_5821: white smart speaker, brick hero, gamepad, snack plate) ──
+  {
+    type: 'flatShapes', id: 'living_brick_hero',
+    pos: [-2.38, MEDIA_CON.topY + 0.082, 1.60], rot: [0, -0.4, 0],
+    parts: [
+      { g: ['cyl', 0.028, 0.032, 0.075, 10], m: { color: 0xdc2626, roughness: 0.35 }, p: [0, -0.04, 0] },
+      { g: ['cyl', 0.026, 0.026, 0.048, 12], m: { color: 0xfacc15, roughness: 0.32 }, p: [0, 0.025, 0] },
+      { g: ['box', 0.052, 0.028, 0.052], m: PROP_MAT.anthracite, p: [0, 0.062, 0] },
+    ],
+    boxSize: [0.075, 0.16, 0.075], mass: 0.22, material: 'plastic',
+    scoreValue: 80, label: 'Toppled Giant Brick Minifig!', soundMaterial: 'plastic',
+  },
+  {
+    type: 'flatShapes', id: 'living_smart_speaker',
+    pos: [-2.39, MEDIA_CON.topY + 0.072, 1.76],
+    parts: [
+      { g: ['cyl', 0.048, 0.052, 0.095, 16], m: PROP_MAT.ceramicWhite, p: [0, 0.018, 0] },
+      { g: ['cyl', 0.052, 0.046, 0.042, 16], m: { color: 0x9ca3af, roughness: 0.78 }, p: [0, -0.048, 0] },
+    ],
+    cylinder: { radiusTop: 0.05, radiusBottom: 0.052, height: 0.14, segments: 12 },
+    mass: 0.42, material: 'plastic', scoreValue: 90,
+    label: 'Knocked Smart Speaker Off Walnut Console!', soundMaterial: 'electronics',
   },
   {
     type: 'flatShapes', id: 'living_game_controller',
-    pos: [-2.46, MEDIA_CON.topY + 0.022, 1.72], rot: [0, 0.35, 0],
+    pos: [-2.40, MEDIA_CON.topY + 0.022, 1.96], rot: [0, 0.35, 0],
     parts: [
-      { g: ['box', 0.095, 0.032, 0.15], m: PROP_MAT.ceramicWhite },
+      { g: ['box', 0.095, 0.032, 0.15], m: PROP_MAT.anthracite },
       { g: ['cyl', 0.018, 0.014, 0.075, 8], m: PROP_MAT.anthracite, p: [0.02, -0.01, -0.06], r: [0, 0, 0.5] },
       { g: ['cyl', 0.018, 0.014, 0.075, 8], m: PROP_MAT.anthracite, p: [0.02, -0.01, 0.06], r: [0, 0, 0.5] },
     ],
     boxSize: [0.10, 0.04, 0.15], mass: 0.22, material: 'plastic',
-    scoreValue: 75, label: 'Batted Wireless Gamepad Off Console!', soundMaterial: 'plastic',
+    scoreValue: 75, label: 'Batted Split-Screen Gamepad Off Console!', soundMaterial: 'plastic',
   },
   {
-    type: 'flatLivingHouseplant', id: 'living_plant_monstera', pos: [-2.36, 0.27, 1.12],
-    potMat: PROP_MAT.ceramicCream, leafCount: 7, heightScale: 1.15,
-    label: 'Toppled Potted Monstera!', breakLabel: 'Smashed Monstera Ceramic Planter!',
+    type: 'plate', id: 'living_snack_plate',
+    pos: [-2.39, MEDIA_CON.topY + 0.013, 2.74], color: 0xf5f3ee, rimColor: 0xf59e0b, radius: 0.10,
+    cylinder: { radiusTop: 0.10, radiusBottom: 0.08, height: 0.022, segments: 12 },
+    mass: 0.24, scoreValue: 80, label: 'Swept Snack Plate Off TV Console!',
+    breakBonus: 65, breakLabel: 'Shattered TV Snack Plate!',
+  },
+
+  // ── 3 Tall Potted ZZ / Tropical Houseplants Behind South Sofa Against Patio Glass (IMG_6011) ──
+  {
+    type: 'flatLivingHouseplant', id: 'living_plant_zz_1', pos: [-6.22, 0.42, 3.75],
+    potMat: { color: 0x7c7f82, roughness: 0.65 }, leafCount: 11, heightScale: 2.45,
+    cylinder: { radiusTop: 0.16, radiusBottom: 0.12, height: 0.82, segments: 12 },
+    label: 'Toppled Tall Patio-Window ZZ Plant!', breakLabel: 'Smashed Grey ZZ Planter!',
   },
   {
-    type: 'flatLivingHouseplant', id: 'living_plant_fiddle_fig', pos: [-6.68, 0.27, 3.66],
-    potMat: PROP_MAT.terracotta, leafCount: 8, heightScale: 1.35,
-    label: 'Toppled Fiddle-Leaf Fig!', breakLabel: 'Shattered Fiddle-Leaf Fig Pot!',
+    type: 'flatLivingHouseplant', id: 'living_plant_zz_2', pos: [-5.70, 0.42, 3.76],
+    potMat: PROP_MAT.ceramicWhite, leafCount: 10, heightScale: 2.25,
+    cylinder: { radiusTop: 0.16, radiusBottom: 0.12, height: 0.82, segments: 12 },
+    label: 'Toppled White Ceramic ZZ Plant!', breakLabel: 'Shattered White Ceramic Planter!',
+  },
+  {
+    type: 'flatLivingHouseplant', id: 'living_plant_fiddle_fig', pos: [-5.16, 0.42, 3.74],
+    potMat: PROP_MAT.anthracite, leafCount: 10, heightScale: 2.15,
+    cylinder: { radiusTop: 0.16, radiusBottom: 0.12, height: 0.82, segments: 12 },
+    label: 'Toppled Matte-Black Tropical Planter!', breakLabel: 'Smashed Black Basket Planter!',
+  },
+
+  // ── Real Cat Scratchers, Track Toy & Cordless Vacuum (IMG_5821 & IMG_6011) ──
+  catScratcherBowl('living_cat_scratcher_1', [-2.62, 0.045, 1.26]),
+  catScratcherBowl('living_cat_scratcher_2', [-6.42, 0.045, 0.86]),
+  {
+    type: 'flatShapes', id: 'living_cat_track_toy',
+    pos: [-2.70, 0.038, 3.66],
+    parts: [
+      { g: ['cyl', 0.19, 0.21, 0.028, 20], m: { color: 0x0ea5e9, roughness: 0.42 }, p: [0, -0.02, 0] },
+      { g: ['torus', 0.165, 0.016, 8, 22], m: PROP_MAT.anthracite, p: [0, 0.018, 0], r: [Math.PI * 0.5, 0, 0] },
+      { g: ['box', 0.31, 0.012, 0.022], m: PROP_MAT.anthracite, p: [0, 0.018, 0] },
+      { g: ['box', 0.022, 0.012, 0.31], m: PROP_MAT.anthracite, p: [0, 0.018, 0] },
+    ],
+    cylinder: { radiusTop: 0.19, radiusBottom: 0.21, height: 0.072, segments: 14 },
+    mass: 0.35, material: 'plastic', scoreValue: 70,
+    label: 'Flipped Blue Cat Wobble Track!', soundMaterial: 'plastic',
+  },
+  {
+    type: 'flatShapes', id: 'living_stick_vacuum',
+    pos: [-2.28, 0.48, 0.42],
+    parts: [
+      { g: ['box', 0.22, 0.065, 0.26], m: PROP_MAT.anthracite, p: [0, -0.445, 0] },
+      { g: ['cyl', 0.016, 0.018, 0.82, 10], m: PROP_MAT.anthracite, p: [0, -0.02, -0.04] },
+      { g: ['cyl', 0.046, 0.046, 0.22, 12], m: { color: 0x374151, roughness: 0.36, metalness: 0.35 }, p: [0, 0.12, -0.02] },
+      { g: ['box', 0.04, 0.14, 0.09], m: PROP_MAT.anthracite, p: [0, 0.39, -0.04] },
+    ],
+    boxSize: [0.22, 0.95, 0.26], mass: 1.35, material: 'plastic',
+    scoreValue: 120, label: 'Toppled Cordless Stick Vacuum! Arch-Nemesis Defeated!', soundMaterial: 'plastic',
   },
 ];
 
@@ -559,15 +735,16 @@ function createBoucleFabricTexture() {
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#cfc6b8';
+  // Light oatmeal / warm cream woven sofa fabric (matching IMG_6011)
+  ctx.fillStyle = '#ddd6ca';
   ctx.fillRect(0, 0, 256, 256);
 
   for (let y = 0; y < 256; y += 4) {
     for (let x = 0; x < 256; x += 4) {
-      const shade = ((x * 17 + y * 31) % 24) - 12;
-      const r = 205 + shade;
-      const g = 196 + shade;
-      const b = 182 + shade;
+      const shade = ((x * 17 + y * 31) % 20) - 10;
+      const r = 222 + shade;
+      const g = 215 + shade;
+      const b = 203 + shade;
       ctx.fillStyle = `rgb(${r},${g},${b})`;
       ctx.fillRect(x, y, 3, 3);
     }
@@ -590,48 +767,47 @@ function createLivingRugTexture() {
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
-  // Warm oatmeal woven wool base
-  ctx.fillStyle = '#cfc5b4';
+  // Pale cream / light silver-grey vintage washed rug (matching IMG_6011)
+  ctx.fillStyle = '#dbd8d0';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle horizontal weave lines
+  // Subtle washed pile texture
   for (let y = 0; y < 512; y += 3) {
-    ctx.fillStyle = y % 6 === 0 ? 'rgba(170, 158, 140, 0.22)' : 'rgba(235, 228, 214, 0.18)';
+    ctx.fillStyle =
+      y % 6 === 0 ? 'rgba(196, 192, 184, 0.28)' : 'rgba(238, 236, 230, 0.22)';
     ctx.fillRect(0, y, 512, 1.5);
   }
 
-  // Swiss modern geometric border & warm terracotta/sage blocks
-  ctx.strokeStyle = '#6f7d6e';
-  ctx.lineWidth = 14;
-  ctx.strokeRect(26, 26, 460, 460);
+  // Distressed charcoal/slate double border with faded vintage breaks
+  ctx.strokeStyle = 'rgba(72, 76, 80, 0.55)';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(18, 18, 476, 476);
+  ctx.strokeStyle = 'rgba(92, 95, 98, 0.36)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(32, 32, 448, 448);
 
-  ctx.strokeStyle = '#b96b43';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(46, 46, 420, 420);
-
-  // Central abstract Bauhaus/Swiss geometric motif
-  ctx.fillStyle = 'rgba(143, 160, 140, 0.42)';
-  ctx.fillRect(88, 96, 150, 140);
-  ctx.fillRect(274, 276, 150, 140);
-
-  ctx.fillStyle = 'rgba(188, 108, 68, 0.38)';
+  // Distressed vintage medallion & scattered dark charcoal weave mottling
+  ctx.strokeStyle = 'rgba(84, 88, 92, 0.24)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(348, 166, 64, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = 'rgba(212, 165, 86, 0.36)';
-  ctx.beginPath();
-  ctx.arc(164, 346, 64, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = 'rgba(58, 54, 48, 0.45)';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(88, 256);
-  ctx.lineTo(424, 256);
-  ctx.moveTo(256, 88);
-  ctx.lineTo(256, 424);
+  ctx.moveTo(256, 118);
+  ctx.lineTo(364, 256);
+  ctx.lineTo(256, 394);
+  ctx.lineTo(148, 256);
+  ctx.closePath();
   ctx.stroke();
+
+  for (let i = 0; i < 420; i++) {
+    const x = 24 + ((i * 97 + (i % 7) * 31) % 464);
+    const y = 24 + ((i * 151 + (i % 11) * 19) % 464);
+    const w = 4 + (i % 14);
+    const h = 2 + (i % 5);
+    ctx.fillStyle =
+      i % 5 === 0
+        ? 'rgba(58, 62, 66, 0.34)'
+        : 'rgba(156, 152, 144, 0.25)';
+    ctx.fillRect(x, y, w, h);
+  }
 
   const tex = finalizeCanvasTexture(canvas, {
     srgb: true,
@@ -643,8 +819,8 @@ function createLivingRugTexture() {
 }
 
 /**
- * Draws the live 65" Smart TV Bird Documentary (or NO SIGNAL / Cracked screen).
- * Kept at 512x256 for crisp widescreen 16:9 visuals within strict VRAM budget.
+ * Draws the live 65" Smart TV 2-Player Split-Screen Blocky Craft game (matching IMG_5821!)
+ * or NO SIGNAL / Cracked screen. Kept at 512x256 for crisp 16:9 visuals within VRAM budget.
  */
 function drawBirdDocFrame(ctx, elapsed, powered, broken) {
   const W = 512;
@@ -671,145 +847,126 @@ function drawBirdDocFrame(ctx, elapsed, powered, broken) {
     ctx.font = '12px monospace';
     ctx.fillText('HDMI 1 · CHECK POWER CORD', 172, 150);
   } else {
-    // Sunny Alpine Sky gradient
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#4da6e8');
-    sky.addColorStop(0.58, '#9fd8f8');
-    sky.addColorStop(1, '#bfe6ba');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
+    const drawHotbarAndHearts = (baseY, activeSlot) => {
+      const hbX = 166;
+      const hbY = baseY - 22;
+      ctx.fillStyle = 'rgba(20, 24, 30, 0.78)';
+      ctx.fillRect(hbX, hbY, 180, 18);
+      for (let s = 0; s < 9; s++) {
+        const sx = hbX + s * 20;
+        ctx.strokeStyle = s === activeSlot ? '#f8fafc' : '#64748b';
+        ctx.lineWidth = s === activeSlot ? 2 : 1;
+        ctx.strokeRect(sx + 1, hbY + 1, 18, 16);
+        if (s < 5) {
+          const itemColors = ['#38bdf8', '#92400e', '#65a30d', '#a1a1aa', '#f59e0b'];
+          ctx.fillStyle = itemColors[s];
+          ctx.fillRect(sx + 5, hbY + 4, 10, 10);
+        }
+      }
+      // Pixel hearts row above hotbar
+      ctx.fillStyle = '#ef4444';
+      for (let h = 0; h < 7; h++) {
+        ctx.fillRect(hbX + h * 9, hbY - 7, 6, 5);
+      }
+    };
 
-    // Distant Swiss Alps silhouettes
-    ctx.fillStyle = '#7fa5c9';
-    ctx.beginPath();
-    ctx.moveTo(0, 175);
-    ctx.lineTo(75, 108);
-    ctx.lineTo(155, 152);
-    ctx.lineTo(250, 86);
-    ctx.lineTo(345, 148);
-    ctx.lineTo(430, 96);
-    ctx.lineTo(512, 162);
-    ctx.lineTo(512, 256);
-    ctx.lineTo(0, 256);
-    ctx.closePath();
-    ctx.fill();
-
-    // Snow caps
-    ctx.fillStyle = '#f4f8fc';
-    ctx.beginPath();
-    ctx.moveTo(250, 86);
-    ctx.lineTo(226, 112);
-    ctx.lineTo(244, 108);
-    ctx.lineTo(256, 116);
-    ctx.lineTo(274, 111);
-    ctx.closePath();
-    ctx.fill();
-
-    // Soft meadow foreground bokeh
-    ctx.fillStyle = '#5da459';
-    ctx.fillRect(0, 194, W, 62);
-
-    // Pine & birch branch stretching across foreground
-    ctx.strokeStyle = '#5c3d24';
-    ctx.lineWidth = 11;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-10, 198);
-    ctx.quadraticCurveTo(190, 168, 465, 182);
-    ctx.stroke();
-
-    // Green leaves along the branch
-    const leafSpots = [55, 115, 185, 275, 355, 425];
-    for (let i = 0; i < leafSpots.length; i++) {
-      const lx = leafSpots[i];
-      const ly = 180 + Math.sin(i * 1.9 + elapsed * 1.6) * 4;
-      ctx.fillStyle = i % 2 === 0 ? '#3d8b40' : '#57ad4c';
-      ctx.beginPath();
-      ctx.ellipse(lx, ly - 10, 16, 8, -0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(lx + 12, ly + 8, 14, 7, 0.35, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Animated songbird hopping & fluttering across the branch (cat magnet!)
-    const hopT = elapsed * 2.1;
-    const birdX = 245 + Math.sin(elapsed * 0.95) * 125;
-    const hopArc = Math.abs(Math.sin(hopT * 1.7)) * 18;
-    const birdY = 162 - hopArc;
-    const facing = Math.cos(elapsed * 0.95) >= 0 ? 1 : -1;
-    const wingFlap = Math.sin(elapsed * 14.0) * (hopArc > 5 ? 12 : 3);
-
+    // ── TOP VIEWPORT (Player 1: Sunny Overworld River, Voxel Trees & Wood House) ──
     ctx.save();
-    ctx.translate(birdX, birdY);
-    ctx.scale(facing, 1);
-
-    // Tail feathers
-    ctx.fillStyle = '#1e3a5f';
     ctx.beginPath();
-    ctx.moveTo(-16, 2);
-    ctx.lineTo(-38, -8);
-    ctx.lineTo(-35, 6);
-    ctx.closePath();
-    ctx.fill();
+    ctx.rect(0, 0, W, 126);
+    ctx.clip();
 
-    // Plump yellow/amber breast + blue-jay back
-    ctx.fillStyle = '#f5c23b';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 20, 15, -0.1, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = '#78b9ff';
+    ctx.fillRect(0, 0, W, 62);
+    // Blocky white clouds
+    const cloudShift = (elapsed * 12) % 560;
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillRect(cloudShift - 40, 12, 64, 12);
+    ctx.fillRect(((cloudShift + 240) % 560) - 40, 22, 82, 10);
 
-    ctx.fillStyle = '#2563eb';
-    ctx.beginPath();
-    ctx.ellipse(-3, -5, 18, 10, -0.15, Math.PI, Math.PI * 2);
-    ctx.fill();
+    // Blocky emerald grass & river shoreline
+    ctx.fillStyle = '#5ea83c';
+    ctx.fillRect(0, 56, W, 70);
+    ctx.fillStyle = '#2b7de9';
+    ctx.fillRect(0, 62, 210, 40);
+    ctx.fillStyle = '#dfd199'; // sand beach blocks
+    ctx.fillRect(198, 60, 24, 44);
 
-    // Flapping wing
-    ctx.fillStyle = '#1d4ed8';
-    ctx.beginPath();
-    ctx.ellipse(-2, -2 - wingFlap * 0.4, 13, 8 + Math.abs(wingFlap) * 0.35, -0.3, 0, Math.PI * 2);
-    ctx.fill();
+    // Voxel oak trees & wooden planks shelter
+    for (const [tx, ty] of [[280, 38], [356, 42], [442, 36]]) {
+      ctx.fillStyle = '#6b4423';
+      ctx.fillRect(tx + 10, ty + 18, 10, 22);
+      ctx.fillStyle = '#3f8527';
+      ctx.fillRect(tx, ty, 30, 22);
+      ctx.fillRect(tx + 5, ty - 8, 20, 10);
+    }
+    // Player 1 oak plank cabin wall in center foreground
+    const sway1 = Math.sin(elapsed * 2.4) * 5;
+    ctx.fillStyle = '#b98952';
+    ctx.fillRect(198 + sway1, 78, 78, 38);
+    ctx.fillStyle = '#8b5e34';
+    ctx.strokeRect(198 + sway1, 78, 78, 38);
 
-    // Head, white cheek patch, bright eye, &chirping beak
-    ctx.fillStyle = '#1e293b';
-    ctx.beginPath();
-    ctx.arc(16, -9, 11, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.ellipse(16, -7, 6, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(19, -11, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#f59e0b';
-    ctx.beginPath();
-    ctx.moveTo(26, -11);
-    ctx.lineTo(36, -8);
-    ctx.lineTo(26, -5);
-    ctx.closePath();
-    ctx.fill();
-
+    // Crosshair + Hotbar
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(254, 60, 5, 1);
+    ctx.fillRect(256, 58, 1, 5);
+    drawHotbarAndHearts(126, 0);
     ctx.restore();
 
-    // Second smaller fluttering butterfly / finch in upper sky for extra cat intrigue
-    const b2x = ((elapsed * 58) % 560) - 24;
-    const b2y = 58 + Math.sin(elapsed * 5.2) * 14;
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.arc(b2x, b2y, 4.5, 0, Math.PI * 2);
-    ctx.fill();
+    // Crisp horizontal split-screen divider bar
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 126, W, 4);
 
-    // Documentary broadcast badge
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
-    ctx.fillRect(16, 14, 188, 24);
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('SRF NATUR 4K · ALPINE BIRDS', 24, 30);
+    // ── BOTTOM VIEWPORT (Player 2: Cobblestone Castle Courtyard & Wandering Creeper!) ──
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 130, W, 126);
+    ctx.clip();
+
+    // Cobblestone & deepslate walls on left & right (matching IMG_5821 bottom half!)
+    ctx.fillStyle = '#4e9934';
+    ctx.fillRect(0, 178, W, 78);
+    ctx.fillStyle = '#6b7280';
+    ctx.fillRect(0, 130, 195, 76);
+    ctx.fillRect(320, 130, 192, 76);
+
+    // Pixelated cobblestone block grid shading
+    for (let bx = 0; bx < W; bx += 16) {
+      if (bx >= 195 && bx < 320) continue;
+      for (let by = 130; by < 206; by += 16) {
+        ctx.fillStyle = (bx + by) % 32 === 0 ? '#525866' : '#7c8494';
+        ctx.fillRect(bx + 1, by + 1, 14, 14);
+      }
+    }
+    // Distant sunny doorway opening in the middle
+    ctx.fillStyle = '#84c5ff';
+    ctx.fillRect(195, 130, 125, 48);
+
+    // Animated green voxel Creeper patrolling the grass courtyard!
+    const creepX = 248 + Math.sin(elapsed * 1.7) * 34;
+    const creepBob = Math.abs(Math.sin(elapsed * 6.0)) * 3;
+    const cy = 166 - creepBob;
+    ctx.fillStyle = '#4ade50';
+    ctx.fillRect(creepX - 9, cy, 18, 16); // head
+    ctx.fillRect(creepX - 7, cy + 16, 14, 22); // body
+    ctx.fillStyle = '#14532d'; // iconic pixel face
+    ctx.fillRect(creepX - 6, cy + 4, 4, 4);
+    ctx.fillRect(creepX + 2, cy + 4, 4, 4);
+    ctx.fillRect(creepX - 3, cy + 9, 6, 5);
+
+    // First-person voxel diamond pickaxe in bottom-right corner
+    const swing = Math.sin(elapsed * 4.5) * 6;
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(436, 206 + swing, 8, 36);
+    ctx.fillStyle = '#22d3ee';
+    ctx.fillRect(422, 198 + swing, 32, 9);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(254, 191, 5, 1);
+    ctx.fillRect(256, 189, 1, 5);
+    drawHotbarAndHearts(256, 2);
+    ctx.restore();
   }
 
   if (broken) {
@@ -1839,178 +1996,348 @@ export function buildFlatLivingAndKitchen(registry) {
   }
 
   // ============================================================================
-  // 3. LIVING ROOM (`Wohnen`, x: -7.15 .. -2.15, z: 1.05 .. 3.75, `category: 'living'`)
-  //    Keeps Byte [-4.8, 1.5], Orange [-3.7, 1.8], and Patio Slider x = -4.55..-2.55 CLEAR!
+  // 3. LIVING ROOM (`Wohnen`, matching IMG_6011 & IMG_5821 reference photos!)
+  //    - Distressed pale vintage rug on matte charcoal floor (no central coffee table!)
+  //    - 3-piece oatmeal linen sofa set (South loveseat + West 3-seater + North ottoman)
+  //    - 4 brass-bracket wooden bookshelves on West Sichtbeton wall
+  //    - Dark walnut mid-century sideboard + 65" Split-Screen Craft TV + white Billy bookcase
+  //    - Wall clock, 2 wood-post white-diffuser floor lamps, utility cart & cat furniture
   // ============================================================================
 
-  // 3A. Woven Living-Room Rug (y = 0.006)
+  const darkWalnutTex = createSwissOakTexture('#865b3d', '#54351f', [1, 2]);
+  const darkWalnutMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: darkWalnutTex,
+    roughness: 0.46,
+    metalness: 0.05,
+  });
+  const brassBracketMat = new THREE.MeshStandardMaterial({
+    color: 0xd4a84f,
+    roughness: 0.28,
+    metalness: 0.84,
+  });
+  const bookPalette = [
+    0xdc2626, 0x2563eb, 0x16a34a, 0xf59e0b, 0x7c3aed,
+    0x0891b2, 0xea580c, 0xf8fafc, 0x1e293b, 0xbe123c,
+  ];
+  const bookMats = bookPalette.map(
+    (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.58 })
+  );
+
+  // Helper to populate dense decorative row-of-books clusters on static shelves
+  function addShelfBookRow(parent, { axis = 'z', start, end, fixedX = 0, yBase = 0, depth = 0.20, seed = 1 }) {
+    let cursor = start;
+    let idx = seed;
+    while (cursor < end - 0.03) {
+      const thick = 0.022 + ((idx * 13) % 5) * 0.005;
+      const bh = 0.19 + ((idx * 17) % 6) * 0.012;
+      const bd = depth * (0.86 + ((idx * 7) % 3) * 0.05);
+      const bm = bookMats[idx % bookMats.length];
+      const book = new THREE.Mesh(
+        axis === 'z'
+          ? new THREE.BoxGeometry(bd, bh, thick - 0.002)
+          : new THREE.BoxGeometry(thick - 0.002, bh, bd),
+        bm
+      );
+      if (axis === 'z') {
+        book.position.set(fixedX, yBase + bh * 0.5, cursor + thick * 0.5);
+      } else {
+        book.position.set(cursor + thick * 0.5, yBase + bh * 0.5, fixedX);
+      }
+      parent.add(book);
+      cursor += thick;
+      idx++;
+    }
+  }
+
+  // Helper for the signature wood-post floor lamp with wide rounded white diffuser shade & plywood base
+  function addWoodPostFloorLamp(lx, lz, rotY = 0, withGussetBase = true) {
+    const lampGroup = new THREE.Group();
+    lampGroup.position.set(lx, 0, lz);
+    lampGroup.rotation.y = rotY;
+
+    if (withGussetBase) {
+      // Flat birch-plywood rectangular base + upright side gussets with black bolts (IMG_5821)
+      const plyMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.62 });
+      const baseBoard = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.022, 0.34), plyMat);
+      baseBoard.position.set(0, 0.011, 0.03);
+      lampGroup.add(baseBoard);
+      for (const gx of [-0.11, 0.11]) {
+        const gusset = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.16, 0.16), plyMat);
+        gusset.position.set(gx, 0.095, -0.02);
+        lampGroup.add(gusset);
+      }
+    } else {
+      const roundBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.16, 0.022, 18),
+        anthraciteMat
+      );
+      roundBase.position.y = 0.011;
+      lampGroup.add(roundBase);
+    }
+
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.02, 1.44, 12),
+      oakMat
+    );
+    post.position.y = 0.73;
+    lampGroup.add(post);
+
+    // Wide rounded-pill white glowing diffuser shade oriented broadside (+Z local)
+    const shadeMat = new THREE.MeshStandardMaterial({
+      color: 0xfbfaf6,
+      emissive: 0xfff5e0,
+      emissiveIntensity: 0.92,
+      roughness: 0.32,
+    });
+    const shade = new THREE.Mesh(new THREE.CapsuleGeometry(0.125, 0.24, 10, 16), shadeMat);
+    shade.rotation.z = Math.PI * 0.5;
+    shade.scale.set(1.0, 1.0, 0.68);
+    shade.position.y = 1.48;
+    shade.userData.noShadow = true;
+    lampGroup.add(shade);
+
+    enableSmartShadows(lampGroup);
+    scene.add(lampGroup);
+  }
+
+  // 3A. Distressed Pale Vintage Living-Room Rug (open center, y = 0.006)
   {
     const rugMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.55, 2.32),
+      new THREE.PlaneGeometry(2.95, 2.22),
       new THREE.MeshStandardMaterial({
         map: rugTex,
-        roughness: 0.9,
+        roughness: 0.92,
         metalness: 0.0,
       })
     );
     rugMesh.rotation.x = -Math.PI * 0.5;
-    rugMesh.position.set(-4.82, 0.006, 2.32);
+    rugMesh.position.set(-5.16, 0.006, 2.18);
     rugMesh.receiveShadow = true;
     scene.add(rugMesh);
   }
 
-  // 3B. Cozy L-Shaped Bouclé / Linen Sofa (seatY = 0.44, backY = 0.80, climbable: true)
+  // 3B. 3-Piece Light Oatmeal Linen Sofa Set + SW Corner Side Table (IMG_6011)
   {
-    // West main lounge section (x = -6.48, z = 2.38, width: 0.90, depth: 2.22)
-    const mainSeatGroup = new THREE.Group();
-    const deck = new THREE.Mesh(
-      new THREE.BoxGeometry(0.90, 0.24, 2.22),
-      boucleMat
-    );
-    deck.position.y = -0.06;
-    for (let k = 0; k < 3; k++) {
-      const cushion = new THREE.Mesh(
-        new THREE.BoxGeometry(0.84, 0.15, 0.70),
-        boucleMat
-      );
-      cushion.position.set(0.02, 0.135, -0.72 + k * 0.72);
-      mainSeatGroup.add(cushion);
+    const sofaLegGeo = new THREE.CylinderGeometry(0.018, 0.013, 0.12, 8);
+    const addSofaLegs = (grp, hw, hd) => {
+      for (const [sx, sz] of [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd]]) {
+        const leg = new THREE.Mesh(sofaLegGeo, darkWalnutMat);
+        leg.position.set(sx, -0.16, sz);
+        grp.add(leg);
+      }
+    };
+
+    // (1) West 3-Seater Sofa backed against the Sichtbeton wall (x = -6.70, z = 1.98)
+    const westSeatGroup = new THREE.Group();
+    const westDeck = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.20, 1.74), boucleMat);
+    westDeck.position.y = -0.02;
+    for (let k = 0; k < 2; k++) {
+      const cush = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.14, 0.80), boucleMat);
+      cush.position.set(0.02, 0.15, -0.41 + k * 0.82);
+      westSeatGroup.add(cush);
     }
-    // North armrest
-    const northArm = new THREE.Mesh(
-      new THREE.BoxGeometry(0.90, 0.24, 0.16),
-      boucleMat
-    );
-    northArm.position.set(0, 0.22, -1.03);
-    mainSeatGroup.add(deck, northArm);
-
-    // Throw pillows nestled along cushions
-    const p1 = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.34, 0.36),
-      terracottaPillowMat
-    );
-    p1.position.set(-0.18, 0.34, -0.74);
-    p1.rotation.z = -0.24;
-    const p2 = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.32, 0.34),
-      sagePillowMat
-    );
-    p2.position.set(-0.16, 0.33, 0.02);
-    p2.rotation.z = -0.2;
-    mainSeatGroup.add(p1, p2);
-
-    enableSmartShadows(mainSeatGroup);
+    for (const az of [-0.82, 0.82]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.22, 0.14), boucleMat);
+      arm.position.set(0, 0.20, az);
+      westSeatGroup.add(arm);
+    }
+    addSofaLegs(westSeatGroup, 0.36, 0.80);
+    enableSmartShadows(westSeatGroup);
     registry.addStaticBox({
-      size: [0.90, 0.44, 2.22],
-      pos: [-6.48, 0.22, 2.38],
-      mesh: mainSeatGroup,
+      size: [0.84, 0.44, 1.74],
+      pos: [-6.70, 0.22, 1.98],
+      mesh: westSeatGroup,
       climbable: true,
-      tag: 'living_sofa_main',
+      tag: 'living_sofa_west',
     });
 
-    // West Backrest (topY = 0.80, climbable cat-loaf perch!)
-    const westBack = new THREE.Mesh(
-      new THREE.BoxGeometry(0.20, 0.36, 2.22),
-      boucleMat
-    );
+    const westBack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 1.74), boucleMat);
     enableSmartShadows(westBack);
     registry.addStaticBox({
-      size: [0.20, 0.36, 2.22],
-      pos: [-6.83, 0.62, 2.38],
+      size: [0.18, 0.36, 1.74],
+      pos: [-7.03, 0.62, 1.98],
       mesh: westBack,
       climbable: true,
       tag: 'living_sofa_west_back',
     });
 
-    // South Chaise / L-Wing Return (x = -5.48, z = 3.10, width: 1.10, depth: 0.78 -> maxX = -4.93, clear of slider!)
-    const chaiseGroup = new THREE.Group();
-    const chaiseDeck = new THREE.Mesh(
-      new THREE.BoxGeometry(1.10, 0.24, 0.78),
-      boucleMat
+    // (2) South 2-Seater Loveseat in front of the fixed West patio glass (x = -5.74, z = 3.16)
+    // Ends at x = -4.86 so the open patio slider [-4.55, -2.55] stays 100% unobstructed!
+    const southSeatGroup = new THREE.Group();
+    const southDeck = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.20, 0.82), boucleMat);
+    southDeck.position.y = -0.02;
+    for (let k = 0; k < 2; k++) {
+      const cush = new THREE.Mesh(new THREE.BoxGeometry(0.69, 0.14, 0.76), boucleMat);
+      cush.position.set(-0.355 + k * 0.71, 0.15, -0.02);
+      southSeatGroup.add(cush);
+    }
+    // Patterned & striped throw cushions (IMG_6011)
+    const pillowCream = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.28, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0xf3eee3, roughness: 0.85 })
     );
-    chaiseDeck.position.y = -0.06;
-    const chaiseCushion = new THREE.Mesh(
-      new THREE.BoxGeometry(1.06, 0.15, 0.72),
-      boucleMat
+    pillowCream.position.set(-0.46, 0.32, 0.16);
+    pillowCream.rotation.x = 0.22;
+    const pillowNavy = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.14, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.82 })
     );
-    chaiseCushion.position.set(0, 0.135, -0.02);
-    const p3 = new THREE.Mesh(
-      new THREE.BoxGeometry(0.36, 0.32, 0.14),
-      mustardPillowMat
-    );
-    p3.position.set(-0.22, 0.33, 0.16);
-    p3.rotation.x = 0.22;
-    chaiseGroup.add(chaiseDeck, chaiseCushion, p3);
-    enableSmartShadows(chaiseGroup);
+    pillowNavy.position.set(0.48, 0.25, -0.08);
+    southSeatGroup.add(southDeck, pillowCream, pillowNavy);
+    addSofaLegs(southSeatGroup, 0.66, 0.35);
+    enableSmartShadows(southSeatGroup);
 
     registry.addStaticBox({
-      size: [1.10, 0.44, 0.78],
-      pos: [-5.48, 0.22, 3.10],
-      mesh: chaiseGroup,
+      size: [1.44, 0.44, 0.82],
+      pos: [-5.74, 0.22, 3.16],
+      mesh: southSeatGroup,
       climbable: true,
-      tag: 'living_sofa_chaise',
+      tag: 'living_sofa_south',
     });
 
-    // South Chaise Backrest (topY = 0.80)
-    const southBack = new THREE.Mesh(
-      new THREE.BoxGeometry(1.10, 0.36, 0.18),
-      boucleMat
-    );
+    // South Loveseat Backrest (topY = 0.80) + East & West Armrests (topY = 0.62; East holds remote!)
+    const southBack = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.36, 0.18), boucleMat);
     enableSmartShadows(southBack);
     registry.addStaticBox({
-      size: [1.10, 0.36, 0.18],
-      pos: [-5.48, 0.62, 3.40],
+      size: [1.76, 0.36, 0.18],
+      pos: [-5.74, 0.62, 3.48],
       mesh: southBack,
       climbable: true,
       tag: 'living_sofa_south_back',
     });
-  }
 
-  // 3C. Low Solid Oak Coffee Table (x = -5.38, z = 2.22, topY = 0.40, climbable: true) + 4 Props
-  {
-    const { w: ctW, d: ctD, topY: ctTopY, x: ctX, z: ctZ } = COFFEE_TBL;
-
-    const ctGroup = new THREE.Group();
-    const slab = new THREE.Mesh(
-      new THREE.BoxGeometry(ctW, 0.038, ctD),
-      oakMat
-    );
-    slab.position.y = 0.181;
-    const lowerShelf = new THREE.Mesh(
-      new THREE.BoxGeometry(ctW - 0.10, 0.022, ctD - 0.12),
-      oakMat
-    );
-    lowerShelf.position.y = -0.04;
-    ctGroup.add(slab, lowerShelf);
-
-    for (const [lx, lz] of [
-      [-ctW * 0.5 + 0.06, -ctD * 0.5 + 0.07],
-      [ctW * 0.5 - 0.06, -ctD * 0.5 + 0.07],
-      [-ctW * 0.5 + 0.06, ctD * 0.5 - 0.07],
-      [ctW * 0.5 - 0.06, ctD * 0.5 - 0.07],
-    ]) {
-      const leg = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.022, 0.018, 0.36, 10),
-        oakMat
-      );
-      leg.position.set(lx, -0.02, lz);
-      ctGroup.add(leg);
+    for (const [ax, tag] of [[-6.54, 'living_sofa_south_arm_w'], [-4.94, 'living_sofa_south_arm_e']]) {
+      const armMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.50, 0.82), boucleMat);
+      armMesh.position.y = 0.06;
+      enableSmartShadows(armMesh);
+      registry.addStaticBox({
+        size: [0.16, 0.62, 0.82],
+        pos: [ax, 0.31, 3.16],
+        mesh: armMesh,
+        climbable: true,
+        tag,
+      });
     }
 
-    enableSmartShadows(ctGroup);
+    // (3) North Cozy Chaise / Ottoman Bench with Folded Throw Blanket (IMG_6011 foreground)
+    const ottGroup = new THREE.Group();
+    const ottBody = new THREE.Mesh(
+      new THREE.BoxGeometry(NORTH_OTTOMAN.w, 0.28, NORTH_OTTOMAN.d),
+      boucleMat
+    );
+    ottBody.position.y = 0.07;
+    const blanket = new THREE.Mesh(
+      new THREE.BoxGeometry(0.52, 0.07, 0.56),
+      new THREE.MeshStandardMaterial({ color: 0xcbc2b8, roughness: 0.9 })
+    );
+    blanket.position.set(0.32, 0.23, 0.02);
+    blanket.rotation.y = 0.18;
+    ottGroup.add(ottBody, blanket);
+    addSofaLegs(ottGroup, NORTH_OTTOMAN.w * 0.5 - 0.08, NORTH_OTTOMAN.d * 0.5 - 0.08);
+    enableSmartShadows(ottGroup);
+
     registry.addStaticBox({
-      size: [ctW, ctTopY, ctD],
-      pos: [ctX, ctTopY * 0.5, ctZ],
-      mesh: ctGroup,
+      size: [NORTH_OTTOMAN.w, NORTH_OTTOMAN.topY, NORTH_OTTOMAN.d],
+      pos: [NORTH_OTTOMAN.x, NORTH_OTTOMAN.topY * 0.5, NORTH_OTTOMAN.z],
+      mesh: ottGroup,
       climbable: true,
-      tag: 'living_coffee_table',
+      tag: 'living_north_ottoman',
     });
 
-    spawnProps(registry, LIVING_PROPS.slice(0, 4), { defaults: { category: 'living' } });
+    // (4) Small Round Dark-Glass Corner Side Table between the two sofas (IMG_6011)
+    const stGroup = new THREE.Group();
+    const stTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(SW_SIDE_TBL.r, SW_SIDE_TBL.r, 0.022, 18),
+      new THREE.MeshStandardMaterial({ color: 0x263832, roughness: 0.24, metalness: 0.25 })
+    );
+    stTop.position.y = SW_SIDE_TBL.topY * 0.5 - 0.011;
+    const stStem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, SW_SIDE_TBL.topY - 0.04, 10),
+      anthraciteMat
+    );
+    const stFoot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13, 0.14, 0.016, 16),
+      anthraciteMat
+    );
+    stFoot.position.y = -SW_SIDE_TBL.topY * 0.5 + 0.008;
+    stGroup.add(stTop, stStem, stFoot);
+    enableSmartShadows(stGroup);
+
+    registry.addStaticBox({
+      size: [SW_SIDE_TBL.r * 2, SW_SIDE_TBL.topY, SW_SIDE_TBL.r * 2],
+      pos: [SW_SIDE_TBL.x, SW_SIDE_TBL.topY * 0.5, SW_SIDE_TBL.z],
+      mesh: stGroup,
+      climbable: true,
+      tag: 'living_sw_side_table',
+    });
   }
 
-  // 3D. East Wall Sleek Low Media Console (`x = -2.36, z = 2.32, topY = 0.52`) + 65" Bird-Doc Smart TV (`flat_tv`)
-  // Leaves `[-2.35, 0.04, 1.45]` right at the North end completely clear & visible for the power strip!
+  // 3C. 4 Wide Wall-Mounted Wooden Bookshelves on Brass Brackets (West Sichtbeton Wall, IMG_6011)
+  {
+    const shelfHeights = [1.08, 1.44, 1.80, 2.16];
+    const shelfLen = 1.86;
+    const shelfD = 0.26;
+    const shelfX = -7.11;
+    const shelfZ = 2.06;
+
+    const booksDecorGroup = new THREE.Group();
+    for (let s = 0; s < shelfHeights.length; s++) {
+      const topY = shelfHeights[s];
+      const shGroup = new THREE.Group();
+      const plank = new THREE.Mesh(
+        new THREE.BoxGeometry(shelfD, 0.028, shelfLen),
+        darkWalnutMat
+      );
+      shGroup.add(plank);
+
+      for (const bz of [-0.68, 0, 0.68]) {
+        const vArm = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.16, 0.018), brassBracketMat);
+        vArm.position.set(-shelfD * 0.5 + 0.012, -0.09, bz);
+        const hArm = new THREE.Mesh(new THREE.BoxGeometry(shelfD - 0.03, 0.014, 0.018), brassBracketMat);
+        hArm.position.set(-0.01, -0.02, bz);
+        shGroup.add(vArm, hArm);
+      }
+
+      enableSmartShadows(shGroup);
+      registry.addStaticBox({
+        size: [shelfD, 0.028, shelfLen],
+        pos: [shelfX, topY - 0.014, shelfZ],
+        mesh: shGroup,
+        climbable: true,
+        tag: `living_wall_bookshelf_${s + 1}`,
+      });
+
+      // Populate rows of colorful books on shelves 1..3 (leaving z < 1.62 on shelf 1 free for blue birdhouse!)
+      if (s < 3) {
+        addShelfBookRow(booksDecorGroup, {
+          axis: 'z',
+          start: s === 0 ? 1.64 : 1.18,
+          end: 2.94,
+          fixedX: shelfX - 0.01,
+          yBase: topY,
+          depth: 0.19,
+          seed: s * 19 + 3,
+        });
+      } else {
+        // Short cluster of tall art binders at the South end of top shelf (leaving piggy bank & game box clear!)
+        addShelfBookRow(booksDecorGroup, {
+          axis: 'z',
+          start: 2.58,
+          end: 2.94,
+          fixedX: shelfX - 0.01,
+          yBase: topY,
+          depth: 0.20,
+          seed: 71,
+        });
+      }
+    }
+    enableSmartShadows(booksDecorGroup);
+    scene.add(booksDecorGroup);
+  }
+
+  // 3D. East TV Wall (IMG_5821: Dark Walnut Mid-Century Sideboard + 65" Split-Screen Craft TV,
+  //     Tall White Billy Bookcase, Wall Clock, 2 Wood-Post Floor Lamps, Utility Cart & Cat Condo)
   let tvPowered = true;
   let tvBroken = false;
   let tvCanvasCtx = null;
@@ -2023,33 +2350,41 @@ export function buildFlatLivingAndKitchen(registry) {
 
     const mcGroup = new THREE.Group();
     const cabinet = new THREE.Mesh(
-      new THREE.BoxGeometry(mcW, 0.36, mcD),
-      oakMat
+      new THREE.BoxGeometry(mcW, 0.38, mcD),
+      darkWalnutMat
     );
-    cabinet.position.y = 0.08;
+    cabinet.position.y = 0.09;
+    mcGroup.add(cabinet);
 
-    // 3 slatted matte-white / oak sliding fronts facing West (-X)
-    for (let d = 0; d < 3; d++) {
-      const dz = -0.49 + d * 0.49;
-      const front = new THREE.Mesh(
-        new THREE.BoxGeometry(0.018, 0.31, 0.46),
-        d === 1 ? anthraciteMat : swissWhiteCabinetMat
-      );
-      front.position.set(-mcW * 0.5 - 0.005, 0.08, dz);
-      mcGroup.add(front);
+    // Left & right vertical-grain walnut cabinet doors + 3 center drawer fronts (IMG_5821)
+    for (const dz of [-0.49, 0.49]) {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.34, 0.46), darkWalnutMat);
+      door.position.set(-mcW * 0.5 - 0.006, 0.09, dz);
+      mcGroup.add(door);
+    }
+    for (let dr = 0; dr < 3; dr++) {
+      const drawer = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.105, 0.46), darkWalnutMat);
+      drawer.position.set(-mcW * 0.5 - 0.006, -0.025 + dr * 0.115, 0);
+      mcGroup.add(drawer);
+    }
+    // Small brass door pull knobs
+    for (const kz of [-0.66, 0.66]) {
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 8), brassBracketMat);
+      knob.position.set(-mcW * 0.5 - 0.018, 0.09, kz);
+      mcGroup.add(knob);
     }
 
     for (const [lx, lz] of [
-      [-0.18, -0.68],
-      [0.18, -0.68],
-      [-0.18, 0.68],
-      [0.18, 0.68],
+      [-0.18, -0.66],
+      [0.18, -0.66],
+      [-0.18, 0.66],
+      [0.18, 0.66],
     ]) {
       const leg = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.014, 0.16, 10),
+        new THREE.CylinderGeometry(0.015, 0.011, 0.18, 10),
         anthraciteMat
       );
-      leg.position.set(lx, -0.18, lz);
+      leg.position.set(lx, -0.19, lz);
       mcGroup.add(leg);
     }
 
@@ -2062,7 +2397,7 @@ export function buildFlatLivingAndKitchen(registry) {
       tag: 'living_media_console',
     });
 
-    // 65" Widescreen Smart TV (`flat_tv`, dynamic heavy/tippable prop, scoreValue: 260)
+    // 65" Widescreen Split-Screen Craft Smart TV (`flat_tv`, dynamic heavy/tippable prop, scoreValue: 260)
     const tvCanvas = makeCanvas(512, 256);
     if (tvCanvas) {
       tvCanvasCtx = tvCanvas.getContext('2d');
@@ -2079,7 +2414,7 @@ export function buildFlatLivingAndKitchen(registry) {
       map: tvScreenTex,
       emissive: 0xffffff,
       emissiveMap: tvScreenTex,
-      emissiveIntensity: 0.72,
+      emissiveIntensity: 0.78,
       roughness: 0.22,
     });
     tvStandbyLedMat = new THREE.MeshStandardMaterial({
@@ -2089,11 +2424,9 @@ export function buildFlatLivingAndKitchen(registry) {
     });
 
     const tvGroup = new THREE.Group();
-    // Panel width along local Z (1.42m ~ 65" diagonal), height 0.82m, facing -X!
-    // Center of compound body at y = 0 (stand bottom at local y = -0.46)
     const standBase = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 0.024, 0.52),
-      brushedSteelMat
+      new THREE.BoxGeometry(0.26, 0.022, 0.50),
+      anthraciteMat
     );
     standBase.position.set(0, -0.448, 0);
 
@@ -2129,7 +2462,7 @@ export function buildFlatLivingAndKitchen(registry) {
 
     const tvShapes = [
       {
-        shape: new CANNON.Box(new CANNON.Vec3(0.14, 0.015, 0.26)),
+        shape: new CANNON.Box(new CANNON.Vec3(0.13, 0.015, 0.25)),
         offset: [0, -0.445, 0],
       },
       {
@@ -2143,12 +2476,12 @@ export function buildFlatLivingAndKitchen(registry) {
       mesh: tvGroup,
       shapes: tvShapes,
       mass: 3.8,
-      pos: [-2.32, mcTopY + 0.46, mcZ],
+      pos: [-2.22, mcTopY + 0.46, mcZ],
       material: registry.materials.plastic,
       linearDamping: 0.22,
       angularDamping: 0.28,
       scoreValue: 260,
-      label: 'Toppled 65" Bird-Doc Smart TV!',
+      label: 'Toppled 65" Split-Screen Craft TV!',
       category: 'living',
       soundMaterial: 'electronics',
       fragile: true,
@@ -2170,7 +2503,7 @@ export function buildFlatLivingAndKitchen(registry) {
     registry.registerDevice('flat_tv', {
       setPowered: (on) => {
         tvPowered = Boolean(on);
-        tvScreenMat.emissiveIntensity = tvPowered ? 0.72 : 0.14;
+        tvScreenMat.emissiveIntensity = tvPowered ? 0.78 : 0.14;
         tvStandbyLedMat.color.setHex(tvPowered ? 0x22ee66 : 0xef4444);
         tvStandbyLedMat.emissive.setHex(tvPowered ? 0x22ee66 : 0xef4444);
         tvStandbyLedMat.emissiveIntensity = tvPowered ? 1.5 : 0.5;
@@ -2181,8 +2514,125 @@ export function buildFlatLivingAndKitchen(registry) {
       },
     });
 
-    // Soundbar, Gamepad & 2 Potted Houseplants (`living_soundbar`, `living_game_controller`, `living_plant_*`)
-    spawnProps(registry, LIVING_PROPS.slice(4), { defaults: { category: 'living' } });
+    // Tall White 5-Shelf Billy Bookcase to the right (South) of the TV (IMG_5821)
+    {
+      const bcW = 0.32;
+      const bcH = 1.98;
+      const bcD = 0.66;
+      const bcX = -2.18;
+      const bcZ = 3.38;
+      const billyWhite = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.44 });
+
+      const bcGroup = new THREE.Group();
+      const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.02, bcH, bcD), billyWhite);
+      backPanel.position.x = bcW * 0.5 - 0.01;
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(bcW, bcH, 0.024), billyWhite);
+      sideL.position.z = -bcD * 0.5 + 0.012;
+      const sideR = new THREE.Mesh(new THREE.BoxGeometry(bcW, bcH, 0.024), billyWhite);
+      sideR.position.z = bcD * 0.5 - 0.012;
+      bcGroup.add(backPanel, sideL, sideR);
+
+      const shelfYs = [-bcH * 0.5 + 0.06, -0.56, -0.18, 0.20, 0.58, bcH * 0.5 - 0.012];
+      for (let s = 0; s < shelfYs.length; s++) {
+        const sy = shelfYs[s];
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(bcW - 0.01, 0.022, bcD - 0.04), billyWhite);
+        shelf.position.y = sy;
+        bcGroup.add(shelf);
+        if (s < shelfYs.length - 1) {
+          addShelfBookRow(bcGroup, {
+            axis: 'z',
+            start: -bcD * 0.5 + 0.04,
+            end: bcD * 0.5 - 0.04,
+            fixedX: -0.02,
+            yBase: sy + 0.011,
+            depth: 0.22,
+            seed: s * 11 + 5,
+          });
+        }
+      }
+      enableSmartShadows(bcGroup);
+      registry.addStaticBox({
+        size: [bcW, bcH, bcD],
+        pos: [bcX, bcH * 0.5, bcZ],
+        mesh: bcGroup,
+        climbable: true,
+        tag: 'living_white_bookcase',
+      });
+    }
+
+    // Round Black-Rimmed Wall Clock high on East white wall (IMG_5821)
+    {
+      const clkGroup = new THREE.Group();
+      clkGroup.position.set(-2.012, 2.12, 1.18);
+      clkGroup.rotation.y = -Math.PI * 0.5;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.012, 10, 28), anthraciteMat);
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.16, 26), ceramicWhiteMat);
+      face.position.z = 0.002;
+      const handH = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.085, 0.004), anthraciteMat);
+      handH.position.set(-0.025, 0.018, 0.008);
+      handH.rotation.z = 0.95;
+      const handM = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.125, 0.004), anthraciteMat);
+      handM.position.set(0.032, -0.022, 0.01);
+      handM.rotation.z = -2.15;
+      clkGroup.add(rim, face, handH, handM);
+      scene.add(clkGroup);
+    }
+
+    // 2 Signature Wood-Post Floor Lamps with Wide White Diffuser Shades (IMG_5821 & IMG_6011)
+    addWoodPostFloorLamp(-2.30, 1.04, -Math.PI * 0.5, true); // Left of TV (broadside into room, plywood gusset base!)
+    addWoodPostFloorLamp(-6.90, 3.62, Math.PI, false); // SW corner by patio glass & bookshelves
+
+    // Small White 2-Tier Rolling Utility Cart at North end of TV wall (IMG_5821 far left)
+    {
+      const cartGroup = new THREE.Group();
+      const whiteWireMat = new THREE.MeshStandardMaterial({ color: 0xf1f0ec, roughness: 0.42 });
+      for (const ty of [0.10, 0.48]) {
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.045, 0.38), whiteWireMat);
+        tray.position.y = ty - 0.28;
+        cartGroup.add(tray);
+      }
+      for (const [px, pz] of [[-0.13, -0.17], [0.13, -0.17], [-0.13, 0.17], [0.13, 0.17]]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.56, 8), whiteWireMat);
+        cartGroup.add(post);
+        post.position.set(px, 0, pz);
+      }
+      enableSmartShadows(cartGroup);
+      registry.addStaticBox({
+        size: [0.32, 0.56, 0.40],
+        pos: [-2.22, 0.28, 0.72],
+        mesh: cartGroup,
+        climbable: true,
+        tag: 'living_utility_cart',
+      });
+    }
+
+    // Plush Beige 2-Story Cat Condo Cube in SE patio corner (IMG_5821 bottom-right, slider kept clear!)
+    {
+      const plushMat = new THREE.MeshStandardMaterial({ color: 0xd8cec0, roughness: 0.92 });
+      const sisalMat = new THREE.MeshStandardMaterial({ color: 0xb99c6b, roughness: 0.95 });
+      const condoGroup = new THREE.Group();
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.58, 0.34), plushMat);
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.10, 16), anthraciteMat);
+      hole.rotation.y = -Math.PI * 0.5;
+      hole.position.set(-0.172, 0.08, 0);
+      const sisalPost = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.28, 12), sisalMat);
+      sisalPost.position.set(0, 0.43, 0);
+      const topPerch = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.34), plushMat);
+      topPerch.position.set(0, 0.58, 0);
+      condoGroup.add(cube, hole, sisalPost, topPerch);
+      enableSmartShadows(condoGroup);
+
+      registry.addStaticBox({
+        size: [0.34, 0.60, 0.34],
+        pos: [-2.22, 0.30, 3.90],
+        mesh: condoGroup,
+        climbable: true,
+        tag: 'living_cat_condo',
+      });
+    }
+
+    // Spawn all 19 data-driven Living Room props!
+    spawnProps(registry, LIVING_PROPS, { defaults: { category: 'living' } });
   }
 
   // ============================================================================

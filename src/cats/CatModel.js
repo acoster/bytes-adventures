@@ -125,18 +125,20 @@ function getRussianBlueTexture() {
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
+  // Plush neutral silver-ash grey gradient matching real Byte's coat
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#586780');
-  grad.addColorStop(0.55, '#4b586e');
-  grad.addColorStop(1, '#414d61');
+  grad.addColorStop(0, '#a8abb1');
+  grad.addColorStop(0.52, '#96999f');
+  grad.addColorStop(1, '#85888e');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 256, 256);
 
-  // Subtle silver-tipped plush sheen micro-flecks
-  for (let i = 0; i < 650; i++) {
+  // Frosted silver-tipped guard hair micro-flecks + soft ash undercoat
+  for (let i = 0; i < 850; i++) {
     const x = (Math.sin(i * 41.31) * 0.5 + 0.5) * 256;
     const y = (Math.sin(i * 93.17) * 0.5 + 0.5) * 256;
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(148, 170, 202, 0.14)' : 'rgba(54, 64, 82, 0.14)';
+    ctx.fillStyle =
+      i % 2 === 0 ? 'rgba(222, 225, 230, 0.22)' : 'rgba(112, 116, 122, 0.14)';
     ctx.fillRect(x, y, 2, 7);
   }
 
@@ -238,28 +240,28 @@ export function createCatModel(spec) {
   const root = new THREE.Group();
   root.name = `cat_${spec.id}`;
 
-  // Shared materials per cat instance
+  // Shared materials per cat instance (white multiplier preserves true sRGB texture brightness)
   const coatMap = isOrange ? getTabbyBodyTexture() : getRussianBlueTexture();
   const headMap = isOrange ? getTabbyHeadTexture() : coatMap;
 
   const coatMat = new THREE.MeshStandardMaterial({
-    color: isOrange ? 0xffffff : spec.coatPrimary,
+    color: 0xffffff,
     map: coatMap,
-    roughness: isOrange ? 0.62 : 0.45,
-    metalness: isOrange ? 0.04 : 0.12,
+    roughness: isOrange ? 0.62 : 0.56,
+    metalness: isOrange ? 0.04 : 0.06,
   });
 
   const headMat = new THREE.MeshStandardMaterial({
-    color: isOrange ? 0xffffff : spec.coatPrimary,
+    color: 0xffffff,
     map: headMap,
-    roughness: isOrange ? 0.6 : 0.45,
-    metalness: isOrange ? 0.04 : 0.12,
+    roughness: isOrange ? 0.6 : 0.54,
+    metalness: isOrange ? 0.04 : 0.06,
   });
 
   const stripeDarkMat = new THREE.MeshStandardMaterial({
     color: spec.coatSecondary,
-    roughness: isOrange ? 0.65 : 0.44,
-    metalness: isOrange ? 0.03 : 0.14,
+    roughness: isOrange ? 0.65 : 0.54,
+    metalness: isOrange ? 0.03 : 0.06,
   });
 
   const creamOrBellyMat = new THREE.MeshStandardMaterial({
@@ -508,6 +510,59 @@ export function createCatModel(spec) {
   neckMesh.rotation.x = 0.42;
   neckMesh.position.set(0, 0.025, 0.02);
   neckPivot.add(neckMesh);
+
+  // Byte's signature greenish outdoor collar with reflective front trim & lime side clasp
+  if (!isOrange) {
+    const collarGroup = new THREE.Group();
+    collarGroup.position.set(0, 0.016, 0.017);
+    collarGroup.rotation.x = 0.42;
+
+    const collarBandMat = new THREE.MeshStandardMaterial({
+      color: spec.collarColor || 0x568a5a,
+      roughness: 0.56,
+      metalness: 0.08,
+    });
+    const collarBand = new THREE.Mesh(
+      new THREE.TorusGeometry(0.0555, 0.0105, 10, 22),
+      collarBandMat
+    );
+    collarBand.rotation.x = Math.PI * 0.5;
+    collarGroup.add(collarBand);
+
+    // Pale mint-silver reflective trim across the front arc (+Z)
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0xdcf2df,
+      emissive: 0x79c98b,
+      emissiveIntensity: 0.24,
+      roughness: 0.28,
+      metalness: 0.22,
+    });
+    const frontTrim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.058, 0.0042, 8, 16, Math.PI * 0.78),
+      trimMat
+    );
+    frontTrim.rotation.x = Math.PI * 0.5;
+    frontTrim.rotation.z = Math.PI * 0.11;
+    collarGroup.add(frontTrim);
+
+    // Chartreuse / lime-green side buckle clasp (visible on Byte's right neck side, matching photo)
+    const claspMat = new THREE.MeshStandardMaterial({
+      color: spec.collarClaspColor || 0xc2e83a,
+      emissive: 0x8eb81d,
+      emissiveIntensity: 0.18,
+      roughness: 0.36,
+      metalness: 0.06,
+    });
+    const clasp = new THREE.Mesh(
+      new THREE.BoxGeometry(0.012, 0.019, 0.022),
+      claspMat
+    );
+    clasp.position.set(0.054, 0.002, 0.016);
+    clasp.rotation.y = 0.32;
+    collarGroup.add(clasp);
+
+    neckPivot.add(collarGroup);
+  }
 
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 0.065, 0.045);

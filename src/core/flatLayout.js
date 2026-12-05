@@ -172,8 +172,6 @@ export const FLAT_WINDOWS = [
   { id: 'win_kitchen_west', x: -6.07, z: -4.35, width: 2.01, sillY: 0.92, topY: 2.28, axis: 'z' },
   // Dining West Double French Window (1.90m wide, floor-to-ceiling glass, closed glass panes)
   { id: 'win_dining_west', x: -7.25, z: 0.15, width: 1.9, sillY: 0.08, topY: 2.32, axis: 'z' },
-  // Living Room West Side Window
-  { id: 'win_living_west', x: -7.25, z: 2.45, width: 1.8, sillY: 0.45, topY: 2.32, axis: 'z' },
   // Dusche / WC North Window (0.95m wide)
   { id: 'win_dusche_north', x: 0.65, z: -5.8, width: 0.95, sillY: 1.15, topY: 2.32, axis: 'x' },
   // Zimmer 01 North Double French Window (2.00m wide)
