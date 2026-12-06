@@ -4,6 +4,8 @@
   "meta": {
     "name": "Family Flat & Garden",
     "shortName": "Family Flat",
+    "badge": "JSON · MAP",
+    "badgeHighlight": false,
     "pickerDescription": "Wreak havoc from the kitchen counters to the kids' rooms and out into the garden.",
     "description": "The humans stepped out and left the whole flat unattended—wreak havoc across every room, topple shelves and lamps, unroll the toilet paper, and tear through the sunny garden!",
     "gameOverTitle": "TIME'S UP! FLAT WRECKED",
@@ -130,6 +132,8 @@
       "options": {}
     }
   ],
+  "propsManagedByJson": true,
+  "overrides": {},
   "rooms": [],
   "walls": [],
   "blocks": [],
@@ -6716,6 +6720,22 @@
       "scoreValue": 85,
       "label": "Toppled Woven Laundry Hamper!",
       "soundMaterial": "cardboard"
+    },
+    {
+      "id": "christmasTree_1",
+      "type": "christmasTree",
+      "pos": [
+        -4.35,
+        0.006,
+        3.15
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "onSurface": true,
+      "category": "kitchen"
     }
   ],
   "cables": {
@@ -7083,6 +7103,5 @@
         "isDynamic": true
       }
     ]
-  },
-  "propsManagedByJson": true
+  }
 }
