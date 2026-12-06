@@ -36,3 +36,11 @@ jobs:
 
       - name: Verify production build
         run: npm run build
+
+      - name: Check committed docs/ bundle is up to date
+        run: |
+          if ! git diff --quiet -- docs/ || [ -n "$(git status --porcelain -- docs/)" ]; then
+            echo "::error::docs/index.html is stale. Run 'npm run build' and commit the result."
+            git status --short -- docs/
+            exit 1
+          fi

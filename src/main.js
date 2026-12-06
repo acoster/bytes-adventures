@@ -323,6 +323,8 @@ class BasementCatastropheGame {
   }
 
   resetRoom(keepMode = true) {
+    // Restart the settle grace window (registry ignores falls/breaks for the first 0.8s)
+    this.elapsed = 0;
     this.registry.resetAll();
     this.catSystem.reset();
     this.vfx.reset();

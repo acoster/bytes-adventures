@@ -162,22 +162,28 @@ for (const levelId of LEVEL_ORDER) {
   genericCounts[levelId] = validateLevel(levelId);
 }
 
-// 1. Verify Level 2 (Ground-Floor Flat & Garden)
+// 1. Flat-specific checks (generic light/material/settle checks already ran in validateLevel)
 loadLevel('flat');
 const flatPropCount = registry.dynamicProps.length;
+assert.equal(flatPropCount, genericCounts.flat, 'Flat prop count changed between loads');
 assert(flatPropCount >= 120, `Expected >=120 flat props, got ${flatPropCount}`);
 stepSimulation(90);
-assert.equal(scores.length, 0, `Expected 0 spurious flat settle scores, got ${scores.length}`);
 
-// Verify <= 3 lights and 0 MeshPhysicalMaterial in Flat
-let flatLights = 0;
-let physicalCount = 0;
-levelGroup.traverse((o) => {
-  if (o.isLight) flatLights++;
-  if (o.isMesh && o.material?.type === 'MeshPhysicalMaterial') physicalCount++;
-});
-assert(flatLights <= 3, `Expected <=3 lights in Flat, got ${flatLights}`);
-assert.equal(physicalCount, 0, 'Expected 0 MeshPhysicalMaterial in Flat');
+// 1a. Props that fall out of the world return to their exact spawn pose, not a fixed height
+{
+  const rec = registry.dynamicProps.find((p) => p.initPos[1] > 0.6) || registry.dynamicProps[0];
+  rec.body.wakeUp();
+  rec.body.position.set(rec.initPos[0], -5, rec.initPos[2]);
+  rec.body.angularVelocity.set(3, 3, 3);
+  registry.update(1 / 60, simElapsed);
+  assert.deepEqual(
+    [rec.body.position.x, rec.body.position.y, rec.body.position.z],
+    rec.initPos,
+    `${rec.id} should respawn at its initial position`
+  );
+  assert.equal(rec.body.angularVelocity.length(), 0, `${rec.id} should stop spinning on respawn`);
+  registry.resetAll();
+}
 
 // 1b. Verify Living Room floor lamps are interactive, fall, break, emit shatter VFX, and reset cleanly
 {
@@ -260,5 +266,5 @@ loadLevel('flat');
 assert.equal(registry.dynamicProps.length, flatPropCount, 'Prop count mismatch on reload');
 
 console.log(
-  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(", ")} — Flat: ${flatPropCount} props (${flatLights} lights), Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified.`
+  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(", ")} — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified.`
 );
