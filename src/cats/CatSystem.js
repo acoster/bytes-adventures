@@ -31,6 +31,13 @@ export class CatSystem {
     this.menuCameraMode = false;
     this.activeCatId = 'byte';
 
+    // Network play (src/net/). null = local only. 'host' simulates both cats and drives
+    // remoteCatId from remoteInput. 'client' predicts its own cat and puppets the other.
+    this.netRole = null;
+    this.remoteCatId = null;
+    this.remoteInput = null;
+    this.actionInterceptor = null;
+
     this.levelBounds = {
       minX: -ROOM.halfW + 0.35,
       maxX: ROOM.halfW - 0.35,
@@ -101,7 +108,8 @@ export class CatSystem {
   _syncActiveFlags() {
     for (const id of ['byte', 'orange']) {
       const ctrl = this.controllers[id];
-      const active = id === this.activeCatId && !this.menuCameraMode;
+      const active =
+        (id === this.activeCatId || Boolean(this.netRole)) && !this.menuCameraMode;
       ctrl.isActive = active;
       ctrl.mesh.setActiveIndicator(active);
     }
@@ -137,7 +145,7 @@ export class CatSystem {
 
       switch (code) {
         case 'Space':
-          this.controllers[this.activeCatId].requestJump();
+          this.triggerJump();
           break;
         case 'KeyF':
           this.triggerSwipe();
@@ -324,7 +332,7 @@ export class CatSystem {
     this.keys.clear();
     this.controllers.byte.reset();
     this.controllers.orange.reset();
-    this.activeCatId = 'byte';
+    this.activeCatId = this.netRole && this.netLocalCatId ? this.netLocalCatId : 'byte';
     this._syncActiveFlags();
 
     this.camYaw = 0.0;
@@ -342,7 +350,42 @@ export class CatSystem {
     this._updateCamera(0.016, 0, true);
   }
 
+  /** Assigns cats for network play; bypasses the swap lock that switchCat applies then. */
+  setNetRole(role, localCatId = 'byte') {
+    this.netRole = role || null;
+    this.netLocalCatId = this.netRole ? localCatId : null;
+    this.remoteInput = null;
+    const otherId = localCatId === 'byte' ? 'orange' : 'byte';
+    this.remoteCatId = this.netRole ? otherId : null;
+    if (this.netRole) {
+      this._netForceSwitch = true;
+      this.switchCat(localCatId);
+      this._netForceSwitch = false;
+    }
+    this._syncActiveFlags();
+  }
+
+  _doAction(ctrl, kind) {
+    if (this.actionInterceptor && ctrl.id === this.activeCatId) {
+      return this.actionInterceptor(ctrl, kind);
+    }
+    switch (kind) {
+      case 'jump':
+        return ctrl.requestJump();
+      case 'swipe':
+        return ctrl.swipe();
+      case 'yank':
+        return ctrl.interact();
+      case 'meow':
+        return ctrl.meow();
+      default:
+        return false;
+    }
+  }
+
   switchCat(targetId = null) {
+    // In network play each device owns one cat for the whole session
+    if (this.netRole && !this._netForceSwitch) return this.getActiveCat();
     const nextId =
       targetId && this.controllers[targetId]
         ? targetId
@@ -437,25 +480,26 @@ export class CatSystem {
 
   triggerJump() {
     if (!this.inputEnabled) return false;
-    return this.controllers[this.activeCatId].requestJump();
+    return this._doAction(this.controllers[this.activeCatId], 'jump');
   }
 
   triggerSwipe() {
     if (!this.inputEnabled) return false;
-    return this.controllers[this.activeCatId].swipe();
+    return this._doAction(this.controllers[this.activeCatId], 'swipe');
   }
 
   triggerInteract() {
     if (!this.inputEnabled) return false;
-    return this.controllers[this.activeCatId].interact();
+    return this._doAction(this.controllers[this.activeCatId], 'yank');
   }
 
   triggerMeow() {
     if (!this.inputEnabled) return false;
-    return this.controllers[this.activeCatId].meow();
+    return this._doAction(this.controllers[this.activeCatId], 'meow');
   }
 
   callBuddy() {
+    if (this.netRole) return false;
     const active = this.controllers[this.activeCatId];
     const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
     const buddy = this.controllers[buddyId];
@@ -483,7 +527,9 @@ export class CatSystem {
         : null;
 
     const prevCoop = Boolean(this._coopActive);
-    this._coopActive = Boolean(p2 && this.inputEnabled && !this.menuCameraMode);
+    this._coopActive = Boolean(
+      p2 && this.inputEnabled && !this.menuCameraMode && !this.netRole
+    );
     if (prevCoop !== this._coopActive) {
       for (const id of ['byte', 'orange']) {
         const ctrl = this.controllers[id];
@@ -516,10 +562,10 @@ export class CatSystem {
 
       if (p1.swapJust) this.switchCat();
       if (p1.callBuddyJust) this.callBuddy();
-      if (p1.jumpJust) active.requestJump();
-      if (p1.swipeJust) active.swipe();
-      if (p1.interactJust) active.interact();
-      if (p1.meowJust) active.meow();
+      if (p1.jumpJust) this._doAction(active, 'jump');
+      if (p1.swipeJust) this._doAction(active, 'swipe');
+      if (p1.interactJust) this._doAction(active, 'yank');
+      if (p1.meowJust) this._doAction(active, 'meow');
     }
 
     // Apply Multi-Touch camera drag, pinch-zoom & touch action cluster
@@ -541,10 +587,10 @@ export class CatSystem {
       }
       if (touchFrame.swapJust) this.switchCat();
       if (touchFrame.callBuddyJust) this.callBuddy();
-      if (touchFrame.jumpJust) active.requestJump();
-      if (touchFrame.swipeJust) active.swipe();
-      if (touchFrame.interactJust) active.interact();
-      if (touchFrame.meowJust) active.meow();
+      if (touchFrame.jumpJust) this._doAction(active, 'jump');
+      if (touchFrame.swipeJust) this._doAction(active, 'swipe');
+      if (touchFrame.interactJust) this._doAction(active, 'yank');
+      if (touchFrame.meowJust) this._doAction(active, 'meow');
     }
 
     // 1. Player 1 Controls on Active Cat (Keyboard + Controller 1 + Mobile Touch Stick)
@@ -557,7 +603,15 @@ export class CatSystem {
     }
 
     // 2. Player 2 Couch Co-Op OR Autonomous Chaos Buddy AI on Second Cat
-    if (this._coopActive && p2) {
+    if (this.netRole === 'client') {
+      // The other cat is simulated on the host; snapshots move it here
+    } else if (this.netRole === 'host' && this.remoteInput && buddyId === this.remoteCatId) {
+      this._applyRemoteInput(buddy, this.remoteInput);
+    } else if (this.netRole === 'host' && buddyId === this.remoteCatId) {
+      buddy.moveIntent.set(0, 0, 0);
+      buddy.isSprinting = false;
+      buddy.isCrouching = false;
+    } else if (this._coopActive && p2) {
       if (p2.jumpJust) buddy.requestJump();
       if (p2.swipeJust) buddy.swipe();
       if (p2.interactJust) buddy.interact();
@@ -572,8 +626,13 @@ export class CatSystem {
     }
 
     // 3. Step both cats' locomotion & visual animations
-    this.controllers.byte.update(clampedDt, elapsed);
-    this.controllers.orange.update(clampedDt, elapsed);
+    if (this.netRole === 'client') {
+      active.update(clampedDt, elapsed);
+      buddy.updatePuppet(clampedDt, elapsed);
+    } else {
+      this.controllers.byte.update(clampedDt, elapsed);
+      this.controllers.orange.update(clampedDt, elapsed);
+    }
 
     // 4. Update Third-Person / Co-Op / Menu Overview Camera
     this._updateCamera(clampedDt, elapsed, false);
@@ -635,6 +694,20 @@ export class CatSystem {
       (kbCrouch || padCrouch) &&
       activeCat.isGrounded &&
       _moveVec.lengthSq() < 0.04;
+  }
+
+  _applyRemoteInput(catCtrl, input) {
+    if (!this.inputEnabled || this.menuCameraMode) {
+      catCtrl.moveIntent.set(0, 0, 0);
+      catCtrl.isSprinting = false;
+      catCtrl.isCrouching = false;
+      return;
+    }
+    catCtrl.moveIntent.set(input.mx || 0, 0, input.mz || 0);
+    if (catCtrl.moveIntent.lengthSq() > 1.0) catCtrl.moveIntent.normalize();
+    const moving = catCtrl.moveIntent.lengthSq() > 0.01;
+    catCtrl.isSprinting = Boolean(input.sprint) && moving;
+    catCtrl.isCrouching = Boolean(input.crouch) && catCtrl.isGrounded && !moving;
   }
 
   _applyGamepadMovementOnly(catCtrl, padState) {

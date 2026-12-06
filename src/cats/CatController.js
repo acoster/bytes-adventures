@@ -976,6 +976,10 @@ export class CatController {
 
     this.prevVy = this.body.velocity.y;
 
+    this._syncMeshAndAnimate(clampedDt, elapsed, actualHorizSpeed);
+  }
+
+  _syncMeshAndAnimate(clampedDt, elapsed, actualHorizSpeed) {
     // Sync Three.js position & rotation
     this.position.set(
       this.body.position.x,
@@ -1011,6 +1015,80 @@ export class CatController {
       clampedDt,
       elapsed
     );
+  }
+
+  // =========================================================================
+  // Network play: the cat another device simulates is a puppet here. Its body
+  // state comes from snapshots; only timers and the animation run locally.
+  // =========================================================================
+  getNetState() {
+    return {
+      yaw: this.yaw,
+      grounded: this.isGrounded,
+      sprint: this.isSprinting,
+      crouch: this.isCrouching,
+      swipeTimer: this.swipeTimer,
+      yankTimer: this.yankTimer,
+      meowTimer: this.meowTimer,
+      swipeSide: this.swipeSide,
+    };
+  }
+
+  applyNetState(s, { animation = true } = {}) {
+    if (!animation) return;
+    this._netYaw = s.yaw;
+    this.isGrounded = s.grounded;
+    this.isSprinting = s.sprint;
+    this.isCrouching = s.crouch;
+    this.swipeTimer = s.swipeTimer;
+    this.yankTimer = s.yankTimer;
+    this.meowTimer = s.meowTimer;
+    this.swipeSide = s.swipeSide;
+  }
+
+  /** Plays an action's animation (and its sound event) without its effect on the world. */
+  playActionLocally(kind) {
+    if (kind === 'swipe') {
+      if (this.swipeCooldown > 0) return false;
+      this.swipeCooldown = 0.27;
+      this.swipeSide *= -1;
+      this.swipeTimer = this.swipeDuration;
+    } else if (kind === 'yank') {
+      if (this.yankCooldown > 0) return false;
+      this.yankCooldown = 0.32;
+      this.yankTimer = this.yankDuration;
+    } else if (kind === 'meow') {
+      if (this.meowCooldown > 0) return false;
+      this.meowCooldown = 0.42;
+      this.meowTimer = this.meowDuration;
+    } else {
+      return false;
+    }
+    this.events.emit('cat:action', {
+      catId: this.id,
+      action: kind,
+      meowBaseHz: kind === 'meow' ? this.spec.meowBaseHz : undefined,
+      worldPos: this.getWorldPosPlain(),
+    });
+    return true;
+  }
+
+  updatePuppet(dt, elapsed) {
+    const clampedDt = Math.min(0.05, Math.max(0.0001, dt));
+    this.swipeTimer = Math.max(0, this.swipeTimer - clampedDt);
+    this.yankTimer = Math.max(0, this.yankTimer - clampedDt);
+    this.meowTimer = Math.max(0, this.meowTimer - clampedDt);
+    this.swipeCooldown = Math.max(0, this.swipeCooldown - clampedDt);
+    this.yankCooldown = Math.max(0, this.yankCooldown - clampedDt);
+    this.meowCooldown = Math.max(0, this.meowCooldown - clampedDt);
+    const prevYaw = this.yaw;
+    if (typeof this._netYaw === 'number') {
+      this.yaw = lerpAngle(this.yaw, this._netYaw, 1 - Math.exp(-18 * clampedDt));
+      this.forward.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    }
+    this.turnRate = normalizeAngle(this.yaw - prevYaw) / clampedDt;
+    const speed = Math.hypot(this.body.velocity.x, this.body.velocity.z);
+    this._syncMeshAndAnimate(clampedDt, elapsed, speed);
   }
 
   _applyStepGlide(dirX, dirZ, dt) {

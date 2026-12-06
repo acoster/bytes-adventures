@@ -9,6 +9,15 @@ A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Ru
 ## Play Live
 - **GitHub Pages**: http://alex.coster.ch/bytes-adventures/
 
+## Play on Two Phones (experimental)
+Two players, one cat each, over home Wi-Fi. No server to run: the phones connect directly over WebRTC, and the free public PeerJS broker is used only for the few-second handshake.
+
+1. On the first phone, open the game (add `?gfx=low` to the URL on slower phones), tap **Play on Two Phones**, then **Host on This Phone**. It shows a 4-letter code and a QR code.
+2. On the second phone, scan the QR code with the camera, or open the game, tap **Play on Two Phones**, type the code and tap **Join**.
+3. Back on the first phone, tap **Pick a Level and Start**, choose a cat and a level, and start. The second phone plays the other cat.
+
+The host phone runs the physics; keep it awake and in front. If the second phone sleeps or drops, reload it and it rejoins the same game. Debug options: `?net=local` plays between two tabs of one browser, `?peer=host:port` uses a self-hosted PeerServer. Code lives in `src/net/`; [`MULTIPLAYER.md`](MULTIPLAYER.md) explains how matchmaking and syncing work.
+
 ## Run Locally on PC / Mac / Linux
 
 ### Option 1: Zero-Install Single File

@@ -14,6 +14,7 @@ import { TouchControls } from './cats/TouchControls.js';
 import { VfxSystem } from './fx/VfxSystem.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { HudSystem } from './ui/HudSystem.js';
+import { NetLobby } from './net/NetLobby.js';
 
 const RUSH_DURATION_SEC = 180;
 
@@ -50,6 +51,8 @@ class BasementCatastropheGame {
 
     this._initSystems();
     this.loadLevel(this.currentLevelId);
+    // Two-phone play over WebRTC (src/net/); sets this.net
+    this.lobby = new NetLobby(this);
     this._bindResize();
     this._initEditorHooks(urlParams, requestedLevel);
 
@@ -190,6 +193,7 @@ class BasementCatastropheGame {
       this.hud.setLevel(cfg.id);
     }
     this.renderer.shadowMap.needsUpdate = true;
+    this.net?.onLevelLoaded();
   }
 
   _initSystems() {
@@ -287,6 +291,7 @@ class BasementCatastropheGame {
           this.catSystem.setInputEnabled(true);
           this.catSystem.setMenuCameraMode(false);
           this.touchControls.setEnabled(true);
+          this.net?.onContinueSandbox();
         },
       },
     });
@@ -321,6 +326,7 @@ class BasementCatastropheGame {
     this.touchControls.setEnabled(true);
     this.hud.hideStartScreen();
     this.events.emit('game:mode', { mode: this.mode, levelId: this.currentLevelId });
+    this.net?.onGameStarted(startingCat);
   }
 
   resetRoom(keepMode = true) {
@@ -340,6 +346,7 @@ class BasementCatastropheGame {
       this.touchControls?.setEnabled(true);
     }
     this.events.emit('game:reset', {});
+    this.net?.onRoomReset();
   }
 
   _bindResize() {
@@ -385,7 +392,9 @@ class BasementCatastropheGame {
       this.resetRoom();
     }
 
-    if (this.mode === 'rush') {
+    // A network guest takes the clock and the end of the round from the host
+    const isNetGuest = this.net?.role === 'client';
+    if (this.mode === 'rush' && !isNetGuest) {
       this.timeRemaining = Math.max(0, this.timeRemaining - dt);
       if (this.timeRemaining <= 0) {
         this.mode = 'gameover';
@@ -397,12 +406,14 @@ class BasementCatastropheGame {
         }
         this.hud.showGameOver();
         this.events.emit('game:over', this.hud.getScoreState());
+        this.net?.onGameOver();
       }
     }
 
     this.world.step(1 / 60, dt, 4);
     this.registry.update(dt, this.elapsed);
     this.catSystem.update(dt, this.elapsed, gpFrame, touchFrame);
+    this.net?.update(dt);
     this.vfx.update(dt, this.elapsed);
 
     const activeCat = this.catSystem.getActiveCat();

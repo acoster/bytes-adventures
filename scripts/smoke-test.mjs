@@ -73,6 +73,13 @@ import { CatSystem } from '../src/cats/CatSystem.js';
 import { GamepadManager } from '../src/cats/GamepadManager.js';
 import { TouchControls } from '../src/cats/TouchControls.js';
 import { VfxSystem } from '../src/fx/VfxSystem.js';
+import {
+  encodeSnapshot,
+  decodeSnapshot,
+  isSnapshot,
+  applyPropState,
+  MAX_PROPS_PER_SNAPSHOT,
+} from '../src/net/snapshot.js';
 
 // Deterministic Math.random so paw-swipe spin kicks (and any other randomness) replay identically
 function mulberry32(seed) {
@@ -382,6 +389,61 @@ assert.equal(scores.length, 0, 'Expected 0 spurious scores after resetAll()');
 loadLevel('flat');
 assert.equal(registry.dynamicProps.length, flatPropCount, 'Prop count mismatch on reload');
 
+// 4. Network play: host and guest address props and interactables by build order, so two
+// builds of a level must line up, and snapshots must round-trip body state.
+{
+  const signature = () => ({
+    props: registry.dynamicProps.map((r) => r.initPos.map((v) => v.toFixed(3)).join(',')),
+    interactables: registry.interactables.map((i) => `${i.type}:${i.id}`),
+  });
+  const first = signature();
+  loadLevel('flat');
+  const second = signature();
+  assert.deepEqual(second.props, first.props, 'Flat props must build in the same order every time');
+  assert.deepEqual(second.interactables, first.interactables, 'Flat interactables must build in the same order');
+
+  const props = registry.dynamicProps;
+  props[3].body.wakeUp();
+  props[3].body.velocity.set(0.5, 2, -1);
+  stepSimulation(5);
+  const saved = props.map((r) => [r.body.position.x, r.body.position.y, r.body.position.z, r.body.quaternion.w]);
+  const buf = encodeSnapshot({
+    seq: 1,
+    timeRemaining: 99,
+    mode: 'rush',
+    cats: catSystem.controllers,
+    props: props.slice(0, MAX_PROPS_PER_SNAPSHOT),
+  });
+  assert(isSnapshot(buf), 'Snapshot magic missing');
+  assert(buf.byteLength <= 16 * 1024, `Snapshot of ${props.length} props is ${buf.byteLength} B, over 16 KB`);
+  for (const r of props) r.body.position.y += 1;
+  let header = null;
+  decodeSnapshot(buf, {
+    onHeader: (h) => (header = h),
+    onProp: (i, view, o) => applyPropState(props[i], view, o),
+  });
+  assert.equal(header.mode, 'rush');
+  assert.equal(header.timeRemaining, 99);
+  props.forEach((r, i) => {
+    assert(Math.abs(r.body.position.y - saved[i][1]) < 1e-4, `Prop ${i} not restored from snapshot`);
+  });
+
+  // A mirroring guest never scores or breaks props by itself
+  registry.resetAll();
+  stepSimulation(30);
+  scores.length = 0;
+  registry.netMirror = true;
+  for (const r of props.slice(0, 30)) {
+    r.body.wakeUp();
+    r.body.velocity.set(0, 6, 3);
+  }
+  stepSimulation(120);
+  registry.netMirror = false;
+  assert.equal(scores.length, 0, `Guest mirror scored ${scores.length} events by itself`);
+  registry.resetAll();
+  catSystem.reset();
+}
+
 console.log(
-  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(", ")} — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified.`
+  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(", ")} — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified, net snapshots round-trip.`
 );

@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "cannon-es": "^0.20.0",
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^2.0.4",
     "three": "^0.187.0"
   },
   "devDependencies": {
