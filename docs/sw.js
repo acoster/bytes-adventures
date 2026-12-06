@@ -12,7 +12,7 @@
  * __BUILD_ID__ is replaced at build time (vite.config.js) with a hash of the built page,
  * so every deploy installs a fresh worker and drops the previous build's cache.
  */
-const BUILD_ID = '4ac372d8f90b';
+const BUILD_ID = '9e581607678a';
 const SCOPE_URL = new URL(self.registration.scope);
 const PREFIX = `byte-orange:${SCOPE_URL.pathname}:`;
 const PAGE_CACHE = `${PREFIX}build-${BUILD_ID}`;
