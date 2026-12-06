@@ -163,7 +163,19 @@ export class NetLobby {
     ]);
   }
 
+  /** The installed game runs offline, but the phones need the internet to find each other. */
+  _offlineError() {
+    const localOnly = new URLSearchParams(window.location.search).get('net') === 'local';
+    if (localOnly || navigator.onLine !== false) return '';
+    return 'This phone is offline. Two-phone play needs an internet connection to link the phones; single-player works offline.';
+  }
+
   async _host() {
+    const offline = this._offlineError();
+    if (offline) {
+      this._renderChoose(offline);
+      return;
+    }
     this._render([this._heading('Starting a game...'), el('p', { class: 'bc-title-subtitle', text: 'Getting a game code.' })]);
     try {
       this.code = await this.net.host();
@@ -222,6 +234,11 @@ export class NetLobby {
   }
 
   async _join(code) {
+    const offline = this._offlineError();
+    if (offline) {
+      this._renderChoose(offline);
+      return;
+    }
     this._render([
       this._heading('Joining...'),
       el('p', { class: 'bc-title-subtitle', text: `Connecting to game ${code}.` }),
