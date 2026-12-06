@@ -22,6 +22,7 @@ const ADD_PROP_KEYS = [
   'breakColor',
   'toppleAngleDeg',
   'fallDropThreshold',
+  'toppleHoldSec',
   'sleepInitially',
 ];
 

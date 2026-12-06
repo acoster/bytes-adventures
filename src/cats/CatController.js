@@ -508,13 +508,14 @@ export class CatController {
       pb.angularVelocity.z += (Math.random() - 0.5) * 14.0;
     }
 
-    // 2. Trigger nearby swipe-compatible interactables ('swipeable', 'drawer', 'print_bed') within 1.2m
+    // 2. Trigger nearby swipe-compatible interactables ('swipeable', 'drawer', 'print_bed', 'lamp') within 1.2m
     const activeInfo = this.getPublicInfo();
     for (const item of this.registry.interactables) {
       if (
         item.type !== 'swipeable' &&
         item.type !== 'drawer' &&
-        item.type !== 'print_bed'
+        item.type !== 'print_bed' &&
+        item.type !== 'lamp'
       ) {
         continue;
       }
