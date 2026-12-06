@@ -321,11 +321,9 @@ function lampTiltDeg(rec) {
     ['living_floor_lamp_tv', -0.8, 0.0, 0.8], // in the room, straight in front
     ['living_floor_lamp_tv', -0.6, 0.5, 0.8], // beside the cat scratcher
     ['living_floor_lamp_tv', -0.5, -0.4, 0.8], // by the utility cart
-    // The corner lamp is boxed in by two walls, the sofa and a side table, so its only clear
-    // lanes point towards where a cat can stand. It must still never push or pin the cat.
-    ['living_floor_lamp_corner', 0.3, -1.0, 0],
-    ['living_floor_lamp_corner', 0.6, -0.6, 0],
-    ['living_floor_lamp_corner', 0.4, -0.3, 0],
+    ['living_floor_lamp_corner', 0.6, -0.2, 0.8], // in front of the sofa
+    ['living_floor_lamp_corner', 0.0, -0.8, 0.8], // out in the room
+    ['living_floor_lamp_corner', -0.6, -0.6, 0.8], // on the low cabinet
   ];
   for (const [lampId, ox, oz, minShadeDist] of cases) {
     registry.resetAll();

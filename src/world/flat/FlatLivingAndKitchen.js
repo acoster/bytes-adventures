@@ -2521,16 +2521,22 @@ export function buildFlatLivingAndKitchen(registry) {
       }
       return true;
     };
+    let prevUpDot = 1;
     const updateCatGhosting = (dt, upDot) => {
       const body = lampRec.body;
-      const moving = body.velocity.length() > 0.3 || body.angularVelocity.length() > 0.6;
+      const tippingRate = dt > 0 ? (prevUpDot - upDot) / dt : 0;
+      prevUpDot = upDot;
       if (!ghostingCats) {
-        // Tipping past ~15 degrees while in motion: it is falling, whatever knocked it
-        if (upDot < 0.966 && moving) setCatGhosting(true);
+        // Past ~15 degrees and tipping further: it is falling, whatever knocked it
+        if (upDot < 0.966 && tippingRate > 0.35) setCatGhosting(true);
         return;
       }
       ghostTime += dt;
-      if (ghostTime > 0.4 && !moving && catsClearOfLamp()) setCatGhosting(false);
+      // Settled enough: barely translating (a lamp propped on the sofa can keep twitching in
+      // place). The overlap check is what actually keeps a cat from being pinned.
+      if (ghostTime > 0.6 && body.velocity.length() < 0.15 && catsClearOfLamp()) {
+        setCatGhosting(false);
+      }
     };
 
     const lampRec = registry.addDynamicProp({
@@ -2585,9 +2591,12 @@ export function buildFlatLivingAndKitchen(registry) {
         updateCatGhosting(dt, upDot);
 
         if (rec.broken || elapsed <= 0.8) return;
-        if (upDot < 0.38) {
+        // Lying low, or a scored topple that came to rest propped on furniture (sofa, coffee
+        // table) past ~55 degrees: the diffuser is done for.
+        const proppedDown = rec.scoredFall && upDot < 0.57;
+        if (upDot < 0.38 || proppedDown) {
           _tmpVec.set(0, shadeLocalY, 0).applyQuaternion(rec.mesh.quaternion).add(rec.mesh.position);
-          if (_tmpVec.y < 0.92) {
+          if (_tmpVec.y < (proppedDown ? 1.1 : 0.92)) {
             registry.triggerPropChaos(rec.id);
           }
         }
@@ -2661,6 +2670,7 @@ export function buildFlatLivingAndKitchen(registry) {
 
     registry.registerReset(() => {
       setCatGhosting(false);
+      prevUpDot = 1;
       shade.visible = true;
       shadeMat.emissiveIntensity = 0.92;
       brokenShadeGroup.visible = false;
@@ -3161,15 +3171,19 @@ export function buildFlatLivingAndKitchen(registry) {
     });
     addWoodPostFloorLamp({
       id: 'living_floor_lamp_corner',
-      x: -6.90,
-      z: 3.62, // SW corner by patio glass & bookshelves
+      // At the west arm of the sofa, out of the patio-glass corner where walls, sofa and side
+      // table boxed it in, so it has open floor to fall into away from the cat.
+      x: -6.10,
+      z: 2.5,
       rotY: Math.PI,
       withGussetBase: false,
       label: 'Toppled Corner Floor Lamp!',
       breakLabel: 'Shattered Corner Floor Lamp!',
       prompt: 'Topple Corner Lamp!',
-      // Boxed in by two walls, the sofa and a side table: only these lanes let it fall fully
-      fallLanesDeg: [300, 285, 315],
+      // Lanes where it goes fully over: onto open floor and the coffee table to the south and
+      // east, or onto the sofa (which doesn't shatter it). West-north-west catches on the
+      // low cabinet and stays propped up or stands back up.
+      fallLanesDeg: [270, 0, 15, 30, 45, 60, 75, 90, 105, 135, 150, 210, 225, 240, 255, 285, 300, 315],
     });
 
     // Small White 2-Tier Rolling Utility Cart at North end of TV wall (IMG_5821 & IMG_6019 bottom-right!)
