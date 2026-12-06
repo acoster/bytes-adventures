@@ -1,0 +1,34 @@
+name: Deploy Pages
+
+# Publishes the committed docs/ bundle from main to the root of the gh-pages
+# branch, leaving the pr-preview/ folder (managed by pr-preview.yml) untouched.
+# GitHub Pages must be set to "Deploy from a branch: gh-pages / (root)".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy site
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Publish docs/ to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: docs
+          branch: gh-pages
+          clean-exclude: pr-preview
+          force: false
