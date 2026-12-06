@@ -74,6 +74,18 @@ import { GamepadManager } from '../src/cats/GamepadManager.js';
 import { TouchControls } from '../src/cats/TouchControls.js';
 import { VfxSystem } from '../src/fx/VfxSystem.js';
 
+// Deterministic Math.random so paw-swipe spin kicks (and any other randomness) replay identically
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+Math.random = mulberry32(1);
+
 const scene = new THREE.Scene();
 const levelGroup = new THREE.Group();
 scene.add(levelGroup);
@@ -186,6 +198,11 @@ stepSimulation(90);
 }
 
 // 1b. Verify Living Room floor lamps are interactive, fall, break, emit shatter VFX, and reset cleanly
+const _lampUp = new THREE.Vector3();
+function lampTiltDeg(rec) {
+  _lampUp.set(0, 1, 0).applyQuaternion(rec.mesh.quaternion);
+  return THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(_lampUp.dot(rec.initUp), -1, 1)));
+}
 {
   const brokenEvents = [];
   const unsubLampBroken = events.on('prop:broken', (ev) => brokenEvents.push(ev));
@@ -203,6 +220,7 @@ stepSimulation(90);
   stepSimulation(150);
   for (const lampId of lampIds) {
     const rec = registry.propById.get(lampId);
+    assert(lampTiltDeg(rec) > 60, `${lampId} should be lying down after interaction, tilt ${lampTiltDeg(rec).toFixed(1)}deg`);
     assert.equal(rec.scoredFall, true, `${lampId} should score fall after interaction`);
     assert.equal(rec.broken, true, `${lampId} should break after falling`);
     assert(
@@ -227,17 +245,116 @@ stepSimulation(90);
     assert.equal(inter.canInteract(), true, `${lampId} should be interactable after reset`);
   }
 
-  // Verify paw-swipe right next to the TV floor lamp also knocks it over and breaks it
+  // Verify a lamp that tilts well past its topple angle and then stands back up does NOT score
+  // or shatter: only a held topple counts.
   const tvLamp = registry.propById.get('living_floor_lamp_tv');
+  {
+    const tiltAxis = new THREE.Vector3(0, 0, 1);
+    const pivot = new THREE.Vector3(tvLamp.initPos[0], 0, tvLamp.initPos[2]);
+    const comOffset = new THREE.Vector3(0, tvLamp.initPos[1], 0);
+    const tiltQuat = new THREE.Quaternion();
+    const tiltPos = new THREE.Vector3();
+    const dt = 1 / 60;
+    tvLamp.body.wakeUp();
+    // Lean 50 degrees for 0.3 s (shorter than toppleHoldSec), then right itself
+    for (let i = 0; i < 18; i++) {
+      const angle = THREE.MathUtils.degToRad(50) * Math.min(1, (i + 1) / 6);
+      tiltQuat.setFromAxisAngle(tiltAxis, angle).multiply(tvLamp.initQuat);
+      tiltPos.copy(comOffset).applyAxisAngle(tiltAxis, angle).add(pivot);
+      tvLamp.body.position.set(tiltPos.x, tiltPos.y, tiltPos.z);
+      tvLamp.body.quaternion.set(tiltQuat.x, tiltQuat.y, tiltQuat.z, tiltQuat.w);
+      tvLamp.body.velocity.set(0, 0, 0);
+      tvLamp.body.angularVelocity.set(0, 0, 0);
+      simElapsed += dt;
+      world.step(dt, dt, 4);
+      registry.update(dt, simElapsed);
+    }
+    assert(lampTiltDeg(tvLamp) > 45, 'tilt-and-recover setup should have leaned the lamp past 45deg');
+    tvLamp.body.position.set(...tvLamp.initPos);
+    tvLamp.body.quaternion.set(tvLamp.initQuat.x, tvLamp.initQuat.y, tvLamp.initQuat.z, tvLamp.initQuat.w);
+    tvLamp.body.velocity.set(0, 0, 0);
+    tvLamp.body.angularVelocity.set(0, 0, 0);
+    stepSimulation(90);
+    assert(lampTiltDeg(tvLamp) < 5, 'living_floor_lamp_tv should be upright again after recovering');
+    assert.equal(tvLamp.scoredFall, false, 'A tilt-and-recover must not score the lamp');
+    assert.equal(tvLamp.broken, false, 'A tilt-and-recover must not shatter the lamp');
+    assert.equal(scores.length, 0, `Expected 0 scores after tilt-and-recover, got ${scores.length}`);
+  }
+
+  // Verify paw-swipe from the living-room side of the TV floor lamp knocks it over and breaks it
   const byteCtrl = catSystem.controllers.byte;
   byteCtrl.body.position.set(tvLamp.initPos[0] - 0.55, 0.25, tvLamp.initPos[2]);
-  byteCtrl.yaw = Math.PI * 0.5; // face +X toward the lamp
+  byteCtrl.body.velocity.set(0, 0, 0);
+  byteCtrl.yaw = Math.PI * 0.5; // face +X toward the lamp (the TV wall is just behind it)
+  stepSimulation(20);
+  byteCtrl.swipeCooldown = 0;
   byteCtrl.swipe();
   stepSimulation(150);
+  assert(lampTiltDeg(tvLamp) > 60, `living_floor_lamp_tv should be lying down after paw-swipe, tilt ${lampTiltDeg(tvLamp).toFixed(1)}deg`);
   assert.equal(tvLamp.scoredFall, true, 'living_floor_lamp_tv should fall when paw-swiped');
   assert.equal(tvLamp.broken, true, 'living_floor_lamp_tv should break when paw-swiped');
 
   unsubLampBroken();
+}
+
+// 1c. Knocked-over floor lamps fall away from the cat and never pin it
+{
+  const CAT_GROUP = 1 << 2;
+  const byteCtrl = catSystem.controllers.byte;
+  const orangeCtrl = catSystem.controllers.orange;
+  const shadePos = new THREE.Vector3();
+  const lampTouchesCat = (lamp, catBody) =>
+    world.contacts.some(
+      (c) => (c.bi === lamp.body && c.bj === catBody) || (c.bj === lamp.body && c.bi === catBody)
+    );
+  // [lampId, cat offset from lamp (x, z), min horizontal distance from cat to where the shade lands]
+  const cases = [
+    ['living_floor_lamp_tv', -0.8, 0.0, 0.8], // in the room, straight in front
+    ['living_floor_lamp_tv', -0.6, 0.5, 0.8], // beside the cat scratcher
+    ['living_floor_lamp_tv', -0.5, -0.4, 0.8], // by the utility cart
+    // The corner lamp is boxed in by two walls, the sofa and a side table, so its only clear
+    // lanes point towards where a cat can stand. It must still never push or pin the cat.
+    ['living_floor_lamp_corner', 0.3, -1.0, 0],
+    ['living_floor_lamp_corner', 0.6, -0.6, 0],
+    ['living_floor_lamp_corner', 0.4, -0.3, 0],
+  ];
+  for (const [lampId, ox, oz, minShadeDist] of cases) {
+    registry.resetAll();
+    catSystem.reset();
+    scores.length = 0;
+    simElapsed = 0;
+    stepSimulation(30);
+    const lamp = registry.propById.get(lampId);
+    const where = `${lampId} with cat at (${ox}, ${oz})`;
+    orangeCtrl.body.position.set(0, 0.4, -4);
+    byteCtrl.body.position.set(lamp.initPos[0] + ox, 1.2, lamp.initPos[2] + oz);
+    byteCtrl.body.velocity.set(0, 0, 0);
+    stepSimulation(45);
+    const catStart = byteCtrl.body.position.clone();
+    assert(lampTiltDeg(lamp) < 1, `${where}: lamp should be upright before the knock`);
+
+    registry.interactables.find((it) => it.id === `topple_${lampId}`).onInteract(catSystem.getActiveCat());
+    stepSimulation(200);
+
+    assert(lamp.scoredFall, `${where}: lamp should topple and score`);
+    assert(lampTiltDeg(lamp) > 45, `${where}: lamp should be down, tilt ${lampTiltDeg(lamp).toFixed(1)}deg`);
+    const catMoved = Math.hypot(byteCtrl.body.position.x - catStart.x, byteCtrl.body.position.z - catStart.z);
+    assert(catMoved < 0.1, `${where}: the falling lamp shoved the cat ${catMoved.toFixed(2)} m`);
+    assert(!lampTouchesCat(lamp, byteCtrl.body), `${where}: the lamp is resting on the cat`);
+    shadePos.set(0, 0.92, 0).applyQuaternion(lamp.mesh.quaternion).add(lamp.mesh.position);
+    const shadeDist = Math.hypot(shadePos.x - catStart.x, shadePos.z - catStart.z);
+    assert(shadeDist >= minShadeDist, `${where}: shade landed ${shadeDist.toFixed(2)} m from the cat`);
+
+    // Once the cat walks off, the fallen lamp is solid to cats again
+    byteCtrl.body.position.set(lamp.initPos[0] + ox * 3, 0.4, lamp.initPos[2] + oz * 3);
+    byteCtrl.body.velocity.set(0, 0, 0);
+    stepSimulation(20);
+    assert(lamp.body.collisionFilterMask & CAT_GROUP, `${where}: lamp should collide with cats again once clear`);
+  }
+  registry.resetAll();
+  catSystem.reset();
+  scores.length = 0;
+  simElapsed = 0;
 }
 
 // 2. Verify Level 1 (Basement Workshop) + Leak-Free Switch
