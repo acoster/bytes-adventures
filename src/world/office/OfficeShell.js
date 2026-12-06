@@ -1,14 +1,93 @@
 import * as THREE from 'three';
 import { enableSmartShadows } from '../../core/gfxUtils.js';
 import {
+  registerPropType,
   sharedGeometry as G,
   sharedStandardMaterial,
 } from '../props/PropLibrary.js';
+import { spawnProp } from '../props/spawnProps.js';
 import {
   createCarpetTileTextures,
   createOfficeWalkwayTextures,
   createOfficeSignTexture,
 } from './OfficeTextures.js';
+
+// ─── Reusable Knockable Office Monitor Prop Type ────────────────────────────
+registerPropType('officeMonitor', () => {
+  const halfH = 0.225;
+  const g = new THREE.Group();
+
+  const legMat = sharedStandardMaterial({
+    color: 0x454c56,
+    roughness: 0.45,
+    metalness: 0.48,
+  });
+  const bezelMat = sharedStandardMaterial({
+    color: 0x1e2329,
+    roughness: 0.38,
+    metalness: 0.3,
+  });
+  const screenOnMat = sharedStandardMaterial({
+    color: 0x26384f,
+    emissive: 0x3b82f6,
+    emissiveIntensity: 0.25,
+    roughness: 0.25,
+    metalness: 0.1,
+  });
+  const screenOffMat = sharedStandardMaterial({
+    color: 0x11151b,
+    roughness: 0.32,
+    metalness: 0.15,
+  });
+
+  // Base plate resting at y = -halfH
+  const base = new THREE.Mesh(G.box(0.22, 0.02, 0.16), legMat);
+  base.position.y = -halfH + 0.01;
+  // Stand neck
+  const stand = new THREE.Mesh(G.box(0.05, 0.16, 0.04), legMat);
+  stand.position.set(0, -halfH + 0.09, -0.015);
+  // Display bezel
+  const bezel = new THREE.Mesh(G.box(0.56, 0.34, 0.03), bezelMat);
+  bezel.position.y = -halfH + 0.28;
+  // Glowing screen (toggled off on break)
+  const screenOn = new THREE.Mesh(G.box(0.52, 0.3, 0.006), screenOnMat);
+  screenOn.position.set(0, -halfH + 0.28, 0.019);
+  // Dark screen shown when knocked over / shattered
+  const screenOff = new THREE.Mesh(G.box(0.52, 0.3, 0.006), screenOffMat);
+  screenOff.position.set(0, -halfH + 0.28, 0.019);
+  screenOff.visible = false;
+
+  g.add(base, stand, bezel, screenOn, screenOff);
+  enableSmartShadows(g, true, true);
+
+  const setIntact = (ok) => {
+    screenOn.visible = ok;
+    screenOff.visible = !ok;
+  };
+
+  return {
+    mesh: g,
+    physics: { boxSize: [0.56, halfH * 2, 0.16] },
+    halfHeight: halfH,
+    parts: { screenOn, screenOff },
+    defaults: {
+      mass: 1.15,
+      material: 'plastic',
+      scoreValue: 85,
+      label: 'Office Monitor Toppled!',
+      category: 'desk',
+      soundMaterial: 'glass',
+      fragile: true,
+      breakBonus: 45,
+      breakLabel: 'Shattered Office Monitor!',
+      breakEffect: 'sparks',
+      breakColor: 0x38bdf8,
+      toppleAngleDeg: 45,
+      onBreak: () => setIntact(false),
+    },
+    onReset: () => setIntact(true),
+  };
+});
 
 export const OFFICE_WALL_H = 2.9;
 export const OFFICE_DESK_H = 0.74;
@@ -905,6 +984,8 @@ export function buildOfficeShell(registry) {
     }
   }
 
+  let monitorIdx = 0;
+
   /**
    * Builds a back-to-back paired workstation bank (pairs × 2 seats),
    * oriented either 'ew' (rows running West-East) or 'ns' (banks running North-South).
@@ -942,34 +1023,6 @@ export function buildOfficeShell(registry) {
       }
     }
 
-    // Monitors + chairs per workstation
-    for (let i = 0; i < pairs; i++) {
-      const offset = (i - (pairs - 1) * 0.5) * seatW;
-      for (const side of [-1, 1]) {
-        const mGroup = new THREE.Group();
-        const monDist = 0.2;
-        if (orientation === 'ew') {
-          mGroup.position.set(offset, OFFICE_DESK_H, side * monDist);
-          mGroup.rotation.y = side > 0 ? 0 : Math.PI;
-          addOfficeChair(cx + offset, cz + side * (bankDepth * 0.5 + 0.36), side > 0 ? Math.PI : 0);
-        } else {
-          mGroup.position.set(side * monDist, OFFICE_DESK_H, offset);
-          mGroup.rotation.y = side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
-          addOfficeChair(cx + side * (bankDepth * 0.5 + 0.36), cz + offset, side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5);
-        }
-
-        const stand = new THREE.Mesh(G.box(0.05, 0.16, 0.05), deskLegMat);
-        stand.position.y = 0.08;
-        const bezel = new THREE.Mesh(G.box(0.56, 0.34, 0.03), monitorBezelMat);
-        bezel.position.y = 0.28;
-        // Screen cleanly proud of bezel (z=0.016..0.022 vs bezel -0.015..+0.015)
-        const screen = new THREE.Mesh(G.box(0.52, 0.3, 0.006), monitorScreenMat);
-        screen.position.set(0, 0.28, 0.019);
-        mGroup.add(stand, bezel, screen);
-        g.add(mGroup);
-      }
-    }
-
     // Fun desk Easter egg: Red location-pin trophy on East Row 4
     if (withRedPin) {
       const pinBase = new THREE.Mesh(G.cyl(0.14, 0.18, 0.04, 14), deskLegMat);
@@ -994,6 +1047,37 @@ export function buildOfficeShell(registry) {
       climbable: true,
       tag: 'block:desk_bank',
     });
+
+    // Knockable dynamic monitors + climbable office chairs per workstation
+    const monDist = 0.2;
+    for (let i = 0; i < pairs; i++) {
+      const offset = (i - (pairs - 1) * 0.5) * seatW;
+      for (const side of [-1, 1]) {
+        let mx;
+        let mz;
+        let mRotY;
+        if (orientation === 'ew') {
+          mx = cx + offset;
+          mz = cz + side * monDist;
+          mRotY = side > 0 ? 0 : Math.PI;
+          addOfficeChair(cx + offset, cz + side * (bankDepth * 0.5 + 0.36), side > 0 ? Math.PI : 0);
+        } else {
+          mx = cx + side * monDist;
+          mz = cz + offset;
+          mRotY = side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+          addOfficeChair(cx + side * (bankDepth * 0.5 + 0.36), cz + offset, side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5);
+        }
+
+        spawnProp(registry, {
+          type: 'officeMonitor',
+          id: `office_monitor_${++monitorIdx}`,
+          pos: [mx, OFFICE_DESK_H, mz],
+          rot: [0, mRotY, 0],
+          onSurface: true,
+          category: 'desk',
+        });
+      }
+    }
   }
 
   // ─── 8. Populate All 4 Colored Carpet Seating Sections ─────────────────────
