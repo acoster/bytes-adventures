@@ -6,6 +6,7 @@ import { LEVELS, DEFAULT_LEVEL_ID } from './core/constants.js';
 import { EventBus } from './core/events.js';
 import { WorldRegistry } from './core/registry.js';
 import { buildLevel } from './levels/index.js';
+import { LOW_GFX } from './core/gfxQuality.js';
 
 import { CatSystem } from './cats/CatSystem.js';
 import { GamepadManager } from './cats/GamepadManager.js';
@@ -90,7 +91,7 @@ class BasementCatastropheGame {
     const h = Math.max(1, window.innerHeight || 720);
     const isCoarse = Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
     const maxDpr = isCoarse ? 1.35 : 1.5;
-    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, LOW_GFX ? 1 : maxDpr);
     const maxDim = Math.max(w * dpr, h * dpr);
     const capPx = isCoarse ? 1440 : 1920;
     const capScale = maxDim > capPx ? capPx / Math.max(w, h) : dpr;
@@ -111,17 +112,17 @@ class BasementCatastropheGame {
     this.camera.position.set(-3.2, 2.1, 4.2);
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !LOW_GFX,
       alpha: false,
       stencil: false,
       depth: true,
-      powerPreference: 'default',
+      powerPreference: LOW_GFX ? 'high-performance' : 'default',
     });
     this.renderer.setClearColor(LEVELS[DEFAULT_LEVEL_ID].skyColor, 1);
     this.renderer.setPixelRatio(this._getSafeRenderScale());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !LOW_GFX;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = LEVELS[DEFAULT_LEVEL_ID].exposure;
@@ -427,6 +428,47 @@ class BasementCatastropheGame {
   }
 }
 
+/**
+ * Shows boot failures on screen. Console browsers (Xbox, TVs) have no dev tools, so an
+ * exception during startup would otherwise just leave a blank page.
+ */
+function showBootError(err) {
+  if (document.getElementById('boot-error')) return;
+  let webgl = 'unavailable';
+  try {
+    const c = document.createElement('canvas');
+    webgl = c.getContext('webgl2') ? 'WebGL 2' : c.getContext('webgl') ? 'WebGL 1 only' : 'unavailable';
+  } catch {
+    // keep 'unavailable'
+  }
+  const box = document.createElement('div');
+  box.id = 'boot-error';
+  box.setAttribute('role', 'alert');
+  box.style.cssText =
+    'position:fixed;inset:0;z-index:99999;padding:6vh 6vw;background:#14161c;color:#e8e8e8;' +
+    'font:20px/1.5 system-ui,sans-serif;white-space:pre-wrap;overflow:auto';
+  box.textContent =
+    'The game could not start.\n\n' +
+    `${err?.message || err}\n\n` +
+    `WebGL: ${webgl}\nGraphics: ${LOW_GFX ? 'low' : 'high'} (add ?gfx=low or ?gfx=high to the URL to change)\n` +
+    `Browser: ${navigator.userAgent}`;
+  document.body.appendChild(box);
+}
+
 window.addEventListener('DOMContentLoaded', () => {
-  window.__GAME__ = new BasementCatastropheGame();
+  // Errors in the first frames (level build, first render) are boot failures too.
+  const onEarlyError = (e) => showBootError(e.error || e.reason || e.message);
+  window.addEventListener('error', onEarlyError);
+  window.addEventListener('unhandledrejection', onEarlyError);
+  setTimeout(() => {
+    window.removeEventListener('error', onEarlyError);
+    window.removeEventListener('unhandledrejection', onEarlyError);
+  }, 10000);
+
+  try {
+    window.__GAME__ = new BasementCatastropheGame();
+  } catch (err) {
+    console.error(err);
+    showBootError(err);
+  }
 });

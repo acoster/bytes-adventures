@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LOW_GFX } from './gfxQuality.js';
 
 /**
  * Deterministic 32-bit LCG PRNG returning values in [0, 1).
@@ -61,7 +62,7 @@ export function finalizeCanvasTexture(
     tex.wrapS = THREE.ClampToEdgeWrapping;
     tex.wrapT = THREE.ClampToEdgeWrapping;
   }
-  tex.anisotropy = anisotropy;
+  tex.anisotropy = LOW_GFX ? 1 : anisotropy;
   tex.userData.shared = Boolean(shared);
   tex.needsUpdate = true;
   return tex;
