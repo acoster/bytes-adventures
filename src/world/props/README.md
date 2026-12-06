@@ -108,3 +108,11 @@ meshes stay in the scene, and any mesh whose transform, visibility, parent, mate
 changes after the merge is cut out of its batch and drawn on its own again. Set
 `userData.noBatch = true` on an object to keep it and its children out of batching, and add
 `?batch=0` to the URL to compare against the unbatched scene.
+
+## Texture memory
+
+`finalizeCanvasTexture()` gives every texture made from the same canvas one shared source, so a
+surface used at several repeats is uploaded to the GPU once. Reuse the canvas rather than
+redrawing it per repeat. Linear (`srgb: false`) canvases that are pure greyscale, such as bump
+maps, are uploaded as one-channel textures; their pixels are read once, so pass
+`singleChannel: false` for a linear canvas that you redraw at runtime.
