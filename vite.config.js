@@ -1,4 +1,5 @@
-import { writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { writeFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
@@ -9,6 +10,32 @@ function githubPagesNoJekyll(outDir = 'docs') {
     closeBundle() {
       mkdirSync(resolve(outDir), { recursive: true });
       writeFileSync(resolve(outDir, '.nojekyll'), '');
+    },
+  };
+}
+
+// Writes the offline service worker next to the built page, stamped with a hash of the
+// build so each deploy installs a new worker and replaces the cached copy (src/pwa/sw.js).
+function serviceWorkerPlugin(outDir = 'docs') {
+  let isBuild = false;
+  return {
+    name: 'offline-service-worker',
+    configResolved(config) {
+      isBuild = config.command === 'build';
+    },
+    closeBundle() {
+      if (!isBuild) return;
+      const hash = createHash('sha256');
+      hash.update(readFileSync(resolve(outDir, 'index.html')));
+      hash.update(readFileSync(resolve('public/manifest.webmanifest')));
+      for (const f of readdirSync(resolve('public/icons')).sort()) {
+        hash.update(f);
+        hash.update(readFileSync(resolve('public/icons', f)));
+      }
+      const buildId = hash.digest('hex').slice(0, 12);
+      const sw = readFileSync(resolve('src/pwa/sw.js'), 'utf8')
+        .replace("const BUILD_ID = '__BUILD_ID__';", `const BUILD_ID = '${buildId}';`);
+      writeFileSync(resolve(outDir, 'sw.js'), sw);
     },
   };
 }
@@ -97,7 +124,12 @@ function jsonMapEditorPlugin() {
 
 export default defineConfig({
   base: './',
-  plugins: [jsonMapEditorPlugin(), viteSingleFile(), githubPagesNoJekyll('docs')],
+  plugins: [
+    jsonMapEditorPlugin(),
+    viteSingleFile(),
+    githubPagesNoJekyll('docs'),
+    serviceWorkerPlugin('docs'),
+  ],
   server: {
     host: '127.0.0.1',
     port: 5173,

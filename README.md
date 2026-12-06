@@ -10,6 +10,14 @@ A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Ru
 - **GitHub Pages**: http://alex.coster.ch/bytes-adventures/
 - **Pull request previews**: every pull request is built and published to `http://alex.coster.ch/bytes-adventures/pr-preview/pr-<number>/`. A bot comment on the PR links to it, with a QR code for phones. The preview is removed when the PR is closed or merged.
 
+## Install on a Phone or Tablet
+The game is an installable web app: it opens full screen in landscape from its home-screen icon, and single-player works offline once it has been opened online. Open the game over `https://` (browsers only install and cache secure pages), then:
+
+- **Android (Chrome)**: menu (three dots), **Add to Home screen** or **Install app**.
+- **iPhone / iPad (Safari)**: **Share**, then **Add to Home Screen**.
+
+While online, the installed game always loads the latest version; the cached copy is only used without a connection. Two-phone play needs the internet for its handshake, so it does not work offline. During a round, and for a whole two-phone session, the game asks the browser to keep the screen on (Screen Wake Lock), and asks again when you come back to it after the screen was off. Files: `public/manifest.webmanifest`, `public/icons/` (regenerate the PNGs from `icon.svg` with `node scripts/make-icons.mjs`), `src/pwa/` and `src/core/wakeLock.js`.
+
 ## Play on Two Phones (experimental)
 Two players, one cat each, over home Wi-Fi. No server to run: the phones connect directly over WebRTC, and the free public PeerJS broker is used only for the few-second handshake.
 
