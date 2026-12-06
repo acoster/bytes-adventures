@@ -1721,6 +1721,28 @@ export class WorldEditor {
           }" />
         </div>
       </div>
+      ${
+        entry.type === 'officeMonitor'
+          ? `<div class="we-row">
+              <label>Monitor Screen Title</label>
+              <input class="we-input" data-field="screenTitle" placeholder="e.g. editor.ts" value="${escapeHtml(
+                entry.screenTitle || ''
+              )}" />
+            </div>
+            <div class="we-row">
+              <label>Monitor Screen Text (supports \\n)</label>
+              <textarea class="we-textarea" rows="3" data-field="screenText" placeholder="Write text to display on screen...">${escapeHtml(
+                entry.screenText || ''
+              )}</textarea>
+            </div>
+            <div class="we-row">
+              <label>Monitor Screen Texture URL</label>
+              <input class="we-input" data-field="screenTexture" placeholder="/og-image.jpg or https://..." value="${escapeHtml(
+                typeof entry.screenTexture === 'string' ? entry.screenTexture : ''
+              )}" />
+            </div>`
+          : ''
+      }
       <div class="we-inline" style="margin-top:8px">
         <button class="we-btn" data-action="duplicate-selected">Duplicate</button>
         <button class="we-btn danger" data-action="delete-selected">Delete</button>

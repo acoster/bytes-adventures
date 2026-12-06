@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createSwivelChair } from './shared/SwivelChair.js';
 import { COLLISION_GROUPS } from '../core/constants.js';
 import {
   makeCanvas,
@@ -542,172 +543,22 @@ export function buildComputerZone(registry) {
 
   // -------------------------------------------------------------------------
   // Ergonomic Gaming Chair at x = -2.1, z = -3.25 (seat top at y = 0.46)
-  // Static climbable seat platform + interactive swiveling upper racing seat!
+  // Static climbable seat platform + interactive swiveling upper seat!
   // -------------------------------------------------------------------------
-  const chairX = -2.1;
-  const chairZ = -3.25;
-  const chairBaseGroup = new THREE.Group();
-  chairBaseGroup.position.set(chairX, 0, chairZ);
-
-  // Central gas lift piston + telescoping shroud
-  const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.36, 14), blackSteelMat);
-  piston.position.y = 0.24;
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.07, 14), gunmetalMat);
-  hub.position.y = 0.085;
-  chairBaseGroup.add(piston, hub);
-
-  // 5-star caster base + dual-wheel casters
-  for (let i = 0; i < 5; i++) {
-    const angle = (i / 5) * Math.PI * 2 + 0.2;
-    const armGroup = new THREE.Group();
-    armGroup.rotation.y = angle;
-
-    const legArm = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.032, 0.33), blackSteelMat);
-    legArm.position.set(0, 0.075, 0.165);
-    legArm.rotation.x = 0.09;
-
-    const casterStem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 8), brushedSilverMat);
-    casterStem.position.set(0, 0.045, 0.31);
-
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.036, 12), darkPlasticMat);
-    wheel.rotation.z = Math.PI * 0.5;
-    wheel.position.set(0, 0.028, 0.31);
-
-    armGroup.add(legArm, casterStem, wheel);
-    chairBaseGroup.add(armGroup);
-  }
-  enableSmartShadows(chairBaseGroup);
-  zoneGroup.add(chairBaseGroup);
-
-  // Upper swiveling chair assembly (pivots at y = 0.46)
-  const chairUpperGroup = new THREE.Group();
-  chairUpperGroup.position.set(chairX, 0.46, chairZ);
-  const initChairYaw = 0.12; // Slightly angled toward ultrawide monitor
-  let chairYaw = initChairYaw;
-  let chairSpinVel = 0;
-  let chairSpinScored = false;
-  chairUpperGroup.rotation.y = chairYaw;
-
-  // Seat cushion (top flush at local y = 0, i.e., world y = 0.46)
-  const seatPan = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.075, 0.5), chairLeatherMat);
-  seatPan.position.set(0, -0.038, 0);
-  // Racing side thigh bolsters (subtle so seat stays comfy to stand on)
-  const bolsterGeom = new THREE.BoxGeometry(0.065, 0.045, 0.48);
-  const leftBolster = new THREE.Mesh(bolsterGeom, chairAccentMat);
-  leftBolster.position.set(-0.24, -0.01, 0);
-  leftBolster.rotation.z = -0.25;
-  const rightBolster = new THREE.Mesh(bolsterGeom, chairAccentMat);
-  rightBolster.position.set(0.24, -0.01, 0);
-  rightBolster.rotation.z = 0.25;
-
-  // 4D T-Armrests
-  for (const side of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.22, 0.045), blackSteelMat);
-    post.position.set(side * 0.275, 0.09, 0.02);
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.026, 0.25), darkPlasticMat);
-    pad.position.set(side * 0.275, 0.205, 0.01);
-    chairUpperGroup.add(post, pad);
-  }
-
-  // Winged Racing Backrest on +Z side (so -Z faces the desk!)
-  const backrestGroup = new THREE.Group();
-  backrestGroup.position.set(0, 0.0, 0.23);
-  backrestGroup.rotation.x = 0.1; // Slight ergonomic recline
-
-  const backMain = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.72, 0.075), chairLeatherMat);
-  backMain.position.set(0, 0.36, 0);
-  const backWingGeom = new THREE.BoxGeometry(0.075, 0.62, 0.08);
-  const backWingL = new THREE.Mesh(backWingGeom, chairAccentMat);
-  backWingL.position.set(-0.23, 0.35, -0.02);
-  backWingL.rotation.y = 0.32;
-  const backWingR = new THREE.Mesh(backWingGeom, chairAccentMat);
-  backWingR.position.set(0.23, 0.35, -0.02);
-  backWingR.rotation.y = -0.32;
-
-  const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.07), chairLeatherMat);
-  headrest.position.set(0, 0.76, -0.01);
-  const neckPillow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, 0.065), chairAccentMat);
-  neckPillow.position.set(0, 0.64, -0.048);
-  const lumbarPillow = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.13, 0.065), chairAccentMat);
-  lumbarPillow.position.set(0, 0.14, -0.045);
-
-  backrestGroup.add(backMain, backWingL, backWingR, headrest, neckPillow, lumbarPillow);
-  chairUpperGroup.add(seatPan, leftBolster, rightBolster, backrestGroup);
-  enableSmartShadows(chairUpperGroup);
-  zoneGroup.add(chairUpperGroup);
-
-  // Climbable static seat collider (top surface at exact y = 0.46!)
-  registry.addStaticBox({
-    size: [0.54, 0.08, 0.54],
-    pos: [chairX, 0.42, chairZ],
-    material: registry.materials.plastic,
-    climbable: true,
-    tag: 'gaming_chair',
-  });
-  // Base column collider
-  registry.addStaticBox({
-    size: [0.46, 0.36, 0.46],
-    pos: [chairX, 0.18, chairZ],
-    material: registry.materials.metal,
-    climbable: false,
-    tag: 'gaming_chair_base',
-  });
-  // Backrest collider synced with chair swivel yaw
-  const chairBackBody = registry.addStaticBox({
-    size: [0.48, 0.72, 0.09],
-    pos: [
-      chairX + Math.sin(chairYaw) * 0.25,
-      0.82,
-      chairZ + Math.cos(chairYaw) * 0.25,
-    ],
-    rot: [0, chairYaw, 0],
-    material: registry.materials.plastic,
-    climbable: false,
-    tag: 'gaming_chair_back',
-  });
-
-  function syncChairTransform() {
-    chairUpperGroup.rotation.y = chairYaw;
-    const bx = chairX + Math.sin(chairYaw) * 0.25;
-    const bz = chairZ + Math.cos(chairYaw) * 0.25;
-    chairBackBody.position.set(bx, 0.82, bz);
-    const q = _ChairQuat.setFromAxisAngle(_YAxis, chairYaw);
-    chairBackBody.quaternion.set(q.x, q.y, q.z, q.w);
-  }
-  const _ChairQuat = new THREE.Quaternion();
-  const _YAxis = new THREE.Vector3(0, 1, 0);
-
-  registry.registerInteractable({
+  createSwivelChair(registry, {
     id: 'spin_gaming_chair',
-    type: 'swipeable',
-    radius: 0.82,
+    pos: [-2.1, 0, -3.25],
+    rotY: 0.12 + Math.PI, // Facing -Z toward ultrawide monitor
+    accentColor: 0xc82333,
+    bodyColor: 0x1c1e24,
+    metalColor: 0x262b33,
+    spinnable: true,
     prompt: 'Spin Ergonomic Gaming Chair!',
-    getWorldPos: (out) => out.set(chairX, 0.52, chairZ),
-    canInteract: () => true,
-    onInteract: () => {
-      chairSpinVel += (chairSpinVel >= 0 ? 1 : -1) * 11.5;
-      registry.events.emit('impact:sound', {
-        material: 'plastic',
-        intensity: 0.55,
-        worldPos: { x: chairX, y: 0.52, z: chairZ },
-      });
-      if (!chairSpinScored) {
-        chairSpinScored = true;
-        registry.events.emit('chaos:score', {
-          points: 70,
-          label: '360° Gaming Chair Spin!',
-          category: 'desk',
-          worldPos: { x: chairX, y: 0.65, z: chairZ },
-          itemId: 'spin_gaming_chair',
-        });
-      }
-    },
-    onReset: () => {
-      chairYaw = initChairYaw;
-      chairSpinVel = 0;
-      chairSpinScored = false;
-      syncChairTransform();
-    },
+    scoreValue: 70,
+    scoreLabel: '360° Gaming Chair Spin!',
+    category: 'desk',
+    tag: 'gaming_chair',
+    parent: zoneGroup,
   });
 
   // =========================================================================
@@ -1688,13 +1539,7 @@ export function buildComputerZone(registry) {
     syncAllAnchors();
 
     // 2. Spin Gaming Chair when swiped
-    if (Math.abs(chairSpinVel) > 0.02) {
-      chairYaw += chairSpinVel * dt;
-      chairSpinVel *= Math.exp(-2.3 * dt);
-      syncChairTransform();
-    } else if (chairSpinVel !== 0) {
-      chairSpinVel = 0;
-    }
+    // Swivel chair spin is now updated inside createSwivelChair()
 
     // 3. Spin RGB Gaming PC intake fans
     if (pcPowered) {

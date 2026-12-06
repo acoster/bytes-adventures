@@ -8,6 +8,7 @@ import {
 import { registerPropType } from '../props/PropLibrary.js';
 import { COLLISION_GROUPS } from '../../core/constants.js';
 import { buildFlatShapes } from './FlatShellAndGarden.js';
+import { createEspressoMachine } from '../shared/EspressoMachine.js';
 
 const _tmpVec = new THREE.Vector3();
 const _tmpQuat = new THREE.Quaternion();
@@ -1671,72 +1672,17 @@ export function buildFlatLivingAndKitchen(registry) {
   let toasterPowered = true;
 
   // (1) Chrome Espresso Machine (`flat_espresso`)
-  const espressoLedMat = new THREE.MeshStandardMaterial({
-    color: 0x22ee66,
-    emissive: 0x16d956,
-    emissiveIntensity: 1.8,
-  });
   {
-    const espGroup = new THREE.Group();
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 0.30, 0.28),
-      chromeMat
-    );
-    const dripTray = new THREE.Mesh(
-      new THREE.BoxGeometry(0.23, 0.035, 0.11),
-      anthraciteMat
-    );
-    dripTray.position.set(0, -0.132, 0.16);
-    const groupHead = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.04, 0.036, 0.06, 14),
-      chromeMat
-    );
-    groupHead.position.set(0, 0.03, 0.16);
-    const portafilterHandle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.011, 0.014, 0.13, 10),
-      anthraciteMat
-    );
-    portafilterHandle.rotation.x = Math.PI * 0.5;
-    portafilterHandle.rotation.z = -0.25;
-    portafilterHandle.position.set(0.03, 0.01, 0.23);
-    const gauge = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.024, 0.024, 0.012, 14),
-      ceramicWhiteMat
-    );
-    gauge.rotation.x = Math.PI * 0.5;
-    gauge.position.set(-0.05, 0.08, 0.142);
-    const pwrLed = new THREE.Mesh(
-      new THREE.SphereGeometry(0.008, 8, 8),
-      espressoLedMat
-    );
-    pwrLed.position.set(0.06, 0.08, 0.144);
-    pwrLed.userData.noShadow = true;
-
-    espGroup.add(body, dripTray, groupHead, portafilterHandle, gauge, pwrLed);
-    enableSmartShadows(espGroup);
-
-    const espRec = registry.addDynamicProp({
+    const esp = createEspressoMachine(registry, {
       id: 'flat_espresso',
-      mesh: espGroup,
-      boxSize: [0.25, 0.30, 0.32],
-      mass: 2.4,
       pos: [-5.64, 1.05, -5.12],
       rot: [0, Math.PI * 0.28, 0],
-      material: registry.materials.metal,
+      onSurface: false,
+      category: 'kitchen',
       scoreValue: 165,
       label: 'Wrecked Barista Espresso Machine!',
-      category: 'kitchen',
-      soundMaterial: 'metal',
     });
-    registerPropAnchor('flat_espresso', espRec, [-0.10, -0.09, -0.11]);
-
-    registry.registerDevice('flat_espresso', {
-      setPowered: (on) => {
-        espressoPowered = Boolean(on);
-        espressoLedMat.color.setHex(espressoPowered ? 0x22ee66 : 0x22282a);
-        espressoLedMat.emissiveIntensity = espressoPowered ? 1.8 : 0.0;
-      },
-    });
+    registerPropAnchor('flat_espresso', esp.record, [-0.1, -0.09, -0.11]);
   }
 
   // (4–6) Retro Pop-Up Toaster (`flat_toaster`) + 2 Dynamic Golden Toast Slices + `pop_toaster` Interactable!

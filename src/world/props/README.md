@@ -65,6 +65,7 @@ neither replaces the other. To share settings across defs, spread a plain preset
 | `bowl` | `color`, `innerColor`, `radiusTop`, `radiusBottom`, `height`, `scale` | cylinder; fragile |
 | `guitar` | `style: 'acoustic' \| 'electric'`, `bodyColor`, `topColor`, `neckColor`, `scale` | box |
 | `christmasTree` | `scale` (1 = 1.72m full tree), `color`, `skirtColor`, `starColor`, `lit` (twinkling fairy lights), `snowy`, `gifts`, `seed` | cylinder; fragile `sparks`, pops ornaments & dims lights on break, restores on reset |
+| `officeMonitor` | `screenText`, `screenTitle`, `screenBg`, `screenFg`, `screenAccent`, `screenTexture` (image URL or `THREE.Texture`), `screenPreset: 'code' \| 'dashboard' \| 'chat' \| 'slides' \| 'terminal'` | box; fragile `sparks`, turns screen dark on break, restores on reset |
 
 Each type also provides sensible gameplay defaults (`mass`, `material`, `scoreValue`, `label`,
 `soundMaterial`, break settings). Override any of them per def.
