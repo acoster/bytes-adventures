@@ -5,6 +5,18 @@ import {
 } from '../core/gfxUtils.js';
 
 const _textureCache = new Map();
+// Canvases keyed without the repeat, so every repeat of one surface shares a GPU upload
+const _surfaceCanvasCache = new Map();
+
+function finishSurfacePair(cacheKey, canvasKey, canvases, repeat) {
+  _surfaceCanvasCache.set(canvasKey, canvases);
+  const result = {
+    map: finalizeCanvasTexture(canvases.diffCanvas, { srgb: true, repeat }),
+    bumpMap: finalizeCanvasTexture(canvases.bumpCanvas, { srgb: false, repeat }),
+  };
+  _textureCache.set(cacheKey, result);
+  return result;
+}
 
 function getNoisePatternCanvas(seed = 42, size = 256, contrast = 18) {
   const key = `noise_${seed}_${size}_${contrast}`;
@@ -37,6 +49,10 @@ function getNoisePatternCanvas(seed = 42, size = 256, contrast = 18) {
 export function createCinderblockTextures(repeat = [6, 3]) {
   const cacheKey = `cinderblock_${repeat.join('x')}`;
   if (_textureCache.has(cacheKey)) return _textureCache.get(cacheKey);
+  const canvasKey = 'cinderblock';
+  if (_surfaceCanvasCache.has(canvasKey)) {
+    return finishSurfacePair(cacheKey, canvasKey, _surfaceCanvasCache.get(canvasKey), repeat);
+  }
 
   const W = 512;
   const H = 512;
@@ -151,12 +167,7 @@ export function createCinderblockTextures(repeat = [6, 3]) {
   bCtx.fillRect(0, 0, W, H);
   bCtx.restore();
 
-  const result = {
-    map: finalizeCanvasTexture(diffCanvas, { srgb: true, repeat }),
-    bumpMap: finalizeCanvasTexture(bumpCanvas, { srgb: false, repeat }),
-  };
-  _textureCache.set(cacheKey, result);
-  return result;
+  return finishSurfacePair(cacheKey, canvasKey, { diffCanvas, bumpCanvas }, repeat);
 }
 
 /**
@@ -165,6 +176,10 @@ export function createCinderblockTextures(repeat = [6, 3]) {
 export function createConcreteFloorTextures(repeat = [4, 3.2]) {
   const cacheKey = `concrete_floor_${repeat.join('x')}`;
   if (_textureCache.has(cacheKey)) return _textureCache.get(cacheKey);
+  const canvasKey = 'concrete_floor';
+  if (_surfaceCanvasCache.has(canvasKey)) {
+    return finishSurfacePair(cacheKey, canvasKey, _surfaceCanvasCache.get(canvasKey), repeat);
+  }
 
   const W = 512;
   const H = 512;
@@ -283,12 +298,7 @@ export function createConcreteFloorTextures(repeat = [4, 3.2]) {
   bCtx.fillRect(0, 0, W, H);
   bCtx.restore();
 
-  const result = {
-    map: finalizeCanvasTexture(diffCanvas, { srgb: true, repeat }),
-    bumpMap: finalizeCanvasTexture(bumpCanvas, { srgb: false, repeat }),
-  };
-  _textureCache.set(cacheKey, result);
-  return result;
+  return finishSurfacePair(cacheKey, canvasKey, { diffCanvas, bumpCanvas }, repeat);
 }
 
 /**
@@ -298,6 +308,10 @@ export function createConcreteFloorTextures(repeat = [4, 3.2]) {
 export function createWoodTexture(variant = 'stair_oak', repeat = [1, 1]) {
   const cacheKey = `wood_${variant}_${repeat.join('x')}`;
   if (_textureCache.has(cacheKey)) return _textureCache.get(cacheKey);
+  const canvasKey = `wood_${variant}`;
+  if (_surfaceCanvasCache.has(canvasKey)) {
+    return finishSurfacePair(cacheKey, canvasKey, _surfaceCanvasCache.get(canvasKey), repeat);
+  }
 
   const palettes = {
     stair_oak: { base: [168, 114, 64], grain: [122, 76, 38], hi: [196, 142, 88], strips: 6 },
@@ -400,12 +414,7 @@ export function createWoodTexture(variant = 'stair_oak', repeat = [1, 1]) {
     bCtx.stroke();
   }
 
-  const result = {
-    map: finalizeCanvasTexture(diffCanvas, { srgb: true, repeat }),
-    bumpMap: finalizeCanvasTexture(bumpCanvas, { srgb: false, repeat }),
-  };
-  _textureCache.set(cacheKey, result);
-  return result;
+  return finishSurfacePair(cacheKey, canvasKey, { diffCanvas, bumpCanvas }, repeat);
 }
 
 /**

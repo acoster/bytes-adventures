@@ -81,6 +81,7 @@ import {
   MAX_PROPS_PER_SNAPSHOT,
 } from '../src/net/snapshot.js';
 import { MeshBatcher } from '../src/core/MeshBatcher.js';
+import { finalizeCanvasTexture } from '../src/core/gfxUtils.js';
 
 // Deterministic Math.random so paw-swipe spin kicks (and any other randomness) replay identically
 function mulberry32(seed) {
@@ -531,6 +532,42 @@ const batchCounts = {};
   }
   batcher.clear();
   loadLevel('flat');
+}
+
+// 6. Texture memory: one canvas is uploaded once however many textures use it, and greyscale
+// linear canvases (bump maps) become one-channel textures with the same pixels.
+{
+  const fakeCanvas = (w, h, fill) => ({
+    width: w,
+    height: h,
+    getContext: () => ({
+      getImageData: () => {
+        const data = new Uint8ClampedArray(w * h * 4);
+        for (let i = 0; i < w * h; i++) data.set(fill(i), i * 4);
+        return { width: w, height: h, data };
+      },
+    }),
+  });
+  const colour = fakeCanvas(4, 4, (i) => [i * 10, 20, 30, 255]);
+  const a = finalizeCanvasTexture(colour, { repeat: [2, 2] });
+  const b = finalizeCanvasTexture(colour, { repeat: [5, 1] });
+  assert.equal(a.source, b.source, 'Textures from one canvas must share a source');
+  assert.notEqual(a.repeat.x, b.repeat.x, 'Shared-source textures keep their own repeat');
+
+  const grey = fakeCanvas(4, 2, (i) => [i * 20, i * 20, i * 20, 255]);
+  const bump = finalizeCanvasTexture(grey, { srgb: false, repeat: [3, 3] });
+  assert.equal(bump.format, THREE.RedFormat, 'Greyscale bump canvas should upload as one channel');
+  assert.equal(finalizeCanvasTexture(grey, { srgb: false }).source, bump.source);
+  // Rows are flipped to match a CanvasTexture's flipY: the canvas's top row is the last row
+  assert.deepEqual([...bump.image.data.slice(4, 8)], [0, 20, 40, 60]);
+  assert.deepEqual([...bump.image.data.slice(0, 4)], [80, 100, 120, 140]);
+
+  const tinted = fakeCanvas(2, 2, () => [90, 40, 40, 255]);
+  assert.notEqual(
+    finalizeCanvasTexture(tinted, { srgb: false }).format,
+    THREE.RedFormat,
+    'A coloured linear canvas must keep all channels'
+  );
 }
 
 console.log(

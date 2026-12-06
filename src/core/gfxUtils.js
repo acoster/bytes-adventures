@@ -41,16 +41,75 @@ export function makeCanvas(width, height) {
   return canvas;
 }
 
+// One texture source per canvas: textures cut from the same canvas (for example the same
+// surface at different repeats) then share a single GPU upload, because three.js uploads once
+// per source and keeps repeat/offset as per-texture uniforms.
+const _sourceByCanvas = new WeakMap();
+const _graySourceByCanvas = new WeakMap();
+
 /**
- * Wraps a 2D canvas in a configured THREE.CanvasTexture.
+ * Copies the red channel of a greyscale canvas into one byte per pixel, flipped to match a
+ * CanvasTexture's default flipY. Returns null if the canvas is not greyscale.
+ */
+function readGreyscale(canvas) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const { width: w, height: h } = canvas;
+  const rgba = ctx?.getImageData?.(0, 0, w, h)?.data;
+  if (!rgba || rgba.length < w * h * 4) return null;
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const src = y * w * 4;
+    const dst = (h - 1 - y) * w;
+    for (let x = 0; x < w; x++) {
+      const i = src + x * 4;
+      const r = rgba[i];
+      if (rgba[i + 3] !== 255 || Math.abs(r - rgba[i + 1]) > 1 || Math.abs(r - rgba[i + 2]) > 1) {
+        return null;
+      }
+      out[dst + x] = r;
+    }
+  }
+  return out;
+}
+
+/**
+ * Wraps a 2D canvas in a configured THREE texture.
  * Marks `shared = true` by default so cached procedural textures survive level switches.
+ *
+ * Linear (`srgb: false`) canvases that are pure greyscale, such as bump maps, are uploaded as
+ * a one-channel texture (a quarter of the GPU memory). Their pixels are read once here, so do
+ * not draw on such a canvas afterwards; keep `srgb: true` (or pass `singleChannel: false`) for
+ * canvases that are redrawn at runtime.
  */
 export function finalizeCanvasTexture(
   canvas,
-  { srgb = true, repeat = null, anisotropy = 8, shared = true } = {}
+  { srgb = true, repeat = null, anisotropy = 8, shared = true, singleChannel = !srgb } = {}
 ) {
   if (!canvas) return null;
-  const tex = new THREE.CanvasTexture(canvas);
+  let tex = null;
+  if (singleChannel) {
+    let source = _graySourceByCanvas.get(canvas);
+    if (source === undefined) {
+      const data = readGreyscale(canvas);
+      source = data
+        ? new THREE.DataTexture(data, canvas.width, canvas.height, THREE.RedFormat).source
+        : null;
+      _graySourceByCanvas.set(canvas, source);
+    }
+    if (source) {
+      tex = new THREE.DataTexture(null, canvas.width, canvas.height, THREE.RedFormat);
+      tex.source = source;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.generateMipmaps = true;
+    }
+  }
+  if (!tex) {
+    tex = new THREE.CanvasTexture(canvas);
+    const source = _sourceByCanvas.get(canvas);
+    if (source) tex.source = source;
+    else _sourceByCanvas.set(canvas, tex.source);
+  }
   if (srgb) {
     tex.colorSpace = THREE.SRGBColorSpace;
   }
