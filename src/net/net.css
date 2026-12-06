@@ -116,3 +116,25 @@
 .bc-net-active #tbtn-buddy {
   display: none !important;
 }
+
+.bc-net-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--bc-amber);
+  color: var(--bc-amber);
+  font-family: var(--bc-font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bc-net-experimental {
+  margin: 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--bc-amber);
+  border-radius: var(--bc-radius-sm);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--bc-cream);
+  font-size: 0.88rem;
+}

@@ -47,8 +47,7 @@ export class NetLobby {
       type: 'button',
       class: 'bc-btn-secondary bc-net-start-btn',
       id: 'btn-start-netplay',
-      text: 'Play on Two Phones',
-    });
+    }, ['Play on Two Phones', el('span', { class: 'bc-net-badge', text: 'Experimental' })]);
     btn.addEventListener('click', () => {
       this.game.sound?.unlock();
       this.open();
@@ -103,6 +102,13 @@ export class NetLobby {
     return el('h2', { class: 'bc-title-heading', id: 'net-lobby-title', text });
   }
 
+  _experimentalNote() {
+    return el('p', {
+      class: 'bc-net-experimental',
+      text: 'Experimental: two-phone play is new and may stutter, drift or disconnect. If it misbehaves, reload both phones.',
+    });
+  }
+
   _renderChoose(errorText = '') {
     const input = el('input', {
       class: 'bc-net-code-input',
@@ -143,6 +149,7 @@ export class NetLobby {
         class: 'bc-title-subtitle',
         text: 'Both phones should be on the same Wi-Fi. One phone hosts the game, the other joins with its code and plays the second cat.',
       }),
+      this._experimentalNote(),
       el('div', { class: 'bc-net-section' }, [
         el('p', { class: 'bc-section-label', text: 'First phone' }),
         el('div', { class: 'bc-modal-actions' }, [hostBtn]),
