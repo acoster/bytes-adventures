@@ -1154,7 +1154,7 @@ export class WorldEditor {
     }
 
     if (this.leftTab === 'add') {
-      const allTypes = listPropTypes().filter((t) => t !== 'flatShapes' && t !== 'flatTerracottaPot');
+      const allTypes = listPropTypes().filter((t) => t !== 'flatShapes');
       const q = this.propFilter.trim().toLowerCase();
       const filtered = q ? allTypes.filter((t) => t.toLowerCase().includes(q)) : allTypes;
 
@@ -1659,7 +1659,10 @@ export class WorldEditor {
     // Prop inspector
     const pos = entry.pos || [0, 0, 0];
     const rot = entry.rot || [0, 0, 0];
-    const propTypes = listPropTypes().filter((t) => t !== 'flatShapes' && t !== 'flatTerracottaPot');
+    const propTypes = listPropTypes().filter((t) => t !== 'flatShapes' || t === entry.type);
+    if (entry.type && !propTypes.includes(entry.type)) {
+      propTypes.unshift(entry.type);
+    }
     return `
       <div class="we-section-title">PROP: ${escapeHtml(entry.id)}</div>
       <div class="we-row">

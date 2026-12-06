@@ -4707,7 +4707,7 @@ void main() {
             <button class="we-btn" data-action="new-map">+ New JSON Map</button>
           </div>
         </div>
-      `}if(this.leftTab==="add"){const s=pd().filter(r=>r!=="flatShapes"&&r!=="flatTerracottaPot"),i=this.propFilter.trim().toLowerCase(),a=i?s.filter(r=>r.toLowerCase().includes(i)):s;return`
+      `}if(this.leftTab==="add"){const s=pd().filter(r=>r!=="flatShapes"),i=this.propFilter.trim().toLowerCase(),a=i?s.filter(r=>r.toLowerCase().includes(i)):s;return`
         <div>
           <div class="we-section-title">Architecture & Furniture</div>
           <div class="we-inline" style="flex-wrap:wrap">
@@ -5032,7 +5032,7 @@ void main() {
           <button class="we-btn" data-action="reset-override">Reset Default</button>
           <button class="we-btn danger" data-action="delete-selected">${d.hidden?"Hidden":"Hide"}</button>
         </div>
-      `}const a=s.pos||[0,0,0],r=s.rot||[0,0,0],l=pd().filter(c=>c!=="flatShapes"&&c!=="flatTerracottaPot");return`
+      `}const a=s.pos||[0,0,0],r=s.rot||[0,0,0],l=pd().filter(c=>c!=="flatShapes"||c===s.type);return s.type&&!l.includes(s.type)&&l.unshift(s.type),`
       <div class="we-section-title">PROP: ${on(s.id)}</div>
       <div class="we-row">
         <label>Prop Type</label>
