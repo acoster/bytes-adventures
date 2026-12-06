@@ -103,8 +103,8 @@ registerAnchorType('flat_rooms_baths', (registry) => buildFlatRoomsAndBaths(regi
   label: 'Flat Bedrooms & Bathrooms',
 });
 
-// ─── Zürich Office (CH-ZRH-EURD) scripted shell anchor ──────────────────────
+// ─── Tech Company Office scripted shell anchor ──────────────────────────────
 
 registerAnchorType('office_shell', (registry) => buildOfficeShell(registry), {
-  label: 'Zürich Office (CH-ZRH-EURD) Shell & Furniture',
+  label: 'Tech Company Office Shell & Furniture',
 });

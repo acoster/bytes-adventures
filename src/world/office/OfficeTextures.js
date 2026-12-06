@@ -43,8 +43,8 @@ function getCachedTexturePair(baseKey, repeat, buildCanvasesFn) {
 
 /**
  * Neutral high-value woven commercial carpet-tile texture designed to be tinted
- * with any Google brand color via `MeshStandardMaterial({ color, map, bumpMap })`.
- * One shared canvas upload serves all 4 Google-colored carpet seating zones.
+ * with any vibrant tech-office color via `MeshStandardMaterial({ color, map, bumpMap })`.
+ * One shared canvas upload serves all 4 colored carpet seating zones.
  */
 export function createCarpetTileTextures(repeat = [4, 4]) {
   return getCachedTexturePair('office_carpet_tile', repeat, () => {

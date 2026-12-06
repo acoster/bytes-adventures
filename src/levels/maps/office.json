@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "id": "office",
   "meta": {
-    "name": "Zürich Office (CH-ZRH-EURD)",
-    "shortName": "Zürich Office",
+    "name": "Tech Company Office",
+    "shortName": "Tech Office",
     "badge": "NEW · OFFICE",
     "badgeHighlight": true,
-    "pickerDescription": "Glass-walled Zürich office with Google-colored carpet zones, Lausanne & Oron meeting rooms, and microkitchen chaos.",
-    "description": "Byte and Orange snuck into CH-ZRH-EURD after hours! Dash across the Google-colored carpet seating sections, crash meetings in Lausanne, Altdorf, Avenches & Oron, raid the microkitchen espresso bar, and unplug Swiss Type-J desk cables!",
-    "gameOverTitle": "TIME'S UP! CH-ZRH-EURD WRECKED",
+    "pickerDescription": "Glass-walled tech company office with colorful carpet zones, Purr-ich & Catnip meeting rooms, and microkitchen chaos.",
+    "description": "Byte and Orange snuck into a bustling tech company office after hours! Dash across the primary-colored carpet seating sections, crash meetings in Purr-ich, Clawdorf, Whiskers & Catnip, raid the microkitchen espresso bar, and unplug Swiss Type-J desk cables!",
+    "gameOverTitle": "TIME'S UP! TECH OFFICE WRECKED",
     "gameOverSubtitle": "Security just badged in at the elevators. Here is the official incident report:",
     "bounds": {
       "minX": -11.4,
@@ -31,14 +31,14 @@
       {
         "id": "office_desks",
         "title": "Open-Plan Sabotage",
-        "description": "Knock 6 keyboards, mice, mugs, or drives off the Google-carpeted desks",
+        "description": "Knock 6 keyboards, mice, mugs, or drives off the open-plan desks",
         "target": 6,
         "category": "desk"
       },
       {
         "id": "office_meetings",
         "title": "Meeting Crasher",
-        "description": "Wreck 5 items in Lausanne, Oron, Altdorf, or Avenches",
+        "description": "Wreck 5 items in Purr-ich, Catnip, Clawdorf, or Whiskers",
         "target": 5,
         "category": "meeting"
       },
@@ -423,7 +423,7 @@
     },
 
     {
-      "id": "lausanne_mug_1",
+      "id": "purrich_mug_1",
       "type": "mug",
       "pos": [8.15, 0.74, -10.3],
       "rot": [0, 0.4, 0],
@@ -433,7 +433,7 @@
       "steam": true
     },
     {
-      "id": "lausanne_kb",
+      "id": "purrich_kb",
       "type": "keyboard",
       "pos": [8.45, 0.74, -9.6],
       "rot": [0, 0.1, 0],
@@ -442,7 +442,7 @@
       "style": "modern"
     },
     {
-      "id": "lausanne_bottle",
+      "id": "purrich_bottle",
       "type": "bottle",
       "pos": [8.85, 0.74, -8.9],
       "rot": [0, 0, 0],
@@ -451,7 +451,7 @@
       "color": "#34a853"
     },
     {
-      "id": "lausanne_plant",
+      "id": "purrich_plant",
       "type": "pottedPlant",
       "pos": [8.45, 0.74, -10.75],
       "rot": [0, 0.6, 0],
@@ -479,7 +479,7 @@
       "count": 3
     },
     {
-      "id": "avenches_mug",
+      "id": "whiskers_mug",
       "type": "mug",
       "pos": [-4.95, 0.74, -6.2],
       "rot": [0, 0.5, 0],
@@ -489,7 +489,7 @@
       "steam": true
     },
     {
-      "id": "altdorf_mug",
+      "id": "clawdorf_mug",
       "type": "mug",
       "pos": [-5.35, 0.74, -1.1],
       "rot": [0, -0.6, 0],
@@ -499,7 +499,7 @@
       "steam": true
     },
     {
-      "id": "altdorf_pencup",
+      "id": "clawdorf_pencup",
       "type": "penCup",
       "pos": [-6.05, 0.74, -1.1],
       "rot": [0, 0, 0],
@@ -507,7 +507,7 @@
       "category": "meeting"
     },
     {
-      "id": "oron_mug",
+      "id": "catnip_mug",
       "type": "mug",
       "pos": [-0.15, 0.74, 9.65],
       "rot": [0, 0.3, 0],
@@ -517,7 +517,7 @@
       "steam": true
     },
     {
-      "id": "oron_books",
+      "id": "catnip_books",
       "type": "bookStack",
       "pos": [0.25, 0.74, 10.65],
       "rot": [0, 0.2, 0],
@@ -526,7 +526,7 @@
       "count": 4
     },
     {
-      "id": "oron_bottle",
+      "id": "catnip_bottle",
       "type": "bottle",
       "pos": [0.1, 0.74, 10.15],
       "rot": [0, 0, 0],
