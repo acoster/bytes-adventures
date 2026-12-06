@@ -1,0 +1,828 @@
+{
+  "schemaVersion": 1,
+  "id": "office",
+  "meta": {
+    "name": "Zürich Office (CH-ZRH-EURD)",
+    "shortName": "Zürich Office",
+    "badge": "NEW · OFFICE",
+    "badgeHighlight": true,
+    "pickerDescription": "Glass-walled Zürich office with Google-colored carpet zones, Lausanne & Oron meeting rooms, and microkitchen chaos.",
+    "description": "Byte and Orange snuck into CH-ZRH-EURD after hours! Dash across the Google-colored carpet seating sections, crash meetings in Lausanne, Altdorf, Avenches & Oron, raid the microkitchen espresso bar, and unplug Swiss Type-J desk cables!",
+    "gameOverTitle": "TIME'S UP! CH-ZRH-EURD WRECKED",
+    "gameOverSubtitle": "Security just badged in at the elevators. Here is the official incident report:",
+    "bounds": {
+      "minX": -11.4,
+      "maxX": 10.4,
+      "minZ": -11.9,
+      "maxZ": 11.9,
+      "minY": 0.35,
+      "maxY": 2.8
+    },
+    "skyColor": "#a8d8f8",
+    "fogColor": "#d7ecfa",
+    "fogDensity": 0.0042,
+    "exposure": 0.96,
+    "byteStart": [3.15, 0.35, 2.75],
+    "orangeStart": [3.8, 0.35, 3.4],
+    "menuOrbitCenter": [0.2, 1.0, 0.0],
+    "menuOrbitRadius": 12.2,
+    "menuOrbitHeight": 7.4,
+    "objectives": [
+      {
+        "id": "office_desks",
+        "title": "Open-Plan Sabotage",
+        "description": "Knock 6 keyboards, mice, mugs, or drives off the Google-carpeted desks",
+        "target": 6,
+        "category": "desk"
+      },
+      {
+        "id": "office_meetings",
+        "title": "Meeting Crasher",
+        "description": "Wreck 5 items in Lausanne, Oron, Altdorf, or Avenches",
+        "target": 5,
+        "category": "meeting"
+      },
+      {
+        "id": "office_microkitchen",
+        "title": "Microkitchen Menace",
+        "description": "Sweep 5 mugs, plates, fruit, or snacks off the microkitchen",
+        "target": 5,
+        "category": "kitchen"
+      },
+      {
+        "id": "office_cables",
+        "title": "IT Ticket Storm",
+        "description": "Yank out 4 Swiss Type-J desk or meeting-room power cables",
+        "target": 4,
+        "category": "cable"
+      },
+      {
+        "id": "office_plants",
+        "title": "Office Jungle Topple",
+        "description": "Topple 4 potted plants, supply boxes, or restroom items",
+        "target": 4,
+        "category": "shelf_fall"
+      }
+    ]
+  },
+  "lighting": {
+    "hemi": {
+      "sky": "#f7fbff",
+      "ground": "#69645c",
+      "intensity": 0.95
+    },
+    "sun": {
+      "color": "#fff6e5",
+      "intensity": 1.35,
+      "pos": [10.0, 14.0, 7.5],
+      "shadowSize": 15.5
+    },
+    "point": {
+      "color": "#ffdfaa",
+      "intensity": 0.85,
+      "distance": 13,
+      "pos": [-0.1, 2.45, 0.5]
+    }
+  },
+  "anchors": [
+    {
+      "id": "anchor_office_shell",
+      "type": "office_shell",
+      "pos": [0, 0, 0],
+      "rot": [0, 0, 0],
+      "options": {}
+    }
+  ],
+  "rooms": [],
+  "walls": [],
+  "blocks": [],
+  "props": [
+    {
+      "id": "blue_n1_kb_1",
+      "type": "keyboard",
+      "pos": [-2.34, 0.74, -10.08],
+      "rot": [0, 1.57, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "blue_n1_mouse_1",
+      "type": "mouse",
+      "pos": [-2.34, 0.74, -9.62],
+      "rot": [0, 1.5, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "blue_n1_mug_1",
+      "type": "mug",
+      "pos": [-2.32, 0.74, -8.55],
+      "rot": [0, 0.6, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#4285f4",
+      "steam": true
+    },
+    {
+      "id": "blue_n1_drive_1",
+      "type": "externalDrive",
+      "pos": [-1.35, 0.74, -10.1],
+      "rot": [0, 0.1, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "blue_n1_pencup",
+      "type": "penCup",
+      "pos": [-1.35, 0.74, -8.65],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "blue_n2_kb_1",
+      "type": "keyboard",
+      "pos": [1.74, 0.74, -10.08],
+      "rot": [0, -1.57, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "blue_n2_mug_1",
+      "type": "mug",
+      "pos": [1.72, 0.74, -8.6],
+      "rot": [0, -0.4, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#fbbc05",
+      "steam": true
+    },
+    {
+      "id": "blue_n2_books",
+      "type": "bookStack",
+      "pos": [0.76, 0.74, -9.95],
+      "rot": [0, 0.15, 0],
+      "onSurface": true,
+      "category": "desk",
+      "count": 3
+    },
+    {
+      "id": "blue_n2_plant",
+      "type": "pottedPlant",
+      "pos": [0.76, 0.74, -8.55],
+      "rot": [0, 0.5, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 0.85
+    },
+
+    {
+      "id": "red_e1_kb",
+      "type": "keyboard",
+      "pos": [6.48, 0.74, -5.48],
+      "rot": [0, 0.02, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "red_e1_mug",
+      "type": "mug",
+      "pos": [7.92, 0.74, -5.48],
+      "rot": [0, 0.8, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#ea4335",
+      "steam": true
+    },
+    {
+      "id": "red_e1_can",
+      "type": "can",
+      "pos": [6.55, 0.74, -4.52],
+      "rot": [0, 0.2, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#34a853"
+    },
+    {
+      "id": "red_e2_kb",
+      "type": "keyboard",
+      "pos": [7.92, 0.74, -1.22],
+      "rot": [0, -0.04, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "red_e2_mouse",
+      "type": "mouse",
+      "pos": [8.34, 0.74, -1.22],
+      "rot": [0, 0.08, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "red_e2_drive",
+      "type": "externalDrive",
+      "pos": [6.45, 0.74, -2.18],
+      "rot": [0, 0.12, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "red_e2_pencup",
+      "type": "penCup",
+      "pos": [7.88, 0.74, -2.18],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "red_e3_mug",
+      "type": "mug",
+      "pos": [6.45, 0.74, 2.08],
+      "rot": [0, 1.1, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#4285f4",
+      "steam": true
+    },
+    {
+      "id": "red_e3_books",
+      "type": "bookStack",
+      "pos": [7.95, 0.74, 1.12],
+      "rot": [0, -0.1, 0],
+      "onSurface": true,
+      "category": "desk",
+      "count": 3
+    },
+    {
+      "id": "red_e4_kb",
+      "type": "keyboard",
+      "pos": [6.48, 0.74, 5.38],
+      "rot": [0, 0.03, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "red_e4_mug",
+      "type": "mug",
+      "pos": [6.52, 0.74, 4.42],
+      "rot": [0, 0.3, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#ea4335",
+      "steam": true
+    },
+    {
+      "id": "red_e5_plant",
+      "type": "pottedPlant",
+      "pos": [7.92, 0.74, 8.32],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 0.9
+    },
+    {
+      "id": "red_e5_bottle",
+      "type": "bottle",
+      "pos": [6.48, 0.74, 9.28],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#4285f4"
+    },
+
+    {
+      "id": "green_w1_kb",
+      "type": "keyboard",
+      "pos": [-6.72, 0.74, 2.48],
+      "rot": [0, 0.04, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "green_w1_mug",
+      "type": "mug",
+      "pos": [-5.28, 0.74, 1.52],
+      "rot": [0, -0.5, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#34a853",
+      "steam": true
+    },
+    {
+      "id": "green_w2_drive",
+      "type": "externalDrive",
+      "pos": [-7.18, 0.74, 3.96],
+      "rot": [0, 0.2, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "green_w2_pencup",
+      "type": "penCup",
+      "pos": [-5.72, 0.74, 4.94],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "green_w3_kb",
+      "type": "keyboard",
+      "pos": [-7.05, 0.74, 7.14],
+      "rot": [0, -0.03, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "green_w3_mouse",
+      "type": "mouse",
+      "pos": [-6.62, 0.74, 7.14],
+      "rot": [0, 0.1, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "green_w3_plant",
+      "type": "pottedPlant",
+      "pos": [-8.5, 0.74, 6.16],
+      "rot": [0, 0.7, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 0.85
+    },
+    {
+      "id": "green_w3_can",
+      "type": "can",
+      "pos": [-5.6, 0.74, 6.16],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#fbbc05"
+    },
+
+    {
+      "id": "yellow_sw1_kb",
+      "type": "keyboard",
+      "pos": [-8.12, 0.74, 9.15],
+      "rot": [0, -1.57, 0],
+      "onSurface": true,
+      "category": "desk",
+      "style": "modern"
+    },
+    {
+      "id": "yellow_sw1_mug",
+      "type": "mug",
+      "pos": [-9.08, 0.74, 10.55],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#fbbc05",
+      "steam": true
+    },
+    {
+      "id": "yellow_sw2_books",
+      "type": "bookStack",
+      "pos": [-5.52, 0.74, 10.55],
+      "rot": [0, 0.12, 0],
+      "onSurface": true,
+      "category": "desk",
+      "count": 3
+    },
+    {
+      "id": "yellow_sw2_drive",
+      "type": "externalDrive",
+      "pos": [-6.48, 0.74, 9.15],
+      "rot": [0, -0.15, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+    {
+      "id": "yellow_sw3_mug",
+      "type": "mug",
+      "pos": [-2.96, 0.74, 9.18],
+      "rot": [0, -0.8, 0],
+      "onSurface": true,
+      "category": "desk",
+      "color": "#ea4335",
+      "steam": true
+    },
+    {
+      "id": "yellow_sw3_pencup",
+      "type": "penCup",
+      "pos": [-3.94, 0.74, 10.5],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "desk"
+    },
+
+    {
+      "id": "lausanne_mug_1",
+      "type": "mug",
+      "pos": [8.15, 0.74, -10.3],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "color": "#4285f4",
+      "steam": true
+    },
+    {
+      "id": "lausanne_kb",
+      "type": "keyboard",
+      "pos": [8.45, 0.74, -9.6],
+      "rot": [0, 0.1, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "style": "modern"
+    },
+    {
+      "id": "lausanne_bottle",
+      "type": "bottle",
+      "pos": [8.85, 0.74, -8.9],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "color": "#34a853"
+    },
+    {
+      "id": "lausanne_plant",
+      "type": "pottedPlant",
+      "pos": [8.45, 0.74, -10.75],
+      "rot": [0, 0.6, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "scale": 0.9
+    },
+    {
+      "id": "nehuddle_mug",
+      "type": "mug",
+      "pos": [4.95, 0.74, -9.5],
+      "rot": [0, 0.9, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "color": "#fbbc05",
+      "steam": true
+    },
+    {
+      "id": "nehuddle_books",
+      "type": "bookStack",
+      "pos": [4.95, 0.74, -10.1],
+      "rot": [0, -0.2, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "count": 3
+    },
+    {
+      "id": "avenches_mug",
+      "type": "mug",
+      "pos": [-4.95, 0.74, -6.2],
+      "rot": [0, 0.5, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "color": "#34a853",
+      "steam": true
+    },
+    {
+      "id": "altdorf_mug",
+      "type": "mug",
+      "pos": [-5.35, 0.74, -1.1],
+      "rot": [0, -0.6, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "color": "#fbbc05",
+      "steam": true
+    },
+    {
+      "id": "altdorf_pencup",
+      "type": "penCup",
+      "pos": [-6.05, 0.74, -1.1],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "meeting"
+    },
+    {
+      "id": "oron_mug",
+      "type": "mug",
+      "pos": [-0.15, 0.74, 9.65],
+      "rot": [0, 0.3, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "color": "#ea4335",
+      "steam": true
+    },
+    {
+      "id": "oron_books",
+      "type": "bookStack",
+      "pos": [0.25, 0.74, 10.65],
+      "rot": [0, 0.2, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "count": 4
+    },
+    {
+      "id": "oron_bottle",
+      "type": "bottle",
+      "pos": [0.1, 0.74, 10.15],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "color": "#4285f4"
+    },
+    {
+      "id": "sehuddle_mug",
+      "type": "mug",
+      "pos": [2.9, 0.74, 10.65],
+      "rot": [0, 0.7, 0],
+      "onSurface": true,
+      "category": "meeting",
+      "color": "#4285f4"
+    },
+
+    {
+      "id": "mk_plate_1",
+      "type": "plate",
+      "pos": [-1.95, 0.9, 0.14],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen"
+    },
+    {
+      "id": "mk_bowl_1",
+      "type": "bowl",
+      "pos": [-1.42, 0.9, 0.14],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#fbbc05"
+    },
+    {
+      "id": "mk_orange",
+      "type": "fruit",
+      "pos": [-0.95, 0.9, 0.18],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "kind": "orange"
+    },
+    {
+      "id": "mk_apple",
+      "type": "fruit",
+      "pos": [-0.68, 0.9, 0.14],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "kind": "apple"
+    },
+    {
+      "id": "mk_jar_snacks",
+      "type": "jar",
+      "pos": [-0.25, 0.9, 0.08],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen"
+    },
+    {
+      "id": "mk_mug_1",
+      "type": "mug",
+      "pos": [0.25, 0.9, 0.18],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#4285f4",
+      "steam": true
+    },
+    {
+      "id": "mk_mug_2",
+      "type": "mug",
+      "pos": [0.68, 0.9, 0.18],
+      "rot": [0, -0.6, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#ea4335",
+      "steam": true
+    },
+    {
+      "id": "mk_bottle",
+      "type": "bottle",
+      "pos": [1.08, 0.9, 0.14],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#34a853"
+    },
+    {
+      "id": "mk_bistro_mug_1",
+      "type": "mug",
+      "pos": [-1.25, 0.74, 1.52],
+      "rot": [0, 0.5, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#34a853",
+      "steam": true
+    },
+    {
+      "id": "mk_bistro_can_1",
+      "type": "can",
+      "pos": [1.05, 0.74, 1.52],
+      "rot": [0, 0.2, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#ea4335"
+    },
+
+    {
+      "id": "wc_women_bottle",
+      "type": "bottle",
+      "pos": [-1.5, 0.84, -0.82],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "color": "#a855f7"
+    },
+    {
+      "id": "wc_men_bottle",
+      "type": "bottle",
+      "pos": [1.2, 0.84, -0.82],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "color": "#38bdf8"
+    },
+    {
+      "id": "lobby_plant_1",
+      "type": "pottedPlant",
+      "pos": [2.2, 0.0, 2.55],
+      "rot": [0, 0.3, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 1.35
+    },
+    {
+      "id": "lobby_box_swag",
+      "type": "cardboardBox",
+      "pos": [2.05, 0.0, 4.45],
+      "rot": [0, 0.15, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "size": [0.44, 0.32, 0.36],
+      "lid": true,
+      "tape": true,
+      "labelText": "ZRH SWAG"
+    },
+    {
+      "id": "north_box_toner",
+      "type": "cardboardBox",
+      "pos": [-3.15, 0.0, -5.65],
+      "rot": [0, -0.1, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "size": [0.42, 0.3, 0.34],
+      "lid": true,
+      "tape": true,
+      "labelText": "IT GEAR"
+    },
+    {
+      "id": "corridor_plant_west",
+      "type": "pottedPlant",
+      "pos": [-3.25, 0.0, 2.55],
+      "rot": [0, 0.9, 0],
+      "onSurface": true,
+      "category": "shelf_fall",
+      "scale": 1.3
+    }
+  ],
+  "cables": {
+    "standard": "type_j",
+    "strips": [
+      {
+        "id": "strip_blue_n1",
+        "pos": [-1.85, 0.04, -10.95],
+        "rotY": 0,
+        "feedTarget": [-1.85, 0.28, -11.88]
+      },
+      {
+        "id": "strip_red_e2",
+        "pos": [8.78, 0.04, -1.7],
+        "rotY": 1.5708,
+        "feedTarget": [10.35, 0.28, -1.7]
+      },
+      {
+        "id": "strip_green_w3",
+        "pos": [-4.72, 0.04, 6.65],
+        "rotY": 1.5708,
+        "feedTarget": [-2.82, 0.28, 6.65]
+      },
+      {
+        "id": "strip_yellow_sw2",
+        "pos": [-6.0, 0.04, 11.42],
+        "rotY": 0,
+        "feedTarget": [-6.0, 0.28, 11.88]
+      }
+    ],
+    "outlets": [
+      {
+        "id": "outlet_north_glass",
+        "pos": [-1.85, 0.28, -11.88],
+        "rotY": 0
+      },
+      {
+        "id": "outlet_east_glass",
+        "pos": [10.35, 0.28, -1.7],
+        "rotY": -1.5708
+      },
+      {
+        "id": "outlet_core_west",
+        "pos": [-2.82, 0.28, 6.65],
+        "rotY": -1.5708
+      },
+      {
+        "id": "outlet_south_glass",
+        "pos": [-6.0, 0.28, 11.88],
+        "rotY": 3.1416
+      }
+    ],
+    "items": [
+      {
+        "id": "cable_blue_kb",
+        "deviceId": "blue_n1_kb_1",
+        "friendlyName": "Blue Zone Keyboard",
+        "chaosLabel": "Unplugged Blue Zone Workstation! Build Failed!",
+        "socketPos": [-1.98, 0.046, -10.95],
+        "unpluggedPos": [-2.25, 0.025, -11.35],
+        "floorMidOffset": [-0.15, 0, -0.15],
+        "fallbackAnchor": [-2.34, 0.78, -10.08],
+        "socketType": "strip",
+        "collarColor": "#4285f4",
+        "braidColors": ["#1a2b4c", "#4285f4"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_blue_drive",
+        "deviceId": "blue_n1_drive_1",
+        "friendlyName": "Blue Zone Backup Drive",
+        "chaosLabel": "Yanked Blue Zone Backup Drive! Code Uncommitted!",
+        "socketPos": [-1.72, 0.046, -10.95],
+        "unpluggedPos": [-1.45, 0.025, -11.35],
+        "floorMidOffset": [0.15, 0, -0.15],
+        "fallbackAnchor": [-1.35, 0.78, -10.1],
+        "socketType": "strip",
+        "collarColor": "#38bdf8",
+        "braidColors": ["#16232b", "#0e7490"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_red_kb",
+        "deviceId": "red_e2_kb",
+        "friendlyName": "Red Zone Keyboard",
+        "chaosLabel": "Unplugged Red Zone Keyboard! PagerDuty Alert!",
+        "socketPos": [8.78, 0.046, -1.56],
+        "unpluggedPos": [9.25, 0.025, -1.45],
+        "floorMidOffset": [0.15, 0, 0.14],
+        "fallbackAnchor": [7.92, 0.78, -1.22],
+        "socketType": "strip",
+        "collarColor": "#ea4335",
+        "braidColors": ["#3b1815", "#ea4335"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_green_kb",
+        "deviceId": "green_w3_kb",
+        "friendlyName": "Green Zone Keyboard",
+        "chaosLabel": "Pulled Green Zone Desk Cord! Prod Rollback!",
+        "socketPos": [-4.72, 0.046, 6.78],
+        "unpluggedPos": [-4.25, 0.025, 6.9],
+        "floorMidOffset": [0.16, 0, 0.14],
+        "fallbackAnchor": [-7.05, 0.78, 7.14],
+        "socketType": "strip",
+        "collarColor": "#34a853",
+        "braidColors": ["#14331d", "#34a853"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_yellow_drive",
+        "deviceId": "yellow_sw2_drive",
+        "friendlyName": "Yellow Zone SSD",
+        "chaosLabel": "Yanked Yellow Zone SSD! Slides Vanished!",
+        "socketPos": [-6.12, 0.046, 11.42],
+        "unpluggedPos": [-6.4, 0.025, 11.1],
+        "floorMidOffset": [-0.14, 0, -0.14],
+        "fallbackAnchor": [-6.48, 0.78, 9.15],
+        "socketType": "strip",
+        "collarColor": "#fbbc05",
+        "braidColors": ["#3a2d08", "#fbbc05"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      }
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import { buildStorageAndLavaZone } from '../StorageAndLavaZone.js';
 import { buildFlatShellAndGarden } from '../flat/FlatShellAndGarden.js';
 import { buildFlatLivingAndKitchen } from '../flat/FlatLivingAndKitchen.js';
 import { buildFlatRoomsAndBaths } from '../flat/FlatRoomsAndBaths.js';
+import { buildOfficeShell } from '../office/OfficeShell.js';
 
 const _anchors = new Map();
 
@@ -100,4 +101,10 @@ registerAnchorType('flat_living_kitchen', (registry) => buildFlatLivingAndKitche
 });
 registerAnchorType('flat_rooms_baths', (registry) => buildFlatRoomsAndBaths(registry), {
   label: 'Flat Bedrooms & Bathrooms',
+});
+
+// ─── Zürich Office (CH-ZRH-EURD) scripted shell anchor ──────────────────────
+
+registerAnchorType('office_shell', (registry) => buildOfficeShell(registry), {
+  label: 'Zürich Office (CH-ZRH-EURD) Shell & Furniture',
 });
