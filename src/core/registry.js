@@ -390,8 +390,11 @@ export class WorldRegistry {
 
       // Keep wayward props inside room bounds if high-speed physics glitches
       if (body.position.y < -2.0) {
-        body.position.set(rec.initPos[0], 0.4, rec.initPos[2]);
+        body.position.set(rec.initPos[0], rec.initPos[1], rec.initPos[2]);
+        body.quaternion.set(rec.initQuat.x, rec.initQuat.y, rec.initQuat.z, rec.initQuat.w);
         body.velocity.set(0, 0, 0);
+        body.angularVelocity.set(0, 0, 0);
+        body.wakeUp();
       }
 
       if (!rec.scoredFall && elapsed > 0.8 && rec.scoreValue > 0) {

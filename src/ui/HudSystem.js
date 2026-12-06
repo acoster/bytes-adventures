@@ -191,15 +191,15 @@ export class HudSystem {
     return objectivesList
       .map(
         (obj) => `
-        <div class="bc-obj-row" data-obj-id="${obj.id}">
+        <div class="bc-obj-row" data-obj-id="${escapeHtml(obj.id)}">
           <div class="bc-obj-top">
             <div class="bc-obj-title-wrap">
               <span class="bc-obj-check" aria-hidden="true">✓</span>
-              <span class="bc-obj-title">${obj.title}</span>
+              <span class="bc-obj-title">${escapeHtml(obj.title)}</span>
             </div>
-            <span class="bc-obj-progress-text">0/${obj.target}</span>
+            <span class="bc-obj-progress-text">0/${escapeHtml(obj.target)}</span>
           </div>
-          <div class="bc-obj-desc">${obj.description}</div>
+          <div class="bc-obj-desc">${escapeHtml(obj.description)}</div>
           <div class="bc-obj-bar"><div class="bc-obj-bar-fill"></div></div>
         </div>
       `
@@ -543,8 +543,10 @@ export class HudSystem {
 
   _cacheObjectiveRowRefs() {
     this.els.objRows.clear();
+    const rowsById = new Map();
+    this.root.querySelectorAll('.bc-obj-row').forEach((r) => rowsById.set(r.dataset.objId, r));
     for (const obj of this.currentObjectives) {
-      const row = this.root.querySelector(`.bc-obj-row[data-obj-id="${obj.id}"]`);
+      const row = rowsById.get(String(obj.id));
       if (row) {
         this.els.objRows.set(obj.id, {
           row,
@@ -989,7 +991,7 @@ export class HudSystem {
     el.className = `bc-chaos-popup${isCombo ? ' is-combo' : ''}${
       isObjective ? ' is-objective' : ''
     }`;
-    el.innerHTML = `<span class="bc-popup-pts">${ptsText}</span><span>${labelText}</span>`;
+    el.innerHTML = `<span class="bc-popup-pts">${escapeHtml(ptsText)}</span><span>${escapeHtml(labelText)}</span>`;
     el.style.left = `${screenX}px`;
     el.style.top = `${screenY}px`;
 
