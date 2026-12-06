@@ -98,3 +98,13 @@ them across level switches, and identical props reuse the same GPU resources. **
 shared material per prop.** To animate one instance, toggle `visible` or transforms instead, or
 build that part with a private material inside your factory.
 Rules: no `MeshPhysicalMaterial`/transmission, and no lights in props.
+
+## Draw call batching
+
+After a level builds, `MeshBatcher` (`src/core/MeshBatcher.js`) merges static scenery per
+material, and merges each prop's sub-meshes per material inside that prop. Opaque meshes only;
+transparent ones are left alone. You do not need to do anything for animated parts: the original
+meshes stay in the scene, and any mesh whose transform, visibility, parent, material or geometry
+changes after the merge is cut out of its batch and drawn on its own again. Set
+`userData.noBatch = true` on an object to keep it and its children out of batching, and add
+`?batch=0` to the URL to compare against the unbatched scene.
