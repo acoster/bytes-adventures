@@ -6,40 +6,26 @@ import {
   enableSmartShadows,
 } from '../../core/gfxUtils.js';
 import { registerPropType } from '../props/PropLibrary.js';
-import { spawnProps } from '../props/spawnProps.js';
 import { buildFlatShapes } from './FlatShellAndGarden.js';
 
 const _tmpVec = new THREE.Vector3();
 const _tmpQuat = new THREE.Quaternion();
 const _livingTexCache = new Map();
 
-// Shared surface coordinates referenced by both static furniture and prop tables
+// Shared surface coordinates referenced by static furniture builders
 const DINING_TBL = { x: -4.35, z: -0.75, w: 0.96, d: 1.92, topY: 0.76 };
 const MEDIA_CON = { x: -2.28, z: 2.28, w: 0.46, d: 1.48, topY: 0.56 };
 const NORTH_OTTOMAN = { x: -5.56, z: 1.18, w: 1.28, d: 0.70, topY: 0.42 };
 const SW_SIDE_TBL = { x: -6.78, z: 3.24, r: 0.17, topY: 0.48 };
 const ENTREE_CON = { x: 3.58, z: -0.51, w: 0.92, d: 0.28, topY: 0.78 };
 
-// Shared material parameter specs (cached & flagged userData.shared = true via flatMaterial)
+// Shared material parameter specs used by flatLivingHotCup / flatLivingHouseplant
 const PROP_MAT = {
-  oak: { color: 0xc89a64, roughness: 0.52, metalness: 0.04 },
-  darkOak: { color: 0x705136, roughness: 0.58, metalness: 0.06 },
-  brushedSteel: { color: 0xc8cdd2, roughness: 0.26, metalness: 0.82 },
-  chrome: { color: 0xe4e8ec, roughness: 0.16, metalness: 0.9 },
   anthracite: { color: 0x23272e, roughness: 0.46, metalness: 0.22 },
-  copper: { color: 0xc86d3b, roughness: 0.24, metalness: 0.86 },
-  brass: { color: 0xd9a84e, roughness: 0.25, metalness: 0.85 },
-  coinBrass: { color: 0xeab308, roughness: 0.2, metalness: 0.88 },
   ceramicWhite: { color: 0xf2efe9, roughness: 0.22, metalness: 0.05 },
   ceramicCream: { color: 0xe6dfd1, roughness: 0.3, metalness: 0.04 },
-  terracotta: { color: 0xc26d48, roughness: 0.78 },
-  clearGlass: { color: 0xdaf0fa, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.46 },
-  vaseWater: { color: 0x67c3f3, roughness: 0.18, transparent: true, opacity: 0.55 },
-  redWine: { color: 0x7f1d1d, roughness: 0.22 },
-  oliveOil: { color: 0x6f8f28, roughness: 0.18, metalness: 0.1 },
   crema: { color: 0x5c361b, roughness: 0.32 },
   steamWisp: { basic: true, color: 0xffffff, transparent: true, opacity: 0.34, depthWrite: false },
-  candleFlame: { color: 0xffdd66, emissive: 0xff9911, emissiveIntensity: 2.2 },
   plantLeaf: { color: 0x3b7a3e, roughness: 0.48, side: THREE.DoubleSide },
   soil: { color: 0x3d2a1d, roughness: 0.92 },
 };
@@ -146,502 +132,6 @@ registerPropType('flatLivingHouseplant', (opts) => {
     },
   };
 });
-
-// ─── Declarative Prop Tables (48 recurring props across Kitchen / Dining / Living / Entrée) ─
-
-const TOAST_SLICE_PARTS = [
-  { g: ['box', 0.105, 0.10, 0.018], m: { color: 0xd99b43, roughness: 0.85 } },
-  { g: ['cyl', 0.011, 0.011, 0.11, 10], m: { color: 0x8c4d19, roughness: 0.88 }, p: [0, 0.05, 0], r: [0, 0, Math.PI * 0.5] },
-];
-const toastSlice = (id, z) => ({
-  type: 'flatShapes', id, pos: [-4.32, 1.135, z], parts: TOAST_SLICE_PARTS,
-  boxSize: [0.11, 0.105, 0.022], mass: 0.12, material: 'wood',
-  scoreValue: 50, label: 'Stolen Buttered Toast!', soundMaterial: 'cardboard',
-});
-
-const spiceJar = (idx, name, color, x, z) => ({
-  type: 'jar', id: `kitchen_spice_jar_${idx}`, pos: [x, 0.952, z],
-  contents: color, lidColor: 0xd4aa78, scale: [0.6, 0.8, 0.6],
-  cylinder: { radiusTop: 0.026, radiusBottom: 0.026, height: 0.10, segments: 10 },
-  mass: 0.18, material: 'glass', scoreValue: 75,
-  label: `Batted ${name} Spice Jar!`, soundMaterial: 'glass',
-  fragile: true, breakBonus: 65, breakLabel: `Smashed ${name} Jar!`,
-  breakEffect: 'screws', breakColor: color,
-});
-
-const KITCHEN_PROPS = [
-  // Steaming Ceramic Espresso Cups
-  {
-    type: 'flatLivingHotCup', id: 'kitchen_espresso_cup_1', pos: [-5.44, 0.942, -4.96],
-    scoreValue: 110, label: 'Knocked Over Espresso Cup!', breakLabel: 'Double Espresso Spilled Everywhere!', phaseOffset: 0,
-  },
-  {
-    type: 'flatLivingHotCup', id: 'kitchen_espresso_cup_2', pos: [-5.52, 0.942, -4.78],
-    scoreValue: 110, label: 'Knocked Over Crema Cup!', breakLabel: 'Swiss Crema Cup Shattered!', phaseOffset: 0.3,
-  },
-
-  // Golden Toast Slices (launched skyward by `pop_toaster` interactable)
-  toastSlice('kitchen_toast_slice_1', -5.392),
-  toastSlice('kitchen_toast_slice_2', -5.328),
-
-  // Cooktop Stockpot & Skillet
-  {
-    type: 'flatShapes', id: 'kitchen_copper_pot', pos: [-5.37, 0.986, -5.48],
-    parts: [
-      { g: ['cyl', 0.115, 0.11, 0.14, 20], m: PROP_MAT.copper },
-      { g: ['cyl', 0.118, 0.118, 0.016, 20], m: PROP_MAT.brushedSteel, p: [0, 0.075, 0] },
-      { g: ['torus', 0.022, 0.005, 8, 14, Math.PI], m: PROP_MAT.chrome, p: [0, 0.084, 0] },
-      { g: ['torus', 0.022, 0.005, 8, 12, Math.PI], m: PROP_MAT.chrome, p: [-0.125, 0.03, 0], r: [0, 0, Math.PI * 0.5] },
-      { g: ['torus', 0.022, 0.005, 8, 12, Math.PI], m: PROP_MAT.chrome, p: [0.125, 0.03, 0], r: [0, 0, -Math.PI * 0.5] },
-    ],
-    cylinder: { radiusTop: 0.12, radiusBottom: 0.11, height: 0.15, segments: 14 },
-    mass: 0.95, material: 'metal', scoreValue: 95,
-    label: 'Clattered Copper Stockpot!', soundMaterial: 'metal',
-  },
-  {
-    type: 'flatShapes', id: 'kitchen_frying_pan', pos: [-5.00, 0.936, -5.28], rot: [0, -0.45, 0],
-    parts: [
-      { g: ['cyl', 0.13, 0.11, 0.042, 20], m: PROP_MAT.brushedSteel },
-      { g: ['circle', 0.115, 18], m: PROP_MAT.anthracite, p: [0, 0.022, 0], r: [-Math.PI * 0.5, 0, 0] },
-      { g: ['box', 0.18, 0.016, 0.024], m: PROP_MAT.anthracite, p: [0.20, 0.025, 0.02], r: [0, 0, 0.12] },
-    ],
-    cylinder: { radiusTop: 0.13, radiusBottom: 0.11, height: 0.05, segments: 14 },
-    mass: 0.72, material: 'metal', scoreValue: 95,
-    label: 'Sent Hot Skillet Flying!', soundMaterial: 'metal',
-  },
-
-  // Olive Oil Bottle & 4 Spice Jars
-  {
-    type: 'flatShapes', id: 'kitchen_olive_oil', pos: [-4.76, 1.028, -5.46],
-    parts: [
-      { g: ['cyl', 0.034, 0.036, 0.18, 14], m: PROP_MAT.oliveOil, p: [0, -0.02, 0] },
-      { g: ['cyl', 0.013, 0.022, 0.07, 12], m: PROP_MAT.oliveOil, p: [0, 0.095, 0] },
-      { g: ['cyl', 0.005, 0.009, 0.035, 8], m: PROP_MAT.chrome, p: [0, 0.14, 0] },
-    ],
-    cylinder: { radiusTop: 0.035, radiusBottom: 0.036, height: 0.25, segments: 12 },
-    mass: 0.42, material: 'glass', scoreValue: 95,
-    label: 'Knocked Over Olive Oil Bottle!', soundMaterial: 'glass',
-    fragile: true, breakBonus: 85, breakLabel: 'Extra-Virgin Olive Oil Slick!',
-    breakEffect: 'coffee_spill', breakColor: 0x8ba828,
-  },
-  spiceJar(1, 'Paprika', 0xc93b1e, -4.64, -5.36),
-  spiceJar(2, 'Turmeric', 0xe39e14, -4.55, -5.34),
-  spiceJar(3, 'Oregano', 0x4f773b, -4.62, -5.25),
-  spiceJar(4, 'Chili', 0x9e1c1c, -4.52, -5.24),
-
-  // Ceramic Fruit Bowl & 4 Rolling Fruits on Kitchen Island
-  {
-    type: 'bowl', id: 'kitchen_fruit_bowl', pos: [-4.68, 0.942, -3.55],
-    color: 0xe6dfd1, innerColor: 0xd5ccb9, radiusTop: 0.16, radiusBottom: 0.09, height: 0.078,
-    cylinder: { radiusTop: 0.16, radiusBottom: 0.09, height: 0.078, segments: 14 },
-    mass: 0.65, scoreValue: 95, label: 'Sent Fruit Bowl Sliding!',
-    breakBonus: 80, breakLabel: 'Shattered Ceramic Fruit Bowl!',
-  },
-  { type: 'fruit', id: 'fruit_orange_1', kind: 'orange', color: 0xf27d16, pos: [-4.72, 1.01, -3.58], label: 'Rolled Juicy Orange!' },
-  { type: 'fruit', id: 'fruit_orange_2', kind: 'orange', color: 0xf58e1d, pos: [-4.63, 1.01, -3.52], label: 'Batted Valencia Orange!' },
-  { type: 'fruit', id: 'fruit_apple_1', kind: 'apple', color: 0xc92a2a, pos: [-4.45, 0.942, -3.42], label: 'Sent Red Apple Rolling!' },
-  { type: 'fruit', id: 'fruit_apple_2', kind: 'greenApple', color: 0x74b816, pos: [-4.40, 0.942, -3.66], label: 'Rolled Granny Smith Apple!' },
-
-  // 4 Stacked Ceramic Dinner Plates + Paper Towel Stand + Dish Soap Pump
-  ...[0, 1, 2, 3].map((p) => ({
-    type: 'plate', id: `kitchen_plate_stack_${p + 1}`, pos: [-5.10, 0.914 + p * 0.024, -3.44],
-    color: 0xf2efe9, rimColor: 0x9aa899, radius: 0.135,
-    cylinder: { radiusTop: 0.135, radiusBottom: 0.105, height: 0.022, segments: 14 },
-    mass: 0.34, scoreValue: 90, label: 'Knocked Ceramic Dinner Plate!',
-    breakBonus: 75, breakLabel: 'Shattered Swiss Dinner Plate!',
-  })),
-  {
-    type: 'flatShapes', id: 'kitchen_paper_towel', pos: [-3.54, 1.042, -3.72],
-    parts: [
-      { g: ['cyl', 0.08, 0.082, 0.018, 16], m: PROP_MAT.oak, p: [0, -0.13, 0] },
-      { g: ['cyl', 0.064, 0.064, 0.24, 18], m: { color: 0xf7f5f0, roughness: 0.88 } },
-      { g: ['sphere', 0.018, 10, 10], m: PROP_MAT.oak, p: [0, 0.135, 0] },
-    ],
-    cylinder: { radiusTop: 0.068, radiusBottom: 0.08, height: 0.28, segments: 12 },
-    mass: 0.28, material: 'wood', scoreValue: 70,
-    label: 'Toppled Paper Towel Stand!', soundMaterial: 'wood',
-  },
-  {
-    type: 'flatShapes', id: 'kitchen_dish_soap', pos: [-3.78, 0.992, -3.86],
-    parts: [
-      { g: ['cyl', 0.034, 0.036, 0.14, 14], m: { color: 0x3b8f7b, roughness: 0.3 }, p: [0, -0.015, 0] },
-      { g: ['cyl', 0.01, 0.012, 0.045, 8], m: PROP_MAT.chrome, p: [0, 0.075, 0] },
-    ],
-    cylinder: { radiusTop: 0.034, radiusBottom: 0.036, height: 0.18, segments: 10 },
-    mass: 0.26, material: 'plastic', scoreValue: 55,
-    label: 'Batted Dish Soap Pump!', soundMaterial: 'plastic',
-  },
-];
-
-const DINING_WINE_GLASS_PARTS = [
-  { g: ['cyl', 0.034, 0.036, 0.006, 14], m: PROP_MAT.clearGlass, p: [0, -0.072, 0] },
-  { g: ['cyl', 0.004, 0.004, 0.075, 8], m: PROP_MAT.clearGlass, p: [0, -0.032, 0] },
-  { g: ['cyl', 0.032, 0.018, 0.082, 14], m: PROP_MAT.clearGlass, p: [0, 0.042, 0] },
-  { g: ['cyl', 0.027, 0.016, 0.036, 12], m: PROP_MAT.redWine, p: [0, 0.025, 0] },
-];
-const diningWineGlass = (idx, x, z) => ({
-  type: 'flatShapes', id: `dining_wine_glass_${idx}`, pos: [x, DINING_TBL.topY + 0.08, z],
-  parts: DINING_WINE_GLASS_PARTS,
-  cylinder: { radiusTop: 0.034, radiusBottom: 0.036, height: 0.16, segments: 10 },
-  mass: 0.18, material: 'glass', scoreValue: 85,
-  label: 'Knocked Over Wine Glass!', soundMaterial: 'glass',
-  fragile: true, breakBonus: 70, breakLabel: 'Shattered Stemmed Wine Glass!',
-  breakEffect: 'coffee_spill', breakColor: 0x7f1d1d,
-});
-
-const diningMill = (id, mat, pos, label) => ({
-  type: 'flatShapes', id, pos,
-  parts: [
-    { g: ['cyl', 0.022, 0.026, 0.12, 12], m: mat, p: [0, -0.012, 0] },
-    { g: ['sphere', 0.024, 12, 10], m: mat, p: [0, 0.056, 0] },
-  ],
-  cylinder: { radiusTop: 0.025, radiusBottom: 0.026, height: 0.15, segments: 10 },
-  mass: 0.22, material: 'wood', scoreValue: 60, label, soundMaterial: 'wood',
-});
-
-const DINING_PROPS = [
-  // Glass Flower Vase with 4 Tulips
-  {
-    type: 'flatShapes', id: 'dining_tulip_vase', pos: [DINING_TBL.x, DINING_TBL.topY + 0.12, DINING_TBL.z],
-    parts: [
-      { g: ['cyl', 0.055, 0.068, 0.20, 16], m: PROP_MAT.clearGlass, p: [0, -0.02, 0] },
-      { g: ['cyl', 0.05, 0.062, 0.11, 14], m: PROP_MAT.vaseWater, p: [0, -0.055, 0] },
-      ...[0xe63946, 0xffbe0b, 0xf77f00, 0xff5d8f].flatMap((col, t) => {
-        const ang = (t / 4) * Math.PI * 2 + 0.4;
-        return [
-          {
-            g: ['cyl', 0.004, 0.004, 0.24, 6], m: PROP_MAT.plantLeaf,
-            p: [Math.cos(ang) * 0.02, 0.06, Math.sin(ang) * 0.02],
-            r: [Math.sin(ang) * 0.18, 0, Math.cos(ang) * 0.18],
-          },
-          {
-            g: ['sphere', 0.024, 10, 10], m: { color: col, roughness: 0.4 },
-            p: [Math.cos(ang) * 0.042, 0.18, Math.sin(ang) * 0.042],
-            s: [0.85, 1.3, 0.85],
-          },
-        ];
-      }),
-    ],
-    cylinder: { radiusTop: 0.058, radiusBottom: 0.068, height: 0.24, segments: 12 },
-    mass: 0.55, material: 'glass', scoreValue: 150,
-    label: 'Toppled Dining Tulip Vase!', soundMaterial: 'glass',
-    fragile: true, breakBonus: 95, breakLabel: 'Smashed Dining Tulip Vase!',
-    breakEffect: 'coffee_spill', breakColor: 0x67c3f3,
-  },
-  diningWineGlass(1, -4.58, -1.24),
-  diningWineGlass(2, -4.12, -1.24),
-  diningWineGlass(3, -4.58, -0.26),
-  diningWineGlass(4, -4.12, -0.26),
-  ...[-1.32, -0.18].map((pz, i) => ({
-    type: 'plate', id: `dining_plate_${i + 1}`, pos: [DINING_TBL.x, DINING_TBL.topY + 0.012, pz],
-    color: 0xf2efe9, radius: 0.13,
-    cylinder: { radiusTop: 0.13, radiusBottom: 0.10, height: 0.022, segments: 14 },
-    mass: 0.32, scoreValue: 80, label: 'Swept Ceramic Plate Off Dining Table!',
-    breakBonus: 65, breakLabel: 'Smashed Porcelain Dining Plate!',
-  })),
-  diningMill('dining_salt_mill', PROP_MAT.ceramicCream, [-4.14, DINING_TBL.topY + 0.075, -0.82], 'Batted Salt Mill!'),
-  diningMill('dining_pepper_mill', PROP_MAT.darkOak, [-4.14, DINING_TBL.topY + 0.075, -0.68], 'Batted Oak Pepper Mill!'),
-  {
-    type: 'flatShapes', id: 'dining_candle_holder', pos: [-4.56, DINING_TBL.topY + 0.105, -0.75],
-    parts: [
-      { g: ['cyl', 0.018, 0.046, 0.04, 14], m: PROP_MAT.brass, p: [0, -0.085, 0] },
-      { g: ['cyl', 0.011, 0.012, 0.14, 10], m: PROP_MAT.ceramicCream },
-      { g: ['cone', 0.009, 0.028, 8], m: PROP_MAT.candleFlame, p: [0, 0.086, 0], noShadow: true },
-    ],
-    cylinder: { radiusTop: 0.022, radiusBottom: 0.046, height: 0.21, segments: 10 },
-    mass: 0.24, material: 'metal', scoreValue: 75,
-    label: 'Toppled Brass Candle Holder!', soundMaterial: 'metal',
-  },
-];
-
-const catScratcherBowl = (id, pos) => ({
-  type: 'flatShapes', id, pos,
-  parts: [
-    { g: ['cyl', 0.175, 0.14, 0.078, 20], m: { color: 0x8b6946, roughness: 0.9 } },
-    { g: ['cyl', 0.155, 0.125, 0.032, 18], m: { color: 0xa6825b, roughness: 0.94 }, p: [0, 0.026, 0] },
-    { g: ['torus', 0.11, 0.008, 6, 18], m: { color: 0x6f5133, roughness: 0.92 }, p: [0, 0.04, 0], r: [Math.PI * 0.5, 0, 0] },
-    { g: ['sphere', 0.016, 8, 8], m: { color: 0xf97316, roughness: 0.65 }, p: [0.18, -0.01, 0.04] },
-  ],
-  cylinder: { radiusTop: 0.175, radiusBottom: 0.14, height: 0.08, segments: 14 },
-  mass: 0.42, material: 'wood', scoreValue: 65,
-  label: 'Sent Cardboard Cat Scratcher Sliding!', soundMaterial: 'cardboard',
-});
-
-const LIVING_PROPS = [
-  // ── Sofa Armrest, Ottoman & SW Side Table Props (IMG_6011) ──
-  {
-    type: 'flatShapes', id: 'living_tv_remote',
-    pos: [-4.94, 0.62 + 0.012, 3.12], rot: [0, 0.18, 0],
-    parts: [
-      { g: ['box', 0.046, 0.016, 0.17], m: PROP_MAT.anthracite },
-      { g: ['cyl', 0.006, 0.006, 0.006, 8], m: { color: 0xef4444, roughness: 0.4 }, p: [0, 0.01, -0.062] },
-    ],
-    boxSize: [0.05, 0.02, 0.17], mass: 0.14, material: 'plastic',
-    scoreValue: 65, label: 'Batted Smart TV Remote Off Sofa Armrest!', soundMaterial: 'plastic',
-  },
-  {
-    type: 'flatShapes', id: 'living_ornament_box',
-    pos: [-5.84, NORTH_OTTOMAN.topY + 0.036, 1.18], rot: [0, 0.24, 0],
-    parts: [
-      { g: ['box', 0.26, 0.065, 0.22], m: { color: 0xb88b5a, roughness: 0.84 } },
-      { g: ['sphere', 0.024, 10, 10], m: { color: 0xf472b6, roughness: 0.18, metalness: 0.72 }, p: [-0.06, 0.028, -0.04] },
-      { g: ['sphere', 0.024, 10, 10], m: { color: 0x38bdf8, roughness: 0.18, metalness: 0.72 }, p: [0.01, 0.028, 0.03] },
-      { g: ['sphere', 0.024, 10, 10], m: { color: 0xc084fc, roughness: 0.18, metalness: 0.72 }, p: [0.07, 0.028, -0.03] },
-      { g: ['sphere', 0.022, 10, 10], m: { color: 0x34d399, roughness: 0.18, metalness: 0.72 }, p: [-0.02, 0.028, 0.06] },
-    ],
-    boxSize: [0.26, 0.068, 0.22], mass: 0.34, material: 'glass',
-    scoreValue: 115, label: 'Knocked Bauble Box Off Ottoman!', soundMaterial: 'glass',
-    fragile: true, breakBonus: 85, breakLabel: 'Shattered Shiny Glass Ornaments!',
-    breakEffect: 'sparks', breakColor: 0xf472b6,
-  },
-  {
-    type: 'bottle', id: 'living_water_bottle',
-    pos: [SW_SIDE_TBL.x, SW_SIDE_TBL.topY + 0.112, SW_SIDE_TBL.z],
-    radiusTop: 0.024, radiusBottom: 0.032, height: 0.22,
-    color: 0xd8f3e5, opacity: 0.72, capColor: 0x16a34a,
-    cylinder: { radiusTop: 0.028, radiusBottom: 0.032, height: 0.22, segments: 12 },
-    mass: 0.28, material: 'plastic', scoreValue: 65,
-    label: 'Batted Sparkling Water Bottle Off Side Table!', soundMaterial: 'plastic',
-  },
-
-  // ── Open Vintage Rug Floor Props (IMG_6011 foreground: white speaker, bowls, sippy cup) ──
-  {
-    type: 'flatShapes', id: 'living_white_speaker',
-    pos: [-6.02, 0.082, 2.38], rot: [0, 1.22, 0],
-    parts: [
-      { g: ['box', 0.32, 0.155, 0.085], m: PROP_MAT.ceramicWhite },
-      ...[-0.095, 0.095].flatMap((sx) =>
-        [-0.036, 0.036].map((sy) => ({
-          g: ['circle', 0.028, 14],
-          m: { color: 0xcbd5e1, roughness: 0.5 },
-          p: [sx, sy, 0.044],
-        }))
-      ),
-    ],
-    boxSize: [0.32, 0.155, 0.088], mass: 0.88, material: 'plastic',
-    scoreValue: 95, label: 'Toppled Portable White Hi-Fi Speaker!', soundMaterial: 'electronics',
-  },
-  {
-    type: 'bowl', id: 'living_cereal_bowl_1',
-    pos: [-5.78, 0.034, 2.16], color: 0xf5f3ee, innerColor: 0xe7e2d8,
-    radiusTop: 0.072, radiusBottom: 0.045, height: 0.056,
-    cylinder: { radiusTop: 0.072, radiusBottom: 0.045, height: 0.056, segments: 12 },
-    mass: 0.24, scoreValue: 80, label: 'Kicked Snack Bowl Across Rug!',
-    breakBonus: 65, breakLabel: 'Shattered Ceramic Snack Bowl!',
-  },
-  {
-    type: 'bowl', id: 'living_cereal_bowl_2',
-    pos: [-5.50, 0.036, 2.08], color: 0xd6d3cd, innerColor: 0xfef08a,
-    radiusTop: 0.088, radiusBottom: 0.055, height: 0.06,
-    cylinder: { radiusTop: 0.088, radiusBottom: 0.055, height: 0.06, segments: 12 },
-    mass: 0.28, scoreValue: 85, label: 'Spilled Kids Cereal Bowl on Rug!',
-    breakBonus: 70, breakLabel: 'Smashed Porcelain Cereal Bowl!',
-  },
-  {
-    type: 'flatShapes', id: 'living_sippy_cup',
-    pos: [-5.88, 0.062, 1.98],
-    parts: [
-      { g: ['cyl', 0.03, 0.026, 0.095, 12], m: { color: 0xfde68a, roughness: 0.35, transparent: true, opacity: 0.78 }, p: [0, -0.01, 0] },
-      { g: ['cyl', 0.033, 0.032, 0.024, 12], m: { color: 0x3b82f6, roughness: 0.4 }, p: [0, 0.045, 0] },
-    ],
-    cylinder: { radiusTop: 0.033, radiusBottom: 0.026, height: 0.115, segments: 10 },
-    mass: 0.16, material: 'plastic', scoreValue: 60,
-    label: 'Knocked Over Kids Sippy Cup!', soundMaterial: 'plastic',
-  },
-  {
-    type: 'bowl', id: 'living_green_bowl',
-    pos: [-5.18, 0.03, 1.56], color: 0x65c447, innerColor: 0x4da832,
-    radiusTop: 0.064, radiusBottom: 0.044, height: 0.048,
-    cylinder: { radiusTop: 0.064, radiusBottom: 0.044, height: 0.048, segments: 12 },
-    mass: 0.14, fragile: false, material: 'plastic', soundMaterial: 'plastic',
-    scoreValue: 55, label: 'Batted Green Plastic Bowl Across Floor!',
-  },
-
-  // ── 4 Wall Bookshelves Knockables on West Sichtbeton Wall (IMG_6011 upper-right) ──
-  {
-    type: 'flatShapes', id: 'living_piggy_bank',
-    pos: [-7.09, 2.16 + 0.088, 2.36], rot: [0, 0.25, 0],
-    parts: [
-      { g: ['sphere', 0.078, 14, 12], m: PROP_MAT.ceramicWhite, s: [0.92, 0.88, 1.18] },
-      { g: ['cyl', 0.024, 0.028, 0.028, 10], m: { color: 0xfda4af, roughness: 0.35 }, p: [0, -0.005, 0.092], r: [Math.PI * 0.5, 0, 0] },
-      { g: ['cone', 0.018, 0.032, 6], m: { color: 0xef4444, roughness: 0.35 }, p: [0.032, 0.062, 0.045], r: [0.3, 0, -0.3] },
-      { g: ['cone', 0.018, 0.032, 6], m: { color: 0x2563eb, roughness: 0.35 }, p: [-0.032, 0.062, 0.045], r: [0.3, 0, 0.3] },
-      { g: ['sphere', 0.018, 8, 8], m: { color: 0xef4444, roughness: 0.35 }, p: [0.055, 0.015, -0.02] },
-    ],
-    cylinder: { radiusTop: 0.075, radiusBottom: 0.075, height: 0.165, segments: 12 },
-    mass: 0.45, material: 'glass', scoreValue: 165,
-    label: 'Knocked Spotted Piggy Bank Off Top Shelf!', soundMaterial: 'ceramic',
-    fragile: true, breakBonus: 120, breakLabel: 'Shattered Ceramic Piggy Bank! Coins Everywhere!',
-    breakEffect: 'screws', breakColor: 0xeab308,
-  },
-  {
-    type: 'gameCase', id: 'living_shelf_game_box',
-    size: [0.21, 0.058, 0.28], color: 0xdc2626, title: 'LABYRINTH',
-    pos: [-7.09, 2.16 + 0.032, 1.68], rot: [0, 0.04, 0],
-    boxSize: [0.21, 0.058, 0.28], mass: 0.32, material: 'wood',
-    scoreValue: 80, label: 'Pushed Board Game Off High Bookshelf!', soundMaterial: 'cardboard',
-  },
-  {
-    type: 'flatShapes', id: 'living_blue_birdhouse',
-    pos: [-7.09, 1.08 + 0.085, 1.48],
-    parts: [
-      { g: ['box', 0.11, 0.12, 0.11], m: { color: 0x2563eb, roughness: 0.55 }, p: [0, -0.02, 0] },
-      { g: ['cone', 0.092, 0.065, 4], m: { color: 0x1e40af, roughness: 0.6 }, p: [0, 0.07, 0], r: [0, Math.PI * 0.25, 0] },
-      { g: ['circle', 0.018, 12], m: PROP_MAT.anthracite, p: [0.056, -0.01, 0], r: [0, Math.PI * 0.5, 0] },
-    ],
-    boxSize: [0.12, 0.165, 0.12], mass: 0.28, material: 'wood',
-    scoreValue: 85, label: 'Knocked Blue Wooden Birdhouse Off Shelf!', soundMaterial: 'wood',
-  },
-
-  // ── Walnut Media Console Props (IMG_5821: white smart speaker, brick hero, gamepad, snack plate) ──
-  {
-    type: 'flatShapes', id: 'living_brick_hero',
-    pos: [-2.38, MEDIA_CON.topY + 0.082, 1.60], rot: [0, -0.4, 0],
-    parts: [
-      { g: ['cyl', 0.028, 0.032, 0.075, 10], m: { color: 0xdc2626, roughness: 0.35 }, p: [0, -0.04, 0] },
-      { g: ['cyl', 0.026, 0.026, 0.048, 12], m: { color: 0xfacc15, roughness: 0.32 }, p: [0, 0.025, 0] },
-      { g: ['box', 0.052, 0.028, 0.052], m: PROP_MAT.anthracite, p: [0, 0.062, 0] },
-    ],
-    boxSize: [0.075, 0.16, 0.075], mass: 0.22, material: 'plastic',
-    scoreValue: 80, label: 'Toppled Giant Brick Minifig!', soundMaterial: 'plastic',
-  },
-  {
-    type: 'flatShapes', id: 'living_smart_speaker',
-    pos: [-2.39, MEDIA_CON.topY + 0.072, 1.76],
-    parts: [
-      { g: ['cyl', 0.048, 0.052, 0.095, 16], m: PROP_MAT.ceramicWhite, p: [0, 0.018, 0] },
-      { g: ['cyl', 0.052, 0.046, 0.042, 16], m: { color: 0x9ca3af, roughness: 0.78 }, p: [0, -0.048, 0] },
-    ],
-    cylinder: { radiusTop: 0.05, radiusBottom: 0.052, height: 0.14, segments: 12 },
-    mass: 0.42, material: 'plastic', scoreValue: 90,
-    label: 'Knocked Smart Speaker Off Walnut Console!', soundMaterial: 'electronics',
-  },
-  {
-    type: 'flatShapes', id: 'living_game_controller',
-    pos: [-2.40, MEDIA_CON.topY + 0.022, 1.96], rot: [0, 0.35, 0],
-    parts: [
-      { g: ['box', 0.095, 0.032, 0.15], m: PROP_MAT.anthracite },
-      { g: ['cyl', 0.018, 0.014, 0.075, 8], m: PROP_MAT.anthracite, p: [0.02, -0.01, -0.06], r: [0, 0, 0.5] },
-      { g: ['cyl', 0.018, 0.014, 0.075, 8], m: PROP_MAT.anthracite, p: [0.02, -0.01, 0.06], r: [0, 0, 0.5] },
-    ],
-    boxSize: [0.10, 0.04, 0.15], mass: 0.22, material: 'plastic',
-    scoreValue: 75, label: 'Batted Split-Screen Gamepad Off Console!', soundMaterial: 'plastic',
-  },
-  {
-    type: 'plate', id: 'living_snack_plate',
-    pos: [-2.39, MEDIA_CON.topY + 0.013, 2.74], color: 0xf5f3ee, rimColor: 0xf59e0b, radius: 0.10,
-    cylinder: { radiusTop: 0.10, radiusBottom: 0.08, height: 0.022, segments: 12 },
-    mass: 0.24, scoreValue: 80, label: 'Swept Snack Plate Off TV Console!',
-    breakBonus: 65, breakLabel: 'Shattered TV Snack Plate!',
-  },
-
-  // ── 3 Tall Potted ZZ / Tropical Houseplants Behind South Sofa Against Patio Glass (IMG_6011) ──
-  {
-    type: 'flatLivingHouseplant', id: 'living_plant_zz_1', pos: [-6.22, 0.42, 3.75],
-    potMat: { color: 0x7c7f82, roughness: 0.65 }, leafCount: 11, heightScale: 2.45,
-    cylinder: { radiusTop: 0.16, radiusBottom: 0.12, height: 0.82, segments: 12 },
-    label: 'Toppled Tall Patio-Window ZZ Plant!', breakLabel: 'Smashed Grey ZZ Planter!',
-  },
-  {
-    type: 'flatLivingHouseplant', id: 'living_plant_zz_2', pos: [-5.70, 0.42, 3.76],
-    potMat: PROP_MAT.ceramicWhite, leafCount: 10, heightScale: 2.25,
-    cylinder: { radiusTop: 0.16, radiusBottom: 0.12, height: 0.82, segments: 12 },
-    label: 'Toppled White Ceramic ZZ Plant!', breakLabel: 'Shattered White Ceramic Planter!',
-  },
-  {
-    type: 'flatLivingHouseplant', id: 'living_plant_fiddle_fig', pos: [-5.16, 0.42, 3.74],
-    potMat: PROP_MAT.anthracite, leafCount: 10, heightScale: 2.15,
-    cylinder: { radiusTop: 0.16, radiusBottom: 0.12, height: 0.82, segments: 12 },
-    label: 'Toppled Matte-Black Tropical Planter!', breakLabel: 'Smashed Black Basket Planter!',
-  },
-
-  // ── Real Cat Scratchers, Track Toy & Cordless Vacuum (IMG_5821 & IMG_6011) ──
-  catScratcherBowl('living_cat_scratcher_1', [-2.62, 0.045, 1.26]),
-  catScratcherBowl('living_cat_scratcher_2', [-6.42, 0.045, 0.86]),
-  {
-    type: 'flatShapes', id: 'living_cat_track_toy',
-    pos: [-2.70, 0.038, 3.66],
-    parts: [
-      { g: ['cyl', 0.19, 0.21, 0.028, 20], m: { color: 0x0ea5e9, roughness: 0.42 }, p: [0, -0.02, 0] },
-      { g: ['torus', 0.165, 0.016, 8, 22], m: PROP_MAT.anthracite, p: [0, 0.018, 0], r: [Math.PI * 0.5, 0, 0] },
-      { g: ['box', 0.31, 0.012, 0.022], m: PROP_MAT.anthracite, p: [0, 0.018, 0] },
-      { g: ['box', 0.022, 0.012, 0.31], m: PROP_MAT.anthracite, p: [0, 0.018, 0] },
-    ],
-    cylinder: { radiusTop: 0.19, radiusBottom: 0.21, height: 0.072, segments: 14 },
-    mass: 0.35, material: 'plastic', scoreValue: 70,
-    label: 'Flipped Blue Cat Wobble Track!', soundMaterial: 'plastic',
-  },
-  {
-    type: 'flatShapes', id: 'living_stick_vacuum',
-    pos: [-2.28, 0.48, 0.42],
-    parts: [
-      { g: ['box', 0.22, 0.065, 0.26], m: PROP_MAT.anthracite, p: [0, -0.445, 0] },
-      { g: ['cyl', 0.016, 0.018, 0.82, 10], m: PROP_MAT.anthracite, p: [0, -0.02, -0.04] },
-      { g: ['cyl', 0.046, 0.046, 0.22, 12], m: { color: 0x374151, roughness: 0.36, metalness: 0.35 }, p: [0, 0.12, -0.02] },
-      { g: ['box', 0.04, 0.14, 0.09], m: PROP_MAT.anthracite, p: [0, 0.39, -0.04] },
-    ],
-    boxSize: [0.22, 0.95, 0.26], mass: 1.35, material: 'plastic',
-    scoreValue: 120, label: 'Toppled Cordless Stick Vacuum! Arch-Nemesis Defeated!', soundMaterial: 'plastic',
-  },
-];
-
-const entreeMail = (idx, rotY, envColor, stampColor) => ({
-  type: 'flatShapes', id: `entree_mail_stack_${idx}`,
-  pos: [3.78, ENTREE_CON.topY + 0.015 + (idx - 1) * 0.028, -0.50], rot: [0, rotY, 0],
-  parts: [
-    { g: ['box', 0.21, 0.024, 0.13], m: { color: envColor, roughness: 0.82 } },
-    { g: ['plane', 0.045, 0.028], m: { basic: true, color: stampColor }, p: [0.06, 0.013, -0.03], r: [-Math.PI * 0.5, 0, 0], noShadow: true },
-  ],
-  boxSize: [0.21, 0.026, 0.13], mass: 0.16, material: 'wood',
-  scoreValue: 55, label: 'Scattered Unopened Swiss Post!', soundMaterial: 'cardboard',
-});
-
-const entreeShoe = (idx, x, z, rotY, col) => {
-  const shoeMat = { color: col, roughness: 0.72 };
-  return {
-    type: 'flatShapes', id: `entree_shoe_${idx}`, pos: [x, 0.048, z], rot: [0, rotY, 0],
-    parts: [
-      { g: ['box', 0.095, 0.024, 0.25], m: PROP_MAT.ceramicWhite, p: [0, -0.032, 0] },
-      { g: ['box', 0.088, 0.065, 0.16], m: shoeMat, p: [0, 0.008, -0.03] },
-      { g: ['box', 0.086, 0.042, 0.09], m: shoeMat, p: [0, -0.004, 0.075] },
-    ],
-    boxSize: [0.10, 0.09, 0.25], mass: 0.22, material: 'rubber',
-    scoreValue: 55, label: 'Batted Human Shoe!', soundMaterial: 'plastic',
-  };
-};
-
-const ENTREE_PROPS = [
-  {
-    type: 'flatShapes', id: 'entree_key_dish', pos: [3.36, ENTREE_CON.topY + 0.018, -0.50],
-    parts: [
-      { g: ['cyl', 0.09, 0.065, 0.028, 18], m: PROP_MAT.ceramicCream },
-      { g: ['torus', 0.018, 0.003, 6, 12], m: PROP_MAT.chrome, p: [-0.015, 0.016, 0], r: [Math.PI * 0.5, 0, 0] },
-      { g: ['cyl', 0.014, 0.014, 0.004, 10], m: PROP_MAT.coinBrass, p: [0.022, 0.016, 0.012] },
-    ],
-    cylinder: { radiusTop: 0.09, radiusBottom: 0.065, height: 0.032, segments: 12 },
-    mass: 0.25, material: 'glass', scoreValue: 110,
-    label: 'Knocked Over Entryway Key Dish!', soundMaterial: 'ceramic',
-    fragile: true, breakBonus: 80, breakLabel: 'Keys & Coins Scattered!',
-    breakEffect: 'screws', breakColor: 0xeab308,
-  },
-  entreeMail(1, 0.12, 0xf4f1ea, 0xd62828),
-  entreeMail(2, -0.18, 0xdcc59e, 0x2563eb),
-  {
-    type: 'flatShapes', id: 'entree_umbrella_stand', pos: [5.08, 0.28, -0.50],
-    parts: [
-      { g: ['cyl', 0.11, 0.10, 0.44, 16], m: PROP_MAT.anthracite, p: [0, -0.06, 0] },
-      { g: ['cyl', 0.022, 0.012, 0.62, 10], m: { color: 0xc92a2a, roughness: 0.55 }, p: [-0.025, 0.08, 0.01], r: [0, 0, 0.12] },
-      { g: ['cyl', 0.022, 0.012, 0.58, 10], m: { color: 0x1d4ed8, roughness: 0.55 }, p: [0.03, 0.06, -0.015], r: [0, 0, -0.14] },
-    ],
-    cylinder: { radiusTop: 0.11, radiusBottom: 0.10, height: 0.56, segments: 12 },
-    mass: 0.85, material: 'metal', scoreValue: 85,
-    label: 'Toppled Entryway Umbrella Stand!', soundMaterial: 'metal',
-  },
-  entreeShoe(1, 4.02, 0.46, 0.15, 0x2b4c7e),
-  entreeShoe(2, 4.16, 0.47, 0.08, 0x2b4c7e),
-  entreeShoe(3, 5.02, 0.43, -0.22, 0xc86d44),
-  entreeShoe(4, 5.15, 0.44, -0.14, 0xc86d44),
-];
 
 function createSwissOakTexture(baseHex = '#b88a58', grainHex = '#92673b', repeat = [2, 1]) {
   const key = `oak_${baseHex}_${grainHex}_${repeat[0]}x${repeat[1]}`;
@@ -2245,9 +1735,6 @@ export function buildFlatLivingAndKitchen(registry) {
     });
   }
 
-  // (2–3) 2 Steaming Ceramic Espresso Cups (`KITCHEN_PROPS[0..1]`)
-  spawnProps(registry, KITCHEN_PROPS.slice(0, 2), { defaults: { category: 'kitchen' } });
-
   // (4–6) Retro Pop-Up Toaster (`flat_toaster`) + 2 Dynamic Golden Toast Slices + `pop_toaster` Interactable!
   const toasterLedMat = new THREE.MeshStandardMaterial({
     color: 0xff8811,
@@ -2324,14 +1811,11 @@ export function buildFlatLivingAndKitchen(registry) {
       },
     });
 
-    // (5–24) Toast slices, cookware, olive oil, spice jars, fruit bowl + fruits, plates, paper towel & dish soap
-    const kitchenRecs = spawnProps(registry, KITCHEN_PROPS.slice(2), {
-      defaults: { category: 'kitchen' },
-    });
+    // Toast slices are spawned from flat.json; look them up by id for the toaster lever.
     const toastSliceRecords = [
-      kitchenRecs.byId.kitchen_toast_slice_1,
-      kitchenRecs.byId.kitchen_toast_slice_2,
-    ];
+      registry.propById.get('kitchen_toast_slice_1'),
+      registry.propById.get('kitchen_toast_slice_2'),
+    ].filter(Boolean);
 
     registry.registerInteractable({
       id: 'pop_toaster',
@@ -2824,7 +2308,6 @@ export function buildFlatLivingAndKitchen(registry) {
       });
     }
 
-    spawnProps(registry, DINING_PROPS, { defaults: { category: 'living' } });
   }
 
   // ============================================================================
@@ -3734,8 +3217,6 @@ export function buildFlatLivingAndKitchen(registry) {
       });
     }
 
-    // Spawn all 19 data-driven Living Room props!
-    spawnProps(registry, LIVING_PROPS, { defaults: { category: 'living' } });
   }
 
   // ============================================================================
@@ -4014,7 +3495,6 @@ export function buildFlatLivingAndKitchen(registry) {
       scene.add(pendantGroup);
     }
 
-    spawnProps(registry, ENTREE_PROPS, { defaults: { category: 'living' } });
   }
 
   // ============================================================================

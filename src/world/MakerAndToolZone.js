@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { COLLISION_GROUPS } from '../core/constants.js';
 import { registerPropType } from './props/PropLibrary.js';
-import { spawnProps } from './props/spawnProps.js';
 import {
   makeCanvas,
   finalizeCanvasTexture,
@@ -740,25 +739,6 @@ export function buildMakerAndToolZone(registry) {
     tag: 'maker_bench_lower_shelf',
   });
 
-  // Spare filament spool boxes on the lower shelf (y = 0.25); box #4 is stacked on box #2.
-  const FILAMENT_BOX = {
-    type: 'cardboardBox',
-    size: [0.22, 0.085, 0.22],
-    color: 0xc29b6d,
-    roughness: 0.78,
-    mass: 0.45,
-    scoreValue: 45,
-    label: 'Scattered Spare Filament Box!',
-    category: 'printer',
-  };
-  const fBoxY = 0.25 + 0.085 * 0.5;
-  spawnProps(registry, [
-    { ...FILAMENT_BOX, id: 'spare_filament_box_1', pos: [benchX + 0.12, fBoxY, 1.68], rot: [0, -0.12, 0], sticker: 0xf97316 },
-    { ...FILAMENT_BOX, id: 'spare_filament_box_2', pos: [benchX + 0.12, fBoxY, 1.68 + 0.34], rot: [0, -0.04, 0], sticker: 0x06b6d4 },
-    { ...FILAMENT_BOX, id: 'spare_filament_box_3', pos: [benchX + 0.12, fBoxY, 1.68 + 2 * 0.34], rot: [0, 0.04, 0], sticker: 0x84cc16 },
-    { ...FILAMENT_BOX, id: 'spare_filament_box_4', pos: [benchX + 0.12, fBoxY + (0.085 + 0.004), 1.68 + 0.34], rot: [0, 0.12, 0], sticker: 0xeab308 },
-  ]);
-
   // ─────────────────────────────────────────────────────────────────────────
   // 3D Printer #1 — Open-Frame Cartesian Printer (`printer_cartesian`)
   // Centered at x = -6.18, y = 0.82, z = 0.25 (facing +X East toward room)
@@ -1436,21 +1416,6 @@ export function buildMakerAndToolZone(registry) {
     tag: 'filament_spool_rack',
   });
 
-  // 8 Vivid PLA Filament Spools rotated onto their rims so they ROLL across the basement floor!
-  // (`filamentSpool` defaults: rot [PI/2, 0, 0] so the axle lies along Z, low damping, 'printer'-style score.)
-  const SPOOL = { type: 'filamentSpool', category: 'printer' };
-  const spoolY = 1.82 + 0.11;
-  spawnProps(registry, [
-    { ...SPOOL, id: 'filament_spool_1', pos: [-6.58, spoolY, 0.14 + 0 * 0.345], color: 0xff6b1a }, // Tangerine
-    { ...SPOOL, id: 'filament_spool_2', pos: [-6.58, spoolY, 0.14 + 1 * 0.345], color: 0x06b6d4 }, // Cyan
-    { ...SPOOL, id: 'filament_spool_3', pos: [-6.58, spoolY, 0.14 + 2 * 0.345], color: 0x84cc16 }, // Lime
-    { ...SPOOL, id: 'filament_spool_4', pos: [-6.58, spoolY, 0.14 + 3 * 0.345], color: 0xf43f5e }, // Magenta
-    { ...SPOOL, id: 'filament_spool_5', pos: [-6.58, spoolY, 0.14 + 4 * 0.345], color: 0xf59e0b }, // Gold
-    { ...SPOOL, id: 'filament_spool_6', pos: [-6.58, spoolY, 0.14 + 5 * 0.345], color: 0xf5f5f0 }, // White
-    { ...SPOOL, id: 'filament_spool_7', pos: [-6.58, spoolY, 0.14 + 6 * 0.345], color: 0xdc2626 }, // Crimson
-    { ...SPOOL, id: 'filament_spool_8', pos: [-6.58, spoolY, 0.14 + 7 * 0.345], color: 0x2563eb }, // Cobalt
-  ]);
-
   // ─────────────────────────────────────────────────────────────────────────
   // Maker Workbench Props (Soldering Station, IPA Bottle, Calipers, Nozzle Box, 4 Benchies/Cubes)
   // ─────────────────────────────────────────────────────────────────────────
@@ -1496,23 +1461,6 @@ export function buildMakerAndToolZone(registry) {
     category: 'printer',
     soundMaterial: 'electronics',
   });
-
-  // 2. Isopropyl Alcohol Spray Bottle
-  spawnProps(registry, [
-    {
-      type: 'bottle',
-      id: 'ipa_spray_bottle',
-      pos: [-5.82, benchTopY + 0.105, -0.14],
-      rot: [0, 0.4, 0],
-      style: 'spray',
-      opacity: 0.92,
-      capColor: 0x0284c7,
-      art: { style: 'band', bg: '#e2e8f0', accent: '#0284c7', title: 'IPA 99%', sub: 'BUILD PLATE CLEAN' },
-      scoreValue: 55,
-      label: 'IPA Spray Bottle Knocked Off!',
-      category: 'printer',
-    },
-  ]);
 
   // 3. Digital Calipers
   const caliperGroup = new THREE.Group();
@@ -1586,24 +1534,6 @@ export function buildMakerAndToolZone(registry) {
     category: 'printer',
     soundMaterial: 'plastic',
   });
-
-  // 5. Four Colorful Test-Print Benchies & XYZ Calibration Cubes along East bench edge!
-  const TEST_PRINT = {
-    onSurface: true,
-    rot: [0, 0.65, 0],
-    mass: 0.16,
-    material: 'plastic',
-    soundMaterial: 'plastic',
-    scoreValue: 55,
-    category: 'printer',
-  };
-  const CALIBRATION_CUBE = { type: 'toyBlock', size: 0.056, bandColor: 0x1c1f24, roughness: 0.32, boxSize: [0.058, 0.058, 0.058] };
-  spawnProps(registry, [
-    { ...TEST_PRINT, type: 'catBenchy', id: 'test_print_1', pos: [-5.75, benchTopY, -0.34], color: 0xff6b1a, label: 'Tangerine Benchy Swatted Off!' },
-    { ...TEST_PRINT, ...CALIBRATION_CUBE, id: 'test_print_2', pos: [-5.75, benchTopY, 0.98], color: 0x84cc16, label: 'XYZ Calibration Cube Yeeted!' },
-    { ...TEST_PRINT, type: 'catBenchy', id: 'test_print_3', pos: [-5.75, benchTopY, 1.58], color: 0xf59e0b, label: 'Gold Cat-Benchy Batted Off!' },
-    { ...TEST_PRINT, ...CALIBRATION_CUBE, id: 'test_print_4', pos: [-5.75, benchTopY, 2.78], color: 0xf43f5e, label: 'Test Calibration Print Knocked Off!' },
-  ]);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2. GLOSSY RED MECHANIC'S TOOL CHEST & PEGBOARD (South-West Wall)
@@ -2041,26 +1971,6 @@ export function buildMakerAndToolZone(registry) {
     climbable: true,
     tag: 'pegboard_shelf',
   });
-
-  // 3 Fragile Hardware Screw/Nut Jars + 2 Knockable WD-40 / Lubricant Spray Cans on the Pegboard Shelf (y = 1.72)
-  const PEG_JAR = {
-    type: 'jar',
-    category: 'tool_chest',
-    label: 'Hardware Screw Jar Knocked Off!',
-    breakLabel: 'Shattered Hardware Jar — Nuts & Bolts Everywhere!',
-  };
-  const PEG_LUBE = {
-    type: 'sprayCan',
-    category: 'tool_chest',
-    art: { style: 'band', bg: '#1d4ed8', accent: '#facc15', title: 'CAT-40', sub: 'PENETRATING OIL' },
-  };
-  spawnProps(registry, [
-    { ...PEG_JAR, id: 'pegboard_hardware_jar_1', pos: [pegX - 0.44, 1.72 + 0.063, 5.13], contents: 'brass' },
-    { ...PEG_JAR, id: 'pegboard_hardware_jar_2', pos: [pegX - 0.44 + 0.24, 1.72 + 0.063, 5.13], contents: 'chrome' },
-    { ...PEG_JAR, id: 'pegboard_hardware_jar_3', pos: [pegX - 0.44 + 0.48, 1.72 + 0.063, 5.13], contents: 'brass' },
-    { ...PEG_LUBE, id: 'pegboard_lube_can_1', pos: [pegX + 0.24, 1.72 + 0.093, 5.13], rot: [0, -0.3, 0] },
-    { ...PEG_LUBE, id: 'pegboard_lube_can_2', pos: [pegX + 0.24 + 0.22, 1.72 + 0.093, 5.13], rot: [0, 0.5, 0] },
-  ]);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 3. CONTINUOUS ANIMATIONS (`registry.registerUpdatable`)

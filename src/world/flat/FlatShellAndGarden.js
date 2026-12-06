@@ -21,14 +21,12 @@ import {
   createWoodVeneerTextures,
   createAwningStripeTexture,
   createDoormatTextures,
-  createSoccerBallTexture,
 } from './FlatTextures.js';
 import {
   registerPropType,
   sharedGeometry,
   sharedStandardMaterial,
 } from '../props/PropLibrary.js';
-import { spawnProps } from '../props/spawnProps.js';
 
 const DOOR_OPEN_H = 2.22;
 const PATIO_SLIDER_TOP_Y = 2.42;
@@ -2223,163 +2221,6 @@ export function buildFlatShellAndGarden(registry) {
       tag: 'gnome_plinth',
     });
   }
-
-  // =========================================================================
-  // 7. 15 DYNAMIC GARDEN / PATIO CHAOS PROPS (`category: 'garden'`)
-  // =========================================================================
-  // Shared garden prop materials (plain params → cached shared materials via flatShapes)
-  const GARDEN_MAT = {
-    glass: { color: 0xdff2fc, transparent: true, opacity: 0.46, roughness: 0.14, metalness: 0.1 },
-    roseWine: { color: 0xd96b68, transparent: true, opacity: 0.72, roughness: 0.2 },
-    lemonade: { color: 0xf2c94c, transparent: true, opacity: 0.78, roughness: 0.2 },
-    greenMetal: { color: 0x2f6e49, roughness: 0.38, metalness: 0.58 },
-    brassRose: { color: 0xd4a448, roughness: 0.32, metalness: 0.78 },
-    gnomeHat: { color: 0xd62828, roughness: 0.45 },
-    gnomeTunic: { color: 0x2563eb, roughness: 0.52 },
-    gnomeBeard: { color: 0xf4f1ea, roughness: 0.7 },
-    gnomeSkin: { color: 0xf2bfa0, roughness: 0.55 },
-    gnomeBoot: { color: 0x2b2623, roughness: 0.65 },
-    soccer: { map: createSoccerBallTexture(), roughness: 0.46, metalness: 0.04 },
-    candle: { color: 0xfff1c1, emissive: 0xffb340, emissiveIntensity: 0.85, roughness: 0.4 },
-    bowl: { color: 0xe8dfd1, roughness: 0.42 },
-    olive: { color: 0x5d782e, roughness: 0.48 },
-  };
-  const G = GARDEN_MAT;
-
-  // Patio wine glass (h = 0.17), body centered
-  const PATIO_WINE_GLASS = [
-    { g: ['cyl', 0.036, 0.036, 0.006, 12], m: G.glass, p: [0, -0.082, 0] },
-    { g: ['cyl', 0.005, 0.005, 0.075, 8], m: G.glass, p: [0, -0.043, 0] },
-    { g: ['cyl', 0.038, 0.022, 0.085, 12], m: G.glass, p: [0, 0.042, 0] },
-    { g: ['cyl', 0.032, 0.02, 0.042, 10], m: G.roseWine, p: [0, 0.029, 0] },
-  ];
-  const patioWineGlass = (id, x, z) => ({
-    type: 'flatShapes', id, pos: [x, tableTopY, z], parts: PATIO_WINE_GLASS,
-    cylinder: { radiusTop: 0.038, radiusBottom: 0.036, height: 0.17, segments: 10 },
-    mass: 0.22, material: 'glass', scoreValue: 85, fragile: true, breakBonus: 65,
-    label: 'Knocked Patio Wine Glass!', breakLabel: 'Shattered Patio Wine Glass!',
-    soundMaterial: 'glass', breakEffect: 'sparks', breakColor: 0xe8f6ff,
-  });
-
-  const GARDEN_PROPS = [
-    // 1–5: Terracotta Flowerpots (4 large/medium + 1 table herb pot); pos[1] = pot base
-    { type: 'flatTerracottaPot', id: 'garden_pot_1', pos: [-6.95, standTopY, 4.38], scale: 1.05, flowerColor: 0xd9342b },
-    { type: 'flatTerracottaPot', id: 'garden_pot_2', pos: [benchX - 0.02, benchSeatTopY, benchZ + 0.52], scale: 0.92, flowerColor: 0xf5f2e6 },
-    { type: 'flatTerracottaPot', id: 'garden_pot_3', pos: [-2.35, -0.01, 7.28], scale: 1.12, flowerColor: 0xd9342b },
-    { type: 'flatTerracottaPot', id: 'garden_pot_4', pos: [-7.05, -0.01, 7.25], scale: 1.1, flowerColor: 0x7668b8 },
-    { type: 'flatTerracottaPot', id: 'garden_pot_herb_5', pos: [tableX - 0.55, tableTopY, tableZ - 0.22], scale: 0.75, flowerColor: 0xeab308 },
-
-    // 6–8: 3 Patio Wine Glasses on the Patio Dining Table
-    patioWineGlass('patio_wine_1', tableX - 0.22, tableZ - 0.24),
-    patioWineGlass('patio_wine_2', tableX + 0.24, tableZ - 0.22),
-    patioWineGlass('patio_wine_3', tableX + 0.32, tableZ + 0.22),
-
-    // 9: Glass Patio Lemonade Pitcher on Patio Dining Table
-    {
-      type: 'flatShapes', id: 'patio_pitcher', pos: [tableX + 0.02, tableTopY, tableZ + 0.04],
-      parts: [
-        { g: ['cyl', 0.068, 0.076, 0.24, 14], m: G.glass },
-        { g: ['cyl', 0.062, 0.068, 0.156, 12], m: G.lemonade, p: [0, -0.0336, 0] },
-        { g: ['torus', 0.052, 0.009, 6, 12, Math.PI], m: G.glass, p: [0.068, 0.01, 0], r: [0, 0, -Math.PI * 0.5] },
-      ],
-      cylinder: { radiusTop: 0.072, radiusBottom: 0.078, height: 0.24, segments: 12 },
-      mass: 0.68, material: 'glass', scoreValue: 85, fragile: true, breakBonus: 75,
-      label: 'Spilled Patio Pitcher!', breakLabel: 'Smashed Patio Glass Pitcher!',
-      soundMaterial: 'glass', breakEffect: 'coffee_spill', breakColor: 0xf2c94c,
-    },
-
-    // 10: Vintage Green Metal Garden Watering Can
-    {
-      type: 'flatShapes', id: 'garden_watering_can', pos: [-6.92, standTopY, 4.62], rot: [0, 0.45, 0],
-      parts: [
-        { g: ['cyl', 0.095, 0.105, 0.24, 14], m: G.greenMetal },
-        { g: ['cyl', 0.014, 0.026, 0.24, 8], m: G.greenMetal, p: [0.145, 0.02, 0], r: [0, 0, -0.78] },
-        { g: ['cone', 0.038, 0.045, 10], m: G.brassRose, p: [0.235, 0.11, 0], r: [0, 0, 0.78] },
-        { g: ['torus', 0.088, 0.011, 6, 14, Math.PI * 1.15], m: G.greenMetal, p: [-0.025, 0.1104, 0] },
-      ],
-      boxSize: [0.32, 0.24, 0.21],
-      mass: 0.72, material: 'metal', scoreValue: 70,
-      label: 'Toppled Garden Watering Can!', soundMaterial: 'metal',
-    },
-
-    // 11: Cheeky Ceramic Garden Gnome perched on the Garden Plinth (h = 0.38)
-    {
-      type: 'flatShapes', id: 'ceramic_garden_gnome', pos: [-1.52, 0.28, 7.45], rot: [0, -0.35, 0],
-      parts: [
-        { g: ['box', 0.055, 0.06, 0.085], m: G.gnomeBoot, p: [-0.038, -0.16, 0.015] },
-        { g: ['box', 0.055, 0.06, 0.085], m: G.gnomeBoot, p: [0.038, -0.16, 0.015] },
-        { g: ['cyl', 0.068, 0.082, 0.145, 12], m: G.gnomeTunic, p: [0, -0.06, 0] },
-        { g: ['sphere', 0.058, 12, 10], m: G.gnomeSkin, p: [0, 0.04, 0] },
-        { g: ['sphere', 0.021, 8, 8], m: G.gnomeSkin, p: [0, 0.04, 0.06] },
-        { g: ['cone', 0.062, 0.12, 10], m: G.gnomeBeard, p: [0, -0.005, 0.028], r: [Math.PI, 0, 0] },
-        { g: ['cone', 0.068, 0.16, 12], m: G.gnomeHat, p: [0, 0.135, 0], r: [-0.08, 0, 0] },
-      ],
-      cylinder: { radiusTop: 0.065, radiusBottom: 0.085, height: 0.38, segments: 10 },
-      mass: 0.95, material: 'glass', scoreValue: 180, fragile: true, breakBonus: 100,
-      label: 'Toppled Ceramic Garden Gnome!', breakLabel: 'Garden Gnome Dethroned!',
-      soundMaterial: 'glass', breakEffect: 'screws', breakColor: 0xd62828,
-    },
-
-    // 12: Bouncy Garden Soccer Ball on the Sunny South Lawn
-    {
-      type: 'flatShapes', id: 'garden_soccer_ball', pos: [-3.45, -0.03, 8.65],
-      parts: [{ g: ['sphere', 0.11, 18, 14], m: G.soccer }],
-      sphereRadius: 0.11,
-      mass: 0.36, material: 'rubber', linearDamping: 0.09, angularDamping: 0.14, scoreValue: 60,
-      label: 'Kicked Garden Soccer Ball!', soundMaterial: 'rubber',
-      fallDropThreshold: 99, // scores on horizontal kick (>0.85m) rather than vertical drop
-    },
-
-    // 13: Glowing Citronella Patio Candle Lantern on Patio Dining Table (h = 0.18)
-    {
-      type: 'flatShapes', id: 'patio_citronella_lantern', pos: [tableX - 0.28, tableTopY, tableZ + 0.18],
-      parts: [
-        { g: ['box', 0.11, 0.18, 0.11], m: G.glass },
-        { g: ['cone', 0.085, 0.045, 4], m: anthraciteMat, p: [0, 0.105, 0], r: [0, Math.PI * 0.25, 0] },
-        { g: ['box', 0.12, 0.018, 0.12], m: anthraciteMat, p: [0, -0.081, 0] },
-        { g: ['cyl', 0.028, 0.028, 0.085, 10], m: G.candle, p: [0, -0.02, 0] },
-      ],
-      boxSize: [0.12, 0.18, 0.12],
-      mass: 0.48, material: 'glass', scoreValue: 80, fragile: true, breakBonus: 55,
-      label: 'Knocked Patio Citronella Lantern!', breakLabel: 'Shattered Patio Lantern!',
-      soundMaterial: 'glass', breakEffect: 'sparks', breakColor: 0xffc14d,
-    },
-
-    // 14: Ceramic Patio Snack & Olive Bowl on Patio Dining Table (h = 0.075)
-    {
-      type: 'flatShapes', id: 'patio_olive_bowl', pos: [tableX + 0.52, tableTopY, tableZ - 0.04],
-      parts: [
-        { g: ['cyl', 0.092, 0.055, 0.075, 14], m: G.bowl },
-        ...[[-0.03, 0.01], [0.028, -0.02], [0.01, 0.032], [-0.015, -0.028]].map(([ox, oz]) => ({
-          g: ['sphere', 0.017, 7, 6], m: G.olive, p: [ox, 0.02625, oz],
-        })),
-      ],
-      cylinder: { radiusTop: 0.092, radiusBottom: 0.055, height: 0.075, segments: 10 },
-      mass: 0.34, material: 'glass', scoreValue: 75, fragile: true, breakBonus: 50,
-      label: 'Scattered Patio Olive Bowl!', breakLabel: 'Smashed Ceramic Olive Bowl!',
-      soundMaterial: 'glass', breakEffect: 'screws', breakColor: 0x6b8e23,
-    },
-
-    // 15: Wooden Garden Trowel & Seed Packet Caddy on Lounge Bench (box h = 0.13 + handle)
-    {
-      type: 'flatShapes', id: 'garden_seed_caddy', pos: [benchX - 0.02, benchSeatTopY, benchZ - 0.46], rot: [0, 0.2, 0],
-      parts: [
-        { g: ['box', 0.24, 0.13, 0.16], m: teakMat },
-        { g: ['cyl', 0.01, 0.01, 0.24, 8], m: teakMat, p: [0, 0.105, 0], r: [0, 0, Math.PI * 0.5] },
-        ...[0xeab308, 0xef4444, 0x22c55e].map((color, i) => ({
-          g: ['box', 0.055, 0.085, 0.012], m: { color, roughness: 0.7 },
-          p: [-0.06 + i * 0.06, 0.0546, 0.01 * i], r: [0, 0, (i - 1) * 0.12],
-        })),
-      ],
-      boxSize: [0.24, 0.18, 0.16],
-      mass: 0.52, material: 'wood', scoreValue: 70, fragile: true, breakBonus: 45,
-      label: 'Spilled Garden Seed Caddy!', soundMaterial: 'wood', breakEffect: 'screws', breakColor: 0xd4a373,
-    },
-  ];
-  // pos[1] is the supporting surface; bodies rest exactly on it (half-height lift, no gap)
-  spawnProps(registry, GARDEN_PROPS, {
-    defaults: { category: 'garden', onSurface: true, surfaceGap: 0, soilMaterial: soilMat },
-  });
 
   // =========================================================================
   // 8. STRICT 3-LIGHT BUDGET FOR ENTIRE FLAT & GARDEN LEVEL

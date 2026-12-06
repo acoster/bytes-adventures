@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { enableSmartShadows } from '../../core/gfxUtils.js';
+import { enableSmartShadows, parseColor } from '../../core/gfxUtils.js';
 import { spawnProp } from '../props/spawnProps.js';
 import { buildLevelCables, resolveAnchorFromSources } from '../shared/CableEngine.js';
 import { getAnchorType } from './AnchorRegistry.js';
@@ -68,23 +68,7 @@ const COLOR_OPT_KEYS = new Set([
   'breakColor',
 ]);
 
-/**
- * Parses a color from hex string ("#ffaa00", "0xffaa00") or integer (0xffaa00).
- */
-export function parseColor(value, fallback = 0xcccccc) {
-  if (typeof value === 'number' && Number.isFinite(value)) return value >>> 0;
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    if (trimmed.startsWith('#')) {
-      const n = Number.parseInt(trimmed.slice(1), 16);
-      if (!Number.isNaN(n)) return n >>> 0;
-    } else if (trimmed.startsWith('0x') || trimmed.startsWith('0X')) {
-      const n = Number.parseInt(trimmed.slice(2), 16);
-      if (!Number.isNaN(n)) return n >>> 0;
-    }
-  }
-  return fallback;
-}
+export { parseColor };
 
 /**
  * Formats a color integer or string as a lowercase "#rrggbb" hex string.

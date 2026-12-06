@@ -12,7 +12,6 @@ import {
   sharedGeometry,
   sharedStandardMaterial,
 } from '../props/PropLibrary.js';
-import { spawnProps } from '../props/spawnProps.js';
 
 const _tmpVec = new THREE.Vector3();
 const _roomsTexCache = new Map();
@@ -1063,52 +1062,6 @@ function buildWallHungWc(registry, rootGroup, mats, { x, z, rotY = 0, tag = 'wal
 // ============================================================================
 // 1. L 0.02 ABSTELLRAUM (x: -1.92..-0.31, z: -5.80..-3.29, category: 'bathroom')
 // ============================================================================
-const DETERGENT_JUG_PRESET = {
-  type: 'jug',
-  height: 0.24,
-  radius: 0.068,
-  boxSize: [0.13, 0.25, 0.16],
-  mass: 0.65,
-  material: 'plastic',
-  scoreValue: 75,
-  soundMaterial: 'plastic',
-  fragile: false,
-  breakBonus: 80,
-  breakLabel: null,
-  breakEffect: null,
-  breakColor: 0xffaa33,
-};
-
-const CLEAN_SPRAY_PRESET = {
-  type: 'bottle',
-  style: 'spray',
-  radiusTop: 0.035,
-  radiusBottom: 0.04,
-  height: 0.16,
-  cylinder: { radiusTop: 0.035, radiusBottom: 0.04, height: 0.21, segments: 10 },
-  mass: 0.35,
-  material: 'plastic',
-  scoreValue: 70,
-  label: 'Knocked Cleaning Spray Bottle!',
-  soundMaterial: 'plastic',
-};
-
-const ABSTELLRAUM_PROPS = [
-  { ...DETERGENT_JUG_PRESET, id: 'laundry_jug_1', pos: [-0.58, 0.64 + 0.13, -4.38], color: 0x2563eb, label: 'Spilled Laundry Detergent Jug!' },
-  { ...DETERGENT_JUG_PRESET, id: 'laundry_jug_2', pos: [-0.56, 0.64 + 0.13, -4.08], color: 0x16a34a, label: 'Toppled Eco Detergent Jug!' },
-  { ...DETERGENT_JUG_PRESET, id: 'softener_jug_1', pos: [-0.60, 1.10 + 0.12, -4.36], color: 0xec4899, label: 'Knocked Fabric Softener Bottle!' },
-  { ...DETERGENT_JUG_PRESET, id: 'softener_jug_2', pos: [-0.56, 1.10 + 0.12, -4.12], color: 0x38bdf8, label: 'Batted Alpine Fresh Softener!' },
-  { ...CLEAN_SPRAY_PRESET, id: 'clean_spray_1', pos: [-0.62, 1.10 + 0.105, -3.82], color: 0xfacc15, capColor: 0x1e293b, neckColor: 0x1e293b },
-  { ...CLEAN_SPRAY_PRESET, id: 'clean_spray_2', pos: [-0.55, 1.10 + 0.105, -3.60], color: 0x06b6d4, capColor: 0xf8fafc, neckColor: 0xf8fafc },
-  { ...CLEAN_SPRAY_PRESET, id: 'clean_spray_sink', pos: [-0.92, 0.86 + 0.105, -5.18], color: 0x22c55e, capColor: 0xf8fafc, neckColor: 0xf8fafc },
-  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_0', pos: [-0.58, 1.56 + 0.056, -4.34] },
-  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_1', pos: [-0.58, 1.56 + 0.056, -4.18] },
-  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_2', pos: [-0.58, 1.56 + 0.056, -4.02] },
-  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_3', pos: [-0.58, 1.56 + 0.168, -4.26] },
-  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_4', pos: [-0.58, 1.56 + 0.168, -4.10] },
-  { type: 'flatRoomTpRoll', id: 'abstell_tp_roll_5', pos: [-0.58, 0.64 + 0.056, -3.66] },
-];
-
 function buildAbstellraum(registry, rootGroup, mats) {
   // 1A. WM/T Stacked Washer & Tumble Dryer Tower (x = -1.42, z = -5.25, size: [0.64, 1.72, 0.64])
   const wmtPos = [-1.42, 0.86, -5.25];
@@ -1335,96 +1288,11 @@ function buildAbstellraum(registry, rootGroup, mats) {
   }
 
   // Stock shelves & utility sink with declarative utility props
-  spawnProps(registry, ABSTELLRAUM_PROPS, { defaults: { category: 'bathroom' } });
 }
 
 // ============================================================================
 // 2. L 0.08 BAD / WC (x: -1.92..+1.07, z: -3.14..-1.42, category: 'bathroom')
 // ============================================================================
-const TUB_BOTTLE_PRESET = {
-  type: 'bottle',
-  radiusTop: 0.032,
-  radiusBottom: 0.035,
-  height: 0.125,
-  capColor: 0xf8fafc,
-  neckColor: 0xf8fafc,
-  cylinder: { radiusTop: 0.032, radiusBottom: 0.035, height: 0.175, segments: 10 },
-  mass: 0.26,
-  material: 'plastic',
-  scoreValue: 75,
-  soundMaterial: 'plastic',
-};
-
-const BAD_WC_PROPS = [
-  // 4 Shampoo / Bubble-Bath Bottles perched along the tub rim (rimY = 0.56)
-  { ...TUB_BOTTLE_PRESET, id: 'tub_shampoo_1', pos: [-1.13, 0.56 + 0.09, -2.65], color: 0x06b6d4, style: 'spray', label: 'Knocked Bubble-Bath Bottle!' },
-  { ...TUB_BOTTLE_PRESET, id: 'tub_shampoo_2', pos: [-1.13, 0.56 + 0.085, -2.02], color: 0xf472b6, style: 'cap', label: 'Swiped Herbal Shampoo!' },
-  { ...TUB_BOTTLE_PRESET, id: 'tub_shampoo_3', pos: [-1.46, 0.56 + 0.09, -3.02], color: 0xa3e635, style: 'spray', label: 'Toppled Aloe Conditioner!' },
-  { ...TUB_BOTTLE_PRESET, id: 'tub_shampoo_4', pos: [-1.46, 0.56 + 0.085, -1.54], color: 0xfbbf24, style: 'cap', label: 'Dumped Honey Body Wash!' },
-  // Dynamic TP Roll on WC back ledge (also launched across tile floor when unroll_tp_bad is swiped!)
-  {
-    type: 'flatRoomTpRoll',
-    id: 'bad_wc_launched_tp',
-    pos: [-0.55, 0.44 + 0.056, -2.96],
-    cylinder: { radiusTop: 0.054, radiusBottom: 0.054, height: 0.11, segments: 12 },
-    mass: 0.18,
-    label: 'Batted Bathroom TP Roll!',
-  },
-  // Ceramic Toothbrush Cup + 2 Toothbrushes on Vanity
-  {
-    type: 'penCup',
-    id: 'bad_toothbrush_cup',
-    pos: [0.10, 0.84 + 0.075, -2.92],
-    cupColor: 0xf7f8fa,
-    penColors: [0xef4444, 0x10b981],
-    scale: 0.9,
-    cylinder: { radiusTop: 0.038, radiusBottom: 0.032, height: 0.15, segments: 10 },
-    mass: 0.25,
-    material: 'glass',
-    scoreValue: 90,
-    label: 'Knocked Over Toothbrush Cup!',
-    fragile: true,
-    breakBonus: 60,
-    breakLabel: 'Smashed Ceramic Toothbrush Cup!',
-    soundMaterial: 'ceramic',
-  },
-  // Soap Pump on Vanity
-  {
-    type: 'bottle',
-    style: 'spray',
-    id: 'bad_soap_pump',
-    pos: [0.68, 0.84 + 0.075, -2.92],
-    radiusTop: 0.034,
-    radiusBottom: 0.036,
-    height: 0.10,
-    color: 0x2dd4bf,
-    capColor: 0xe2e8f0,
-    neckColor: 0xf8fafc,
-    cylinder: { radiusTop: 0.034, radiusBottom: 0.036, height: 0.15, segments: 10 },
-    mass: 0.24,
-    material: 'plastic',
-    scoreValue: 70,
-    label: 'Swiped Bathroom Soap Dispenser!',
-    soundMaterial: 'plastic',
-  },
-  // Folded Spa Towels on Vanity edge
-  {
-    type: 'flatShapes',
-    id: 'bad_folded_towels',
-    pos: [0.74, 0.84 + 0.042, -2.72],
-    parts: [
-      { g: ['box', 0.20, 0.042, 0.15], m: { color: 0xf3efe8, roughness: 0.86, metalness: 0.02 }, p: [0, -0.021, 0] },
-      { g: ['box', 0.19, 0.042, 0.14], m: { color: 0xe6eef6, roughness: 0.84, metalness: 0.02 }, p: [0, 0.021, 0] },
-    ],
-    boxSize: [0.20, 0.084, 0.15],
-    mass: 0.28,
-    material: 'plastic',
-    scoreValue: 65,
-    label: 'Dumped Folded Spa Towels!',
-    soundMaterial: 'cardboard',
-  },
-];
-
 function buildBadWc(registry, rootGroup, mats) {
   // 2A. Built-in White Acrylic Bathtub (1.72m) along West wall (x = -1.48, z = -2.28, rimY = 0.56)
   const tubX = -1.48;
@@ -1557,8 +1425,7 @@ function buildBadWc(registry, rootGroup, mats) {
     fallDropThreshold: 0.22,
   });
 
-  const badProps = spawnProps(registry, BAD_WC_PROPS, { defaults: { category: 'bathroom' } });
-  const launchedTpRecord = badProps.byId.bad_wc_launched_tp;
+  const launchedTpRecord = registry.propById.get('bad_wc_launched_tp');
 
   // 2B. Wall-Hung Ceramic WC along North wall (x = -0.55, z = -2.86, topY = 0.44, facing +Z)
   buildWallHungWc(registry, rootGroup, mats, {
@@ -1637,10 +1504,12 @@ function buildBadWc(registry, rootGroup, mats) {
       unrolledPileGroup.visible = true;
 
       // Launch the dynamic TP roll across the tile floor!
-      launchedTpRecord.body.wakeUp();
-      launchedTpRecord.body.position.set(-0.14, 0.56, -2.88);
-      launchedTpRecord.body.velocity.set(0.45, 2.2, 2.4);
-      launchedTpRecord.body.angularVelocity.set(9.5, 4.0, -6.5);
+      if (launchedTpRecord) {
+        launchedTpRecord.body.wakeUp();
+        launchedTpRecord.body.position.set(-0.14, 0.56, -2.88);
+        launchedTpRecord.body.velocity.set(0.45, 2.2, 2.4);
+        launchedTpRecord.body.angularVelocity.set(9.5, 4.0, -6.5);
+      }
 
       const worldPos = { x: tpHolderPos.x, y: tpHolderPos.y, z: tpHolderPos.z };
       registry.events.emit('impact:sound', {
@@ -1713,38 +1582,6 @@ function buildBadWc(registry, rootGroup, mats) {
 // ============================================================================
 // 3. L 0.03 DUSCHE / WC (x: -0.16..+1.79, z: -5.80..-3.29, category: 'bathroom')
 // ============================================================================
-const glassVanityBottle = (id, pos, h, color, label) => ({
-  type: 'bottle',
-  style: 'cap',
-  id,
-  pos,
-  radiusTop: 0.03,
-  radiusBottom: 0.033,
-  height: h - 0.05,
-  color,
-  opacity: 0.78,
-  capColor: 0xd9a441,
-  neckColor: 0xd9a441,
-  cylinder: { radiusTop: 0.03, radiusBottom: 0.033, height: h, segments: 10 },
-  mass: 0.24,
-  material: 'glass',
-  scoreValue: 95,
-  label,
-  fragile: true,
-  breakBonus: 65,
-  breakLabel: label,
-  breakEffect: 'screws',
-  breakColor: color,
-  soundMaterial: 'glass',
-});
-
-const DUSCHE_WC_PROPS = [
-  glassVanityBottle('dusche_perfume_1', [0.92, 0.84 + 0.075, -3.55], 0.15, 0xf9a8d4, 'Smashed Rose Eau de Parfum!'),
-  glassVanityBottle('dusche_perfume_2', [1.04, 0.84 + 0.08, -3.68], 0.16, 0xfde047, 'Shattered Bergamot Cologne!'),
-  glassVanityBottle('dusche_skincare_1', [1.44, 0.84 + 0.07, -3.54], 0.14, 0x93c5fd, 'Smashed Hyaluronic Glass Serum!'),
-  glassVanityBottle('dusche_skincare_2', [1.54, 0.84 + 0.065, -3.68], 0.13, 0x6ee7b7, 'Broken Botanical Toner Bottle!'),
-];
-
 function buildDuscheWc(registry, rootGroup, mats) {
   // 3A. Walk-in Frameless Glass Shower (x = 0.35, z = -5.15)
   const showerGroup = new THREE.Group();
@@ -1847,7 +1684,6 @@ function buildDuscheWc(registry, rootGroup, mats) {
   rootGroup.add(roundMirror);
 
   // Fragile Glass Perfume & Skincare Bottles on Dusche/WC Vanity
-  spawnProps(registry, DUSCHE_WC_PROPS, { defaults: { category: 'bathroom' } });
 
   // Bathroom Laundry Stool in NE corner (x = 1.36, z = -5.35, topY = 0.46, climbable: true)
   const stoolGroup = new THREE.Group();
@@ -1874,86 +1710,6 @@ function buildDuscheWc(registry, rootGroup, mats) {
 // ============================================================================
 // 4. L 0.04 ZIMMER 01 — MASTER BEDROOM (x: 1.94..5.35, z: -5.80..-0.74, 'bedroom')
 // ============================================================================
-const ZIMMER01_PROPS = [
-  // Digital Alarm Clock on North Nightstand
-  {
-    type: 'flatShapes',
-    id: 'z01_alarm_clock',
-    pos: [4.76, 0.54 + 0.033, -4.70],
-    parts: [
-      { g: ['box', 0.075, 0.065, 0.13], m: { color: 0x1b1f27, roughness: 0.52, metalness: 0.14 } },
-      {
-        g: ['plane', 0.11, 0.045],
-        m: { color: 0xff5533, emissive: 0xff3b1f, emissiveIntensity: 1.25, roughness: 0.25 },
-        p: [-0.038, 0.004, 0],
-        r: [0, -Math.PI * 0.5, 0],
-      },
-    ],
-    boxSize: [0.08, 0.065, 0.13],
-    mass: 0.24,
-    material: 'plastic',
-    scoreValue: 75,
-    label: 'Silenced Digital Alarm Clock!',
-    soundMaterial: 'plastic',
-  },
-  // South Nightstand props: Glass Water Carafe, Hardcover Book, Charging Smartphone
-  {
-    type: 'jug',
-    id: 'z01_water_carafe',
-    pos: [4.90, 0.54 + 0.105, -2.52],
-    color: 0xbae6fd,
-    opacity: 0.78,
-    height: 0.21,
-    radius: 0.046,
-    cylinder: { radiusTop: 0.036, radiusBottom: 0.048, height: 0.21, segments: 12 },
-    mass: 0.38,
-    material: 'glass',
-    scoreValue: 115,
-    label: 'Knocked Over Bedside Water Carafe!',
-    fragile: true,
-    breakBonus: 75,
-    breakLabel: 'Shattered Glass Water Carafe!',
-    breakEffect: 'screws',
-    breakColor: 0xbae6fd,
-    soundMaterial: 'glass',
-  },
-  {
-    type: 'book',
-    id: 'z01_bedside_book',
-    pos: [4.80, 0.54 + 0.018, -2.32],
-    rot: [0, 0.18, 0],
-    size: [0.18, 0.036, 0.23],
-    coverColor: 0x7c2d12,
-    boxSize: [0.18, 0.036, 0.23],
-    mass: 0.32,
-    material: 'wood',
-    scoreValue: 65,
-    label: 'Batted Bedtime Novel Off Nightstand!',
-    soundMaterial: 'cardboard',
-  },
-  {
-    type: 'flatShapes',
-    id: 'z01_smartphone',
-    pos: [4.76, 0.54 + 0.045, -2.32],
-    rot: [0, -0.1, 0],
-    parts: [
-      { g: ['box', 0.08, 0.012, 0.155], m: { color: 0x242933, roughness: 0.4, metalness: 0.68 } },
-      {
-        g: ['plane', 0.072, 0.142],
-        m: { color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9, roughness: 0.18 },
-        p: [0, 0.0065, 0],
-        r: [-Math.PI * 0.5, 0, 0],
-      },
-    ],
-    boxSize: [0.08, 0.015, 0.155],
-    mass: 0.18,
-    material: 'glass',
-    scoreValue: 95,
-    label: 'Swiped Charging Smartphone!',
-    soundMaterial: 'plastic',
-  },
-];
-
 function buildZimmer01(registry, rootGroup, mats) {
   // Soft woven bedroom area rug beneath King Platform Bed
   const rug = new THREE.Mesh(
@@ -2098,7 +1854,6 @@ function buildZimmer01(registry, rootGroup, mats) {
     },
   });
 
-  spawnProps(registry, ZIMMER01_PROPS, { defaults: { category: 'bedroom' } });
 
   // 4C. Blueprint 2.50m Built-in Floor-to-Ceiling Wardrobe along South-East niche
   // Spans x = 3.35 .. 5.25 (width 1.90m), z = -1.12 (depth 0.58m -> z: -1.41..-0.83), leaving zimmer01 door at x=2.48 completely clear!
@@ -2138,100 +1893,6 @@ function buildZimmer01(registry, rootGroup, mats) {
 // 5. L 0.05 ZIMMER 02 — KIDS' BEDROOM & GAMING DESK (IMG_6021.jpeg)
 //    x: -1.82..+0.885, z: 0.89..6.12, category: 'bedroom'
 // ============================================================================
-const ZIMMER02_DESK_PROPS = [
-  {
-    type: 'keyboard',
-    id: 'z02_mech_keyboard',
-    pos: [-1.14, 0.75 + 0.018, 5.26],
-    size: [0.14, 0.036, 0.36],
-    style: 'modern',
-    chassisColor: 0x242933,
-    keysColor: 0xf1f5f9,
-    boxSize: [0.14, 0.036, 0.36],
-    mass: 0.48,
-    material: 'plastic',
-    scoreValue: 95,
-    label: 'Swiped Mechanical Keyboard!',
-    fragile: true,
-    breakBonus: 70,
-    breakLabel: 'Scattered Custom Mechanical Keycaps!',
-    breakEffect: 'keycaps',
-    breakColor: 0xffaa33,
-    soundMaterial: 'plastic',
-  },
-  {
-    type: 'mouse',
-    id: 'z02_office_mouse',
-    pos: [-1.14, 0.75 + 0.017, 5.56],
-    shellColor: 0x1b1f27,
-    boxSize: [0.11, 0.034, 0.064],
-    mass: 0.14,
-    material: 'plastic',
-    scoreValue: 65,
-    label: 'Batted Wireless Gaming Mouse!',
-    soundMaterial: 'plastic',
-  },
-  {
-    type: 'mug',
-    id: 'z02_coffee_mug',
-    pos: [-1.08, 0.75 + 0.05, 5.74],
-    color: 0xf7f8fa,
-    bandColor: null,
-    coffee: true,
-    coffeeColor: 0x2c1608,
-    scale: [0.95, 0.862, 0.95],
-    cylinder: { radiusTop: 0.046, radiusBottom: 0.042, height: 0.10, segments: 12 },
-    mass: 0.34,
-    material: 'glass',
-    scoreValue: 105,
-    label: 'Knocked Over Desk Cocoa Mug!',
-    fragile: true,
-    breakBonus: 85,
-    breakLabel: 'Hot Cocoa Spilled Across Gaming Desk!',
-    breakEffect: 'coffee_spill',
-    breakColor: 0x2c1608,
-    soundMaterial: 'ceramic',
-  },
-];
-
-const OFFICE_BOOK_PRESET = {
-  type: 'book',
-  size: [0.17, 0.22, 0.045],
-  boxSize: [0.17, 0.22, 0.045],
-  mass: 0.28,
-  material: 'wood',
-  scoreValue: 60,
-  label: 'Pulled Hardcover Book Off Shelf!',
-  soundMaterial: 'cardboard',
-};
-
-const ZIMMER02_SHELF_PROPS = [
-  { ...OFFICE_BOOK_PRESET, id: 'z02_book_0', pos: [0.62, 0.84 + 0.11, 2.74], coverColor: 0xdc2626 },
-  { ...OFFICE_BOOK_PRESET, id: 'z02_book_1', pos: [0.62, 0.84 + 0.11, 2.88], coverColor: 0x2563eb },
-  { ...OFFICE_BOOK_PRESET, id: 'z02_book_2', pos: [0.62, 0.84 + 0.11, 3.02], coverColor: 0xd97706 },
-  { ...OFFICE_BOOK_PRESET, id: 'z02_book_3', pos: [0.62, 0.84 + 0.11, 3.16], coverColor: 0x059669 },
-  { ...OFFICE_BOOK_PRESET, id: 'z02_book_4', pos: [0.62, 0.84 + 0.11, 3.30], coverColor: 0x7c3aed },
-  { ...OFFICE_BOOK_PRESET, id: 'z02_book_5', pos: [0.62, 0.84 + 0.11, 3.42], coverColor: 0x0f766e },
-  {
-    type: 'flatShapes',
-    id: 'z02_globe',
-    pos: [-1.46, 1.88 + 0.115, 4.44],
-    parts: [
-      { g: ['cyl', 0.055, 0.068, 0.025, 14], m: { color: 0xd9a441, roughness: 0.24, metalness: 0.84 }, p: [0, -0.105, 0] },
-      { g: ['sphere', 0.095, 16, 14], m: { color: 0x0284c7, roughness: 0.35 }, p: [0, 0.01, 0] },
-      { g: ['torus', 0.108, 0.007, 8, 20], m: { color: 0xd9a441, roughness: 0.24, metalness: 0.84 }, p: [0, 0.01, 0], r: [0, 0, 0.4] },
-    ],
-    sphereRadius: 0.11,
-    mass: 0.42,
-    material: 'plastic',
-    scoreValue: 115,
-    label: 'Sent World Globe Rolling!',
-    soundMaterial: 'plastic',
-  },
-  { type: 'flatRoomMiniCactus', id: 'z02_mini_cactus_0', pos: [0.60, 0.84 + 0.09, 2.15] },
-  { type: 'flatRoomMiniCactus', id: 'z02_mini_cactus_1', pos: [0.60, 0.68 + 0.09, 3.98] },
-];
-
 function buildZimmer02(registry, rootGroup, mats) {
   // 5A. Mint-Green & Cream Printed Kids' Play Rug (1.15m x 1.65m, x = -0.35, z = 3.85, y = 0.006)
   const playRugTex = createKidsPlayRugTexture();
@@ -2793,7 +2454,6 @@ function buildZimmer02(registry, rootGroup, mats) {
   });
 
   // 5J. Mechanical Keyboard + Mouse + Cocoa Mug
-  spawnProps(registry, ZIMMER02_DESK_PROPS, { defaults: { category: 'bedroom' } });
 
   // 5K. Fiber Wi-Fi Router ('flat_router') with blinking cyan LEDs (scoreValue: 190)
   const routerGroup = new THREE.Group();
@@ -2984,7 +2644,6 @@ function buildZimmer02(registry, rootGroup, mats) {
   rootGroup.add(pipeGroup);
 
   // Knockable Books, Globe (on Tall Wardrobe), and 2 Mini Cactus Pots
-  spawnProps(registry, ZIMMER02_SHELF_PROPS, { defaults: { category: 'bedroom' } });
 
   // 5N. Light-Grey Floor-to-Ceiling Curtains flanking South Garden Window (z = 6.02)
   const z02CurtainMat = new THREE.MeshStandardMaterial({ color: 0xc2c5c8, roughness: 0.88 });
@@ -3079,41 +2738,6 @@ function buildZimmer02(registry, rootGroup, mats) {
 // 6. L 0.06 ZIMMER 03 — KIDS' LOFT-BED & SUPERHERO ROOM (IMG_6022.jpeg)
 //    x: 1.035..3.84, z: 0.89..6.12, category: 'bedroom'
 // ============================================================================
-const BOARD_GAME_PRESET = {
-  type: 'gameCase',
-  size: [0.26, 0.062, 0.26],
-  boxSize: [0.26, 0.062, 0.26],
-  mass: 0.34,
-  rot: [0, 0.08, 0],
-  material: 'wood',
-  scoreValue: 75,
-  soundMaterial: 'cardboard',
-};
-
-const TOY_BLOCK_PRESET = {
-  type: 'toyBlock',
-  size: 0.064,
-  boxSize: [0.064, 0.064, 0.064],
-  mass: 0.16,
-  material: 'wood',
-  scoreValue: 60,
-  label: 'Toppled Wooden Toy Block Tower!',
-  soundMaterial: 'wood',
-};
-
-const ZIMMER03_PROPS = [
-  // Board Game Boxes on Trofast middle tier (x = 3.58, topY = 0.72)
-  { ...BOARD_GAME_PRESET, id: 'z03_game_1', pos: [3.58, 0.72 + 0.032, 2.54], title: 'CATAN-STROPHE', color: 0xdc2626, shellColor: 0xfef2f2, label: 'Scattered CATAN-STROPHE Board Game!' },
-  { ...BOARD_GAME_PRESET, id: 'z03_game_2', pos: [3.57, 0.72 + 0.096, 2.53], title: 'MEOW-NOPOLY', color: 0x0284c7, shellColor: 0xf0f9ff, label: 'Scattered MEOW-NOPOLY Board Game!' },
-  { ...BOARD_GAME_PRESET, id: 'z03_game_3', pos: [3.58, 0.72 + 0.032, 2.84], title: 'ZOOMIE QUEST', color: 0xd97706, shellColor: 0xfffbeb, label: 'Scattered ZOOMIE QUEST Board Game!' },
-  // Stacked Wooden Toy Blocks on low white lattice bench (topY = 0.52) & Trofast South step (topY = 0.50)
-  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_0', pos: [3.54, 0.52 + 0.032, 4.52], color: 0xef4444 },
-  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_1', pos: [3.62, 0.52 + 0.032, 4.52], color: 0xf59e0b },
-  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_2', pos: [3.58, 0.52 + 0.096, 4.52], color: 0x10b981 },
-  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_3', pos: [3.58, 0.52 + 0.160, 4.52], color: 0x3b82f6 },
-  { ...TOY_BLOCK_PRESET, id: 'z03_toy_block_4', pos: [3.58, 0.50 + 0.032, 3.20], color: 0xa855f7 },
-];
-
 function buildZimmer03(registry, rootGroup, mats) {
   // 6A. White-and-Natural-Oak High LOFT BED along West Wall (x = 1.54, z = 2.45..4.45, top mattress y = 1.58, climbable!)
   const loftX = 1.54;
@@ -3538,7 +3162,6 @@ function buildZimmer03(registry, rootGroup, mats) {
   });
 
   // 6J. Board Games, Toy Blocks, Model Train, Retro Robot Figurine & Sunset Lava Lamp
-  spawnProps(registry, ZIMMER03_PROPS, { defaults: { category: 'bedroom' } });
 
   const trainGroup = new THREE.Group();
   const locoBody = new THREE.Mesh(
@@ -3657,72 +3280,6 @@ function buildZimmer03(registry, rootGroup, mats) {
 // 7. L 0.07 ZIMMER 04 — SUNNY GARDEN LOUNGE & CAT ROOM
 //    Neck (x: 3.99..5.35, z: 0.89..2.74) + Main (x: 3.99..6.935, z: 2.74..6.12)
 // ============================================================================
-const ZIMMER04_DRESSER_PROPS = [
-  // Jewelry Box on Oak Dresser
-  {
-    type: 'flatShapes',
-    id: 'z04_jewelry_box',
-    pos: [4.46, 0.82 + 0.04, 4.22],
-    parts: [
-      { g: ['box', 0.18, 0.075, 0.24], m: { color: 0x7c5836, roughness: 0.48, metalness: 0.06 } },
-      { g: ['box', 0.186, 0.014, 0.246], m: { color: 0xd9a441, roughness: 0.24, metalness: 0.84 }, p: [0, 0.022, 0] },
-      { g: ['box', 0.016, 0.026, 0.032], m: { color: 0xd9a441, roughness: 0.24, metalness: 0.84 }, p: [0.092, 0.015, 0] },
-    ],
-    boxSize: [0.185, 0.08, 0.245],
-    mass: 0.36,
-    material: 'wood',
-    scoreValue: 110,
-    label: 'Swiped Wooden Jewelry Box!',
-    fragile: true,
-    breakBonus: 75,
-    breakLabel: 'Jewelry Box Trinkets Scattered!',
-    breakEffect: 'screws',
-    breakColor: 0xfbbf24,
-    soundMaterial: 'wood',
-  },
-  // 2 Framed Cat Photos on Oak Dresser
-  { type: 'flatRoomFramedPhoto', id: 'z04_framed_photo_0', pos: [4.38, 0.82 + 0.09, 4.54], rot: [0, -0.22, 0], variant: 0 },
-  { type: 'flatRoomFramedPhoto', id: 'z04_framed_photo_1', pos: [4.38, 0.82 + 0.09, 4.76], rot: [0, 0.18, 0], variant: 1 },
-];
-
-const LOUNGE_PLANT_PRESET = {
-  type: 'pottedPlant',
-  potColor: 0xf7f8fa,
-  foliageColor: 0x2f7d44,
-  cylinder: { radiusTop: 0.13, radiusBottom: 0.10, height: 0.38, segments: 12 },
-  mass: 0.68,
-  material: 'glass',
-  scoreValue: 95,
-  label: 'Toppled Lounge Houseplant!',
-  fragile: true,
-  breakBonus: 70,
-  breakLabel: 'Smashed Ceramic Plant Pot & Potting Soil!',
-  breakEffect: 'screws',
-  breakColor: 0x5c3a21,
-  soundMaterial: 'ceramic',
-};
-
-const ZIMMER04_FLOOR_PROPS = [
-  { ...LOUNGE_PLANT_PRESET, id: 'z04_potted_plant_0', pos: [6.54, 0.30 + 0.19, 3.02] },
-  { ...LOUNGE_PLANT_PRESET, id: 'z04_potted_plant_1', pos: [4.28, 0.30 + 0.19, 5.66] },
-  // Woven Seagrass Laundry Hamper
-  {
-    type: 'flatShapes',
-    id: 'z04_laundry_hamper',
-    pos: [6.56, 0.26, 4.58],
-    parts: [
-      { g: ['cyl', 0.20, 0.17, 0.48, 16], m: { color: 0xc59b63, roughness: 0.86, metalness: 0.02 } },
-      { g: ['cyl', 0.21, 0.21, 0.036, 16], m: { color: 0xba8d5b, roughness: 0.52, metalness: 0.05 }, p: [0, 0.25, 0] },
-    ],
-    cylinder: { radiusTop: 0.20, radiusBottom: 0.17, height: 0.52, segments: 12 },
-    mass: 0.65,
-    material: 'wood',
-    scoreValue: 85,
-    label: 'Toppled Woven Laundry Hamper!',
-    soundMaterial: 'cardboard',
-  },
-];
-
 function buildZimmer04(registry, rootGroup, mats) {
   // Round woven jute rug under reading nook
   const nookRug = new THREE.Mesh(
@@ -3898,7 +3455,6 @@ function buildZimmer04(registry, rootGroup, mats) {
   });
 
   // Jewelry Box & 2 Framed Cat Photos on Oak Dresser
-  spawnProps(registry, ZIMMER04_DRESSER_PROPS, { defaults: { category: 'bedroom' } });
 
   // Ceramic Table Lamp on Oak Dresser (emissive warm shade, ZERO PointLight!)
   const cLampGroup = new THREE.Group();
@@ -3952,7 +3508,6 @@ function buildZimmer04(registry, rootGroup, mats) {
     });
   });
 
-  spawnProps(registry, ZIMMER04_FLOOR_PROPS, { defaults: { category: 'bedroom' } });
 }
 
 // ============================================================================
