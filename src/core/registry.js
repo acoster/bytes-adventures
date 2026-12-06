@@ -141,6 +141,11 @@ export class WorldRegistry {
     breakColor = 0xffaa33,
     toppleAngleDeg = 58,
     fallDropThreshold = 0.32,
+    // A tilt past toppleAngleDeg only counts once it has been held this long, so a prop
+    // that wobbles or leans briefly and then rights itself does not score.
+    toppleHoldSec = 0.45,
+    // Optional predicate: fragile props only break on impact while this returns true.
+    canBreak = null,
     onBreak = null,
     onUpdate = null,
     sleepInitially = true,
@@ -222,6 +227,9 @@ export class WorldRegistry {
       breakColor,
       toppleCos: Math.cos(THREE.MathUtils.degToRad(toppleAngleDeg)),
       fallDropThreshold,
+      toppleHoldSec,
+      toppleTimer: 0,
+      canBreak,
       scoredFall: false,
       broken: false,
       onBreak,
@@ -249,7 +257,13 @@ export class WorldRegistry {
         }
       }
 
-      if (fragile && !record.broken && impact > 3.1 && this._elapsed > 0.8) {
+      if (
+        fragile &&
+        !record.broken &&
+        impact > 3.1 &&
+        this._elapsed > 0.8 &&
+        (!record.canBreak || record.canBreak(record))
+      ) {
         this._triggerBreak(record);
       }
     });
@@ -405,9 +419,15 @@ export class WorldRegistry {
         _bodyUp.copy(_upVec).applyQuaternion(mesh.quaternion);
         const upDot = _bodyUp.dot(rec.initUp);
 
+        if (upDot < rec.toppleCos && (horizMoved > 0.04 || dropY > 0.05)) {
+          rec.toppleTimer += dt;
+        } else {
+          rec.toppleTimer = 0;
+        }
+
         if (
           dropY > rec.fallDropThreshold ||
-          (upDot < rec.toppleCos && (horizMoved > 0.04 || dropY > 0.05)) ||
+          rec.toppleTimer >= rec.toppleHoldSec ||
           horizMoved > 0.85
         ) {
           rec.scoredFall = true;
@@ -445,6 +465,7 @@ export class WorldRegistry {
     for (const rec of this.dynamicProps) {
       rec.scoredFall = false;
       rec.broken = false;
+      rec.toppleTimer = 0;
       rec.body.velocity.set(0, 0, 0);
       rec.body.angularVelocity.set(0, 0, 0);
       rec.body.force.set(0, 0, 0);

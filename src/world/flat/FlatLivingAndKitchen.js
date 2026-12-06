@@ -2509,6 +2509,12 @@ export function buildFlatLivingAndKitchen(registry) {
       breakColor: 0xfbfaf6,
       toppleAngleDeg: 38,
       fallDropThreshold: 0.28,
+      // The diffuser only shatters once the lamp is genuinely going over (past ~60 degrees),
+      // not when an upright lamp is bumped into a neighbouring plant or scratcher.
+      canBreak: (rec) => {
+        _tmpVec.set(0, 1, 0).applyQuaternion(rec.mesh.quaternion);
+        return _tmpVec.dot(rec.initUp) < 0.5;
+      },
       onBreak: (rec) => {
         shade.visible = false;
         shadeMat.emissiveIntensity = 0.0;
@@ -3114,7 +3120,7 @@ export function buildFlatLivingAndKitchen(registry) {
       label: 'Toppled Corner Floor Lamp!',
       breakLabel: 'Shattered Corner Floor Lamp!',
       prompt: 'Topple Corner Lamp!',
-      tipDir: [0.98, 0.16],
+      tipDir: [0.32, -0.95], // Clear lane into the room; +X runs into the ZZ plant and leans
     });
 
     // Small White 2-Tier Rolling Utility Cart at North end of TV wall (IMG_5821 & IMG_6019 bottom-right!)
