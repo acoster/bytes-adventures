@@ -17,6 +17,10 @@ import {
   createConcreteFloorTextures,
   createCinderblockTextures,
 } from '../textures.js';
+import {
+  createCarpetTileTextures,
+  createOfficeWalkwayTextures,
+} from '../office/OfficeTextures.js';
 
 export const JSON_MAP_SCHEMA_VERSION = 1;
 
@@ -33,6 +37,9 @@ export const SURFACE_PRESETS = [
   'wood_oak',
   'wood_teak',
   'wood_walnut',
+  'carpet',
+  'office_walkway',
+  'glass',
 ];
 
 const COLOR_OPT_KEYS = new Set([
@@ -118,6 +125,15 @@ function getSurfaceTextures(preset) {
       break;
     case 'wood_walnut':
       tex = createWoodVeneerTextures('walnut', [2, 2]);
+      break;
+    case 'carpet':
+      tex = createCarpetTileTextures([4, 4]);
+      break;
+    case 'office_walkway':
+      tex = createOfficeWalkwayTextures([4, 4]);
+      break;
+    case 'glass':
+      tex = null;
       break;
     default:
       tex = createSichtbetonTextures([3, 3]);
@@ -478,6 +494,83 @@ export function buildJsonLevel(rawMap, registry) {
     const size = wall.size || [2, 2.8, 0.2];
     const pos = wall.pos || [0, size[1] * 0.5, 0];
     const rot = wall.rot || [0, 0, 0];
+
+    if (wall.surface === 'glass') {
+      const glassGroup = new THREE.Group();
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: parseColor(wall.color, 0xcbe8f8),
+        transparent: true,
+        opacity: wall.opacity ?? 0.2,
+        roughness: wall.roughness ?? 0.12,
+        metalness: wall.metalness ?? 0.08,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: parseColor(wall.frameColor, 0x2b313a),
+        roughness: 0.42,
+        metalness: 0.55,
+      });
+
+      const isAlongX = size[0] >= size[2];
+      const span = isAlongX ? size[0] : size[2];
+      const thick = isAlongX ? size[2] : size[0];
+      const h = size[1];
+      const trackT = Math.min(thick, 0.09);
+
+      const pane = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          isAlongX ? Math.max(0.04, span - 0.02) : 0.036,
+          Math.max(0.1, h - 0.16),
+          isAlongX ? 0.036 : Math.max(0.04, span - 0.02)
+        ),
+        glassMat
+      );
+      glassGroup.add(pane);
+
+      const botTrack = new THREE.Mesh(
+        new THREE.BoxGeometry(isAlongX ? span : trackT, 0.07, isAlongX ? trackT : span),
+        frameMat
+      );
+      botTrack.position.y = -h * 0.5 + 0.035;
+      const topTrack = new THREE.Mesh(
+        new THREE.BoxGeometry(isAlongX ? span : trackT, 0.085, isAlongX ? trackT : span),
+        frameMat
+      );
+      topTrack.position.y = h * 0.5 - 0.0425;
+      glassGroup.add(botTrack, topTrack);
+
+      const segments = Math.max(1, Math.round(span / 2.0));
+      const mulH = Math.max(0.1, h - 0.155);
+      for (let i = 0; i <= segments; i++) {
+        const offset = -span * 0.5 + (i / segments) * span;
+        const mul = new THREE.Mesh(
+          new THREE.BoxGeometry(isAlongX ? 0.06 : trackT + 0.008, mulH, isAlongX ? trackT + 0.008 : 0.06),
+          frameMat
+        );
+        if (isAlongX) mul.position.set(offset, 0, 0);
+        else mul.position.set(0, 0, offset);
+        glassGroup.add(mul);
+      }
+
+      glassGroup.name = `wall_${wall.id}`;
+      glassGroup.userData.editorRef = { kind: 'wall', id: wall.id };
+      glassGroup.traverse((child) => {
+        if (child.isMesh) child.userData.editorRef = { kind: 'wall', id: wall.id };
+      });
+
+      registry.addStaticBox({
+        size,
+        pos,
+        rot,
+        mesh: glassGroup,
+        material: registry.materials.glass,
+        climbable: Boolean(wall.climbable),
+        tag: wall.tag || 'window_glass',
+      });
+      continue;
+    }
+
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(size[0], size[1], size[2]),
       makeSurfaceMaterial({

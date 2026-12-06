@@ -143,7 +143,61 @@ Maps live in `src/levels/maps/<id>.json` and are built by [`JsonLevelBuilder.js`
 ```
 
 ### Built-in Surface Presets (`floor` / `surface`)
-`none`, `parquet`, `terrazzo`, `tile`, `pavers`, `grass`, `plaster`, `concrete`, `cinderblock`, `wood_oak`, `wood_teak`, `wood_walnut`.
+`none`, `parquet`, `terrazzo`, `tile`, `pavers`, `grass`, `plaster`, `concrete`, `cinderblock`, `wood_oak`, `wood_teak`, `wood_walnut`, `carpet`, `office_walkway`, `glass`.
+
+- **`carpet`**: Tintable woven commercial carpet-tile texture — pair with any `floorColor` (e.g. `"#4285f4"`, `"#ea4335"`, `"#fbbc05"`, `"#34a853"`).
+- **`glass`** (on `walls[]`): Builds a mullioned transparent glass partition (`MeshStandardMaterial`, no `MeshPhysicalMaterial`) tagged `window_glass` so the cat camera sees right through it. Supports optional `opacity` and `frameColor`.
+
+### Built-in Placeable Scripted Anchors (`anchors[]`)
+Available in the World Editor under **Scripted Anchors (Interactive)** and usable in any JSON map:
+- `lava_lamp` — Groovy Lava Lamp with cable power support (`waxColor`, `liquidColor`, `metalColor`)
+- `swivel_chair` — 5-star climbable swivel office/gaming chair with swipe-to-spin (`accentColor`, `bodyColor`, `spinnable`)
+- `espresso_machine` — Knockable chrome barista espresso machine with power LED & cable plug (`category`, `scoreValue`)
+- `toilet_paper_holder` — Wall-mounted interactive toilet paper roll that shreds into a floor pile when swiped (`category`, `scoreValue`)
+- `office_sign` — Architectural wall/glass room sign plaque (`title`, `subtitle`, `accent`, `bg`, `fg`, `width`, `height`)
+- `office_monitor` — Knockable office monitor with custom screen text, image texture, or preset (see below)
+
+### Customizing Monitor Screens (`officeMonitor` / `office_monitor`)
+Office monitors ([`OfficeMonitor.js`](src/world/shared/OfficeMonitor.js)) are fragile, knockable desk props that spark and go dark when toppled, and reset cleanly. You can display **custom multi-line text**, an **image/texture**, or a **built-in preset** on any monitor:
+
+#### 1. Custom Text (JSON `props[]`, `anchors[]`, or World Editor Inspector)
+```json
+{
+  "id": "my_monitor",
+  "type": "officeMonitor",
+  "pos": [0, 0.74, 0],
+  "rot": [0, 0, 0],
+  "onSurface": true,
+  "category": "desk",
+  "screenTitle": "notes.md",
+  "screenText": "Hello from Byte!\nDo NOT touch the cables.",
+  "screenBg": "#0f172a",
+  "screenFg": "#e2e8f0",
+  "screenAccent": "#38bdf8"
+}
+```
+- `screenTitle` — optional window titlebar label
+- `screenText` — body text (supports `\n` line breaks and automatic word wrapping)
+- `screenBg`, `screenFg`, `screenAccent` — hex colors for background, text, and top accent strip
+
+#### 2. Custom Image or Texture (`screenTexture`)
+```json
+{
+  "id": "photo_monitor",
+  "type": "officeMonitor",
+  "pos": [0.8, 0.74, 0],
+  "onSurface": true,
+  "category": "desk",
+  "screenTexture": "/og-image.jpg"
+}
+```
+- Pass any image path under `public/` (e.g. `"/og-image.jpg"`), an image URL, a `data:image/...` URI, or (from JS via `createOfficeMonitor`) a `THREE.Texture` instance directly. Textures are cached and shared automatically.
+
+#### 3. Built-in Screen Presets (`screenPreset`)
+Set `"screenPreset"` to one of: `"code"`, `"dashboard"`, `"chat"`, `"slides"`, or `"terminal"`.
+
+#### 4. Editing Live in the World Editor (`?edit=1`)
+- Select any `officeMonitor` prop to edit **Monitor Screen Title**, **Monitor Screen Text**, and **Monitor Screen Texture URL** directly in the Inspector panel, or place an **Office Monitor (Custom Text / Texture)** anchor to edit all options in JSON.
 
 > **Tip:** Set `"lighting": null` if a scripted zone anchor (like `flat_shell` or `basement_shell`) already creates its own 3 lights.
 
