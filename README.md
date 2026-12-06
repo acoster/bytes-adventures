@@ -8,6 +8,7 @@ A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Ru
 
 ## Play Live
 - **GitHub Pages**: http://alex.coster.ch/bytes-adventures/
+- **Pull request previews**: every pull request is built and published to `http://alex.coster.ch/bytes-adventures/pr-preview/pr-<number>/`. A bot comment on the PR links to it, with a QR code for phones. The preview is removed when the PR is closed or merged.
 
 ## Play on Two Phones (experimental)
 Two players, one cat each, over home Wi-Fi. No server to run: the phones connect directly over WebRTC, and the free public PeerJS broker is used only for the few-second handshake.

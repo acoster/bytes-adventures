@@ -1,0 +1,53 @@
+name: PR Preview
+
+# Builds every pull request and publishes it to the gh-pages branch under
+# pr-preview/pr-<number>/, then posts (and keeps updated) a comment on the PR
+# with the link and a QR code for opening it on a phone. When the PR is closed
+# or merged, the preview folder is deleted again.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One job at a time writes to gh-pages, shared with the main site deploy.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    name: Deploy preview
+    # Pull requests from forks get a read-only token and cannot push to gh-pages.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        if: github.event.action != 'closed'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: github.event.action != 'closed'
+        run: npm ci
+
+      - name: Build
+        if: github.event.action != 'closed'
+        run: npm run build
+
+      - name: Publish or remove preview
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: ./docs/
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          qr-code: true
