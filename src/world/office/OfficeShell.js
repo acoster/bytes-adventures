@@ -6,6 +6,7 @@ import {
   sharedStandardMaterial,
 } from '../props/PropLibrary.js';
 import { spawnProp } from '../props/spawnProps.js';
+import { createSwivelChair } from '../shared/SwivelChair.js';
 import {
   createCarpetTileTextures,
   createOfficeWalkwayTextures,
@@ -880,35 +881,22 @@ export function buildOfficeShell(registry) {
   }
 
   // ─── 7. Reusable Office Furniture Builders ─────────────────────────────────
+  let chairIdx = 0;
   function addOfficeChair(x, z, rotY = 0) {
-    const g = new THREE.Group();
-    g.position.set(x, 0, z);
-    g.rotation.y = rotY;
-
-    // Seat cushion
-    const seat = new THREE.Mesh(G.box(0.48, 0.07, 0.48), chairSeatMat);
-    seat.position.y = OFFICE_CHAIR_H - 0.035;
-    // Backrest
-    const back = new THREE.Mesh(G.box(0.46, 0.44, 0.06), chairSeatMat);
-    back.position.set(0, OFFICE_CHAIR_H + 0.22, -0.22);
-    // Pedestal & base
-    const stem = new THREE.Mesh(G.cyl(0.03, 0.03, OFFICE_CHAIR_H - 0.1, 8), deskLegMat);
-    stem.position.y = (OFFICE_CHAIR_H - 0.1) * 0.5 + 0.04;
-    const base = new THREE.Mesh(G.cyl(0.24, 0.26, 0.05, 8), deskLegMat);
-    base.position.y = 0.025;
-
-    g.add(seat, back, stem, base);
-    enableSmartShadows(g, true, true);
-    root.add(g);
-
-    registry.addStaticBox({
-      size: [0.48, OFFICE_CHAIR_H, 0.48],
-      pos: [x, OFFICE_CHAIR_H * 0.5, z],
-      rot: [0, rotY, 0],
-      mesh: null,
-      material: registry.materials.wood,
-      climbable: true,
+    createSwivelChair(registry, {
+      id: `office_chair_${++chairIdx}`,
+      pos: [x, 0, z],
+      rotY,
+      accentColor: 0x3f4958,
+      bodyColor: 0x2b303a,
+      metalColor: 0x353b45,
+      spinnable: true,
+      prompt: 'Spin Office Chair!',
+      scoreValue: 40,
+      scoreLabel: 'Spun Office Swivel Chair!',
+      category: 'desk',
       tag: 'block:office_chair',
+      parent: root,
     });
   }
 

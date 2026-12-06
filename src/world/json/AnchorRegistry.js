@@ -1,5 +1,6 @@
 import { parseColor } from '../../core/gfxUtils.js';
 import { createLavaLampProp } from '../shared/LavaLampProp.js';
+import { createSwivelChair } from '../shared/SwivelChair.js';
 import { buildBasementRoom } from '../BasementRoom.js';
 import { buildComputerZone } from '../ComputerZone.js';
 import { buildMakerAndToolZone } from '../MakerAndToolZone.js';
@@ -72,6 +73,39 @@ registerAnchorType(
       liquidColor: '#3b1228',
       metalColor: '#c8cfd8',
       category: 'lava_lamp',
+    },
+  }
+);
+
+registerAnchorType(
+  'swivel_chair',
+  (registry, def) => {
+    const opts = def.options || {};
+    const pos = def.pos || [0, 0, 0];
+    const rotY = Array.isArray(def.rot) ? def.rot[1] || 0 : 0;
+    const chair = createSwivelChair(registry, {
+      id: opts.interactableId || def.id,
+      pos,
+      rotY,
+      accentColor: opts.accentColor ?? '#3b4452',
+      bodyColor: opts.bodyColor ?? '#2b303a',
+      metalColor: opts.metalColor ?? '#353b45',
+      spinnable: opts.spinnable !== false,
+      prompt: opts.prompt || 'Spin Swivel Chair!',
+      scoreValue: opts.scoreValue ?? 50,
+      scoreLabel: opts.scoreLabel || 'Spun Swivel Chair!',
+      category: opts.category || 'desk',
+    });
+    return { mesh: chair.mesh };
+  },
+  {
+    label: 'Swivel Office Chair (Interactive)',
+    placeable: true,
+    defaultOptions: {
+      accentColor: '#3b4452',
+      bodyColor: '#2b303a',
+      category: 'desk',
+      spinnable: true,
     },
   }
 );

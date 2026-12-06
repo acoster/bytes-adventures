@@ -5,6 +5,7 @@ import {
   enableSmartShadows,
 } from '../../core/gfxUtils.js';
 import { createLavaLampProp } from '../shared/LavaLampProp.js';
+import { createSwivelChair } from '../shared/SwivelChair.js';
 import './FlatShellAndGarden.js';
 import {
   registerPropType,
@@ -2203,91 +2204,20 @@ function buildZimmer02(registry, rootGroup, mats) {
   }
 
   // 5G. Bright Lime-Green Swivel Gaming Chair ('spin_flat_office_chair' interactable!)
-  const chairX = -0.60;
-  const chairZ = 5.28;
-  const chairBase = new THREE.Group();
-  chairBase.position.set(chairX, 0, chairZ);
-  const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.36, 12), mats.darkMetal);
-  piston.position.y = 0.22;
-  chairBase.add(piston);
-  for (let i = 0; i < 5; i++) {
-    const ang = (i / 5) * Math.PI * 2;
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.27), mats.darkMetal);
-    leg.position.set(Math.sin(ang) * 0.135, 0.06, Math.cos(ang) * 0.135);
-    leg.rotation.y = ang;
-    chairBase.add(leg);
-  }
-  enableSmartShadows(chairBase);
-  rootGroup.add(chairBase);
-
-  const limeChairMat = new THREE.MeshStandardMaterial({
-    color: 0x65cc1a,
-    roughness: 0.52,
-    metalness: 0.05,
-  });
-  const chairUpper = new THREE.Group();
-  chairUpper.position.set(chairX, 0.46, chairZ);
-  let chairYaw = -Math.PI * 0.5; // Facing -X toward Study/Gaming Desk
-  let chairSpinVel = 0;
-  let chairScored = false;
-  chairUpper.rotation.y = chairYaw;
-
-  const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.075, 0.46), mats.charcoalPlastic);
-  seatCushion.position.y = -0.035;
-  const seatBolsterL = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.085, 0.44), limeChairMat);
-  seatBolsterL.position.set(-0.20, -0.025, 0);
-  const seatBolsterR = seatBolsterL.clone();
-  seatBolsterR.position.x = 0.20;
-  const backCenter = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.62, 0.065), limeChairMat);
-  backCenter.position.set(0, 0.31, -0.21);
-  const backWingL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.56, 0.085), mats.charcoalPlastic);
-  backWingL.position.set(-0.19, 0.30, -0.19);
-  const backWingR = backWingL.clone();
-  backWingR.position.x = 0.19;
-  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.035, 0.28), mats.charcoalPlastic);
-  armL.position.set(-0.24, 0.16, -0.02);
-  const armR = armL.clone();
-  armR.position.x = 0.24;
-  chairUpper.add(seatCushion, seatBolsterL, seatBolsterR, backCenter, backWingL, backWingR, armL, armR);
-  enableSmartShadows(chairUpper);
-  rootGroup.add(chairUpper);
-
-  registry.addStaticBox({
-    size: [0.48, 0.08, 0.48],
-    pos: [chairX, 0.42, chairZ],
-    material: registry.materials.plastic,
-    climbable: true,
-    tag: 'zimmer02_office_chair',
-  });
-
-  registry.registerInteractable({
+  createSwivelChair(registry, {
     id: 'spin_flat_office_chair',
-    type: 'swipeable',
-    radius: 0.85,
+    pos: [-0.6, 0, 5.28],
+    rotY: -Math.PI * 0.5, // Facing -X toward Study/Gaming Desk
+    accentColor: 0x65cc1a,
+    bodyColor: 0x2b303a,
+    metalColor: 0x262b33,
+    spinnable: true,
     prompt: 'Spin Lime-Green Gaming Chair!',
-    getWorldPos: (out = new THREE.Vector3()) => out.set(chairX, 0.50, chairZ),
-    canInteract: () => true,
-    onInteract: () => {
-      chairSpinVel += 12.0;
-      const worldPos = { x: chairX, y: 0.50, z: chairZ };
-      registry.events.emit('impact:sound', { material: 'plastic', intensity: 0.55, worldPos });
-      if (!chairScored) {
-        chairScored = true;
-        registry.events.emit('chaos:score', {
-          points: 75,
-          label: 'Spun Lime-Green Gaming Chair!',
-          category: 'bedroom',
-          worldPos,
-          itemId: 'spin_flat_office_chair',
-        });
-      }
-    },
-    onReset: () => {
-      chairYaw = -Math.PI * 0.5;
-      chairSpinVel = 0;
-      chairScored = false;
-      chairUpper.rotation.y = chairYaw;
-    },
+    scoreValue: 75,
+    scoreLabel: 'Spun Lime-Green Gaming Chair!',
+    category: 'bedroom',
+    tag: 'zimmer02_office_chair',
+    parent: rootGroup,
   });
 
   // 5H. Gaming Workstation Tower ('flat_office_pc') neatly under desk North-East side (clear of x=-1.55 strip!)
@@ -2692,13 +2622,8 @@ function buildZimmer02(registry, rootGroup, mats) {
   saturnGroup.add(satRing, satOrb);
   rootGroup.add(saturnGroup);
 
-  // Zimmer 02 updatables (gaming chair spin, PC fans, router LEDs, gentle bird mobile sway)
+  // Zimmer 02 updatables (PC fans, router LEDs, gentle bird mobile sway)
   registry.registerUpdatable((dt, elapsed) => {
-    if (Math.abs(chairSpinVel) > 0.02) {
-      chairYaw += chairSpinVel * dt;
-      chairSpinVel *= Math.exp(-2.4 * dt);
-      chairUpper.rotation.y = chairYaw;
-    }
     if (pcPowered) {
       for (let i = 0; i < pcFans.length; i++) {
         pcFans[i].rotation.x += dt * (11.0 + i * 2.0);
