@@ -16,6 +16,8 @@ import { VfxSystem } from './fx/VfxSystem.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import { HudSystem } from './ui/HudSystem.js';
 import { NetLobby } from './net/NetLobby.js';
+import { ScreenWakeLock } from './core/wakeLock.js';
+import { registerServiceWorker } from './pwa/register.js';
 
 const RUSH_DURATION_SEC = 180;
 
@@ -35,6 +37,8 @@ class BasementCatastropheGame {
     this.timeRemaining = RUSH_DURATION_SEC;
     this.buddyAIEnabled = true;
     this.elapsed = 0;
+    // Keeps the screen on during a round, and on both phones for the whole two-phone session
+    this.wakeLock = new ScreenWakeLock();
 
     this._initRendererAndScene();
     this._initPhysics();
@@ -390,6 +394,7 @@ class BasementCatastropheGame {
     }
 
     this.elapsed += dt;
+    this.wakeLock.setWanted(this.mode === 'rush' || this.mode === 'sandbox' || Boolean(this.net?.role));
 
     const gpFrame = this.gamepad.poll(dt, { mode: this.mode });
     const touchFrame = this.touchControls.poll();
@@ -484,6 +489,8 @@ function showBootError(err) {
     `Browser: ${navigator.userAgent}`;
   document.body.appendChild(box);
 }
+
+registerServiceWorker();
 
 window.addEventListener('DOMContentLoaded', () => {
   // Errors in the first frames (level build, first render) are boot failures too.
