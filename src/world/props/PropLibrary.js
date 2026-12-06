@@ -1340,6 +1340,246 @@ function guitar({
   };
 }
 
+/** Cached 3D five-pointed Christmas star topper geometry. */
+function cachedStarGeo(outerR, innerR, depth) {
+  const key = `xmasStar|${outerR.toFixed(4)}|${innerR.toFixed(4)}|${depth.toFixed(4)}`;
+  return cachedGeo(key, () => {
+    const shape = new THREE.Shape();
+    const pts = 5;
+    for (let i = 0; i < pts * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / pts + Math.PI * 0.5;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelThickness: depth * 0.28,
+      bevelSize: outerR * 0.08,
+      bevelSegments: 1,
+    });
+    geo.center();
+    return geo;
+  });
+}
+
+/**
+ * Festive decorated Christmas tree (full-sized ~1.72m at scale = 1; scale down for a tabletop tree).
+ * Features layered spruce boughs, skirt & cross stand, gold garland, glossy baubles, twinkling
+ * emissive fairy lights (zero realtime lights), a 3D golden star topper, and mini wrapped gifts.
+ * Toppling hard scatters/hides ornaments and unplugs the fairy lights (restored on reset).
+ */
+function christmasTree({
+  scale: k = 1,
+  color = 0x1a5632,
+  skirtColor = 0xa61c24,
+  starColor = 0xffd54f,
+  lit = true,
+  snowy = false,
+  gifts = true,
+  seed = 1225,
+} = {}) {
+  const g = new THREE.Group();
+  const totalH = 1.72 * k;
+  const halfH = totalH * 0.5;
+  const rand = createSeededRandom(seed);
+
+  // Derive 3 subtle spruce shades from the base color so editor color overrides tint naturally
+  const baseCol = new THREE.Color(color);
+  const foliageMats = [0, 1, 2].map((idx) => {
+    const c = baseCol.clone();
+    c.offsetHSL((idx - 1) * 0.012, (idx - 1) * 0.03, (idx - 1) * 0.035);
+    return M({ color: c.getHex(), roughness: 0.84, metalness: 0.02 });
+  });
+  const snowMat = snowy ? M({ color: 0xf4f7fb, roughness: 0.9, metalness: 0.02 }) : null;
+
+  // 1. Plush festive tree skirt + trim ring + dark metal cross stand + bark trunk
+  const skirtMat = M({ color: skirtColor, roughness: 0.88, metalness: 0.02 });
+  const trimMat = M({ color: 0xf3e8d2, roughness: 0.78 });
+  const barkMat = M({ color: 0x4e3524, roughness: 0.92 });
+  const goldMat = M({ color: 0xe6b84c, roughness: 0.28, metalness: 0.82 });
+
+  const skirt = new THREE.Mesh(G.cyl(0.42 * k, 0.48 * k, 0.022 * k, 18), skirtMat);
+  skirt.position.y = -halfH + 0.011 * k;
+  const skirtTrim = new THREE.Mesh(G.torus(0.45 * k, 0.012 * k, 6, 20), trimMat);
+  skirtTrim.rotation.x = Math.PI * 0.5;
+  skirtTrim.position.y = -halfH + 0.014 * k;
+
+  const standA = new THREE.Mesh(G.box(0.44 * k, 0.036 * k, 0.052 * k), PALETTE.blackSteel());
+  standA.position.y = -halfH + 0.038 * k;
+  const standB = new THREE.Mesh(G.box(0.44 * k, 0.036 * k, 0.052 * k), PALETTE.blackSteel());
+  standB.rotation.y = Math.PI * 0.5;
+  standB.position.y = -halfH + 0.038 * k;
+
+  const trunk = new THREE.Mesh(G.cyl(0.052 * k, 0.068 * k, 0.34 * k, 10), barkMat);
+  trunk.position.y = -halfH + 0.19 * k;
+  g.add(skirt, skirtTrim, standA, standB, trunk);
+
+  // 2. Five overlapping evergreen bough tiers
+  const tiers = [
+    { r: 0.50 * k, h: 0.52 * k, y: -halfH + 0.50 * k, baubles: 6 },
+    { r: 0.42 * k, h: 0.48 * k, y: -halfH + 0.76 * k, baubles: 5 },
+    { r: 0.34 * k, h: 0.44 * k, y: -halfH + 1.00 * k, baubles: 5 },
+    { r: 0.25 * k, h: 0.38 * k, y: -halfH + 1.22 * k, baubles: 4 },
+    { r: 0.16 * k, h: 0.32 * k, y: -halfH + 1.42 * k, baubles: 2 },
+  ];
+
+  const baubleColors = [0xd92638, 0xf4c430, 0x2563eb, 0xe2e8f0, 0xc026d3, 0xf97316];
+  const baubleMats = baubleColors.map((c) => M({ color: c, roughness: 0.18, metalness: 0.58 }));
+  const baubleGeo = G.sphere(0.032 * k, 10, 8);
+  const capGeo = G.cyl(0.008 * k, 0.009 * k, 0.012 * k, 6);
+
+  const ornaments = [];
+  for (let ti = 0; ti < tiers.length; ti++) {
+    const t = tiers[ti];
+    const cone = new THREE.Mesh(G.cone(t.r, t.h, 9), foliageMats[ti % foliageMats.length]);
+    cone.position.y = t.y;
+    cone.rotation.y = ti * 0.55;
+    g.add(cone);
+
+    if (snowy) {
+      const frost = new THREE.Mesh(G.cone(t.r * 0.58, t.h * 0.34, 9), snowMat);
+      frost.position.y = t.y + t.h * 0.34;
+      frost.rotation.y = ti * 0.55;
+      g.add(frost);
+    }
+
+    // Draped golden bead garland on lower 4 tiers
+    if (ti < 4) {
+      const garlandR = t.r * 0.65 + 0.008 * k;
+      const garland = new THREE.Mesh(G.torus(garlandR, 0.011 * k, 6, 18), goldMat);
+      garland.position.y = t.y - t.h * 0.14;
+      garland.rotation.set(Math.PI * 0.5 + (ti % 2 === 0 ? 0.11 : -0.11), 0, ti * 0.6);
+      g.add(garland);
+    }
+
+    // Glossy hanging baubles around the tier slope
+    for (let bi = 0; bi < t.baubles; bi++) {
+      const ang = (bi / t.baubles) * Math.PI * 2 + ti * 0.75 + (rand() - 0.5) * 0.25;
+      const frac = 0.2 + rand() * 0.42; // 0 = base of tier, 1 = tip of tier
+      const rOut = t.r * (1 - frac) + 0.018 * k;
+      const by = t.y - t.h * 0.5 + frac * t.h;
+
+      const orb = new THREE.Group();
+      orb.position.set(Math.cos(ang) * rOut, by, Math.sin(ang) * rOut);
+      const ball = new THREE.Mesh(baubleGeo, baubleMats[(ti * 3 + bi) % baubleMats.length]);
+      const cap = new THREE.Mesh(capGeo, goldMat);
+      cap.position.y = 0.032 * k;
+      orb.add(ball, cap);
+      g.add(orb);
+      ornaments.push(orb);
+    }
+  }
+
+  // 3. Twinkling emissive fairy lights spiraling up the boughs (zero realtime lights)
+  const lightBulbGeo = G.sphere(0.014 * k, 8, 6);
+  const lightMats = [
+    glow(0xffe484, 1.8, { roughness: 0.25 }),
+    glow(0xffb703, 1.7, { roughness: 0.25 }),
+    glow(0xff5a5f, 1.5, { roughness: 0.25 }),
+    glow(0xfff3c4, 1.9, { roughness: 0.25 }),
+  ];
+  const fairyLights = [];
+  if (lit) {
+    const bulbCount = 24;
+    for (let i = 0; i < bulbCount; i++) {
+      const u = (i + 0.5) / bulbCount; // 0 (bottom) .. 1 (top)
+      const ang = u * Math.PI * 8.5 + 0.4;
+      const ly = -halfH + (0.32 + u * 1.18) * k;
+      const coneRadius = (0.48 * (1 - u * 0.82) + 0.015) * k;
+      const bulb = new THREE.Mesh(lightBulbGeo, lightMats[i % lightMats.length]);
+      bulb.position.set(Math.cos(ang) * coneRadius, ly, Math.sin(ang) * coneRadius);
+      bulb.userData.noShadow = true;
+      bulb.userData.phase = i * 0.9;
+      g.add(bulb);
+      fairyLights.push(bulb);
+    }
+  }
+
+  // 4. Glowing 3D five-pointed golden star topper
+  const starCol = new THREE.Color(starColor).getHex();
+  const starMat = M({
+    color: starCol,
+    emissive: starCol,
+    emissiveIntensity: lit ? 0.85 : 0.15,
+    metalness: 0.72,
+    roughness: 0.22,
+  });
+  const star = new THREE.Mesh(cachedStarGeo(0.115 * k, 0.048 * k, 0.026 * k), starMat);
+  star.position.y = -halfH + 1.625 * k;
+  g.add(star);
+
+  // 5. Two mini wrapped gift boxes tucked on the tree skirt
+  if (gifts) {
+    const giftDefs = [
+      { pos: [0.27 * k, -halfH + 0.075 * k, 0.16 * k], size: [0.14 * k, 0.11 * k, 0.13 * k], rotY: 0.35, box: 0xc81d25, rib: 0xf4c430 },
+      { pos: [-0.24 * k, -halfH + 0.068 * k, 0.21 * k], size: [0.12 * k, 0.095 * k, 0.12 * k], rotY: -0.48, box: 0x0f766e, rib: 0xf8fafc },
+    ];
+    for (const gd of giftDefs) {
+      const boxGroup = new THREE.Group();
+      boxGroup.position.set(...gd.pos);
+      boxGroup.rotation.y = gd.rotY;
+      const [bw, bh, bd] = gd.size;
+      const ribMat = M({ color: gd.rib, roughness: 0.35, metalness: 0.45 });
+      boxGroup.add(
+        new THREE.Mesh(G.box(bw, bh, bd), M({ color: gd.box, roughness: 0.62 })),
+        new THREE.Mesh(G.box(bw + 0.004 * k, bh + 0.004 * k, 0.018 * k), ribMat),
+        new THREE.Mesh(G.box(0.018 * k, bh + 0.004 * k, bd + 0.004 * k), ribMat)
+      );
+      g.add(boxGroup);
+    }
+  }
+
+  enableSmartShadows(g);
+
+  const setIntact = (intact) => {
+    for (let i = 0; i < ornaments.length; i++) {
+      // On break, ~60% of the baubles pop off as if shattered across the floor
+      ornaments[i].visible = intact || i % 3 === 0;
+    }
+    for (const bulb of fairyLights) {
+      bulb.visible = intact;
+    }
+  };
+
+  return {
+    mesh: g,
+    physics: {
+      cylinder: { radiusTop: 0.12 * k, radiusBottom: 0.44 * k, height: totalH, segments: 10 },
+    },
+    halfHeight: halfH,
+    defaults: {
+      mass: 2.2 * k,
+      material: 'wood',
+      scoreValue: 250,
+      label: 'Timber! Toppled the Christmas Tree!',
+      soundMaterial: 'glass',
+      fragile: true,
+      breakBonus: 180,
+      breakLabel: 'Christmas Ornaments Shattered Everywhere!',
+      breakEffect: 'sparks',
+      breakColor: 0xf4c430,
+      onBreak: () => setIntact(false),
+      onUpdate: fairyLights.length
+        ? (_dt, elapsed, rec) => {
+            if (rec.broken) return;
+            for (let i = 0; i < fairyLights.length; i++) {
+              const bulb = fairyLights[i];
+              const pulse = 0.72 + 0.38 * Math.sin(elapsed * 3.4 + bulb.userData.phase);
+              bulb.scale.setScalar(pulse);
+            }
+          }
+        : null,
+    },
+    parts: { star, ornaments, fairyLights },
+    onReset: () => setIntact(true),
+  };
+}
+
 // ─── Registry ────────────────────────────────────────────────────────────────
 
 export const PROP_TYPES = {
@@ -1370,6 +1610,7 @@ export const PROP_TYPES = {
   plate,
   bowl,
   guitar,
+  christmasTree,
 };
 
 /**
