@@ -24,6 +24,11 @@ export class WorldRegistry {
     this.devices = new Map();
     this._soundCooldowns = new Map();
     this._elapsed = 0;
+
+    // Network play: a client mirrors the host's props, so it neither scores falls nor
+    // breaks props on impact. Breaks arrive from the host instead (see src/net/).
+    this.netMirror = false;
+    this.onPropBroken = null;
   }
 
   _initMaterials() {
@@ -211,6 +216,7 @@ export class WorldRegistry {
 
     const record = {
       id: propId,
+      index: this.dynamicProps.length,
       mesh,
       body,
       initPos: [...pos],
@@ -259,6 +265,7 @@ export class WorldRegistry {
 
       if (
         fragile &&
+        !this.netMirror &&
         !record.broken &&
         impact > 3.1 &&
         this._elapsed > 0.8 &&
@@ -276,6 +283,7 @@ export class WorldRegistry {
   _triggerBreak(record) {
     if (record.broken) return;
     record.broken = true;
+    if (this.onPropBroken) this.onPropBroken(record);
     const worldPos = {
       x: record.body.position.x,
       y: record.body.position.y,
@@ -411,7 +419,7 @@ export class WorldRegistry {
         body.wakeUp();
       }
 
-      if (!rec.scoredFall && elapsed > 0.8 && rec.scoreValue > 0) {
+      if (!this.netMirror && !rec.scoredFall && elapsed > 0.8 && rec.scoreValue > 0) {
         const dropY = rec.initPos[1] - body.position.y;
         const dx = body.position.x - rec.initPos[0];
         const dz = body.position.z - rec.initPos[2];
