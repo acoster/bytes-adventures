@@ -7,6 +7,8 @@ All built-in levels are defined as JSON maps under [`src/levels/maps/`](./maps/)
 | [`maps/flat.json`](./maps/flat.json) | `flat` | **Family Flat & Garden** — JSON props & cables + scripted room/garden anchors |
 | [`maps/basement.json`](./maps/basement.json) | `basement` | **Basement Workshop** — JSON props & cables + scripted maker/desk/storage anchors |
 | [`maps/sunroom.json`](./maps/sunroom.json) | `sunroom` | **Sunny Studio Loft** — 100% pure JSON map (rooms, walls, doors, windows, props, lights, cables) |
+| [`maps/office.json`](./maps/office.json) | `office` | **Tech Company Office** — JSON props & cables + scripted open-plan office shell |
+| [`maps/myhouse.json`](./maps/myhouse.json) | `myhouse` | **MyHouse (MAP01)** — Clean, bare-bones 100% JSON suburban house & fenced yard inspired by `myhouse.wad` |
 
 `main.js`, the HUD level picker, the in-game **Level ⇄** button, the World Editor (`?editor=1`), and `npm test` all read dynamically from `LEVELS` and `LEVEL_ORDER` populated by [`index.js`](./index.js).
 

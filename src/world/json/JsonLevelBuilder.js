@@ -143,6 +143,8 @@ function getSurfaceTextures(preset) {
   return tex;
 }
 
+const _surfaceMatCache = new Map();
+
 function makeSurfaceMaterial({
   surface = 'none',
   color = null,
@@ -150,7 +152,16 @@ function makeSurfaceMaterial({
   metalness = 0.04,
 }) {
   const tex = getSurfaceTextures(surface);
+  const resolvedColor = tex?.map
+    ? color != null
+      ? parseColor(color, 0xffffff)
+      : 0xffffff
+    : parseColor(color, 0xd4cfc5);
+  const key = `${surface}|${resolvedColor}|${roughness}|${metalness}`;
+  if (_surfaceMatCache.has(key)) return _surfaceMatCache.get(key);
+
   const params = {
+    color: resolvedColor,
     roughness,
     metalness,
   };
@@ -160,13 +171,11 @@ function makeSurfaceMaterial({
       params.bumpMap = tex.bumpMap;
       params.bumpScale = 0.015;
     }
-    if (color != null) {
-      params.color = parseColor(color, 0xffffff);
-    }
-  } else {
-    params.color = parseColor(color, 0xd4cfc5);
   }
-  return new THREE.MeshStandardMaterial(params);
+  const mat = new THREE.MeshStandardMaterial(params);
+  mat.userData.shared = true;
+  _surfaceMatCache.set(key, mat);
+  return mat;
 }
 
 /**
@@ -497,20 +506,38 @@ export function buildJsonLevel(rawMap, registry) {
 
     if (wall.surface === 'glass') {
       const glassGroup = new THREE.Group();
-      const glassMat = new THREE.MeshStandardMaterial({
-        color: parseColor(wall.color, 0xcbe8f8),
-        transparent: true,
-        opacity: wall.opacity ?? 0.2,
-        roughness: wall.roughness ?? 0.12,
-        metalness: wall.metalness ?? 0.08,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      });
-      const frameMat = new THREE.MeshStandardMaterial({
-        color: parseColor(wall.frameColor, 0x2b313a),
-        roughness: 0.42,
-        metalness: 0.55,
-      });
+      const gColor = parseColor(wall.color, 0xcbe8f8);
+      const gOpacity = wall.opacity ?? 0.2;
+      const gRough = wall.roughness ?? 0.12;
+      const gMetal = wall.metalness ?? 0.08;
+      const glassKey = `glass|${gColor}|${gOpacity}|${gRough}|${gMetal}`;
+      let glassMat = _surfaceMatCache.get(glassKey);
+      if (!glassMat) {
+        glassMat = new THREE.MeshStandardMaterial({
+          color: gColor,
+          transparent: true,
+          opacity: gOpacity,
+          roughness: gRough,
+          metalness: gMetal,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        });
+        glassMat.userData.shared = true;
+        _surfaceMatCache.set(glassKey, glassMat);
+      }
+
+      const fColor = parseColor(wall.frameColor, 0x2b313a);
+      const frameKey = `glass_frame|${fColor}`;
+      let frameMat = _surfaceMatCache.get(frameKey);
+      if (!frameMat) {
+        frameMat = new THREE.MeshStandardMaterial({
+          color: fColor,
+          roughness: 0.42,
+          metalness: 0.55,
+        });
+        frameMat.userData.shared = true;
+        _surfaceMatCache.set(frameKey, frameMat);
+      }
 
       const isAlongX = size[0] >= size[2];
       const span = isAlongX ? size[0] : size[2];

@@ -1,0 +1,1790 @@
+{
+  "schemaVersion": 1,
+  "id": "myhouse",
+  "meta": {
+    "name": "MyHouse (MAP01)",
+    "shortName": "MyHouse",
+    "badge": "DOOMCUTE · V1",
+    "badgeHighlight": true,
+    "pickerDescription": "A bare, quiet 90s suburban house & fenced yard inspired by myhouse.wad — ready to evolve.",
+    "description": "A suspiciously ordinary suburban house on a quiet block. Start on the front lawn by the locked Blue Key gate, trot around the yard, slip through the front door, and prowl through the wood-paneled living room, kitchen, garage, and master bathtub—before the floorplan starts getting ideas.",
+    "gameOverTitle": "TIME'S UP! HOUSE WRECKED",
+    "gameOverSubtitle": "Happiness has to be fought for (and knocked off counters):",
+    "bounds": {
+      "minX": -9.3,
+      "maxX": 9.3,
+      "minZ": -8.3,
+      "maxZ": 8.9,
+      "minY": 0.35,
+      "maxY": 3.4
+    },
+    "skyColor": "#9cc9eb",
+    "fogColor": "#cfe4f5",
+    "fogDensity": 0.0055,
+    "exposure": 0.94,
+    "byteStart": [-0.55, 0.35, 7.5],
+    "orangeStart": [0.55, 0.35, 7.5],
+    "menuOrbitCenter": [0.0, 0.85, 2.2],
+    "menuOrbitRadius": 7.4,
+    "menuOrbitHeight": 3.2,
+    "objectives": [
+      {
+        "id": "myhouse_living",
+        "title": "Wood-Paneled Havoc",
+        "description": "Knock 4 items off the living room coffee table or TV stand",
+        "target": 4,
+        "category": "living"
+      },
+      {
+        "id": "myhouse_kitchen",
+        "title": "Kitchen & Dining Sweep",
+        "description": "Sweep 5 cans, bottles, plates, or fruit in the kitchen & dining room",
+        "target": 5,
+        "category": "kitchen"
+      },
+      {
+        "id": "myhouse_bedroom",
+        "title": "Master Suite Snoop",
+        "description": "Wreck 4 items in the master bedroom & bathtub suite",
+        "target": 4,
+        "category": "bedroom"
+      },
+      {
+        "id": "myhouse_utility",
+        "title": "Garage, Bath & Yard",
+        "description": "Topple 5 items in the garage, laundry, downstairs bath, or yard",
+        "target": 5,
+        "category": "house"
+      },
+      {
+        "id": "myhouse_cables",
+        "title": "Breaker Trip",
+        "description": "Yank out all 3 house power cords",
+        "target": 3,
+        "category": "cable"
+      }
+    ]
+  },
+  "lighting": {
+    "hemi": {
+      "sky": "#f7fbff",
+      "ground": "#5c5346",
+      "intensity": 0.9
+    },
+    "sun": {
+      "color": "#fff4de",
+      "intensity": 1.38,
+      "pos": [8.5, 13.5, 9.5],
+      "shadowSize": 13.5
+    },
+    "point": {
+      "color": "#ffd89c",
+      "intensity": 0.88,
+      "distance": 14,
+      "pos": [0.0, 2.45, 1.2]
+    }
+  },
+  "anchors": [
+    {
+      "id": "sign_exit_gate",
+      "type": "office_sign",
+      "pos": [5.1, 1.25, 9.11],
+      "rot": [0, 3.1416, 0],
+      "options": {
+        "title": "EXIT",
+        "subtitle": "BLUE KEY REQUIRED",
+        "bg": "#0f172a",
+        "fg": "#f8fafc",
+        "accent": "#2563eb",
+        "width": 0.84,
+        "height": 0.26
+      }
+    },
+    {
+      "id": "sign_realty",
+      "type": "office_sign",
+      "pos": [-2.5, 0.72, 6.96],
+      "rot": [0, 0, 0],
+      "options": {
+        "title": "FOR SALE",
+        "subtitle": "NAVIDSON REALTY",
+        "bg": "#f8fafc",
+        "fg": "#1e293b",
+        "accent": "#b91c1c",
+        "width": 0.78,
+        "height": 0.26
+      }
+    },
+    {
+      "id": "living_lava_lamp",
+      "type": "lava_lamp",
+      "pos": [-1.72, 0.54, 4.15],
+      "onSurface": true,
+      "options": {
+        "waxColor": "#f97316",
+        "liquidColor": "#2e1065",
+        "metalColor": "#c8cfd8",
+        "category": "living"
+      }
+    },
+    {
+      "id": "tp_downstairs",
+      "type": "toilet_paper_holder",
+      "pos": [1.65, 0.64, 0.51],
+      "rot": [0, 3.1416, 0],
+      "options": {
+        "category": "house",
+        "scoreValue": 150
+      }
+    },
+    {
+      "id": "master_chair",
+      "type": "swivel_chair",
+      "pos": [-4.25, 0.0, 3.32],
+      "rot": [0, 3.1416, 0],
+      "options": {
+        "accentColor": "#2563eb",
+        "bodyColor": "#1e293b",
+        "category": "bedroom",
+        "spinnable": true
+      }
+    }
+  ],
+  "rooms": [
+    {
+      "id": "yard_front_west",
+      "minX": -9.6,
+      "maxX": -1.6,
+      "minZ": 4.8,
+      "maxZ": 9.2,
+      "floor": "grass",
+      "floorColor": "#7da65d",
+      "ceiling": false
+    },
+    {
+      "id": "front_porch",
+      "minX": -1.6,
+      "maxX": 1.6,
+      "minZ": 4.8,
+      "maxZ": 6.4,
+      "floor": "concrete",
+      "floorColor": "#c9c4ba",
+      "ceiling": false
+    },
+    {
+      "id": "yard_front_walk_w",
+      "minX": -1.6,
+      "maxX": -0.8,
+      "minZ": 6.4,
+      "maxZ": 9.2,
+      "floor": "grass",
+      "floorColor": "#7da65d",
+      "ceiling": false
+    },
+    {
+      "id": "front_walkway",
+      "minX": -0.8,
+      "maxX": 0.8,
+      "minZ": 6.4,
+      "maxZ": 9.2,
+      "floor": "pavers",
+      "floorColor": "#cfc9be",
+      "ceiling": false
+    },
+    {
+      "id": "yard_front_walk_e",
+      "minX": 0.8,
+      "maxX": 1.6,
+      "minZ": 6.4,
+      "maxZ": 9.2,
+      "floor": "grass",
+      "floorColor": "#7da65d",
+      "ceiling": false
+    },
+    {
+      "id": "yard_front_mid",
+      "minX": 1.6,
+      "maxX": 3.6,
+      "minZ": 4.8,
+      "maxZ": 9.2,
+      "floor": "grass",
+      "floorColor": "#7da65d",
+      "ceiling": false
+    },
+    {
+      "id": "driveway",
+      "minX": 3.6,
+      "maxX": 6.6,
+      "minZ": 4.8,
+      "maxZ": 9.2,
+      "floor": "concrete",
+      "floorColor": "#b8b4ab",
+      "ceiling": false
+    },
+    {
+      "id": "yard_front_east",
+      "minX": 6.6,
+      "maxX": 9.6,
+      "minZ": 4.8,
+      "maxZ": 9.2,
+      "floor": "grass",
+      "floorColor": "#7da65d",
+      "ceiling": false
+    },
+    {
+      "id": "yard_side_west",
+      "minX": -9.6,
+      "maxX": -6.4,
+      "minZ": -4.8,
+      "maxZ": 4.8,
+      "floor": "grass",
+      "floorColor": "#78a158",
+      "ceiling": false
+    },
+    {
+      "id": "yard_side_east",
+      "minX": 6.4,
+      "maxX": 9.6,
+      "minZ": -4.8,
+      "maxZ": 4.8,
+      "floor": "grass",
+      "floorColor": "#78a158",
+      "ceiling": false
+    },
+    {
+      "id": "yard_back_west",
+      "minX": -9.6,
+      "maxX": -1.2,
+      "minZ": -8.6,
+      "maxZ": -4.8,
+      "floor": "grass",
+      "floorColor": "#749c54",
+      "ceiling": false
+    },
+    {
+      "id": "back_patio",
+      "minX": -1.2,
+      "maxX": 2.4,
+      "minZ": -6.8,
+      "maxZ": -4.8,
+      "floor": "pavers",
+      "floorColor": "#c4beb2",
+      "ceiling": false
+    },
+    {
+      "id": "yard_back_mid",
+      "minX": -1.2,
+      "maxX": 2.4,
+      "minZ": -8.6,
+      "maxZ": -6.8,
+      "floor": "grass",
+      "floorColor": "#749c54",
+      "ceiling": false
+    },
+    {
+      "id": "yard_back_east",
+      "minX": 2.4,
+      "maxX": 9.6,
+      "minZ": -8.6,
+      "maxZ": -4.8,
+      "floor": "grass",
+      "floorColor": "#749c54",
+      "ceiling": false
+    },
+    {
+      "id": "living_room",
+      "minX": -2.2,
+      "maxX": 2.8,
+      "minZ": 0.6,
+      "maxZ": 4.8,
+      "floor": "parquet",
+      "floorColor": "#cfa97e",
+      "wallHeight": 2.8,
+      "ceiling": false
+    },
+    {
+      "id": "hallway",
+      "minX": -2.2,
+      "maxX": 0.8,
+      "minZ": -1.2,
+      "maxZ": 0.6,
+      "floor": "parquet",
+      "floorColor": "#c49d71",
+      "wallHeight": 2.8,
+      "ceiling": false
+    },
+    {
+      "id": "downstairs_bath",
+      "minX": 0.8,
+      "maxX": 2.8,
+      "minZ": -1.2,
+      "maxZ": 0.6,
+      "floor": "tile",
+      "floorColor": "#d8dfd9",
+      "wallHeight": 2.8,
+      "ceiling": false
+    },
+    {
+      "id": "dining_room",
+      "minX": -2.2,
+      "maxX": 0.4,
+      "minZ": -4.8,
+      "maxZ": -1.2,
+      "floor": "parquet",
+      "floorColor": "#cfa97e",
+      "wallHeight": 2.8,
+      "ceiling": false
+    },
+    {
+      "id": "kitchen",
+      "minX": 0.4,
+      "maxX": 2.8,
+      "minZ": -4.8,
+      "maxZ": -1.2,
+      "floor": "tile",
+      "floorColor": "#e3ded3",
+      "wallHeight": 2.8,
+      "ceiling": false
+    },
+    {
+      "id": "laundry_room",
+      "minX": 2.8,
+      "maxX": 6.4,
+      "minZ": -4.8,
+      "maxZ": -1.6,
+      "floor": "terrazzo",
+      "floorColor": "#d2d0c8",
+      "wallHeight": 2.8,
+      "ceiling": false
+    },
+    {
+      "id": "garage",
+      "minX": 2.8,
+      "maxX": 6.4,
+      "minZ": -1.6,
+      "maxZ": 4.8,
+      "floor": "concrete",
+      "floorColor": "#9e9c95",
+      "wallHeight": 2.8,
+      "ceiling": false
+    },
+    {
+      "id": "master_bedroom",
+      "minX": -6.4,
+      "maxX": -2.2,
+      "minZ": -1.2,
+      "maxZ": 4.8,
+      "floor": "carpet",
+      "floorColor": "#6d7f91",
+      "wallHeight": 2.8,
+      "ceiling": false
+    },
+    {
+      "id": "master_bath",
+      "minX": -6.4,
+      "maxX": -2.2,
+      "minZ": -4.8,
+      "maxZ": -1.2,
+      "floor": "tile",
+      "floorColor": "#dedad0",
+      "wallHeight": 2.8,
+      "ceiling": false
+    }
+  ],
+  "walls": [
+    {
+      "id": "fence_north",
+      "pos": [0, 0.825, -8.6],
+      "size": [19.4, 1.65, 0.18],
+      "rot": [0, 0, 0],
+      "color": "#7b5b3e",
+      "surface": "wood_teak",
+      "climbable": false
+    },
+    {
+      "id": "fence_west",
+      "pos": [-9.6, 0.825, 0.3],
+      "size": [0.18, 1.65, 17.8],
+      "rot": [0, 0, 0],
+      "color": "#7b5b3e",
+      "surface": "wood_teak",
+      "climbable": false
+    },
+    {
+      "id": "fence_east",
+      "pos": [9.6, 0.825, 0.3],
+      "size": [0.18, 1.65, 17.8],
+      "rot": [0, 0, 0],
+      "color": "#7b5b3e",
+      "surface": "wood_teak",
+      "climbable": false
+    },
+    {
+      "id": "fence_south_west",
+      "pos": [-3.0, 0.825, 9.2],
+      "size": [13.2, 1.65, 0.18],
+      "rot": [0, 0, 0],
+      "color": "#7b5b3e",
+      "surface": "wood_teak",
+      "climbable": false
+    },
+    {
+      "id": "gate_post_west",
+      "pos": [3.6, 0.95, 9.2],
+      "size": [0.32, 1.9, 0.32],
+      "rot": [0, 0, 0],
+      "color": "#2563eb",
+      "surface": "concrete",
+      "climbable": false
+    },
+    {
+      "id": "gate_driveway_closed",
+      "pos": [5.1, 0.8, 9.2],
+      "size": [2.68, 1.6, 0.14],
+      "rot": [0, 0, 0],
+      "color": "#63462d",
+      "surface": "wood_walnut",
+      "climbable": false
+    },
+    {
+      "id": "gate_post_east",
+      "pos": [6.6, 0.95, 9.2],
+      "size": [0.32, 1.9, 0.32],
+      "rot": [0, 0, 0],
+      "color": "#2563eb",
+      "surface": "concrete",
+      "climbable": false
+    },
+    {
+      "id": "fence_south_east",
+      "pos": [8.1, 0.825, 9.2],
+      "size": [3.0, 1.65, 0.18],
+      "rot": [0, 0, 0],
+      "color": "#7b5b3e",
+      "surface": "wood_teak",
+      "climbable": false
+    },
+
+    {
+      "id": "ext_s_w1",
+      "pos": [-5.8, 1.4, 4.8],
+      "size": [1.2, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_mbr_sill",
+      "pos": [-4.3, 0.425, 4.8],
+      "size": [1.8, 0.85, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_mbr_win",
+      "pos": [-4.3, 1.525, 4.8],
+      "size": [1.8, 1.35, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_s_mbr_lintel",
+      "pos": [-4.3, 2.5, 4.8],
+      "size": [1.8, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_w2",
+      "pos": [-2.65, 1.4, 4.8],
+      "size": [1.5, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_liv_w_sill",
+      "pos": [-1.275, 0.425, 4.8],
+      "size": [1.25, 0.85, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_liv_w_win",
+      "pos": [-1.275, 1.525, 4.8],
+      "size": [1.25, 1.35, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_s_liv_w_lintel",
+      "pos": [-1.275, 2.5, 4.8],
+      "size": [1.25, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_front_door_lintel",
+      "pos": [0.0, 2.5, 4.8],
+      "size": [1.3, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_liv_e_sill",
+      "pos": [1.275, 0.425, 4.8],
+      "size": [1.25, 0.85, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_liv_e_win",
+      "pos": [1.275, 1.525, 4.8],
+      "size": [1.25, 1.35, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_s_liv_e_lintel",
+      "pos": [1.275, 2.5, 4.8],
+      "size": [1.25, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_e1",
+      "pos": [2.65, 1.4, 4.8],
+      "size": [1.5, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_garage_door",
+      "pos": [4.6, 1.15, 4.8],
+      "size": [2.4, 2.3, 0.12],
+      "rot": [0, 0, 0],
+      "color": "#efece6",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_garage_lintel",
+      "pos": [4.6, 2.55, 4.8],
+      "size": [2.4, 0.5, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_s_e2",
+      "pos": [6.1, 1.4, 4.8],
+      "size": [0.6, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+
+    {
+      "id": "ext_n_w1",
+      "pos": [-5.6, 1.4, -4.8],
+      "size": [1.6, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_mbath_sill",
+      "pos": [-4.1, 0.625, -4.8],
+      "size": [1.4, 1.25, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_mbath_win",
+      "pos": [-4.1, 1.725, -4.8],
+      "size": [1.4, 0.95, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_n_mbath_lintel",
+      "pos": [-4.1, 2.5, -4.8],
+      "size": [1.4, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_w2",
+      "pos": [-2.65, 1.4, -4.8],
+      "size": [1.5, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_din_sill",
+      "pos": [-1.25, 0.425, -4.8],
+      "size": [1.3, 0.85, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_din_win",
+      "pos": [-1.25, 1.525, -4.8],
+      "size": [1.3, 1.35, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_n_din_lintel",
+      "pos": [-1.25, 2.5, -4.8],
+      "size": [1.3, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_back_door_lintel",
+      "pos": [0.0, 2.5, -4.8],
+      "size": [1.2, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_mid",
+      "pos": [0.9, 1.4, -4.8],
+      "size": [0.6, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_kit_sill",
+      "pos": [1.8, 0.475, -4.8],
+      "size": [1.2, 0.95, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_kit_win",
+      "pos": [1.8, 1.575, -4.8],
+      "size": [1.2, 1.25, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_n_kit_lintel",
+      "pos": [1.8, 2.5, -4.8],
+      "size": [1.2, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_e1",
+      "pos": [3.2, 1.4, -4.8],
+      "size": [1.6, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_laun_sill",
+      "pos": [4.6, 0.475, -4.8],
+      "size": [1.2, 0.95, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_laun_win",
+      "pos": [4.6, 1.575, -4.8],
+      "size": [1.2, 1.25, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_n_laun_lintel",
+      "pos": [4.6, 2.5, -4.8],
+      "size": [1.2, 0.6, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_n_e2",
+      "pos": [5.8, 1.4, -4.8],
+      "size": [1.2, 2.8, 0.22],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+
+    {
+      "id": "ext_w_n",
+      "pos": [-6.4, 1.4, -2.7],
+      "size": [0.22, 2.8, 4.2],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_w_win_sill",
+      "pos": [-6.4, 0.425, 0.3],
+      "size": [0.22, 0.85, 1.8],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_w_win",
+      "pos": [-6.4, 1.525, 0.3],
+      "size": [0.16, 1.35, 1.8],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_w_win_lintel",
+      "pos": [-6.4, 2.5, 0.3],
+      "size": [0.22, 0.6, 1.8],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_w_s",
+      "pos": [-6.4, 1.4, 3.0],
+      "size": [0.22, 2.8, 3.6],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+
+    {
+      "id": "ext_e_n",
+      "pos": [6.4, 1.4, -4.3],
+      "size": [0.22, 2.8, 1.0],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_e_mud_door_lintel",
+      "pos": [6.4, 2.5, -3.2],
+      "size": [0.22, 0.6, 1.2],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_e_mid",
+      "pos": [6.4, 1.4, -1.0],
+      "size": [0.22, 2.8, 3.2],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_e_gar_sill",
+      "pos": [6.4, 0.5, 1.4],
+      "size": [0.22, 1.0, 1.6],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_e_gar_win",
+      "pos": [6.4, 1.6, 1.4],
+      "size": [0.16, 1.2, 1.6],
+      "rot": [0, 0, 0],
+      "color": "#cbe8f8",
+      "surface": "glass"
+    },
+    {
+      "id": "ext_e_gar_lintel",
+      "pos": [6.4, 2.5, 1.4],
+      "size": [0.22, 0.6, 1.6],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+    {
+      "id": "ext_e_s",
+      "pos": [6.4, 1.4, 3.5],
+      "size": [0.22, 2.8, 2.6],
+      "rot": [0, 0, 0],
+      "color": "#dfd6c7",
+      "surface": "plaster"
+    },
+
+    {
+      "id": "int_west_wing_n",
+      "pos": [-2.2, 1.4, -3.0],
+      "size": [0.16, 2.8, 3.6],
+      "rot": [0, 0, 0],
+      "color": "#e8e2d6",
+      "surface": "plaster"
+    },
+    {
+      "id": "int_west_wing_jamb",
+      "pos": [-2.2, 1.4, -1.05],
+      "size": [0.16, 2.8, 0.3],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+    {
+      "id": "int_mbr_door_lintel",
+      "pos": [-2.2, 2.5, -0.3],
+      "size": [0.16, 0.6, 1.2],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+    {
+      "id": "int_west_wing_s",
+      "pos": [-2.2, 1.4, 2.55],
+      "size": [0.16, 2.8, 4.5],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+
+    {
+      "id": "int_mbath_w",
+      "pos": [-5.5, 1.4, -1.2],
+      "size": [1.8, 2.8, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#e8e2d6",
+      "surface": "plaster"
+    },
+    {
+      "id": "int_mbath_door_lintel",
+      "pos": [-4.0, 2.5, -1.2],
+      "size": [1.2, 0.6, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#e8e2d6",
+      "surface": "plaster"
+    },
+    {
+      "id": "int_mbath_e",
+      "pos": [-2.8, 1.4, -1.2],
+      "size": [1.2, 2.8, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#e8e2d6",
+      "surface": "plaster"
+    },
+
+    {
+      "id": "int_liv_hall_w",
+      "pos": [-1.8, 1.4, 0.6],
+      "size": [0.8, 2.8, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+    {
+      "id": "int_liv_hall_arch",
+      "pos": [-0.6, 2.5, 0.6],
+      "size": [1.6, 0.6, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+    {
+      "id": "int_liv_bath_e",
+      "pos": [1.5, 1.4, 0.6],
+      "size": [2.6, 2.8, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+
+    {
+      "id": "int_dbath_w_n",
+      "pos": [0.8, 1.4, -1.05],
+      "size": [0.16, 2.8, 0.3],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+    {
+      "id": "int_dbath_door_lintel",
+      "pos": [0.8, 2.5, -0.35],
+      "size": [0.16, 0.6, 1.1],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+    {
+      "id": "int_dbath_w_s",
+      "pos": [0.8, 1.4, 0.4],
+      "size": [0.16, 2.8, 0.4],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+
+    {
+      "id": "int_hall_din_w",
+      "pos": [-1.9, 1.4, -1.2],
+      "size": [0.6, 2.8, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+    {
+      "id": "int_hall_din_arch",
+      "pos": [-0.7, 2.5, -1.2],
+      "size": [1.8, 0.6, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#a67c52",
+      "surface": "wood_oak"
+    },
+    {
+      "id": "int_dbath_kit_e",
+      "pos": [1.5, 1.4, -1.2],
+      "size": [2.6, 2.8, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#e8e2d6",
+      "surface": "plaster"
+    },
+
+    {
+      "id": "int_east_wing_n",
+      "pos": [2.8, 1.4, -4.0],
+      "size": [0.16, 2.8, 1.6],
+      "rot": [0, 0, 0],
+      "color": "#e8e2d6",
+      "surface": "plaster"
+    },
+    {
+      "id": "int_kit_laun_lintel",
+      "pos": [2.8, 2.5, -2.6],
+      "size": [0.16, 0.6, 1.2],
+      "rot": [0, 0, 0],
+      "color": "#e8e2d6",
+      "surface": "plaster"
+    },
+    {
+      "id": "int_east_wing_s",
+      "pos": [2.8, 1.4, 1.4],
+      "size": [0.16, 2.8, 6.8],
+      "rot": [0, 0, 0],
+      "color": "#dcd6c9",
+      "surface": "plaster"
+    },
+
+    {
+      "id": "int_laun_gar_w",
+      "pos": [3.4, 1.4, -1.6],
+      "size": [1.2, 2.8, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#dcd6c9",
+      "surface": "plaster"
+    },
+    {
+      "id": "int_laun_gar_lintel",
+      "pos": [4.6, 2.5, -1.6],
+      "size": [1.2, 0.6, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#dcd6c9",
+      "surface": "plaster"
+    },
+    {
+      "id": "int_laun_gar_e",
+      "pos": [5.8, 1.4, -1.6],
+      "size": [1.2, 2.8, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#dcd6c9",
+      "surface": "plaster"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "porch_step",
+      "label": "Front Porch Stoop",
+      "pos": [0.0, 0.06, 6.45],
+      "size": [1.5, 0.12, 0.36],
+      "rot": [0, 0, 0],
+      "color": "#c2beb4",
+      "surface": "concrete",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "realty_post",
+      "label": "Realty Sign Post",
+      "pos": [-2.5, 0.45, 6.9],
+      "size": [0.1, 0.9, 0.1],
+      "rot": [0, 0, 0],
+      "color": "#ebe6dc",
+      "surface": "wood_oak",
+      "climbable": false,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "backyard_pedestal",
+      "label": "Backyard Stone Pedestal",
+      "pos": [-1.25, 0.36, -6.9],
+      "size": [0.68, 0.72, 0.68],
+      "rot": [0, 0, 0],
+      "color": "#9c988e",
+      "surface": "concrete",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "patio_bench",
+      "label": "Back Patio Bench",
+      "pos": [1.35, 0.23, -5.35],
+      "size": [1.3, 0.46, 0.52],
+      "rot": [0, 0, 0],
+      "color": "#8c623d",
+      "surface": "wood_teak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+
+    {
+      "id": "living_sofa_seat",
+      "label": "Living Room Sofa",
+      "pos": [1.85, 0.22, 2.55],
+      "size": [0.85, 0.44, 2.1],
+      "rot": [0, 0, 0],
+      "color": "#5b6b57",
+      "surface": "none",
+      "roughness": 0.85,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "living_sofa_back",
+      "label": "Sofa Backrest",
+      "pos": [2.22, 0.44, 2.55],
+      "size": [0.18, 0.88, 2.1],
+      "rot": [0, 0, 0],
+      "color": "#4d5c49",
+      "surface": "none",
+      "roughness": 0.85,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "living_coffee_table",
+      "label": "Oak Coffee Table",
+      "pos": [0.65, 0.22, 2.55],
+      "size": [0.75, 0.44, 1.35],
+      "rot": [0, 0, 0],
+      "color": "#9c6f44",
+      "surface": "wood_oak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "living_tv_stand",
+      "label": "TV Console Stand",
+      "pos": [-1.72, 0.28, 2.55],
+      "size": [0.64, 0.56, 1.65],
+      "rot": [0, 0, 0],
+      "color": "#6e4b2e",
+      "surface": "wood_walnut",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "living_end_table",
+      "label": "Corner End Table",
+      "pos": [-1.72, 0.27, 4.15],
+      "size": [0.58, 0.54, 0.58],
+      "rot": [0, 0, 0],
+      "color": "#9c6f44",
+      "surface": "wood_oak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+
+    {
+      "id": "bath_down_vanity",
+      "label": "Downstairs Bath Sink",
+      "pos": [2.38, 0.41, -0.68],
+      "size": [0.62, 0.82, 0.82],
+      "rot": [0, 0, 0],
+      "color": "#e8e4dc",
+      "surface": "plaster",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "bath_down_toilet_base",
+      "label": "Downstairs Toilet",
+      "pos": [2.28, 0.21, 0.18],
+      "size": [0.56, 0.42, 0.44],
+      "rot": [0, 0, 0],
+      "color": "#f5f5f0",
+      "surface": "plaster",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "bath_down_toilet_tank",
+      "label": "Toilet Tank",
+      "pos": [2.56, 0.44, 0.18],
+      "size": [0.22, 0.44, 0.42],
+      "rot": [0, 0, 0],
+      "color": "#f5f5f0",
+      "surface": "plaster",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+
+    {
+      "id": "dining_table",
+      "label": "Dining Table",
+      "pos": [-1.05, 0.37, -2.95],
+      "size": [1.35, 0.74, 1.05],
+      "rot": [0, 0, 0],
+      "color": "#a47549",
+      "surface": "wood_oak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "dining_chair_1",
+      "label": "Dining Chair",
+      "pos": [-1.05, 0.23, -2.12],
+      "size": [0.48, 0.46, 0.48],
+      "rot": [0, 0, 0],
+      "color": "#8c6038",
+      "surface": "wood_oak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "kitchen_counter_n",
+      "label": "Kitchen Sink Counter",
+      "pos": [1.38, 0.45, -4.32],
+      "size": [1.75, 0.9, 0.68],
+      "rot": [0, 0, 0],
+      "color": "#dcd7cc",
+      "surface": "terrazzo",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "kitchen_stool",
+      "label": "Kitchen Step Stool",
+      "pos": [1.05, 0.24, -3.65],
+      "size": [0.48, 0.48, 0.48],
+      "rot": [0, 0, 0],
+      "color": "#b58456",
+      "surface": "wood_oak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "kitchen_fridge",
+      "label": "Refrigerator",
+      "pos": [2.36, 0.88, -3.55],
+      "size": [0.68, 1.76, 0.68],
+      "rot": [0, 0, 0],
+      "color": "#e5e7eb",
+      "surface": "plaster",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+
+    {
+      "id": "laundry_washer",
+      "label": "Washing Machine",
+      "pos": [4.15, 0.43, -4.28],
+      "size": [0.72, 0.86, 0.72],
+      "rot": [0, 0, 0],
+      "color": "#f1f5f9",
+      "surface": "plaster",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "laundry_dryer",
+      "label": "Clothes Dryer",
+      "pos": [4.98, 0.43, -4.28],
+      "size": [0.72, 0.86, 0.72],
+      "rot": [0, 0, 0],
+      "color": "#e2e8f0",
+      "surface": "plaster",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "laundry_step_bin",
+      "label": "Laundry Hamper",
+      "pos": [3.5, 0.22, -4.15],
+      "size": [0.46, 0.44, 0.56],
+      "rot": [0, 0, 0],
+      "color": "#64748b",
+      "surface": "none",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+
+    {
+      "id": "garage_bench",
+      "label": "Garage Workbench",
+      "pos": [3.32, 0.42, 0.85],
+      "size": [0.76, 0.84, 2.1],
+      "rot": [0, 0, 0],
+      "color": "#8b5e3c",
+      "surface": "wood_teak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "garage_crate",
+      "label": "Wooden Crate",
+      "pos": [3.35, 0.23, 2.25],
+      "size": [0.58, 0.46, 0.58],
+      "rot": [0, 0, 0],
+      "color": "#a67b51",
+      "surface": "wood_oak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+
+    {
+      "id": "master_bed",
+      "label": "Master Bed",
+      "pos": [-5.15, 0.26, 2.15],
+      "size": [2.1, 0.52, 1.65],
+      "rot": [0, 0, 0],
+      "color": "#3b5998",
+      "surface": "carpet",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "master_headboard",
+      "label": "Bed Headboard",
+      "pos": [-6.18, 0.52, 2.15],
+      "size": [0.16, 1.04, 1.68],
+      "rot": [0, 0, 0],
+      "color": "#5c3d24",
+      "surface": "wood_walnut",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "master_pillow",
+      "label": "Bed Pillows",
+      "pos": [-5.85, 0.57, 2.15],
+      "size": [0.38, 0.1, 1.35],
+      "rot": [0, 0, 0],
+      "color": "#f8fafc",
+      "surface": "plaster",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "master_nightstand",
+      "label": "Master Nightstand",
+      "pos": [-5.82, 0.27, 0.95],
+      "size": [0.54, 0.54, 0.54],
+      "rot": [0, 0, 0],
+      "color": "#6b472b",
+      "surface": "wood_walnut",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "master_desk",
+      "label": "Bedroom Computer Desk",
+      "pos": [-4.25, 0.37, 4.18],
+      "size": [1.55, 0.74, 0.76],
+      "rot": [0, 0, 0],
+      "color": "#9a6d43",
+      "surface": "wood_oak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+
+    {
+      "id": "tub_rim_west",
+      "label": "Master Bathtub Rim",
+      "pos": [-6.18, 0.28, -3.55],
+      "size": [0.16, 0.56, 1.8],
+      "rot": [0, 0, 0],
+      "color": "#f8fafc",
+      "surface": "tile",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "tub_rim_east",
+      "label": "Master Bathtub Rim",
+      "pos": [-5.32, 0.28, -3.55],
+      "size": [0.16, 0.56, 1.8],
+      "rot": [0, 0, 0],
+      "color": "#f8fafc",
+      "surface": "tile",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "tub_rim_north",
+      "label": "Master Bathtub Rim",
+      "pos": [-5.75, 0.28, -4.37],
+      "size": [0.7, 0.56, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#f8fafc",
+      "surface": "tile",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "tub_rim_south",
+      "label": "Master Bathtub Rim",
+      "pos": [-5.75, 0.28, -2.73],
+      "size": [0.7, 0.56, 0.16],
+      "rot": [0, 0, 0],
+      "color": "#f8fafc",
+      "surface": "tile",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "tub_water",
+      "label": "Filled Bathtub Basin",
+      "pos": [-5.75, 0.06, -3.55],
+      "size": [0.7, 0.12, 1.48],
+      "rot": [0, 0, 0],
+      "color": "#7dd3fc",
+      "surface": "none",
+      "roughness": 0.2,
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "master_vanity",
+      "label": "Master Bath Vanity",
+      "pos": [-2.62, 0.41, -3.65],
+      "size": [0.64, 0.82, 1.25],
+      "rot": [0, 0, 0],
+      "color": "#ebe6dc",
+      "surface": "plaster",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    },
+    {
+      "id": "master_bath_stool",
+      "label": "Bath Step Stool",
+      "pos": [-2.85, 0.22, -2.55],
+      "size": [0.46, 0.44, 0.46],
+      "rot": [0, 0, 0],
+      "color": "#b58456",
+      "surface": "wood_oak",
+      "climbable": true,
+      "physicsMaterial": "wood"
+    }
+  ],
+  "props": [
+    {
+      "id": "porch_plant",
+      "type": "pottedPlant",
+      "pos": [-1.15, 0.0, 5.25],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "house",
+      "scale": 1.05
+    },
+    {
+      "id": "pedestal_orb",
+      "type": "jar",
+      "pos": [-1.25, 0.72, -6.9],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "house",
+      "contents": "#38bdf8",
+      "lidColor": "#1d4ed8",
+      "glassColor": "#60a5fa",
+      "label": "Knocked Soul-Blue Jar Off Pedestal!"
+    },
+    {
+      "id": "patio_plant",
+      "type": "pottedPlant",
+      "pos": [1.72, 0.46, -5.35],
+      "rot": [0, 1.1, 0],
+      "onSurface": true,
+      "category": "house",
+      "scale": 0.95
+    },
+    {
+      "id": "patio_mug",
+      "type": "mug",
+      "pos": [1.02, 0.46, -5.35],
+      "rot": [0, -0.5, 0],
+      "onSurface": true,
+      "category": "house",
+      "color": "#2563eb",
+      "steam": false
+    },
+
+    {
+      "id": "living_mug",
+      "type": "mug",
+      "pos": [0.62, 0.44, 2.08],
+      "rot": [0, 0.8, 0],
+      "onSurface": true,
+      "category": "living",
+      "color": "#b91c1c",
+      "steam": true
+    },
+    {
+      "id": "living_wad_case",
+      "type": "gameCase",
+      "pos": [0.58, 0.44, 2.52],
+      "rot": [0, 1.35, 0],
+      "onSurface": true,
+      "category": "living",
+      "color": "#1e3a8a",
+      "accent": "#f59e0b",
+      "title": "DOOM II"
+    },
+    {
+      "id": "living_books",
+      "type": "bookStack",
+      "pos": [0.68, 0.44, 2.95],
+      "rot": [0, -0.18, 0],
+      "onSurface": true,
+      "category": "living",
+      "count": 3
+    },
+    {
+      "id": "living_tv",
+      "type": "officeMonitor",
+      "pos": [-1.76, 0.56, 2.75],
+      "rot": [0, 1.5708, 0],
+      "onSurface": true,
+      "category": "living",
+      "screenTitle": "CH 03 — VIDEO 1",
+      "screenText": "MAP01 : ENTRYWAY\nKILLS    0%\nITEMS    0%\nSECRET   0%",
+      "screenBg": "#111827",
+      "screenFg": "#93c5fd",
+      "screenAccent": "#2563eb"
+    },
+    {
+      "id": "living_console",
+      "type": "gameConsole",
+      "pos": [-1.68, 0.56, 2.02],
+      "rot": [0, 1.5708, 0],
+      "onSurface": true,
+      "category": "living"
+    },
+
+    {
+      "id": "bath_down_soap",
+      "type": "bottle",
+      "pos": [2.35, 0.82, -0.48],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "house",
+      "style": "spray",
+      "color": "#38bdf8"
+    },
+    {
+      "id": "bath_down_cup",
+      "type": "mug",
+      "pos": [2.38, 0.82, -0.86],
+      "rot": [0, 2.1, 0],
+      "onSurface": true,
+      "category": "house",
+      "color": "#e2e8f0",
+      "coffee": false,
+      "steam": false
+    },
+
+    {
+      "id": "dining_plate",
+      "type": "plate",
+      "pos": [-1.32, 0.74, -2.95],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen"
+    },
+    {
+      "id": "dining_bowl",
+      "type": "bowl",
+      "pos": [-0.78, 0.74, -3.15],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#eab308"
+    },
+    {
+      "id": "dining_wine",
+      "type": "bottle",
+      "pos": [-0.82, 0.74, -2.68],
+      "rot": [0, 0.3, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#581c87"
+    },
+    {
+      "id": "kitchen_pepsi_can",
+      "type": "can",
+      "pos": [0.78, 0.9, -4.28],
+      "rot": [0, 0.4, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#1d4ed8",
+      "bandColor": "#ef4444"
+    },
+    {
+      "id": "kitchen_mug",
+      "type": "mug",
+      "pos": [1.18, 0.9, -4.26],
+      "rot": [0, -0.6, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "color": "#dc2626",
+      "steam": true
+    },
+    {
+      "id": "kitchen_orange",
+      "type": "fruit",
+      "pos": [1.62, 0.9, -4.28],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "kind": "orange"
+    },
+    {
+      "id": "kitchen_apple",
+      "type": "fruit",
+      "pos": [1.96, 0.9, -4.32],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "kitchen",
+      "kind": "apple"
+    },
+
+    {
+      "id": "laundry_detergent",
+      "type": "jug",
+      "pos": [4.15, 0.86, -4.28],
+      "rot": [0, 0.25, 0],
+      "onSurface": true,
+      "category": "house",
+      "color": "#2563eb"
+    },
+    {
+      "id": "laundry_bin",
+      "type": "storageBin",
+      "pos": [4.98, 0.86, -4.28],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "house",
+      "size": [0.36, 0.22, 0.28],
+      "lidColor": "#3b82f6",
+      "tubColor": "#cbd5e1"
+    },
+
+    {
+      "id": "garage_paint",
+      "type": "paintCan",
+      "pos": [3.32, 0.84, 0.08],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "house",
+      "paintColor": "#ef4444"
+    },
+    {
+      "id": "garage_spray",
+      "type": "sprayCan",
+      "pos": [3.38, 0.84, 0.58],
+      "rot": [0, 0.6, 0],
+      "onSurface": true,
+      "category": "house",
+      "color": "#eab308"
+    },
+    {
+      "id": "garage_tape",
+      "type": "tapeRoll",
+      "pos": [3.28, 0.84, 1.05],
+      "rot": [0, 0.2, 0],
+      "onSurface": true,
+      "category": "house"
+    },
+    {
+      "id": "garage_box_1",
+      "type": "cardboardBox",
+      "pos": [3.34, 0.84, 1.56],
+      "rot": [0, 1.57, 0],
+      "onSurface": true,
+      "category": "house",
+      "size": [0.38, 0.26, 0.3],
+      "lid": true,
+      "tape": true,
+      "labelText": "YARD TOOLS"
+    },
+    {
+      "id": "garage_box_floor",
+      "type": "cardboardBox",
+      "pos": [5.65, 0.0, -0.55],
+      "rot": [0, -0.35, 0],
+      "onSurface": true,
+      "category": "house",
+      "size": [0.44, 0.32, 0.36],
+      "lid": true,
+      "tape": true,
+      "labelText": "OLD WADS"
+    },
+
+    {
+      "id": "master_journal",
+      "type": "book",
+      "pos": [-5.82, 0.54, 0.95],
+      "rot": [0, 0.35, 0],
+      "onSurface": true,
+      "category": "bedroom",
+      "coverColor": "#1e3a8a",
+      "label": "Knocked Journal Off Nightstand!"
+    },
+    {
+      "id": "master_pc_monitor",
+      "type": "officeMonitor",
+      "pos": [-4.25, 0.74, 4.35],
+      "rot": [0, 3.1416, 0],
+      "onSurface": true,
+      "category": "bedroom",
+      "screenTitle": "journal_aug2022.txt",
+      "screenText": "Found Tom's old floppy backups.\nmyhouse.wad — 1 map, Doom II.\nWait... did I add that hallway?",
+      "screenBg": "#0f172a",
+      "screenFg": "#e2e8f0",
+      "screenAccent": "#eab308"
+    },
+    {
+      "id": "master_keyboard",
+      "type": "keyboard",
+      "pos": [-4.18, 0.74, 3.98],
+      "rot": [0, 3.1416, 0],
+      "onSurface": true,
+      "category": "bedroom",
+      "style": "vintage"
+    },
+    {
+      "id": "master_mouse",
+      "type": "mouse",
+      "pos": [-4.68, 0.74, 3.98],
+      "rot": [0, 3.1416, 0],
+      "onSurface": true,
+      "category": "bedroom"
+    },
+    {
+      "id": "master_bath_bottle",
+      "type": "bottle",
+      "pos": [-2.6, 0.82, -3.32],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "bedroom",
+      "color": "#eab308"
+    },
+    {
+      "id": "master_bath_jar",
+      "type": "jar",
+      "pos": [-2.62, 0.82, -3.95],
+      "rot": [0, 0, 0],
+      "onSurface": true,
+      "category": "bedroom"
+    }
+  ],
+  "cables": {
+    "standard": "nema",
+    "strips": [
+      {
+        "id": "strip_living_tv",
+        "pos": [-1.22, 0.04, 3.38],
+        "rotY": 1.5708,
+        "feedTarget": [-2.11, 0.28, 3.38]
+      }
+    ],
+    "outlets": [
+      {
+        "id": "outlet_living_west",
+        "pos": [-2.11, 0.28, 3.38],
+        "rotY": 1.5708
+      },
+      {
+        "id": "outlet_master_south",
+        "pos": [-3.55, 0.28, 4.68],
+        "rotY": 3.1416
+      }
+    ],
+    "items": [
+      {
+        "id": "cable_living_tv",
+        "deviceId": "living_tv",
+        "friendlyName": "Living Room TV",
+        "chaosLabel": "Unplugged Living Room TV! Signal Lost!",
+        "socketPos": [-1.22, 0.046, 3.26],
+        "unpluggedPos": [-0.85, 0.025, 3.12],
+        "floorMidOffset": [0.14, 0, -0.12],
+        "fallbackAnchor": [-1.76, 0.62, 2.75],
+        "socketType": "strip",
+        "collarColor": "#2563eb",
+        "braidColors": ["#1e293b", "#334155"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_living_lamp",
+        "deviceId": "living_lava_lamp",
+        "friendlyName": "Corner Lava Lamp",
+        "chaosLabel": "Yanked Corner Lava Lamp Cord!",
+        "socketPos": [-1.22, 0.046, 3.5],
+        "unpluggedPos": [-0.88, 0.025, 3.68],
+        "floorMidOffset": [0.12, 0, 0.14],
+        "fallbackAnchor": [-1.72, 0.58, 4.15],
+        "socketType": "strip",
+        "collarColor": "#f97316",
+        "braidColors": ["#271e18", "#9a3412"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      },
+      {
+        "id": "cable_master_pc",
+        "deviceId": "master_pc_monitor",
+        "friendlyName": "Bedroom Desktop PC",
+        "chaosLabel": "Pulled Bedroom PC Power Cord! Unsaved WAD Lost!",
+        "socketPos": [-3.55, 0.28, 4.66],
+        "unpluggedPos": [-3.55, 0.025, 3.62],
+        "floorMidOffset": [0.16, 0, -0.18],
+        "fallbackAnchor": [-4.25, 0.8, 4.35],
+        "socketType": "south_wall",
+        "collarColor": "#eab308",
+        "braidColors": ["#1f2937", "#4b5563"],
+        "interactRadius": 1.15,
+        "isDynamic": true
+      }
+    ]
+  }
+}
