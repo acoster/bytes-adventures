@@ -7,6 +7,7 @@ import { EventBus } from './core/events.js';
 import { WorldRegistry } from './core/registry.js';
 import { buildLevel } from './levels/index.js';
 import { LOW_GFX } from './core/gfxQuality.js';
+import { MeshBatcher } from './core/MeshBatcher.js';
 
 import { CatSystem } from './cats/CatSystem.js';
 import { GamepadManager } from './cats/GamepadManager.js';
@@ -42,6 +43,9 @@ class BasementCatastropheGame {
     this.levelSceneGroup = new THREE.Group();
     this.levelSceneGroup.name = 'ActiveLevelRoot';
     this.scene.add(this.levelSceneGroup);
+
+    // Merges static scenery and prop sub-meshes to cut draw calls (src/core/MeshBatcher.js)
+    this.batcher = new MeshBatcher();
 
     this.registry = new WorldRegistry({
       scene: this.levelSceneGroup,
@@ -103,6 +107,7 @@ class BasementCatastropheGame {
 
   _initRendererAndScene() {
     this.scene = new THREE.Scene();
+    this.scene.matrixWorldAutoUpdate = false; // see _renderFrame()
     this.scene.background = new THREE.Color(LEVELS[DEFAULT_LEVEL_ID].skyColor);
     this.scene.fog = new THREE.FogExp2(LEVELS[DEFAULT_LEVEL_ID].fogColor, LEVELS[DEFAULT_LEVEL_ID].fogDensity);
 
@@ -172,6 +177,7 @@ class BasementCatastropheGame {
       if (cats.orange?.body) catBodies.add(cats.orange.body);
     }
 
+    this.batcher.clear();
     this.registry.clearLevel({ keepBodies: catBodies });
     if (this.vfx) {
       this.vfx.reset();
@@ -185,6 +191,10 @@ class BasementCatastropheGame {
 
     // World geometry, props, and cables come from the level registry (src/levels/)
     this.level = buildLevel(cfg.id, this.registry);
+    // The World Editor picks and moves individual meshes, so it works on an unbatched level
+    if (!this.editor?.active) {
+      this.batcher.build(this.registry);
+    }
 
     if (this.catSystem) {
       this.catSystem.setLevelConfig(cfg);
@@ -333,6 +343,7 @@ class BasementCatastropheGame {
     // Restart the settle grace window (registry ignores falls/breaks for the first 0.8s)
     this.elapsed = 0;
     this.registry.resetAll();
+    this.batcher.requestReadmit();
     this.catSystem.reset();
     this.vfx.reset();
     this.hud.resetScore();
@@ -374,7 +385,7 @@ class BasementCatastropheGame {
 
     if (this.editorMode && this.editor && !this.editor.playtesting) {
       this.editor.update(dt);
-      this.renderer.render(this.scene, this.camera);
+      this._renderFrame();
       return;
     }
 
@@ -435,6 +446,14 @@ class BasementCatastropheGame {
       touchActive: touchFrame.touchActive,
     });
 
+    this._renderFrame();
+  }
+
+  _renderFrame() {
+    // World matrices are updated here instead of inside render() so the batcher can see
+    // this frame's poses and un-merge anything that moved before it is drawn.
+    this.scene.updateMatrixWorld();
+    this.batcher.sync();
     this.renderer.render(this.scene, this.camera);
   }
 }

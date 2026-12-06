@@ -306,6 +306,8 @@ export class WorldEditor {
 
   enter(levelId = null) {
     this.active = true;
+    // Picking and gizmos need the individual meshes, not merged batches
+    this.game.batcher?.restoreAll();
     this.playtesting = false;
     this.selected = null;
     this.placeSpec = null;

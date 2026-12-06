@@ -80,6 +80,7 @@ import {
   applyPropState,
   MAX_PROPS_PER_SNAPSHOT,
 } from '../src/net/snapshot.js';
+import { MeshBatcher } from '../src/core/MeshBatcher.js';
 
 // Deterministic Math.random so paw-swipe spin kicks (and any other randomness) replay identically
 function mulberry32(seed) {
@@ -444,6 +445,94 @@ assert.equal(registry.dynamicProps.length, flatPropCount, 'Prop count mismatch o
   catSystem.reset();
 }
 
+// 5. Mesh batching: merging cuts the meshes drawn, and anything game code moves, hides, or
+// swaps after the merge is cut back out, so batches always match the unbatched scene.
+const batchCounts = {};
+{
+  const batcher = new MeshBatcher();
+  const _inv = new THREE.Matrix4();
+  const relMatrix = (rec) => {
+    const root = rec.batch.mesh.parent;
+    return _inv.copy(root.matrixWorld).invert().multiply(rec.mesh.matrixWorld).clone();
+  };
+  const drawnMeshes = () => {
+    let n = 0;
+    levelGroup.traverseVisible((o) => {
+      if (o.isMesh && o.layers.mask !== 0) n++;
+    });
+    return n;
+  };
+  const shownInLevel = (o) => {
+    for (let p = o; p && p !== levelGroup; p = p.parent) if (!p.visible) return false;
+    return true;
+  };
+  const tick = (frames) => {
+    stepSimulation(frames);
+    scene.updateMatrixWorld();
+    batcher.sync();
+  };
+  const assertBatchesMatch = (levelId, phase, baked) => {
+    for (const rec of batcher.records) {
+      if (rec.evicted) {
+        assert.notEqual(rec.mesh.layers.mask, 0, `${levelId}/${phase}: evicted mesh is not drawn`);
+        continue;
+      }
+      assert.equal(rec.mesh.layers.mask, 0, `${levelId}/${phase}: batched mesh also drawn on its own`);
+      assert(shownInLevel(rec.mesh), `${levelId}/${phase}: hidden mesh still drawn by its batch`);
+      assert(rec.mesh.material === rec.batch.mesh.material, `${levelId}/${phase}: material swapped`);
+      const cur = relMatrix(rec).elements;
+      const want = baked.get(rec).elements;
+      assert(
+        cur.every((v, i) => Math.abs(v - want[i]) < 1e-4),
+        `${levelId}/${phase}: moved mesh ${rec.mesh.name || rec.mesh.uuid} still drawn at its old pose`
+      );
+    }
+  };
+
+  for (const levelId of LEVEL_ORDER) {
+    loadLevel(levelId);
+    scene.updateMatrixWorld(true);
+    const before = drawnMeshes();
+    batcher.build(registry);
+    const after = drawnMeshes();
+    batchCounts[levelId] = `${before}→${after}`;
+    assert(after < before * 0.7, `${levelId}: batching only cut drawn meshes from ${before} to ${after}`);
+    const baked = new Map(batcher.records.map((r) => [r, relMatrix(r)]));
+    assertBatchesMatch(levelId, 'build', baked);
+
+    tick(240);
+    assertBatchesMatch(levelId, 'idle', baked);
+    for (const it of registry.interactables) {
+      if (it.canInteract()) it.onInteract({ catId: 'byte' });
+      tick(20);
+    }
+    assertBatchesMatch(levelId, 'interact', baked);
+    for (const [id] of registry.devices) registry.setDevicePower(id, false);
+    tick(60);
+    assertBatchesMatch(levelId, 'power-off', baked);
+    for (const p of registry.dynamicProps.slice(0, 40)) {
+      p.body.wakeUp();
+      p.body.velocity.set(1.5, 3, -1);
+      p.body.angularVelocity.set(4, 2, 1);
+    }
+    for (const p of registry.dynamicProps) registry.triggerPropChaos(p.id);
+    tick(180);
+    assertBatchesMatch(levelId, 'chaos', baked);
+    const evictedBeforeReset = batcher.stats.evicted;
+    registry.resetAll();
+    batcher.requestReadmit();
+    tick(1);
+    assertBatchesMatch(levelId, 'reset', baked);
+    assert(
+      batcher.stats.evicted <= evictedBeforeReset,
+      `${levelId}: reset should put meshes back into batches`
+    );
+    scores.length = 0;
+  }
+  batcher.clear();
+  loadLevel('flat');
+}
+
 console.log(
-  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(", ")} — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified, net snapshots round-trip.`
+  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(", ")} — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified, net snapshots round-trip, drawn meshes after batching: ${Object.entries(batchCounts).map(([k, v]) => `${k} ${v}`).join(', ')}.`
 );
