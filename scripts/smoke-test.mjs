@@ -281,10 +281,12 @@ function lampTiltDeg(rec) {
     assert.equal(scores.length, 0, `Expected 0 scores after tilt-and-recover, got ${scores.length}`);
   }
 
-  // Verify paw-swipe right next to the TV floor lamp, batting it into the open room, knocks it over and breaks it
+  // Verify paw-swipe from the living-room side of the TV floor lamp knocks it over and breaks it
   const byteCtrl = catSystem.controllers.byte;
-  byteCtrl.body.position.set(tvLamp.initPos[0] + 0.55, 0.25, tvLamp.initPos[2]);
-  byteCtrl.yaw = -Math.PI * 0.5; // face -X toward the lamp and the open room behind it
+  byteCtrl.body.position.set(tvLamp.initPos[0] - 0.55, 0.25, tvLamp.initPos[2]);
+  byteCtrl.body.velocity.set(0, 0, 0);
+  byteCtrl.yaw = Math.PI * 0.5; // face +X toward the lamp (the TV wall is just behind it)
+  stepSimulation(20);
   byteCtrl.swipeCooldown = 0;
   byteCtrl.swipe();
   stepSimulation(150);
@@ -293,6 +295,66 @@ function lampTiltDeg(rec) {
   assert.equal(tvLamp.broken, true, 'living_floor_lamp_tv should break when paw-swiped');
 
   unsubLampBroken();
+}
+
+// 1c. Knocked-over floor lamps fall away from the cat and never pin it
+{
+  const CAT_GROUP = 1 << 2;
+  const byteCtrl = catSystem.controllers.byte;
+  const orangeCtrl = catSystem.controllers.orange;
+  const shadePos = new THREE.Vector3();
+  const lampTouchesCat = (lamp, catBody) =>
+    world.contacts.some(
+      (c) => (c.bi === lamp.body && c.bj === catBody) || (c.bj === lamp.body && c.bi === catBody)
+    );
+  // [lampId, cat offset from lamp (x, z), min horizontal distance from cat to where the shade lands]
+  const cases = [
+    ['living_floor_lamp_tv', -0.8, 0.0, 0.8], // in the room, straight in front
+    ['living_floor_lamp_tv', -0.6, 0.5, 0.8], // beside the cat scratcher
+    ['living_floor_lamp_tv', -0.5, -0.4, 0.8], // by the utility cart
+    // The corner lamp is boxed in by two walls, the sofa and a side table, so its only clear
+    // lanes point towards where a cat can stand. It must still never push or pin the cat.
+    ['living_floor_lamp_corner', 0.3, -1.0, 0],
+    ['living_floor_lamp_corner', 0.6, -0.6, 0],
+    ['living_floor_lamp_corner', 0.4, -0.3, 0],
+  ];
+  for (const [lampId, ox, oz, minShadeDist] of cases) {
+    registry.resetAll();
+    catSystem.reset();
+    scores.length = 0;
+    simElapsed = 0;
+    stepSimulation(30);
+    const lamp = registry.propById.get(lampId);
+    const where = `${lampId} with cat at (${ox}, ${oz})`;
+    orangeCtrl.body.position.set(0, 0.4, -4);
+    byteCtrl.body.position.set(lamp.initPos[0] + ox, 1.2, lamp.initPos[2] + oz);
+    byteCtrl.body.velocity.set(0, 0, 0);
+    stepSimulation(45);
+    const catStart = byteCtrl.body.position.clone();
+    assert(lampTiltDeg(lamp) < 1, `${where}: lamp should be upright before the knock`);
+
+    registry.interactables.find((it) => it.id === `topple_${lampId}`).onInteract(catSystem.getActiveCat());
+    stepSimulation(200);
+
+    assert(lamp.scoredFall, `${where}: lamp should topple and score`);
+    assert(lampTiltDeg(lamp) > 45, `${where}: lamp should be down, tilt ${lampTiltDeg(lamp).toFixed(1)}deg`);
+    const catMoved = Math.hypot(byteCtrl.body.position.x - catStart.x, byteCtrl.body.position.z - catStart.z);
+    assert(catMoved < 0.1, `${where}: the falling lamp shoved the cat ${catMoved.toFixed(2)} m`);
+    assert(!lampTouchesCat(lamp, byteCtrl.body), `${where}: the lamp is resting on the cat`);
+    shadePos.set(0, 0.92, 0).applyQuaternion(lamp.mesh.quaternion).add(lamp.mesh.position);
+    const shadeDist = Math.hypot(shadePos.x - catStart.x, shadePos.z - catStart.z);
+    assert(shadeDist >= minShadeDist, `${where}: shade landed ${shadeDist.toFixed(2)} m from the cat`);
+
+    // Once the cat walks off, the fallen lamp is solid to cats again
+    byteCtrl.body.position.set(lamp.initPos[0] + ox * 3, 0.4, lamp.initPos[2] + oz * 3);
+    byteCtrl.body.velocity.set(0, 0, 0);
+    stepSimulation(20);
+    assert(lamp.body.collisionFilterMask & CAT_GROUP, `${where}: lamp should collide with cats again once clear`);
+  }
+  registry.resetAll();
+  catSystem.reset();
+  scores.length = 0;
+  simElapsed = 0;
 }
 
 // 2. Verify Level 1 (Basement Workshop) + Leak-Free Switch

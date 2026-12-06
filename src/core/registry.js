@@ -479,6 +479,9 @@ export class WorldRegistry {
       );
       rec.mesh.position.set(rec.initPos[0], rec.initPos[1], rec.initPos[2]);
       rec.mesh.quaternion.copy(rec.initQuat);
+      // Sleeping bodies skip integration, so refresh the world-space inertia now; otherwise the
+      // first impulse after a reset is applied with the inertia of the pose before the reset.
+      rec.body.updateInertiaWorld(true);
       rec.mesh.visible = true;
       if (rec.sleepInitially) {
         rec.body.sleep();

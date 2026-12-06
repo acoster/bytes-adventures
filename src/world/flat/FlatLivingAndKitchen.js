@@ -6,10 +6,14 @@ import {
   enableSmartShadows,
 } from '../../core/gfxUtils.js';
 import { registerPropType } from '../props/PropLibrary.js';
+import { COLLISION_GROUPS } from '../../core/constants.js';
 import { buildFlatShapes } from './FlatShellAndGarden.js';
 
 const _tmpVec = new THREE.Vector3();
 const _tmpQuat = new THREE.Quaternion();
+const _lampAxis = new THREE.Line3();
+const _lampClosest = new THREE.Vector3();
+const _catPos = new THREE.Vector3();
 const _livingTexCache = new Map();
 
 // Shared surface coordinates referenced by static furniture builders
@@ -2376,7 +2380,9 @@ export function buildFlatLivingAndKitchen(registry) {
     label = 'Toppled Living Room Floor Lamp!',
     breakLabel = 'Shattered Living Room Floor Lamp!',
     prompt = 'Topple Floor Lamp!',
-    tipDir = [-1, 0],
+    // World-space bearings (degrees, 0 = +X, 90 = +Z) along which this lamp has room to fall
+    // all the way over. The first is used when no cat position is known.
+    fallLanesDeg = [180],
   }) {
     const comY = 0.56;
     const shadeLocalY = 1.48 - comY;
@@ -2488,6 +2494,45 @@ export function buildFlatLivingAndKitchen(registry) {
 
     enableSmartShadows(lampGroup);
 
+    // While the lamp is coming down it passes through cats, so it can never land on or pin one.
+    // Cat collisions come back once it has settled and no cat is inside its footprint.
+    let ghostingCats = false;
+    let ghostTime = 0;
+    let solidMask = 0;
+    const setCatGhosting = (on) => {
+      if (on === ghostingCats) return;
+      ghostingCats = on;
+      ghostTime = 0;
+      const body = lampRec.body;
+      body.collisionFilterMask = on ? solidMask & ~COLLISION_GROUPS.CAT : solidMask;
+    };
+    const catsClearOfLamp = () => {
+      const body = lampRec.body;
+      _tmpVec.set(0, -comY, 0).applyQuaternion(lampRec.mesh.quaternion).add(lampRec.mesh.position);
+      _lampAxis.start.copy(_tmpVec);
+      _tmpVec.set(0, shadeLocalY + 0.115, 0).applyQuaternion(lampRec.mesh.quaternion).add(lampRec.mesh.position);
+      _lampAxis.end.copy(_tmpVec);
+      for (const other of registry.world.bodies) {
+        if (other === body || !(other.collisionFilterGroup & COLLISION_GROUPS.CAT)) continue;
+        _catPos.set(other.position.x, other.position.y, other.position.z);
+        _lampAxis.closestPointToPoint(_catPos, true, _lampClosest);
+        // Cat collider radius 0.19 + base/post half-width; closer than this they would overlap
+        if (_lampClosest.distanceTo(_catPos) < 0.36) return false;
+      }
+      return true;
+    };
+    const updateCatGhosting = (dt, upDot) => {
+      const body = lampRec.body;
+      const moving = body.velocity.length() > 0.3 || body.angularVelocity.length() > 0.6;
+      if (!ghostingCats) {
+        // Tipping past ~15 degrees while in motion: it is falling, whatever knocked it
+        if (upDot < 0.966 && moving) setCatGhosting(true);
+        return;
+      }
+      ghostTime += dt;
+      if (ghostTime > 0.4 && !moving && catsClearOfLamp()) setCatGhosting(false);
+    };
+
     const lampRec = registry.addDynamicProp({
       id,
       mesh: lampGroup,
@@ -2534,10 +2579,12 @@ export function buildFlatLivingAndKitchen(registry) {
           worldPos: shadePos,
         });
       },
-      onUpdate: (_dt, elapsed, rec) => {
-        if (rec.broken || elapsed <= 0.8) return;
+      onUpdate: (dt, elapsed, rec) => {
         _tmpVec.set(0, 1, 0).applyQuaternion(rec.mesh.quaternion);
         const upDot = _tmpVec.dot(rec.initUp);
+        updateCatGhosting(dt, upDot);
+
+        if (rec.broken || elapsed <= 0.8) return;
         if (upDot < 0.38) {
           _tmpVec.set(0, shadeLocalY, 0).applyQuaternion(rec.mesh.quaternion).add(rec.mesh.position);
           if (_tmpVec.y < 0.92) {
@@ -2567,36 +2614,33 @@ export function buildFlatLivingAndKitchen(registry) {
         const body = lampRec.body;
         body.wakeUp();
 
-        const tipLen = Math.hypot(tipDir[0], tipDir[1]) || 1;
-        const tx = tipDir[0] / tipLen;
-        const tz = tipDir[1] / tipLen;
-        let dx = tx;
-        let dz = tz;
-
-        if (catInfo?.pos) {
-          const awayX = body.position.x - catInfo.pos.x;
-          const awayZ = body.position.z - catInfo.pos.z;
-          const awayLen = Math.hypot(awayX, awayZ);
-          if (awayLen > 0.05) {
-            const ax = awayX / awayLen;
-            const az = awayZ / awayLen;
-            const alongTip = ax * tx + az * tz;
-            if (alongTip >= 0.35) {
-              // Pushing away from cat already points into open room
-              dx = ax * 0.65 + tx * 0.35;
-              dz = az * 0.65 + tz * 0.35;
-            } else {
-              // Cat is on the room side — pull/topple outward along tipDir with slight lateral angle
-              const latX = ax - alongTip * tx;
-              const latZ = az - alongTip * tz;
-              dx = tx + latX * 0.35;
-              dz = tz + latZ * 0.35;
+        // Fall along the clear lane that points furthest away from the cat, so the lamp
+        // never comes down on top of (and pins) the cat that knocked it.
+        let laneDeg = fallLanesDeg[0];
+        const catPos = catInfo?.position;
+        if (catPos) {
+          const toCatX = catPos.x - body.position.x;
+          const toCatZ = catPos.z - body.position.z;
+          const toCatLen = Math.hypot(toCatX, toCatZ);
+          if (toCatLen > 0.05) {
+            let bestDot = Infinity;
+            for (const deg of fallLanesDeg) {
+              const rad = THREE.MathUtils.degToRad(deg);
+              const towardCat = (Math.cos(rad) * toCatX + Math.sin(rad) * toCatZ) / toCatLen;
+              if (towardCat < bestDot) {
+                bestDot = towardCat;
+                laneDeg = deg;
+              }
             }
           }
         }
-        const len = Math.hypot(dx, dz) || 1;
-        dx /= len;
-        dz /= len;
+        setCatGhosting(true);
+        // A paw-swipe also bats the lamp with a random spin; replace that with the clean lane push
+        body.velocity.set(0, 0, 0);
+        body.angularVelocity.set(0, 0, 0);
+        const laneRad = THREE.MathUtils.degToRad(laneDeg);
+        const dx = Math.cos(laneRad);
+        const dz = Math.sin(laneRad);
 
         body.applyImpulse(
           new CANNON.Vec3(dx * 3.6, 0.75, dz * 3.6),
@@ -2613,7 +2657,10 @@ export function buildFlatLivingAndKitchen(registry) {
       },
     });
 
+    solidMask = lampRec.body.collisionFilterMask;
+
     registry.registerReset(() => {
+      setCatGhosting(false);
       shade.visible = true;
       shadeMat.emissiveIntensity = 0.92;
       brokenShadeGroup.visible = false;
@@ -3109,7 +3156,8 @@ export function buildFlatLivingAndKitchen(registry) {
       label: 'Toppled Living Room Floor Lamp!',
       breakLabel: 'Shattered Living Room Floor Lamp!',
       prompt: 'Topple Floor Lamp!',
-      tipDir: [-1, 0],
+      // Wide open floor to the west; the TV wall is 0.3 m to the east
+      fallLanesDeg: [210, 150, 165, 180, 195, 225, 240],
     });
     addWoodPostFloorLamp({
       id: 'living_floor_lamp_corner',
@@ -3120,7 +3168,8 @@ export function buildFlatLivingAndKitchen(registry) {
       label: 'Toppled Corner Floor Lamp!',
       breakLabel: 'Shattered Corner Floor Lamp!',
       prompt: 'Topple Corner Lamp!',
-      tipDir: [0.32, -0.95], // Clear lane into the room; +X runs into the ZZ plant and leans
+      // Boxed in by two walls, the sofa and a side table: only these lanes let it fall fully
+      fallLanesDeg: [300, 285, 315],
     });
 
     // Small White 2-Tier Rolling Utility Cart at North end of TV wall (IMG_5821 & IMG_6019 bottom-right!)
