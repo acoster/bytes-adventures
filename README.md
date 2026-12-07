@@ -29,8 +29,8 @@ The host phone runs the physics; keep it awake and in front. If the second phone
 
 ## Run Locally on PC / Mac / Linux
 
-### Option 1: Zero-Install Single File
-Open `docs/index.html` directly in any modern browser—all code (`Three.js` + `cannon-es`), procedural textures, and WebAudio sound effects are bundled inline.
+### Option 1: Single File
+The game builds to one self-contained `index.html` with all code (`Three.js` + `cannon-es`), procedural textures, and WebAudio sound effects bundled inline. Download the latest one from the [`gh-pages` branch](https://github.com/acoster/bytes-adventures/blob/gh-pages/index.html) (or run `npm run build` and use `docs/index.html`) and open it in any modern browser.
 
 ### Option 2: Local Vite Dev Server (Node.js 18+)
 ```bash
@@ -39,11 +39,13 @@ npm run dev
 ```
 Then open `http://127.0.0.1:5173` in your browser.
 
-To run the automated smoke & disposal test suite or rebuild the standalone single-file bundle (`docs/index.html`):
+To run the automated smoke & disposal test suite or build the standalone single-file bundle (`docs/index.html`):
 ```bash
 npm test
 npm run build
 ```
+
+`docs/` is build output and is not committed. The Deploy Pages workflow builds it on every push to `main` and publishes it to the `gh-pages` branch, and each pull request gets its own preview build.
 
 ## Controls
 - **Mobile & Tablet Touch**: Virtual left thumbstick to move, drag anywhere else to orbit camera, pinch to zoom, and tap dedicated action buttons (`JUMP`, `PAW`, `YANK`, `ZOOM`, `SWAP`, `MEOW`)

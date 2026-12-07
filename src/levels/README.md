@@ -20,7 +20,7 @@ See the full guide in [`MAP_EDITING.md`](../../MAP_EDITING.md) for the JSON sche
    import atticMap from './maps/attic.json' with { type: 'json' };
    registerJsonLevel(atticMap);
    ```
-3. **Verify** with `npm test` (automatically validates required metadata, `<= 3` lights, zero `MeshPhysicalMaterial`, unique prop IDs, and zero spurious settle scores) and rebuild `docs/index.html` with `npm run build`.
+3. **Verify** with `npm test` (automatically validates required metadata, `<= 3` lights, zero `MeshPhysicalMaterial`, unique prop IDs, and zero spurious settle scores) and check the production build with `npm run build`.
 
 ## Reusable Props & Rendering Rules
 
