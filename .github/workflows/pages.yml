@@ -1,7 +1,8 @@
 name: Deploy Pages
 
-# Publishes the committed docs/ bundle from main to the root of the gh-pages
+# Builds the site from main and publishes docs/ to the root of the gh-pages
 # branch, leaving the pr-preview/ folder (managed by pr-preview.yml) untouched.
+# docs/ is build output and is not committed.
 # GitHub Pages must be set to "Deploy from a branch: gh-pages / (root)".
 
 on:
@@ -24,6 +25,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
 
       - name: Publish docs/ to gh-pages
         uses: JamesIves/github-pages-deploy-action@v4
