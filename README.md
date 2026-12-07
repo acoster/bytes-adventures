@@ -1,10 +1,11 @@
 # Byte & Orange: Cat Catastrophe (`bytes-adventures`)
 
-A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Russian Blue) and **Orange** (a chonky Orange Tabby) across **three playable levels**:
+A 3D physics-driven JavaScript/HTML cat chaos game starring **Byte** (a sleek Russian Blue) and **Orange** (a chonky Orange Tabby) across **four playable levels**:
 
 1. **Family Flat & Garden** (`flat`)
 2. **Basement Workshop** (`basement`)
 3. **Sunny Loft & Studio** (`sunroom`)
+4. **Tech Company Office** (`office`)
 
 ## Play Live
 - **GitHub Pages**: http://alex.coster.ch/bytes-adventures/
@@ -58,6 +59,10 @@ npm run build
 - **Switch Active Cat (Byte <-> Orange)**: `Tab` or `C` *(or `LB` / `RB`)*
 - **Summon Partner Cat**: `Q`
 - **Meow**: `M`
+- **Pause / Resume**: `Esc` or `P`, or the pause button next to the timer *(or `Start` / `Menu`)*. Single-player only; the game also pauses itself when you switch apps or lock the phone mid-round.
+
+## Saved Settings and Best Scores
+The game remembers on each device, in the browser's local storage: sound and music on or off, Buddy AI, the last cat and level you picked, and your best 3:00 Rush score for each level. The best score shows on the level picker and on the end-of-round screen ("New best!"). Clearing the site's data in the browser resets it. Code: `src/core/saveData.js`. A `?level=` URL parameter still wins over the saved level.
 
 ## Adding or Modifying Levels
 - **Level Registry & Authoring Guide**: [`src/levels/README.md`](src/levels/README.md) and [`MAP_EDITING.md`](MAP_EDITING.md) — every level is a JSON map in `src/levels/maps/<id>.json` (build one in the in-game World Editor with `?editor=1`), registered with `registerJsonLevel()` in `src/levels/index.js`; the game loop, HUD level picker, level switcher, World Editor, and `npm test` all pick it up automatically.

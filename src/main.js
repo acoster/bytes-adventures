@@ -18,6 +18,7 @@ import { HudSystem } from './ui/HudSystem.js';
 import { NetLobby } from './net/NetLobby.js';
 import { ScreenWakeLock } from './core/wakeLock.js';
 import { registerServiceWorker } from './pwa/register.js';
+import { loadSave, updateSave } from './core/saveData.js';
 
 const RUSH_DURATION_SEC = 180;
 
@@ -32,10 +33,18 @@ class BasementCatastropheGame {
     this.editor = null;
     const urlParams = new URLSearchParams(window.location.search);
     const requestedLevel = urlParams.get('level');
-    this.currentLevelId =
-      requestedLevel && LEVELS[requestedLevel] ? requestedLevel : DEFAULT_LEVEL_ID;
+    // Settings and best scores from earlier visits on this device (src/core/saveData.js)
+    const save = loadSave();
+    if (requestedLevel && LEVELS[requestedLevel]) {
+      this.currentLevelId = requestedLevel;
+    } else if (save.lastLevel && LEVELS[save.lastLevel]) {
+      this.currentLevelId = save.lastLevel;
+    } else {
+      this.currentLevelId = DEFAULT_LEVEL_ID;
+    }
     this.timeRemaining = RUSH_DURATION_SEC;
-    this.buddyAIEnabled = true;
+    this.buddyAIEnabled = save.buddyAIEnabled;
+    this.paused = false;
     this.elapsed = 0;
     // Keeps the screen on during a round, and on both phones for the whole two-phone session
     this.wakeLock = new ScreenWakeLock();
@@ -58,7 +67,16 @@ class BasementCatastropheGame {
     });
 
     this._initSystems();
+    this.sound.setMuted(save.soundMuted);
+    this.sound.setMusicEnabled(save.musicEnabled);
+    this.hud.applySavedSettings({
+      soundMuted: save.soundMuted,
+      musicEnabled: save.musicEnabled,
+      buddyAIEnabled: save.buddyAIEnabled,
+      startCat: save.lastCat,
+    });
     this.loadLevel(this.currentLevelId);
+    this._bindPauseControls();
     // Two-phone play over WebRTC (src/net/); sets this.net
     this.lobby = new NetLobby(this);
     this._bindResize();
@@ -245,6 +263,7 @@ class BasementCatastropheGame {
           if (levelId !== this.currentLevelId) {
             this.loadLevel(levelId);
           }
+          updateSave({ lastLevel: levelId });
         },
         onSwitchLevel: (levelId) => {
           this.sound.unlock();
@@ -252,10 +271,12 @@ class BasementCatastropheGame {
           if (this.mode === 'rush') {
             this.timeRemaining = RUSH_DURATION_SEC;
           }
+          updateSave({ lastLevel: levelId });
         },
         onStartGame: (selectedMode, startingCat, levelId) => {
           this.sound.unlock();
           this.startGame(selectedMode, startingCat, levelId);
+          updateSave({ lastCat: startingCat === 'orange' ? 'orange' : 'byte', lastLevel: this.currentLevelId });
         },
         onSwitchCat: (catId) => {
           this.sound.unlock();
@@ -268,6 +289,7 @@ class BasementCatastropheGame {
         onToggleBuddyAI: () => {
           this.buddyAIEnabled = !this.buddyAIEnabled;
           this.catSystem.setBuddyAI(this.buddyAIEnabled);
+          updateSave({ buddyAIEnabled: this.buddyAIEnabled });
           return this.buddyAIEnabled;
         },
         onSummonBuddy: () => {
@@ -276,11 +298,21 @@ class BasementCatastropheGame {
         },
         onToggleMute: () => {
           this.sound.unlock();
-          return this.sound.toggleMute();
+          const muted = this.sound.toggleMute();
+          updateSave({ soundMuted: muted });
+          return muted;
         },
         onToggleMusic: () => {
           this.sound.unlock();
-          return this.sound.toggleMusic();
+          const musicEnabled = this.sound.toggleMusic();
+          updateSave({ musicEnabled });
+          return musicEnabled;
+        },
+        onPause: () => this.pause(),
+        onResume: () => this.resume(),
+        onRestartRound: () => {
+          this.resume();
+          this.resetRoom();
         },
         onSwipe: () => {
           this.sound.unlock();
@@ -364,6 +396,59 @@ class BasementCatastropheGame {
     this.net?.onRoomReset();
   }
 
+  /** Pause is single-player only: in a two-phone game the host runs physics for both. */
+  _canPause() {
+    return (
+      !this.editorMode &&
+      !this.net?.role &&
+      (this.mode === 'rush' || this.mode === 'sandbox') &&
+      !this.hud.startScreenVisible
+    );
+  }
+
+  pause() {
+    if (this.paused || !this._canPause()) return;
+    this.paused = true;
+    this.catSystem.setInputEnabled(false);
+    this.touchControls.setEnabled(false);
+    this.sound.setPaused(true);
+    this.hud.showPause();
+  }
+
+  resume() {
+    if (!this.paused) return;
+    this.paused = false;
+    this.hud.hidePause();
+    this.sound.setPaused(false);
+    this.sound.unlock();
+    if (this.mode === 'rush' || this.mode === 'sandbox') {
+      this.catSystem.setInputEnabled(true);
+      this.touchControls.setEnabled(true);
+    }
+  }
+
+  _bindPauseControls() {
+    // Capture phase, so Esc closing the Options drawer is seen before the HUD closes it
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.repeat || (e.code !== 'KeyP' && e.key !== 'Escape')) return;
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        if (this.paused) {
+          this.resume();
+        } else if (!(e.key === 'Escape' && this.hud.mobileMenuOpen)) {
+          this.pause();
+        }
+      },
+      true
+    );
+    // Switching apps or locking the phone mid-round pauses, so nobody comes back to a lost round
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.pause();
+    });
+  }
+
   _bindResize() {
     const onViewportChange = () => {
       const w = Math.max(1, window.innerWidth);
@@ -393,11 +478,29 @@ class BasementCatastropheGame {
       return;
     }
 
+    // Two-phone play started while paused: the host must keep running
+    if (this.paused && !this._canPause()) this.resume();
+    this.hud.setPauseAvailable(this._canPause());
+
+    if (this.paused) {
+      this.wakeLock.setWanted(false);
+      const pausedPad = this.gamepad.poll(dt, { mode: 'paused' });
+      if (pausedPad.menuAction) {
+        this.hud.handleGamepadMenuAction(pausedPad.menuAction);
+      }
+      this._renderFrame();
+      return;
+    }
+
     this.elapsed += dt;
     this.wakeLock.setWanted(this.mode === 'rush' || this.mode === 'sandbox' || Boolean(this.net?.role));
 
     const gpFrame = this.gamepad.poll(dt, { mode: this.mode });
     const touchFrame = this.touchControls.poll();
+
+    if (gpFrame.pauseRequested) {
+      this.pause();
+    }
 
     if (gpFrame.menuAction) {
       this.sound.unlock();

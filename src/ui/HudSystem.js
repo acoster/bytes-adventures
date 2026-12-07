@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { LEVELS, LEVEL_ORDER, DEFAULT_LEVEL_ID } from '../core/constants.js';
+import { getBestScore, recordRoundScore } from '../core/saveData.js';
 
 const COMBO_DECAY_SECONDS = 6.5;
 const MAX_COMBO = 8;
@@ -161,6 +162,8 @@ export class HudSystem {
     this.touchActive = false;
     this.startScreenVisible = true;
     this.gameOverVisible = false;
+    this.pauseVisible = false;
+    this._pauseAvailable = false;
     this._lastPromptText = '';
 
     // Active floating 2D popups
@@ -182,9 +185,21 @@ export class HudSystem {
             <span class="bc-level-name">${escapeHtml(lvl.name)}</span>
           </div>
           <span class="bc-level-desc">${escapeHtml(lvl.pickerDescription || '')}</span>
+          <span class="bc-level-best" data-best-for="${id}">${this._bestScoreLabel(id)}</span>
         </button>
       `;
     }).join('');
+  }
+
+  _bestScoreLabel(levelId) {
+    const best = getBestScore(levelId);
+    return best > 0 ? `Best: ${best.toLocaleString()}` : '';
+  }
+
+  _refreshBestScoreLabels() {
+    this.els.levelPicker?.querySelectorAll('.bc-level-best').forEach((el) => {
+      el.textContent = this._bestScoreLabel(el.dataset.bestFor);
+    });
   }
 
   _renderChecklistMarkup(objectivesList) {
@@ -248,10 +263,15 @@ export class HudSystem {
 
         <!-- Top-Center: Round Timer / Sandbox Badge -->
         <header class="bc-top-center">
-          <div class="bc-panel bc-timer-panel" id="hud-timer-panel">
-            <span class="bc-timer-caption" id="hud-timer-caption">Rush Timer</span>
-            <span class="bc-timer-digits" id="hud-timer-digits">03:00</span>
-            <span class="bc-sandbox-badge" id="hud-sandbox-badge" style="display: none;">SANDBOX FREEPLAY</span>
+          <div class="bc-timer-row">
+            <div class="bc-panel bc-timer-panel" id="hud-timer-panel">
+              <span class="bc-timer-caption" id="hud-timer-caption">Rush Timer</span>
+              <span class="bc-timer-digits" id="hud-timer-digits">03:00</span>
+              <span class="bc-sandbox-badge" id="hud-sandbox-badge" style="display: none;">SANDBOX FREEPLAY</span>
+            </div>
+            <button type="button" class="bc-tool-btn bc-pause-btn bc-interactive is-hidden" id="btn-pause" title="Pause (Esc / P)" aria-label="Pause">
+              <span class="bc-pause-icon" aria-hidden="true"></span>
+            </button>
           </div>
         </header>
 
@@ -439,6 +459,7 @@ export class HudSystem {
             <div class="bc-stat-cell">
               <span class="bc-stat-val" id="summary-final-score">0</span>
               <span class="bc-stat-lbl">Final Score</span>
+              <span class="bc-stat-best" id="summary-best"></span>
             </div>
             <div class="bc-stat-cell">
               <span class="bc-stat-val" id="summary-max-combo">x1</span>
@@ -460,6 +481,24 @@ export class HudSystem {
             </button>
             <button type="button" class="bc-btn-secondary" id="btn-continue-sandbox">
               Keep Playing in Sandbox
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div class="bc-modal-backdrop is-hidden" id="modal-pause" role="dialog" aria-modal="true" aria-labelledby="pause-modal-title">
+        <div class="bc-modal-dialog bc-pause-dialog">
+          <div>
+            <h2 class="bc-title-heading" id="pause-modal-title">PAUSED</h2>
+            <p class="bc-title-subtitle">The cats are holding very still. The clock is stopped.</p>
+          </div>
+          <div class="bc-modal-actions">
+            <button type="button" class="bc-btn-primary" id="btn-resume">
+              Resume <kbd class="bc-kbd" style="margin-left:6px;">A</kbd>
+            </button>
+            <button type="button" class="bc-btn-secondary" id="btn-pause-restart">
+              Start Over
             </button>
           </div>
         </div>
@@ -533,6 +572,11 @@ export class HudSystem {
       summaryMaxCombo: this.root.querySelector('#summary-max-combo'),
       summaryObjectives: this.root.querySelector('#summary-objectives'),
       summaryItemsWrecked: this.root.querySelector('#summary-items-wrecked'),
+      summaryBest: this.root.querySelector('#summary-best'),
+      btnPause: this.root.querySelector('#btn-pause'),
+      pauseModal: this.root.querySelector('#modal-pause'),
+      btnResume: this.root.querySelector('#btn-resume'),
+      btnPauseRestart: this.root.querySelector('#btn-pause-restart'),
       btnPlayAgain: this.root.querySelector('#btn-play-again'),
       btnContinueSandbox: this.root.querySelector('#btn-continue-sandbox'),
       objRows: new Map(),
@@ -591,6 +635,49 @@ export class HudSystem {
     }
   }
 
+  setStartCat(catId) {
+    this.selectedStartCat = catId === 'orange' ? 'orange' : 'byte';
+    const isByte = this.selectedStartCat === 'byte';
+    this.els.selectByte.classList.toggle('is-selected', isByte);
+    this.els.selectByte.setAttribute('aria-checked', String(isByte));
+    this.els.tagSelectByte.textContent = isByte ? 'Selected' : 'Pick Me';
+
+    this.els.selectOrange.classList.toggle('is-selected', !isByte);
+    this.els.selectOrange.setAttribute('aria-checked', String(!isByte));
+    this.els.tagSelectOrange.textContent = !isByte ? 'Selected' : 'Pick Me';
+  }
+
+  /** Restores toggles and the starting cat saved from an earlier visit. */
+  applySavedSettings({ soundMuted, musicEnabled, buddyAIEnabled, startCat } = {}) {
+    if (typeof soundMuted === 'boolean') this.soundMuted = soundMuted;
+    if (typeof musicEnabled === 'boolean') this.musicEnabled = musicEnabled;
+    if (typeof buddyAIEnabled === 'boolean') this.buddyAIEnabled = buddyAIEnabled;
+    if (startCat) {
+      this.setStartCat(startCat);
+      this.activeCatId = this.selectedStartCat;
+    }
+    this._syncToolbarToggles();
+  }
+
+  /** Shows the pause button only while a single-player round or sandbox is running. */
+  setPauseAvailable(available) {
+    const next = Boolean(available);
+    if (next === this._pauseAvailable) return;
+    this._pauseAvailable = next;
+    this.els.btnPause?.classList.toggle('is-hidden', !next);
+  }
+
+  showPause() {
+    this.pauseVisible = true;
+    this._setOptionsMenuOpen?.(false);
+    this.els.pauseModal?.classList.remove('is-hidden');
+  }
+
+  hidePause() {
+    this.pauseVisible = false;
+    this.els.pauseModal?.classList.add('is-hidden');
+  }
+
   _bindDomActions() {
     // Prevent HUD clicks from triggering 3D canvas pointer lock or swipe
     const stopCanvasClick = (ev) => {
@@ -615,20 +702,13 @@ export class HudSystem {
     });
 
     // Start Screen character selection
-    const chooseStartCat = (catId) => {
-      this.selectedStartCat = catId;
-      const isByte = catId === 'byte';
-      this.els.selectByte.classList.toggle('is-selected', isByte);
-      this.els.selectByte.setAttribute('aria-checked', String(isByte));
-      this.els.tagSelectByte.textContent = isByte ? 'Selected' : 'Pick Me';
+    this.els.selectByte.addEventListener('click', () => this.setStartCat('byte'));
+    this.els.selectOrange.addEventListener('click', () => this.setStartCat('orange'));
 
-      this.els.selectOrange.classList.toggle('is-selected', !isByte);
-      this.els.selectOrange.setAttribute('aria-checked', String(!isByte));
-      this.els.tagSelectOrange.textContent = !isByte ? 'Selected' : 'Pick Me';
-    };
-
-    this.els.selectByte.addEventListener('click', () => chooseStartCat('byte'));
-    this.els.selectOrange.addEventListener('click', () => chooseStartCat('orange'));
+    // Pause
+    this.els.btnPause?.addEventListener('click', () => this.callbacks.onPause?.());
+    this.els.btnResume?.addEventListener('click', () => this.callbacks.onResume?.());
+    this.els.btnPauseRestart?.addEventListener('click', () => this.callbacks.onRestartRound?.());
 
     // Start Game buttons
     this.els.btnStartRush.addEventListener('click', () => {
@@ -1132,6 +1212,9 @@ export class HudSystem {
       case 'continue_sandbox':
         this.els.btnContinueSandbox?.click();
         break;
+      case 'resume':
+        this.els.btnResume?.click();
+        break;
       default:
         break;
     }
@@ -1339,6 +1422,17 @@ export class HudSystem {
     this.els.summaryMaxCombo.textContent = `x${maxCombo}`;
     this.els.summaryObjectives.textContent = `${completedObjectives} / ${this.currentObjectives.length}`;
     this.els.summaryItemsWrecked.textContent = itemsWrecked.toLocaleString();
+
+    const { previousBest, isNewBest } = recordRoundScore(levelCfg.id, score);
+    if (this.els.summaryBest) {
+      this.els.summaryBest.classList.toggle('is-new-best', isNewBest);
+      if (isNewBest) {
+        this.els.summaryBest.textContent = 'New best!';
+      } else {
+        this.els.summaryBest.textContent = previousBest > 0 ? `Best: ${previousBest.toLocaleString()}` : '';
+      }
+    }
+    this._refreshBestScoreLabels();
 
     this.els.gameOverModal.classList.remove('is-hidden');
   }
