@@ -404,6 +404,31 @@ canvas {
   gap: 6px;
 }
 
+.bc-timer-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.bc-pause-btn {
+  padding: 0 14px;
+  min-width: 44px;
+  justify-content: center;
+}
+
+.bc-pause-btn.is-hidden {
+  display: none;
+}
+
+/* Two bars drawn in CSS so the icon matches the HUD font colour on every platform */
+.bc-pause-icon {
+  width: 12px;
+  height: 14px;
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+  box-sizing: border-box;
+}
+
 .bc-timer-panel {
   padding: 8px 20px;
   display: flex;
@@ -1219,6 +1244,35 @@ canvas {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--bc-sand);
+}
+
+.bc-stat-best {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--bc-sand);
+}
+
+.bc-stat-best:empty {
+  display: none;
+}
+
+.bc-stat-best.is-new-best {
+  color: var(--bc-amber);
+  font-weight: 700;
+}
+
+.bc-level-best {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--bc-amber);
+}
+
+.bc-level-best:empty {
+  display: none;
+}
+
+.bc-pause-dialog {
+  width: min(440px, 100%);
 }
 
 /* ==========================================================================

@@ -128,7 +128,7 @@ export class SoundEngine {
     try {
       const ctx = this._ensureContext();
       if (!ctx) return false;
-      if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+      if (!this._paused && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
         ctx.resume().catch(() => {});
         // iOS Safari silent 1-sample buffer unlock
         const silent = ctx.createBuffer(1, 1, 22050);
@@ -144,6 +144,33 @@ export class SoundEngine {
     } catch {
       return false;
     }
+  }
+
+  /** Freezes all sound (music included) while the game is paused. */
+  setPaused(bool) {
+    this._paused = Boolean(bool);
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      if (this._paused && ctx.state === 'running') {
+        ctx.suspend().catch(() => {});
+      } else if (!this._paused && ctx.state !== 'running' && ctx.state !== 'closed') {
+        ctx.resume().catch(() => {});
+      }
+    } catch {
+      // Ignore audio context errors
+    }
+  }
+
+  /** Sets the saved music preference. Before the first tap it only records it. */
+  setMusicEnabled(bool) {
+    const next = Boolean(bool);
+    if (!this.ctx) {
+      this.musicEnabled = next;
+    } else if (next !== this.musicEnabled) {
+      this.toggleMusic();
+    }
+    return this.musicEnabled;
   }
 
   setMuted(bool) {

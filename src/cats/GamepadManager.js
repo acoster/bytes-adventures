@@ -168,8 +168,9 @@ export class GamepadManager {
       connectedCount: pads.length,
       gamepadActive: this.gamepadActive,
       coopActive: false,
-      menuAction: null, // 'select_byte' | 'select_orange' | 'start_rush' | 'start_sandbox' | 'play_again' | 'continue_sandbox'
+      menuAction: null, // 'select_byte' | 'select_orange' | 'start_rush' | 'start_sandbox' | 'play_again' | 'continue_sandbox' | 'resume'
       resetRequested: false,
+      pauseRequested: false,
       p1: null,
       p2: null,
     };
@@ -208,6 +209,14 @@ export class GamepadManager {
       } else if (jp1[3]) {
         // Xbox Y -> Endless Sandbox
         out.menuAction = 'start_sandbox';
+      }
+      return out;
+    }
+
+    if (mode === 'paused') {
+      // Start/Menu, A or B -> Resume
+      if (jp1[9] || jp1[0] || jp1[1]) {
+        out.menuAction = 'resume';
       }
       return out;
     }
@@ -265,6 +274,10 @@ export class GamepadManager {
     if (jp1[8]) {
       // Xbox View / Back button -> Reset Room
       out.resetRequested = true;
+    }
+    if (jp1[9]) {
+      // Xbox Start / Menu button -> Pause
+      out.pauseRequested = true;
     }
 
     let zoomDelta = 0;
