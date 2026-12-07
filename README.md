@@ -32,7 +32,7 @@ The host phone runs the physics; keep it awake and in front. If the second phone
 ### Option 1: Zero-Install Single File
 Open `docs/index.html` directly in any modern browser—all code (`Three.js` + `cannon-es`), procedural textures, and WebAudio sound effects are bundled inline.
 
-### Option 2: Local Vite Dev Server (Node.js 18+)
+### Option 2: Local Vite Dev Server (Node.js 20.19+ or 22.12+)
 ```bash
 npm install
 npm run dev
