@@ -176,7 +176,7 @@ function createOfficeScreenTexture(mode = 'cad') {
     ctx.fillRect(0, 0, 512, 24);
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 12px monospace';
-    ctx.fillText('WOHNUNG_1_BIM // cat_treat_budget.ts', 16, 16);
+    ctx.fillText('BYTE_HQ // cat_treat_budget.ts', 16, 16);
     const lines = [
       ['const flatRooms = ["Zimmer01", "Zimmer02", "Zimmer03", "Zimmer04"];', '#93c5fd'],
       ['export function auditFelineChaos(cat) {', '#f59e0b'],
@@ -197,7 +197,7 @@ function createOfficeScreenTexture(mode = 'cad') {
       ctx.fillRect(22 + b * 24, 236 - h, 16, h);
     }
   } else {
-    // Swiss architectural floorplan CAD screen
+    // Cartoon floor plan CAD screen
     ctx.fillStyle = '#0c1926';
     ctx.fillRect(0, 0, 512, 256);
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
@@ -225,7 +225,7 @@ function createOfficeScreenTexture(mode = 'cad') {
     ctx.strokeRect(362, 140, 90, 80);
     ctx.fillStyle = '#34d399';
     ctx.font = 'bold 12px monospace';
-    ctx.fillText('ARCHICAD // WOHNUNG 1 — FB ±0.00', 66, 28);
+    ctx.fillText('FLOOR PLAN // CAT HQ', 66, 28);
     ctx.fillStyle = '#fbbf24';
     ctx.fillText('CAT TRACKER: 2 INTRUDERS DETECTED', 235, 244);
   }
@@ -355,7 +355,7 @@ function createKidsPlayRugTexture() {
   ctx.fillStyle = '#c9e0d4';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Soft mint-green & warm-cream checkerboard tiles (IMG_6021)
+  // Soft mint-green & warm-cream checkerboard tiles
   const cols = 4;
   const rows = 5;
   const cw = 512 / cols;
@@ -416,7 +416,7 @@ function createZ02PosterTexture(kind) {
   const ctx = canvas.getContext('2d');
 
   if (kind === 'nexo') {
-    // Blue LEGO NEXO KNIGHTS poster (IMG_6021)
+    // Blue LEGO NEXO KNIGHTS poster
     const grad = ctx.createLinearGradient(0, 0, 0, 320);
     grad.addColorStop(0, '#1e3a8a');
     grad.addColorStop(0.55, '#1d4ed8');
@@ -455,7 +455,7 @@ function createZ02PosterTexture(kind) {
     ctx.lineWidth = 6;
     ctx.stroke();
   } else if (kind === 'control') {
-    // White "THINGS YOU CAN CONTROL" gamepad poster (IMG_6021)
+    // White "THINGS YOU CAN CONTROL" gamepad poster
     ctx.fillStyle = '#f8f7f2';
     ctx.fillRect(0, 0, 256, 320);
     ctx.fillStyle = '#1f2937';
@@ -497,7 +497,7 @@ function createZ02PosterTexture(kind) {
     ctx.fillText('MY ACTIONS', 202, 262);
     ctx.fillText('BEING KIND', 128, 286);
   } else if (kind === 'game_zone') {
-    // Bold black "GAME ZONE / LOADING [green bar]" wall decal (IMG_6021)
+    // Bold black "GAME ZONE / LOADING [green bar]" wall decal
     ctx.fillStyle = '#f7f7f5';
     ctx.fillRect(0, 0, 256, 320);
     ctx.fillStyle = '#111827';
@@ -516,7 +516,7 @@ function createZ02PosterTexture(kind) {
     ctx.font = 'bold 30px monospace';
     ctx.fillText('LOADING', 128, 224);
   } else if (kind === 'train_main') {
-    // Golden-hour Swiss/Märklin green locomotive poster (IMG_6021)
+    // Golden-hour Swiss/Märklin green locomotive poster
     const sky = ctx.createLinearGradient(0, 0, 0, 160);
     sky.addColorStop(0, '#f5d08a');
     sky.addColorStop(1, '#fef3c7');
@@ -573,7 +573,7 @@ function createZ03PosterTexture(kind) {
   const ctx = canvas.getContext('2d');
 
   if (kind === 'jl_emblems') {
-    // Stacked Justice League stripes poster (IMG_6022 far left)
+    // Stacked Justice League stripes poster
     const bands = ['#dc2626', '#16a34a', '#ea580c', '#1e293b', '#b91c1c'];
     const bh = 340 / bands.length;
     bands.forEach((col, i) => {
@@ -592,7 +592,7 @@ function createZ03PosterTexture(kind) {
     ctx.fillText('JUSTICE', 128, 206);
     ctx.fillText('LEAGUE', 128, 234);
   } else if (kind === 'jl_grid') {
-    // Colorful superhero comic grid scroll (IMG_6022)
+    // Colorful superhero comic grid scroll
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, 256, 340);
     const palette = ['#ef4444', '#3b82f6', '#facc15', '#22c55e', '#f97316', '#a855f7'];
@@ -715,7 +715,7 @@ function createZ03PosterTexture(kind) {
     ctx.textAlign = 'center';
     ctx.fillText('HEROES', 128, 54);
   } else if (kind === 'hulk_fist') {
-    // Green Hulk-fist smashing out of cracked plaster wall decal (IMG_6022 right foreground)
+    // Green Hulk-fist smashing out of cracked plaster wall decal
     ctx.fillStyle = '#f4f3ee';
     ctx.fillRect(0, 0, 256, 340);
     // Radial plaster cracks
@@ -1062,7 +1062,7 @@ function buildWallHungWc(registry, rootGroup, mats, { x, z, rotY = 0, tag = 'wal
 }
 
 // ============================================================================
-// 1. L 0.02 ABSTELLRAUM (x: -1.92..-0.31, z: -5.80..-3.29, category: 'bathroom')
+// 1. ABSTELLRAUM (x: -1.92..-0.31, z: -5.80..-3.29, category: 'bathroom')
 // ============================================================================
 function buildAbstellraum(registry, rootGroup, mats) {
   // 1A. WM/T Stacked Washer & Tumble Dryer Tower (x = -1.42, z = -5.25, size: [0.64, 1.72, 0.64])
@@ -1293,7 +1293,7 @@ function buildAbstellraum(registry, rootGroup, mats) {
 }
 
 // ============================================================================
-// 2. L 0.08 BAD / WC (x: -1.92..+1.07, z: -3.14..-1.42, category: 'bathroom')
+// 2. BAD / WC (x: -1.92..+1.07, z: -3.14..-1.42, category: 'bathroom')
 // ============================================================================
 function buildBadWc(registry, rootGroup, mats) {
   // 2A. Built-in White Acrylic Bathtub (1.72m) along West wall (x = -1.48, z = -2.28, rimY = 0.56)
@@ -1506,7 +1506,7 @@ function buildBadWc(registry, rootGroup, mats) {
 }
 
 // ============================================================================
-// 3. L 0.03 DUSCHE / WC (x: -0.16..+1.79, z: -5.80..-3.29, category: 'bathroom')
+// 3. DUSCHE / WC (x: -0.16..+1.79, z: -5.80..-3.29, category: 'bathroom')
 // ============================================================================
 function buildDuscheWc(registry, rootGroup, mats) {
   // 3A. Walk-in Frameless Glass Shower (x = 0.35, z = -5.15)
@@ -1634,7 +1634,7 @@ function buildDuscheWc(registry, rootGroup, mats) {
 }
 
 // ============================================================================
-// 4. L 0.04 ZIMMER 01 — MASTER BEDROOM (x: 1.94..5.35, z: -5.80..-0.74, 'bedroom')
+// 4. ZIMMER 01 — BEDROOM (x: 1.94..5.35, z: -5.80..-0.74, 'bedroom')
 // ============================================================================
 function buildZimmer01(registry, rootGroup, mats) {
   // Soft woven bedroom area rug beneath King Platform Bed
@@ -1781,7 +1781,7 @@ function buildZimmer01(registry, rootGroup, mats) {
   });
 
 
-  // 4C. Blueprint 2.50m Built-in Floor-to-Ceiling Wardrobe along South-East niche
+  // 4C. 2.50m Built-in Floor-to-Ceiling Wardrobe along South-East niche
   // Spans x = 3.35 .. 5.25 (width 1.90m), z = -1.12 (depth 0.58m -> z: -1.41..-0.83), leaving zimmer01 door at x=2.48 completely clear!
   const wardGroup = new THREE.Group();
   const wardCarcass = new THREE.Mesh(new THREE.BoxGeometry(1.90, 2.50, 0.56), mats.matteWhite);
@@ -1816,11 +1816,11 @@ function buildZimmer01(registry, rootGroup, mats) {
 }
 
 // ============================================================================
-// 5. L 0.05 ZIMMER 02 — KIDS' BEDROOM & GAMING DESK (IMG_6021.jpeg)
+// 5. ZIMMER 02 — BEDROOM & GAMING DESK
 //    x: -1.82..+0.885, z: 0.89..6.12, category: 'bedroom'
 // ============================================================================
 function buildZimmer02(registry, rootGroup, mats) {
-  // 5A. Mint-Green & Cream Printed Kids' Play Rug (1.15m x 1.65m, x = -0.35, z = 3.85, y = 0.006)
+  // 5A. Mint-Green & Cream Printed Play Rug (1.15m x 1.65m, x = -0.35, z = 3.85, y = 0.006)
   const playRugTex = createKidsPlayRugTexture();
   const playRug = new THREE.Mesh(
     new THREE.BoxGeometry(1.15, 0.008, 1.65),
@@ -1835,7 +1835,7 @@ function buildZimmer02(registry, rootGroup, mats) {
   playRug.receiveShadow = true;
   rootGroup.add(playRug);
 
-  // 5B. White Wooden Kid's Bed with Green-and-Navy Tunnel Canopy + Creeper Blanket
+  // 5B. White Wooden Bed with Green-and-Navy Tunnel Canopy + Creeper Blanket
   //     West wall: x = -1.32, z = 1.85 .. 3.75 (center z = 2.80, mattress topY = 0.48, climbable: true)
   const bedGroup = new THREE.Group();
   // Corner posts + side rails + slatted headboard/footboard
@@ -1947,7 +1947,7 @@ function buildZimmer02(registry, rootGroup, mats) {
     mesh: bedGroup,
     material: registry.materials.wood,
     climbable: true,
-    tag: 'zimmer02_kids_bed',
+    tag: 'zimmer02_bed',
   });
 
   // 5C. Posters above the bed on West Wall (x = -1.808, facing +X) + Black Wall Hooks
@@ -2585,7 +2585,7 @@ function buildZimmer02(registry, rootGroup, mats) {
 }
 
 // ============================================================================
-// 6. L 0.06 ZIMMER 03 — KIDS' LOFT-BED & SUPERHERO ROOM (IMG_6022.jpeg)
+// 6. ZIMMER 03 — LOFT-BED & SUPERHERO ROOM
 //    x: 1.035..3.84, z: 0.89..6.12, category: 'bedroom'
 // ============================================================================
 function buildZimmer03(registry, rootGroup, mats) {
@@ -3127,7 +3127,7 @@ function buildZimmer03(registry, rootGroup, mats) {
 }
 
 // ============================================================================
-// 7. L 0.07 ZIMMER 04 — SUNNY GARDEN LOUNGE & CAT ROOM
+// 7. ZIMMER 04 — SUNNY GARDEN LOUNGE & CAT ROOM
 //    Neck (x: 3.99..5.35, z: 0.89..2.74) + Main (x: 3.99..6.935, z: 2.74..6.12)
 // ============================================================================
 function buildZimmer04(registry, rootGroup, mats) {

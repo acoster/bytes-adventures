@@ -849,7 +849,7 @@ export function buildOfficeShell(registry) {
     root.add(frame, doorL, doorR);
   }
   addSignPlaque('TECH HQ · 4F', [1.15, 2.05, 3.6], Math.PI * 0.5, {
-    subtitle: 'Zürich · Open Floor',
+    subtitle: 'Open Floor',
     accent: '#4285f4',
     width: 1.25,
     height: 0.36,

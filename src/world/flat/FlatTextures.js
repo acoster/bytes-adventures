@@ -42,7 +42,7 @@ function getCachedTexturePair(baseKey, repeat, buildCanvasesFn) {
 }
 
 /**
- * 1. Terrazzofino (L 0.01 Wohnen/Essen/Küche + L 0.09 Entrée)
+ * 1. Terrazzofino (Wohnen/Essen/Küche + Entrée)
  * Jointless matte charcoal / dark slate-anthracite seamless mineral screed (#3f4246) matching real flat photos.
  */
 export function createTerrazzoTextures(repeat = [3, 3]) {
@@ -295,7 +295,7 @@ export function createPlattenTileTextures(repeat = [3, 3]) {
 }
 
 /**
- * 4. Sitzplatz Outdoor Pavers (L 0.10 Sitzplatz)
+ * 4. Sitzplatz Outdoor Pavers (Sitzplatz)
  * Large-format Swiss granite/concrete patio slabs (60x60cm grid).
  */
 export function createSitzplatzPaverTextures(repeat = [4, 3]) {

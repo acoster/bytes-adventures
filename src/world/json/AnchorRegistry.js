@@ -257,7 +257,7 @@ registerAnchorType('basement_storage_zone', (registry) => buildStorageAndLavaZon
 // ─── Ground-Floor Flat scripted zone anchors ────────────────────────────────
 
 registerAnchorType('flat_shell', (registry) => buildFlatShellAndGarden(registry), {
-  label: 'Flat Blueprint Shell & Garden',
+  label: 'Flat Shell & Garden',
 });
 registerAnchorType('flat_living_kitchen', (registry) => buildFlatLivingAndKitchen(registry), {
   label: 'Flat Living, Kitchen & Entrée',

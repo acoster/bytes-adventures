@@ -166,9 +166,9 @@ registerPropType('flatTerracottaPot', (opts) => {
 });
 
 /**
- * Builds the entire Ground-Floor Swiss Flat ("Wohnung 1") architectural shell,
+ * Builds the entire Family Flat architectural shell,
  * zoned floor slabs, walls with doorway & window cutouts, transparent glass panes,
- * ajar interior wooden doors + EI30 entrance door, Sichtbeton ceiling + overhanging
+ * ajar interior wooden doors + front entrance door, Sichtbeton ceiling + overhanging
  * Sitzplatz soffit with ROR 159mm columns & El-Sonnenstoren striped awning,
  * sunny Grassy Garden enclosure, trees/flowerbeds/birdbath, Sitzplatz patio furniture,
  * 15 dynamic 'garden' chaos props, and the strict 3-light level lighting rig.
@@ -227,7 +227,7 @@ export function buildFlatShellAndGarden(registry) {
   });
 
   // =========================================================================
-  // 1. MASTER GROUND COLLIDERS & ZONED ARCHITECTURAL FLOOR SLABS
+  // 1. MAIN GROUND COLLIDERS & ZONED ARCHITECTURAL FLOOR SLABS
   // =========================================================================
   const lawnTex = createLawnGrassTextures([16, 15]);
   const lawnMat = new THREE.MeshStandardMaterial({
@@ -256,7 +256,7 @@ export function buildFlatShellAndGarden(registry) {
     tag: 'floor',
   });
 
-  // Master indoor floor physics colliders (top surface at exact y = 0.00m, FB ±0.00)
+  // Main indoor floor physics colliders (top surface at exact y = 0.00m)
   // West Wing (Kitchen + Dining/Living, north of Sitzplatz z = 3.97)
   registry.addStaticBox({
     size: [5.68, 0.4, 10.02],
@@ -695,7 +695,7 @@ export function buildFlatShellAndGarden(registry) {
     openings: [winOp('win_dining_west')],
   });
 
-  // Exposed board-formed Sichtbeton architectural concrete face on West Living Room wall (matching IMG_6011)
+  // Exposed board-formed Sichtbeton architectural concrete face on West Living Room wall
   {
     const westBetonTex = createSichtbetonTextures([1.4, 1.1], false);
     const westBetonMat = new THREE.MeshStandardMaterial({
@@ -933,7 +933,7 @@ export function buildFlatShellAndGarden(registry) {
     openings: [],
   });
 
-  // F1. Blueprint Putz / Garderobe & Bad/WC South-Entrée North Wall Zone (z = -1.42 .. -0.74)
+  // F1. Putz / Garderobe & Bad/WC South-Entrée North Wall Zone (z = -1.42 .. -0.74)
   {
     const badDoor = FLAT_DOORS.badWc; // { x: 0.25, z: -1.08, width: 0.88 }
     const d0 = badDoor.x - badDoor.width * 0.5; // -0.19
@@ -1063,7 +1063,7 @@ export function buildFlatShellAndGarden(registry) {
   }
 
   // =========================================================================
-  // 3. AJAR INTERIOR WOODEN DOORS (~78°, NON-BLOCKING) & EI30 ENTRANCE DOOR
+  // 3. AJAR INTERIOR WOODEN DOORS (~78°, NON-BLOCKING) & FRONT ENTRANCE DOOR
   // =========================================================================
   function buildDoorCasing(cx, cz, width, axis, frameDepth = 0.17) {
     const g = new THREE.Group();
@@ -1217,7 +1217,7 @@ export function buildFlatShellAndGarden(registry) {
     handleSide: 1,
   });
 
-  // 8. Closed EI30 Wood-Veneered Apartment Main Entrance Door ("Wohnung 1") at x = 5.35, z = 0.0
+  // 8. Closed Wood-Veneered Front Entrance Door at x = 5.35, z = 0.0
   {
     const ent = FLAT_DOORS.mainEntrance;
     const walnutTex = createWoodVeneerTextures('walnut', [1, 2]);
@@ -1266,7 +1266,7 @@ export function buildFlatShellAndGarden(registry) {
     peephole.position.set(ent.x + 0.01, 1.54, ent.z);
     root.add(peephole);
 
-    // Overhead EI30 hydraulic door closer
+    // Overhead hydraulic door closer
     const closerBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.045, 0.055, 0.22),
       stainlessMat
@@ -1274,7 +1274,7 @@ export function buildFlatShellAndGarden(registry) {
     closerBody.position.set(ent.x - 0.005, 2.11, ent.z - 0.26);
     root.add(closerBody);
 
-    // Blueprint "Schmutzschleuse 1.5m" dark ribbed recessed entrance doormat
+    // Dark ribbed recessed entrance doormat
     const matTex = createDoormatTextures([2, 1.5]);
     const doormatMat = new THREE.MeshStandardMaterial({
       map: matTex.map,
@@ -1343,7 +1343,7 @@ export function buildFlatShellAndGarden(registry) {
   // Overhanging Sitzplatz soffit ("Decke: Beton gestrichen")
   addCeilingSlab(-7.49, -1.82, 3.97, 7.73, true);
 
-  // White rounded-square ceiling smoke/Wi-Fi puck on Living Room Sichtbeton soffit (IMG_5821)
+  // White rounded-square ceiling smoke/Wi-Fi puck on Living Room Sichtbeton soffit
   {
     const puckMat = new THREE.MeshStandardMaterial({ color: 0xefede8, roughness: 0.42 });
     const puck = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.16), puckMat);
@@ -1423,7 +1423,7 @@ export function buildFlatShellAndGarden(registry) {
     root.add(lens);
   }
 
-  // Two Blueprint `ROR 159mm ausbetoniert (R60)` Round Concrete Columns at South corners of Sitzplatz
+  // Two Round Concrete Columns at South corners of Sitzplatz
   {
     const colRadius = 0.08; // 159mm diameter
     const colH = FLAT_WALL_H + 0.01;
@@ -1464,7 +1464,7 @@ export function buildFlatShellAndGarden(registry) {
     }
   }
 
-  // Blueprint `El-Sonnenstoren` Striped Terracotta/Cream Retractable Sun Awning
+  // Striped Terracotta/Cream Retractable Sun Awning
   {
     const awnX0 = -7.22;
     const awnX1 = -2.03;
@@ -1981,7 +1981,7 @@ export function buildFlatShellAndGarden(registry) {
   }
 
   // =========================================================================
-  // 6. L 0.10 SITZPLATZ PATIO FURNITURE (`climbable: true`) & 15 GARDEN PROPS
+  // 6. SITZPLATZ PATIO FURNITURE (`climbable: true`) & 15 GARDEN PROPS
   // =========================================================================
   const teakTex = createWoodVeneerTextures('teak', [2, 2]);
   const teakMat = new THREE.MeshStandardMaterial({
