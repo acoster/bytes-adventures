@@ -230,7 +230,7 @@ function createBoucleFabricTexture() {
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
-  // Light oatmeal / warm cream woven sofa fabric (matching IMG_6011)
+  // Light oatmeal / warm cream woven sofa fabric
   ctx.fillStyle = '#ddd6ca';
   ctx.fillRect(0, 0, 256, 256);
 
@@ -262,7 +262,7 @@ function createLivingRugTexture() {
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
-  // Pale cream / light silver-grey vintage washed rug (matching IMG_6011)
+  // Pale cream / light silver-grey vintage washed rug
   ctx.fillStyle = '#dbd8d0';
   ctx.fillRect(0, 0, 512, 512);
 
@@ -313,7 +313,7 @@ function createLivingRugTexture() {
   return tex;
 }
 
-/** Kids' drawings, green paper-plate turtle craft, red heart drawing & notes on matte-black East wall (IMG_6020). */
+/** Drawings, green paper-plate turtle craft, red heart drawing & notes on matte-black East wall. */
 function createKidsArtGalleryTexture() {
   const key = 'kids_art_gallery_v1';
   if (_livingTexCache.has(key)) return _livingTexCache.get(key);
@@ -365,7 +365,7 @@ function createKidsArtGalleryTexture() {
     ctx.fillRect(-5, -10, 10, 5);
   });
 
-  // Top-center large colorful house & sun kids' drawing
+  // Top-center large colorful house & sun drawing
   drawPaper(198, 72, 110, 88, 0.03, '#f7f5ef', () => {
     ctx.fillStyle = '#ef4444';
     ctx.beginPath();
@@ -420,7 +420,7 @@ function createKidsArtGalleryTexture() {
     ctx.stroke();
   });
 
-  // Mid-right: iconic GREEN PAPER-PLATE TURTLE CRAFT (IMG_6020!)
+  // Mid-right: iconic GREEN PAPER-PLATE TURTLE CRAFT
   ctx.save();
   ctx.translate(414, 174);
   ctx.fillStyle = '#2e8b57';
@@ -440,7 +440,7 @@ function createKidsArtGalleryTexture() {
   ctx.fill();
   ctx.restore();
 
-  // Lower-right: iconic RED HEART DRAWING on white paper (IMG_6020!)
+  // Lower-right: iconic RED HEART DRAWING on white paper
   drawPaper(352, 268, 92, 92, -0.04, '#f8f6f0', () => {
     ctx.fillStyle = '#c81e1e';
     ctx.beginPath();
@@ -452,7 +452,7 @@ function createKidsArtGalleryTexture() {
     ctx.fill();
   });
 
-  // Lower-right yellow chart with 3 colorful stickers (IMG_6020 bottom-right!)
+  // Lower-right yellow chart with 3 colorful stickers
   drawPaper(348, 376, 86, 82, 0.02, '#facc15', () => {
     ctx.fillStyle = '#3b82f6';
     ctx.fillRect(-28, -8, 16, 22);
@@ -498,7 +498,7 @@ function createKidsArtGalleryTexture() {
   return tex;
 }
 
-/** Matte-black hallway wardrobe magnetic schedule board: Stundenplan, sunflower chart & markers (IMG_6019). */
+/** Matte-black hallway wardrobe magnetic board: sunflower chart & markers. */
 function createHallwayMagnetBoardTexture() {
   const key = 'hallway_magnet_board_v1';
   if (_livingTexCache.has(key)) return _livingTexCache.get(key);
@@ -520,7 +520,7 @@ function createHallwayMagnetBoardTexture() {
     ctx.stroke();
   }
 
-  // 3 vertical clip-on whiteboard markers + yellow rectangular magnetic eraser (IMG_6019 upper-left!)
+  // 3 vertical clip-on whiteboard markers + yellow rectangular magnetic eraser
   const markerCols = ['#16a34a', '#1e293b', '#0284c7'];
   for (let m = 0; m < 3; m++) {
     ctx.fillStyle = markerCols[m];
@@ -548,7 +548,7 @@ function createHallwayMagnetBoardTexture() {
     }
   }
 
-  // Center-left calendar table + SUNFLOWER CHART below it (IMG_6019!)
+  // Center-left calendar table + SUNFLOWER CHART below it
   ctx.fillStyle = '#f5f2ea';
   ctx.fillRect(118, 212, 92, 72);
   ctx.fillStyle = '#94a3b8';
@@ -571,7 +571,7 @@ function createHallwayMagnetBoardTexture() {
     ctx.fill();
   }
 
-  // Center printed school notice sheets
+  // Center printed notice sheets
   ctx.fillStyle = '#f4f4f0';
   ctx.fillRect(218, 144, 72, 64);
   ctx.fillRect(218, 216, 62, 88);
@@ -580,7 +580,7 @@ function createHallwayMagnetBoardTexture() {
     ctx.fillRect(224, 226 + l * 10, 48, 2);
   }
 
-  // Right-side colorful STUNDENPLAN (School Timetable) with red/blue blocks!
+  // Right-side colorful grid chart with red/blue blocks
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(290, 232, 68, 62);
   ctx.fillStyle = '#dc2626';
@@ -593,7 +593,7 @@ function createHallwayMagnetBoardTexture() {
     }
   }
 
-  // Upper-right red/white school info sheets
+  // Upper-right red/white info sheets
   ctx.fillStyle = '#f8f6f0';
   ctx.fillRect(364, 174, 56, 76);
   ctx.fillStyle = '#dc2626';
@@ -625,7 +625,7 @@ function createHallwayMagnetBoardTexture() {
   return tex;
 }
 
-/** Wall-mounted black chalkboard above Trofast toy storage with pastel chalk drawings (IMG_6020). */
+/** Wall-mounted black chalkboard above Trofast toy storage with pastel chalk drawings. */
 function createChalkboardArtTexture() {
   const key = 'dining_chalkboard_v1';
   if (_livingTexCache.has(key)) return _livingTexCache.get(key);
@@ -642,7 +642,7 @@ function createChalkboardArtTexture() {
   ctx.fillRect(32, 28, 190, 150);
   ctx.fillRect(280, 44, 180, 140);
 
-  // Hanging chalk bunting garland across upper-left (IMG_6020!)
+  // Hanging chalk bunting garland across upper-left
   ctx.strokeStyle = 'rgba(241, 245, 249, 0.72)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -697,7 +697,7 @@ function createChalkboardArtTexture() {
   return tex;
 }
 
-/** Patterned off-white/grey geometric cardboard texture for vertical cat scratcher tower (IMG_6020). */
+/** Patterned off-white/grey geometric cardboard texture for vertical cat scratcher tower. */
 function createScratcherPatternTexture() {
   const key = 'cat_scratcher_pattern_v1';
   if (_livingTexCache.has(key)) return _livingTexCache.get(key);
@@ -734,7 +734,7 @@ function createScratcherPatternTexture() {
 }
 
 /**
- * Draws the live 65" Smart TV 2-Player Split-Screen Blocky Craft game (matching IMG_5821!)
+ * Draws the live 65" Smart TV 2-Player Split-Screen Blocky Craft game
  * or NO SIGNAL / Cracked screen. Kept at 512x256 for crisp 16:9 visuals within VRAM budget.
  */
 function drawBirdDocFrame(ctx, elapsed, powered, broken) {
@@ -839,7 +839,7 @@ function drawBirdDocFrame(ctx, elapsed, powered, broken) {
     ctx.rect(0, 130, W, 126);
     ctx.clip();
 
-    // Cobblestone & deepslate walls on left & right (matching IMG_5821 bottom half!)
+    // Cobblestone & deepslate walls on left & right
     ctx.fillStyle = '#4e9934';
     ctx.fillRect(0, 178, W, 78);
     ctx.fillStyle = '#6b7280';
@@ -1014,7 +1014,7 @@ export function buildFlatLivingAndKitchen(registry) {
   };
 
   // ============================================================================
-  // 1. KITCHEN (`L 0.01 Küche`, x: -6.07 .. -2.00, z: -5.80 .. -1.00)
+  // 1. KITCHEN (`Küche`, x: -6.07 .. -2.00, z: -5.80 .. -1.00)
   // ============================================================================
 
   // 1A. North Lower Cabinets & Quartz Countertop (x = -6.04 .. -3.46, z = -5.45, topY = 0.90)
@@ -1087,7 +1087,7 @@ export function buildFlatLivingAndKitchen(registry) {
       tag: 'kitchen_north_counter',
     });
 
-    // Matte-black upper wall cabinet band along North wall above hood/shelf (y = 1.94 .. 2.66, IMG_6020!)
+    // Matte-black upper wall cabinet band along North wall above hood/shelf (y = 1.94 .. 2.66)
     const upperCabGroup = new THREE.Group();
     const upperBody = new THREE.Mesh(
       new THREE.BoxGeometry(runW, 0.72, 0.34),
@@ -1251,7 +1251,7 @@ export function buildFlatLivingAndKitchen(registry) {
 
     const tallGroup = new THREE.Group();
 
-    // Main matte-black Swiss cabinet housing (IMG_6020!)
+    // Main matte-black Swiss cabinet housing
     const housing = new THREE.Mesh(
       new THREE.BoxGeometry(colW, colH, colD),
       matteBlackCabinetMat
@@ -1392,7 +1392,7 @@ export function buildFlatLivingAndKitchen(registry) {
 
     const islandGroup = new THREE.Group();
 
-    // Matte-black base cabinet block (recessed on South side for breakfast-bar knee overhang, IMG_6020!)
+    // Matte-black base cabinet block (recessed on South side for breakfast-bar knee overhang)
     const baseBody = new THREE.Mesh(
       new THREE.BoxGeometry(islW - 0.08, islH - 0.045, islD - 0.24),
       matteBlackCabinetMat
@@ -1519,7 +1519,7 @@ export function buildFlatLivingAndKitchen(registry) {
     }
   }
 
-  // 1F. East Matte-Black Pantry / Wardrobe Wall with Kids' Art Gallery, Up-Light Strip & Floor Basket (IMG_6020)
+  // 1F. East Matte-Black Pantry / Wardrobe Wall with Art Gallery, Up-Light Strip & Floor Basket
   // Spans x = -2.52 .. -2.02, z = -3.58 .. -0.82 (keeps z = -4.55..-3.58 100% clear for Abstellraum door!)
   {
     const joinW = 0.50;
@@ -1592,7 +1592,7 @@ export function buildFlatLivingAndKitchen(registry) {
       tag: 'garderobe_bench',
     });
 
-    // Colorful Kids' Art Gallery CanvasTexture across the West face of the matte-black East wall (IMG_6020!)
+    // Colorful Art Gallery CanvasTexture across the West face of the matte-black East wall
     const kidsArtTex = createKidsArtGalleryTexture();
     const artPanel = new THREE.Mesh(
       new THREE.PlaneGeometry(2.04, 1.88),
@@ -1633,7 +1633,7 @@ export function buildFlatLivingAndKitchen(registry) {
     uplightGlow.userData.noShadow = true;
     scene.add(uplightGlow);
 
-    // Small Grey Oval Floor Laundry / Toy Basket near East wall (IMG_6020 right midground)
+    // Small Grey Oval Floor Laundry / Toy Basket near East wall
     const basketGroup = new THREE.Group();
     const basketMat = new THREE.MeshStandardMaterial({ color: 0x7a7e84, roughness: 0.72 });
     const tub = new THREE.Mesh(
@@ -1826,7 +1826,7 @@ export function buildFlatLivingAndKitchen(registry) {
   }
 
   // ============================================================================
-  // 2. DINING ZONE (`Essen`, x = -4.35, z = -0.75, matching IMG_6020 reference photo!)
+  // 2. DINING ZONE (`Essen`, x = -4.35, z = -0.75)
   // ============================================================================
   {
     const { w: tblW, d: tblD, topY: tblTopY, x: tblX, z: tblZ } = DINING_TBL;
@@ -1882,7 +1882,7 @@ export function buildFlatLivingAndKitchen(registry) {
       { x: -4.92, z: -0.32, rotY: Math.PI * 0.5, kids: false },
       { x: -3.78, z: -1.18, rotY: -Math.PI * 0.5, kids: false },
       { x: -3.78, z: -0.32, rotY: -Math.PI * 0.5, kids: false },
-      { x: -4.35, z: -1.86, rotY: 0, kids: true }, // Mint-green kids' chair at North end (IMG_6020!)
+      { x: -4.35, z: -1.86, rotY: 0, kids: true }, // Mint-green kids' chair at North end
     ];
     for (let c = 0; c < chairConfigs.length; c++) {
       const cfg = chairConfigs[c];
@@ -1910,7 +1910,7 @@ export function buildFlatLivingAndKitchen(registry) {
           chairGroup.add(slat);
         }
       } else {
-        // Rounded dark-charcoal molded shell backrest (IMG_6020!)
+        // Rounded dark-charcoal molded shell backrest
         const backShell = new THREE.Mesh(
           new THREE.BoxGeometry(0.41, 0.36, 0.032),
           shellMat
@@ -1976,7 +1976,7 @@ export function buildFlatLivingAndKitchen(registry) {
       canopy.position.set(canopyX, canopyY, canopyZ);
       spiderGroup.add(canopy);
 
-      // 6 draped spider arms radiating out to ceiling hooks and hanging over the dining table (IMG_6020!)
+      // 6 draped spider arms radiating out to ceiling hooks and hanging over the dining table
       const bulbDrops = [
         { hx: -5.35, hz: 0.22, dropY: 1.98 },
         { hx: -4.82, hz: -0.08, dropY: 1.92 },
@@ -2030,7 +2030,7 @@ export function buildFlatLivingAndKitchen(registry) {
       scene.add(spiderGroup);
     }
 
-    // 2D. West Wall L-Shaped White IKEA Trofast Toy Storage + Dollhouse + Blue Brick Tower Bridge + Chalkboard (IMG_6020)
+    // 2D. West Wall L-Shaped White IKEA Trofast Toy Storage + Dollhouse + Blue Brick Tower Bridge + Chalkboard
     {
       const trofastFrameMat = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.45 });
       const trofastBinMat = new THREE.MeshStandardMaterial({ color: 0xebeae4, roughness: 0.36 });
@@ -2101,7 +2101,7 @@ export function buildFlatLivingAndKitchen(registry) {
         tag: 'dining_trofast_ew',
       });
 
-      // Decorative Kids' Displays on Top of Trofast (y = 0.92): Pink/Red Miniature Dollhouse + Blue Brick Tower Bridge!
+      // Decorative Displays on Top of Trofast (y = 0.92): Pink/Red Miniature Dollhouse + Blue Brick Tower Bridge!
       const trofastTopGroup = new THREE.Group();
 
       // (1) Pink/Red Miniature Dollhouse on West Trofast corner (x = -6.62, z = -0.78)
@@ -2132,7 +2132,7 @@ export function buildFlatLivingAndKitchen(registry) {
       dhGroup.add(dhBody, dhRoofL, dhRoofR, dhGable, dhDoor);
       trofastTopGroup.add(dhGroup);
 
-      // (2) Blue Brick Tower Bridge on North-South Trofast Wing (x = -5.84, z = -2.35, IMG_6020!)
+      // (2) Blue Brick Tower Bridge on North-South Trofast Wing (x = -5.84, z = -2.35)
       const tbGroup = new THREE.Group();
       tbGroup.position.set(-5.84, trofastH, -2.35);
       const tbStoneMat = new THREE.MeshStandardMaterial({ color: 0xd6c7a9, roughness: 0.55 });
@@ -2185,7 +2185,7 @@ export function buildFlatLivingAndKitchen(registry) {
       enableSmartShadows(trofastTopGroup);
       scene.add(trofastTopGroup);
 
-      // (4) Large Wall-Mounted Black Chalkboard with Chalk Drawings above Trofast (x = -6.055, z = -1.96, IMG_6020!)
+      // (4) Large Wall-Mounted Black Chalkboard with Chalk Drawings above Trofast (x = -6.055, z = -1.96)
       const chalkTex = createChalkboardArtTexture();
       const cbGroup = new THREE.Group();
       cbGroup.position.set(-6.055, 1.56, -1.96);
@@ -2204,7 +2204,7 @@ export function buildFlatLivingAndKitchen(registry) {
       scene.add(cbGroup);
     }
 
-    // 2E. West French Window Cat Furniture: 2 Suction-Cup Wooden Cat Window Perches + Vertical Patterned Scratcher Tower (IMG_6020)
+    // 2E. West French Window Cat Furniture: 2 Suction-Cup Wooden Cat Window Perches + Vertical Patterned Scratcher Tower
     {
       const birchPlyMat = new THREE.MeshStandardMaterial({ color: 0xdcc39b, roughness: 0.58 });
       const suctionMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.45 });
@@ -2261,7 +2261,7 @@ export function buildFlatLivingAndKitchen(registry) {
   }
 
   // ============================================================================
-  // 3. LIVING ROOM (`Wohnen`, matching IMG_6011 & IMG_5821 reference photos!)
+  // 3. LIVING ROOM (`Wohnen`)
   //    - Distressed pale vintage rug on matte charcoal floor (no central coffee table!)
   //    - 3-piece oatmeal linen sofa set (South loveseat + West 3-seater + North ottoman)
   //    - 4 brass-bracket wooden bookshelves on West Sichtbeton wall
@@ -2336,7 +2336,7 @@ export function buildFlatLivingAndKitchen(registry) {
     const shapes = [];
 
     if (withGussetBase) {
-      // Flat birch-plywood rectangular base + upright side gussets with black bolts (IMG_5821)
+      // Flat birch-plywood rectangular base + upright side gussets with black bolts
       const plyMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.62 });
       const baseBoard = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.022, 0.34), plyMat);
       baseBoard.position.set(0, 0.011 - comY, 0.03);
@@ -2631,7 +2631,7 @@ export function buildFlatLivingAndKitchen(registry) {
     scene.add(rugMesh);
   }
 
-  // 3B. 3-Piece Light Oatmeal Linen Sofa Set + SW Corner Side Table (IMG_6011)
+  // 3B. 3-Piece Light Oatmeal Linen Sofa Set + SW Corner Side Table
   {
     const sofaLegGeo = new THREE.CylinderGeometry(0.018, 0.013, 0.12, 8);
     const addSofaLegs = (grp, hw, hd) => {
@@ -2686,7 +2686,7 @@ export function buildFlatLivingAndKitchen(registry) {
       cush.position.set(-0.355 + k * 0.71, 0.15, -0.02);
       southSeatGroup.add(cush);
     }
-    // Patterned & striped throw cushions (IMG_6011)
+    // Patterned & striped throw cushions
     const pillowCream = new THREE.Mesh(
       new THREE.BoxGeometry(0.32, 0.28, 0.12),
       new THREE.MeshStandardMaterial({ color: 0xf3eee3, roughness: 0.85 })
@@ -2734,7 +2734,7 @@ export function buildFlatLivingAndKitchen(registry) {
       });
     }
 
-    // (3) North Cozy Chaise / Ottoman Bench with Folded Throw Blanket (IMG_6011 foreground)
+    // (3) North Cozy Chaise / Ottoman Bench with Folded Throw Blanket
     const ottGroup = new THREE.Group();
     const ottBody = new THREE.Mesh(
       new THREE.BoxGeometry(NORTH_OTTOMAN.w, 0.28, NORTH_OTTOMAN.d),
@@ -2759,7 +2759,7 @@ export function buildFlatLivingAndKitchen(registry) {
       tag: 'living_north_ottoman',
     });
 
-    // (4) Small Round Dark-Glass Corner Side Table between the two sofas (IMG_6011)
+    // (4) Small Round Dark-Glass Corner Side Table between the two sofas
     const stGroup = new THREE.Group();
     const stTop = new THREE.Mesh(
       new THREE.CylinderGeometry(SW_SIDE_TBL.r, SW_SIDE_TBL.r, 0.022, 18),
@@ -2787,7 +2787,7 @@ export function buildFlatLivingAndKitchen(registry) {
     });
   }
 
-  // 3C. 4 Wide Wall-Mounted Wooden Bookshelves on Brass Brackets (West Sichtbeton Wall, IMG_6011)
+  // 3C. 4 Wide Wall-Mounted Wooden Bookshelves on Brass Brackets (West Sichtbeton Wall)
   {
     const shelfHeights = [1.08, 1.44, 1.80, 2.16];
     const shelfLen = 1.86;
@@ -2850,7 +2850,7 @@ export function buildFlatLivingAndKitchen(registry) {
     scene.add(booksDecorGroup);
   }
 
-  // 3D. East TV Wall (IMG_5821: Dark Walnut Mid-Century Sideboard + 65" Split-Screen Craft TV,
+  // 3D. East TV Wall (Dark Walnut Mid-Century Sideboard + 65" Split-Screen Craft TV,
   //     Tall White Billy Bookcase, Wall Clock, 2 Wood-Post Floor Lamps, Utility Cart & Cat Condo)
   let tvPowered = true;
   let tvBroken = false;
@@ -2870,7 +2870,7 @@ export function buildFlatLivingAndKitchen(registry) {
     cabinet.position.y = 0.09;
     mcGroup.add(cabinet);
 
-    // Left & right vertical-grain walnut cabinet doors + 3 center drawer fronts (IMG_5821)
+    // Left & right vertical-grain walnut cabinet doors + 3 center drawer fronts
     for (const dz of [-0.49, 0.49]) {
       const door = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.34, 0.46), darkWalnutMat);
       door.position.set(-mcW * 0.5 - 0.006, 0.09, dz);
@@ -3028,7 +3028,7 @@ export function buildFlatLivingAndKitchen(registry) {
       },
     });
 
-    // Tall White 5-Shelf Billy Bookcase to the right (South) of the TV (IMG_5821)
+    // Tall White 5-Shelf Billy Bookcase to the right (South) of the TV
     {
       const bcW = 0.32;
       const bcH = 1.98;
@@ -3074,7 +3074,7 @@ export function buildFlatLivingAndKitchen(registry) {
       });
     }
 
-    // Round Black-Rimmed Wall Clock high on East white wall (IMG_5821)
+    // Round Black-Rimmed Wall Clock high on East white wall
     {
       const clkGroup = new THREE.Group();
       clkGroup.position.set(-2.012, 2.12, 1.18);
@@ -3092,7 +3092,7 @@ export function buildFlatLivingAndKitchen(registry) {
       scene.add(clkGroup);
     }
 
-    // 2 Signature Wood-Post Floor Lamps with Wide White Diffuser Shades (IMG_5821 & IMG_6011)
+    // 2 Signature Wood-Post Floor Lamps with Wide White Diffuser Shades
     addWoodPostFloorLamp({
       id: 'living_floor_lamp_tv',
       x: -2.30,
@@ -3118,7 +3118,7 @@ export function buildFlatLivingAndKitchen(registry) {
       fallLanesDeg: [300, 285, 315],
     });
 
-    // Small White 2-Tier Rolling Utility Cart at North end of TV wall (IMG_5821 & IMG_6019 bottom-right!)
+    // Small White 2-Tier Rolling Utility Cart at North end of TV wall
     // Topped with a Nintendo Switch in its dock (Neon Red & Blue Joy-Cons!) + blue-LED wall intercom above it
     {
       const cartGroup = new THREE.Group();
@@ -3165,7 +3165,7 @@ export function buildFlatLivingAndKitchen(registry) {
         tag: 'living_utility_cart',
       });
 
-      // White Wall Intercom with Glowing Blue Bottom LED strip right above utility cart (IMG_6019 right wall!)
+      // White Wall Intercom with Glowing Blue Bottom LED strip right above utility cart
       const intercomGroup = new THREE.Group();
       intercomGroup.position.set(-2.005, 1.36, 0.84);
       intercomGroup.rotation.y = -Math.PI * 0.5;
@@ -3193,7 +3193,7 @@ export function buildFlatLivingAndKitchen(registry) {
       scene.add(intercomGroup);
     }
 
-    // Plush Beige 2-Story Cat Condo Cube in SE patio corner (IMG_5821 bottom-right, slider kept clear!)
+    // Plush Beige 2-Story Cat Condo Cube in SE patio corner
     {
       const plushMat = new THREE.MeshStandardMaterial({ color: 0xd8cec0, roughness: 0.92 });
       const sisalMat = new THREE.MeshStandardMaterial({ color: 0xb99c6b, roughness: 0.95 });
@@ -3221,7 +3221,7 @@ export function buildFlatLivingAndKitchen(registry) {
   }
 
   // ============================================================================
-  // 4. CENTRAL CORRIDOR — `L 0.09 Entrée` (x: -2.0 .. 5.35, z: -0.74 .. 0.74, IMG_6019!)
+  // 4. CENTRAL CORRIDOR — `Entrée` (x: -2.0 .. 5.35, z: -0.74 .. 0.74)
   //    Central walking lane z = -0.32 .. +0.32 & all FLAT_DOORS kept 100% unobstructed!
   // ============================================================================
   {
@@ -3229,7 +3229,7 @@ export function buildFlatLivingAndKitchen(registry) {
     const hallBinMat = new THREE.MeshStandardMaterial({ color: 0xeae8e1, roughness: 0.38 });
 
     // 4A. North-West Matte-Black Built-In Wardrobe Doors (x = -1.94 .. -0.24, z = -0.728, clear of badWc door!)
-    //     Covered with magnetic kids' school schedules, sunflower chart, fridge magnets & clip-on markers (IMG_6019!)
+    //     Covered with magnetic notes, sunflower chart, fridge magnets & clip-on markers
     {
       const wardW = 1.70;
       const wardH = 2.64;
@@ -3242,7 +3242,7 @@ export function buildFlatLivingAndKitchen(registry) {
       );
       wardGroup.add(wardBacking);
 
-      // Slim vertical dark matte handles along lower door sections (IMG_6019 left foreground)
+      // Slim vertical dark matte handles along lower door sections
       for (const hx of [-0.52, 0.05, 0.62]) {
         const handle = new THREE.Mesh(
           new THREE.BoxGeometry(0.016, 0.74, 0.022),
@@ -3252,7 +3252,7 @@ export function buildFlatLivingAndKitchen(registry) {
         wardGroup.add(handle);
       }
 
-      // Magnetic board CanvasTexture with Stundenplan, sunflower chart, food icons, markers & magnets
+      // Magnetic board CanvasTexture with sunflower chart, food icons, markers & magnets
       const magBoardTex = createHallwayMagnetBoardTexture();
       const magPanel = new THREE.Mesh(
         new THREE.PlaneGeometry(1.62, 1.76),
@@ -3269,7 +3269,7 @@ export function buildFlatLivingAndKitchen(registry) {
       scene.add(wardGroup);
     }
 
-    // 4B. Black-Framed Tall Wall Mirror on North Wall (x = 1.45, z = -0.725, between badWc & zimmer01, IMG_6019!)
+    // 4B. Black-Framed Tall Wall Mirror on North Wall (x = 1.45, z = -0.725, between badWc & zimmer01)
     {
       const mirrorGroup = new THREE.Group();
       mirrorGroup.position.set(1.45, 1.28, -0.725);
@@ -3325,7 +3325,7 @@ export function buildFlatLivingAndKitchen(registry) {
       tag: 'entree_console_table',
     });
 
-    // 4D. Compact White Multi-Tier Entryway Organizer Rack with White Bins near Entrance Door (x = 4.55, z = -0.51, IMG_6019!)
+    // 4D. Compact White Multi-Tier Entryway Organizer Rack with White Bins near Entrance Door (x = 4.55, z = -0.51)
     {
       const orgW = 0.66;
       const orgH = 1.06;
@@ -3365,7 +3365,7 @@ export function buildFlatLivingAndKitchen(registry) {
       });
     }
 
-    // 4E. South Side Tall White Hallway Shelving Unit packed with White Storage Boxes & Black Ring Binder on top (IMG_6019!)
+    // 4E. South Side Tall White Hallway Shelving Unit packed with White Storage Boxes & Black Ring Binder on top
     //     Sits cleanly on solid South wall stretch x = -1.74 .. -0.42 (clear of zimmer02 door x = -0.20..+0.70!),
     //     depth 0.28m at z = +0.59 so central walking lane z = -0.32 .. +0.32 stays 100% unobstructed!
     {
@@ -3390,7 +3390,7 @@ export function buildFlatLivingAndKitchen(registry) {
         plank.position.y = sy;
         shGroup.add(plank);
 
-        // Populate shelves with crisp white storage boxes & colorful kids' items
+        // Populate shelves with crisp white storage boxes & colorful items
         if (s < shelfYs.length - 1) {
           for (const bx of [-0.33, 0.33]) {
             if (s === 3 || s === 4 || s === 0) {
@@ -3412,7 +3412,7 @@ export function buildFlatLivingAndKitchen(registry) {
         }
       }
 
-      // Iconic Black Ring Binder & Cream Storage Box on top of the tall white shelving unit (IMG_6019 top-right!)
+      // Iconic Black Ring Binder & Cream Storage Box on top of the tall white shelving unit
       const ringBinder = new THREE.Mesh(
         new THREE.BoxGeometry(0.32, 0.068, 0.25),
         anthraciteMat
@@ -3447,7 +3447,7 @@ export function buildFlatLivingAndKitchen(registry) {
       });
     }
 
-    // 4F. 3 Hanging Oversized Clear-Glass Edison Teardrop Pendant Bulbs down Hallway Ceiling (IMG_6019!)
+    // 4F. 3 Hanging Oversized Clear-Glass Edison Teardrop Pendant Bulbs down Hallway Ceiling
     //     x = -0.6, 1.5, 3.6, z = 0.0, y = 2.68 -> 2.18, warm amber filaments, ZERO PointLight, ZERO MeshPhysicalMaterial!
     {
       const pendantGroup = new THREE.Group();

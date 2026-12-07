@@ -6,7 +6,7 @@
     "shortName": "Family Flat",
     "badge": "JSON · MAP",
     "badgeHighlight": false,
-    "pickerDescription": "Wreak havoc from the kitchen counters to the kids' rooms and out into the garden.",
+    "pickerDescription": "Wreak havoc from the kitchen counters to the bedrooms and out into the garden.",
     "description": "The humans stepped out and left the whole flat unattended—wreak havoc across every room, topple shelves and lamps, unroll the toilet paper, and tear through the sunny garden!",
     "gameOverTitle": "TIME'S UP! FLAT WRECKED",
     "gameOverSubtitle": "Keys are jingling at the front door. Here is the official damage report:",
@@ -6957,8 +6957,8 @@
       {
         "id": "cable_flat_bed_lamp",
         "deviceId": "flat_bed_lamp",
-        "friendlyName": "Master Bedside Lamp",
-        "chaosLabel": "Unplugged Master Bedroom Lamp! Lights Out!",
+        "friendlyName": "Bedside Lamp",
+        "chaosLabel": "Unplugged Bedroom Lamp! Lights Out!",
         "socketPos": [
           3.95,
           0.28,
