@@ -32,7 +32,7 @@ The host phone runs the physics; keep it awake and in front. If the second phone
 ### Option 1: Single File
 The game builds to one self-contained `index.html` with all code (`Three.js` + `cannon-es`), procedural textures, and WebAudio sound effects bundled inline. Download the latest one from the [`gh-pages` branch](https://github.com/acoster/bytes-adventures/blob/gh-pages/index.html) (or run `npm run build` and use `docs/index.html`) and open it in any modern browser.
 
-### Option 2: Local Vite Dev Server (Node.js 18+)
+### Option 2: Local Vite Dev Server (Node.js 20.19+ or 22.12+)
 ```bash
 npm install
 npm run dev
