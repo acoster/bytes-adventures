@@ -68,3 +68,7 @@ The game remembers on each device, in the browser's local storage: sound and mus
 - **Level Registry & Authoring Guide**: [`src/levels/README.md`](src/levels/README.md) and [`MAP_EDITING.md`](MAP_EDITING.md) — every level is a JSON map in `src/levels/maps/<id>.json` (build one in the in-game World Editor with `?editor=1`), registered with `registerJsonLevel()` in `src/levels/index.js`; the game loop, HUD level picker, level switcher, World Editor, and `npm test` all pick it up automatically.
 - **Data-Driven Prop Library**: [`src/world/props/README.md`](src/world/props/README.md) — spawn recurring props (`mug`, `book`, `bookStack`, `bottle`, `jug`, `can`, `pottedPlant`, `cardboardBox`, `storageBin`, `keyboard`, `mouse`, `gameCase`, `toyBlock`, `fruit`, `plate`, `bowl`, etc.) from plain data arrays via `spawnProps(registry, defs)`, or register custom prop types via `registerPropType(name, factory)`.
 
+## Audio Credits
+Real cat meow recordings in [`src/audio/samples/`](src/audio/samples/ATTRIBUTION.md) are sourced from Wikimedia Commons under CC0 1.0 (Tsester; freemaster2 via Freesound.org) and CC BY 4.0 (PantheraLeo1359531). All other sound effects and music are synthesized procedurally via Web Audio.
+
+

@@ -1,4 +1,45 @@
 import { CAT_SPECS } from '../core/constants.js';
+import byteMeow1Url from './samples/byte-meow-1.mp3';
+import byteMeow2Url from './samples/byte-meow-2.mp3';
+import byteMeow3Url from './samples/byte-meow-3.mp3';
+import orangeMeow1Url from './samples/orange-meow-1.mp3';
+import orangeMeow2Url from './samples/orange-meow-2.mp3';
+import orangeMeow3Url from './samples/orange-meow-3.mp3';
+
+// Real recorded cat meow samples (CC0 / CC BY 4.0 — see src/audio/samples/ATTRIBUTION.md)
+// Each entry pairs a bundled MP3 URL with natural pitch-rate bounds tailored to Byte vs Orange.
+const MEOW_SAMPLES = {
+  byte: [
+    { url: byteMeow1Url, rateMin: 0.98, rateMax: 1.05, gain: 0.62 },
+    { url: byteMeow2Url, rateMin: 1.05, rateMax: 1.13, gain: 0.56 },
+    { url: byteMeow3Url, rateMin: 1.04, rateMax: 1.12, gain: 0.56 },
+  ],
+  orange: [
+    { url: orangeMeow1Url, rateMin: 0.96, rateMax: 1.03, gain: 0.60 },
+    { url: orangeMeow2Url, rateMin: 0.85, rateMax: 0.92, gain: 0.58 },
+    { url: orangeMeow3Url, rateMin: 0.84, rateMax: 0.91, gain: 0.58 },
+  ],
+};
+
+function decodeDataUrlToArrayBuffer(url) {
+  const comma = url.indexOf(',');
+  const base64 = comma >= 0 ? url.slice(comma + 1) : url;
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+async function loadAudioArrayBuffer(url) {
+  if (typeof url === 'string' && url.startsWith('data:')) {
+    return decodeDataUrlToArrayBuffer(url);
+  }
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Audio fetch failed (${res.status})`);
+  return res.arrayBuffer();
+}
 
 // Sneaky pizzicato upright-bass walking groove (MIDI notes, null = rest)
 // D2=38, F2=41, G2=43, Ab2=44, A2=45, Bb2=46, C3=48, D3=50
@@ -58,6 +99,10 @@ export class SoundEngine {
     this._stepIndex = 0;
     this._nextNoteTime = 0;
 
+    this._meowBuffers = { byte: [], orange: [] };
+    this._lastMeowIdx = { byte: -1, orange: -1 };
+    this._meowLoading = false;
+
     this._bindUnlockGesture();
     this._bindEvents();
   }
@@ -108,9 +153,28 @@ export class SoundEngine {
       this.masterGain.connect(ctx.destination);
 
       this._buildNoiseBuffer(ctx);
+      this._loadMeowBuffers(ctx);
       return ctx;
     } catch {
       return null;
+    }
+  }
+
+  _loadMeowBuffers(ctx) {
+    if (this._meowLoading) return;
+    this._meowLoading = true;
+
+    for (const [catId, specs] of Object.entries(MEOW_SAMPLES)) {
+      specs.forEach((spec) => {
+        loadAudioArrayBuffer(spec.url)
+          .then((arrayBuf) => ctx.decodeAudioData(arrayBuf))
+          .then((audioBuf) => {
+            this._meowBuffers[catId].push({ buffer: audioBuf, spec });
+          })
+          .catch(() => {
+            // Fall back to synthesized meow if any sample fails to load or decode
+          });
+      });
     }
   }
 
@@ -262,11 +326,52 @@ export class SoundEngine {
   }
 
   /**
-   * Expressive multi-formant frequency-swept meow:
-   * - 'byte': sleek higher Russian Blue chirp/meow (~620Hz)
-   * - 'orange': rounder deeper Orange Tabby "mrrrow!" (~420Hz with purr-trill vibrato)
+   * Real recorded cat meow sample playback:
+   * - 'byte': sleek higher Russian Blue chirp/meow variations
+   * - 'orange': rounder deeper Orange Tabby meow variations
+   * Falls back to synthesized meow if samples are still decoding.
    */
   _playMeow(catId = 'byte') {
+    if (!this._canPlay()) return;
+    const key = catId === 'orange' ? 'orange' : 'byte';
+    const pool = this._meowBuffers[key];
+
+    if (pool && pool.length > 0) {
+      try {
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+
+        let idx = Math.floor(Math.random() * pool.length);
+        if (pool.length > 1 && idx === this._lastMeowIdx[key]) {
+          idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+        }
+        this._lastMeowIdx[key] = idx;
+
+        const { buffer, spec } = pool[idx];
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.playbackRate.value =
+          spec.rateMin + Math.random() * (spec.rateMax - spec.rateMin);
+
+        const gain = ctx.createGain();
+        gain.gain.value = spec.gain ?? 0.58;
+
+        src.connect(gain);
+        gain.connect(this.sfxGain);
+        src.start(now);
+        return;
+      } catch {
+        // Fall through to synth fallback
+      }
+    }
+
+    this._playSynthMeow(catId);
+  }
+
+  /**
+   * Fallback multi-formant frequency-swept meow used only if sample decoding hasn't finished yet.
+   */
+  _playSynthMeow(catId = 'byte') {
     if (!this._canPlay()) return;
     try {
       const ctx = this.ctx;
