@@ -17,6 +17,7 @@ import flatMap from './maps/flat.json' with { type: 'json' };
 import basementMap from './maps/basement.json' with { type: 'json' };
 import sunroomMap from './maps/sunroom.json' with { type: 'json' };
 import officeMap from './maps/office.json' with { type: 'json' };
+import myhouseMap from './maps/myhouse.json' with { type: 'json' };
 
 export const LEVEL_DEFINITIONS = {};
 export const JSON_MAPS = new Map();
@@ -57,6 +58,7 @@ registerJsonLevel(flatMap);
 registerJsonLevel(basementMap);
 registerJsonLevel(sunroomMap);
 registerJsonLevel(officeMap);
+registerJsonLevel(myhouseMap);
 
 for (const id of Object.keys(LEVELS)) {
   if (!LEVEL_DEFINITIONS[id]) {

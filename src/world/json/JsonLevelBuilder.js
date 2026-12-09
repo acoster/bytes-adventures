@@ -170,6 +170,35 @@ function makeSurfaceMaterial({
 }
 
 /**
+ * Rewrites a box geometry's UVs from world coordinates so a surface texture keeps the same
+ * density on every face and lines up across neighbouring boxes. 3 m of world space map to one
+ * UV unit, which matches a 3 m box under the default per-box mapping.
+ */
+const _uvEuler = new THREE.Euler();
+const _uvQuat = new THREE.Quaternion();
+const _uvPos = new THREE.Vector3();
+const _uvNrm = new THREE.Vector3();
+function applyWorldUVs(geometry, pos, rot) {
+  _uvQuat.setFromEuler(_uvEuler.set(rot[0] || 0, rot[1] || 0, rot[2] || 0));
+  const p = geometry.attributes.position;
+  const n = geometry.attributes.normal;
+  const uv = geometry.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    _uvPos.fromBufferAttribute(p, i).applyQuaternion(_uvQuat);
+    _uvPos.set(_uvPos.x + pos[0], _uvPos.y + pos[1], _uvPos.z + pos[2]);
+    _uvNrm.fromBufferAttribute(n, i).applyQuaternion(_uvQuat);
+    const ax = Math.abs(_uvNrm.x);
+    const ay = Math.abs(_uvNrm.y);
+    const az = Math.abs(_uvNrm.z);
+    if (ay >= ax && ay >= az) uv.setXY(i, _uvPos.x / 3, -_uvPos.z / 3);
+    else if (ax >= az) uv.setXY(i, _uvPos.z / 3, _uvPos.y / 3);
+    else uv.setXY(i, _uvPos.x / 3, _uvPos.y / 3);
+  }
+  uv.needsUpdate = true;
+  return geometry;
+}
+
+/**
  * Ensures a JSON map object has all required top-level fields and valid defaults.
  */
 export function normalizeJsonMap(raw) {
@@ -263,6 +292,9 @@ export function normalizeJsonMap(raw) {
         }))
       : [],
     propsManagedByJson: Boolean(raw?.propsManagedByJson),
+    // Map surface textures in world space (constant density, seamless across adjacent boxes)
+    // instead of stretching each texture over every box face.
+    worldUVs: Boolean(raw?.worldUVs),
     overrides:
       raw?.overrides && typeof raw.overrides === 'object'
         ? JSON.parse(JSON.stringify(raw.overrides))
@@ -348,6 +380,19 @@ function convertPropColors(def) {
 export function buildJsonLevel(rawMap, registry) {
   const map = normalizeJsonMap(rawMap);
   const { scene } = registry;
+
+  // Identical surfaces share one material so MeshBatcher can merge rooms, walls and blocks
+  // (it never merges different material instances).
+  const materialCache = new Map();
+  const surfaceMaterial = (opts) => {
+    const key = JSON.stringify(opts);
+    let mat = materialCache.get(key);
+    if (!mat) {
+      mat = makeSurfaceMaterial(opts);
+      materialCache.set(key, mat);
+    }
+    return mat;
+  };
 
   // 1. Lighting (strictly <= 3 realtime lights; omit when a scripted shell anchor provides lights)
   if (map.lighting) {
@@ -445,7 +490,8 @@ export function buildJsonLevel(rawMap, registry) {
     const floorThick = 0.4;
 
     const floorGeo = new THREE.BoxGeometry(w, floorThick, d);
-    const floorMat = makeSurfaceMaterial({
+    if (map.worldUVs) applyWorldUVs(floorGeo, [cx, -floorThick * 0.5, cz], [0, 0, 0]);
+    const floorMat = surfaceMaterial({
       surface: room.floor || 'parquet',
       color: room.floorColor || null,
       roughness: room.roughness ?? 0.78,
@@ -470,7 +516,8 @@ export function buildJsonLevel(rawMap, registry) {
       const ceilH = room.wallHeight || 2.8;
       const ceilT = 0.24;
       const ceilGeo = new THREE.BoxGeometry(w, ceilT, d);
-      const ceilMat = makeSurfaceMaterial({
+      if (map.worldUVs) applyWorldUVs(ceilGeo, [cx, ceilH + ceilT * 0.5, cz], [0, 0, 0]);
+      const ceilMat = surfaceMaterial({
         surface: 'plaster',
         color: room.ceilingColor || '#f2efe9',
         roughness: 0.9,
@@ -571,9 +618,11 @@ export function buildJsonLevel(rawMap, registry) {
       continue;
     }
 
+    const wallGeo = new THREE.BoxGeometry(size[0], size[1], size[2]);
+    if (map.worldUVs) applyWorldUVs(wallGeo, pos, rot);
     const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(size[0], size[1], size[2]),
-      makeSurfaceMaterial({
+      wallGeo,
+      surfaceMaterial({
         surface: wall.surface || 'plaster',
         color: wall.color || '#efeae1',
         roughness: wall.roughness ?? 0.88,
@@ -600,9 +649,11 @@ export function buildJsonLevel(rawMap, registry) {
     const size = block.size || [1.2, 0.6, 0.8];
     const pos = block.pos || [0, size[1] * 0.5, 0];
     const rot = block.rot || [0, 0, 0];
+    const blockGeo = new THREE.BoxGeometry(size[0], size[1], size[2]);
+    if (map.worldUVs) applyWorldUVs(blockGeo, pos, rot);
     const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(size[0], size[1], size[2]),
-      makeSurfaceMaterial({
+      blockGeo,
+      surfaceMaterial({
         surface: block.surface || 'none',
         color: block.color || '#a5744a',
         roughness: block.roughness ?? 0.68,
