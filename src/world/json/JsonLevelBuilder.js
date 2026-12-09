@@ -349,6 +349,19 @@ export function buildJsonLevel(rawMap, registry) {
   const map = normalizeJsonMap(rawMap);
   const { scene } = registry;
 
+  // Identical surfaces share one material so MeshBatcher can merge rooms, walls and blocks
+  // (it never merges different material instances).
+  const materialCache = new Map();
+  const surfaceMaterial = (opts) => {
+    const key = JSON.stringify(opts);
+    let mat = materialCache.get(key);
+    if (!mat) {
+      mat = makeSurfaceMaterial(opts);
+      materialCache.set(key, mat);
+    }
+    return mat;
+  };
+
   // 1. Lighting (strictly <= 3 realtime lights; omit when a scripted shell anchor provides lights)
   if (map.lighting) {
     const { hemi, sun, point } = map.lighting;
@@ -445,7 +458,7 @@ export function buildJsonLevel(rawMap, registry) {
     const floorThick = 0.4;
 
     const floorGeo = new THREE.BoxGeometry(w, floorThick, d);
-    const floorMat = makeSurfaceMaterial({
+    const floorMat = surfaceMaterial({
       surface: room.floor || 'parquet',
       color: room.floorColor || null,
       roughness: room.roughness ?? 0.78,
@@ -470,7 +483,7 @@ export function buildJsonLevel(rawMap, registry) {
       const ceilH = room.wallHeight || 2.8;
       const ceilT = 0.24;
       const ceilGeo = new THREE.BoxGeometry(w, ceilT, d);
-      const ceilMat = makeSurfaceMaterial({
+      const ceilMat = surfaceMaterial({
         surface: 'plaster',
         color: room.ceilingColor || '#f2efe9',
         roughness: 0.9,
@@ -573,7 +586,7 @@ export function buildJsonLevel(rawMap, registry) {
 
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(size[0], size[1], size[2]),
-      makeSurfaceMaterial({
+      surfaceMaterial({
         surface: wall.surface || 'plaster',
         color: wall.color || '#efeae1',
         roughness: wall.roughness ?? 0.88,
@@ -602,7 +615,7 @@ export function buildJsonLevel(rawMap, registry) {
     const rot = block.rot || [0, 0, 0];
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(size[0], size[1], size[2]),
-      makeSurfaceMaterial({
+      surfaceMaterial({
         surface: block.surface || 'none',
         color: block.color || '#a5744a',
         roughness: block.roughness ?? 0.68,
