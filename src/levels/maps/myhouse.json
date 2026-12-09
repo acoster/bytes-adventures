@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "myhouse",
+  "worldUVs": true,
   "meta": {
     "name": "My House",
     "shortName": "My House",
@@ -241,7 +242,7 @@
       "id": "paving_9",
       "minX": 4.438,
       "maxX": 9.438,
-      "minZ": 3.781,
+      "minZ": 3.906,
       "maxZ": 8.656,
       "floor": "pavers",
       "floorColor": "#b9b2a6",
@@ -311,7 +312,7 @@
       "id": "paving_11",
       "minX": -9.062,
       "maxX": -5.562,
-      "minZ": 6.656,
+      "minZ": 6.781,
       "maxZ": 7.156,
       "floor": "pavers",
       "floorColor": "#b9b2a6",
@@ -348,6 +349,76 @@
       "ceiling": false
     },
     {
+      "id": "paving_13",
+      "minX": -9.062,
+      "maxX": -8.562,
+      "minZ": 6.656,
+      "maxZ": 6.781,
+      "floor": "pavers",
+      "floorColor": "#b9b2a6",
+      "ceiling": false
+    },
+    {
+      "id": "wood_1",
+      "minX": -8.562,
+      "maxX": -7.938,
+      "minZ": -2.094,
+      "maxZ": 6.781,
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
+      "ceiling": false
+    },
+    {
+      "id": "paving_14",
+      "minX": -7.938,
+      "maxX": -7.812,
+      "minZ": 6.656,
+      "maxZ": 6.781,
+      "floor": "pavers",
+      "floorColor": "#b9b2a6",
+      "ceiling": false
+    },
+    {
+      "id": "wood_2",
+      "minX": -7.812,
+      "maxX": -7.188,
+      "minZ": -3.469,
+      "maxZ": 6.781,
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
+      "ceiling": false
+    },
+    {
+      "id": "paving_15",
+      "minX": -7.188,
+      "maxX": -7.062,
+      "minZ": 6.656,
+      "maxZ": 6.781,
+      "floor": "pavers",
+      "floorColor": "#b9b2a6",
+      "ceiling": false
+    },
+    {
+      "id": "wood_3",
+      "minX": -7.062,
+      "maxX": -6.562,
+      "minZ": -1.969,
+      "maxZ": 6.781,
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
+      "ceiling": false
+    },
+    {
+      "id": "paving_16",
+      "minX": -6.562,
+      "maxX": -5.562,
+      "minZ": 6.656,
+      "maxZ": 6.781,
+      "floor": "pavers",
+      "floorColor": "#b9b2a6",
+      "ceiling": false
+    },
+    {
       "id": "grass_16",
       "minX": -12.938,
       "maxX": -10.312,
@@ -358,10 +429,40 @@
       "ceiling": false
     },
     {
-      "id": "wood_1",
+      "id": "wood_4",
       "minX": -10.312,
+      "maxX": -8.562,
+      "minZ": -2.094,
+      "maxZ": 6.656,
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
+      "ceiling": false
+    },
+    {
+      "id": "wood_5",
+      "minX": -7.938,
+      "maxX": -7.812,
+      "minZ": -3.469,
+      "maxZ": 6.656,
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
+      "ceiling": false
+    },
+    {
+      "id": "wood_6",
+      "minX": -7.188,
+      "maxX": -7.062,
+      "minZ": -3.469,
+      "maxZ": 6.656,
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
+      "ceiling": false
+    },
+    {
+      "id": "wood_7",
+      "minX": -6.562,
       "maxX": -4.938,
-      "minZ": 0.281,
+      "minZ": -0.719,
       "maxZ": 6.656,
       "floor": "parquet",
       "floorColor": "#c9a27a",
@@ -388,7 +489,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_2",
+      "id": "wood_8",
       "minX": -1.438,
       "maxX": -1.312,
       "minZ": 4.031,
@@ -408,7 +509,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_13",
+      "id": "paving_17",
       "minX": 0.062,
       "maxX": 0.438,
       "minZ": 5.406,
@@ -418,10 +519,10 @@
       "ceiling": false
     },
     {
-      "id": "wood_3",
+      "id": "wood_9",
       "minX": -4.062,
       "maxX": -3.812,
-      "minZ": -2.469,
+      "minZ": -6.094,
       "maxZ": 6.406,
       "floor": "parquet",
       "floorColor": "#c9a27a",
@@ -438,7 +539,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_4",
+      "id": "wood_10",
       "minX": -2.562,
       "maxX": -1.438,
       "minZ": 4.031,
@@ -448,7 +549,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_5",
+      "id": "wood_11",
       "minX": -1.312,
       "maxX": -1.188,
       "minZ": 4.031,
@@ -458,7 +559,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_6",
+      "id": "wood_12",
       "minX": -3.812,
       "maxX": -2.562,
       "minZ": 0.531,
@@ -468,7 +569,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_14",
+      "id": "paving_18",
       "minX": 0.438,
       "maxX": 2.438,
       "minZ": 5.406,
@@ -488,17 +589,17 @@
       "ceiling": false
     },
     {
-      "id": "paving_15",
+      "id": "paving_19",
       "minX": 2.938,
       "maxX": 3.438,
-      "minZ": 4.656,
+      "minZ": 4.781,
       "maxZ": 6.156,
       "floor": "pavers",
       "floorColor": "#b9b2a6",
       "ceiling": false
     },
     {
-      "id": "paving_16",
+      "id": "paving_20",
       "minX": 9.438,
       "maxX": 9.938,
       "minZ": 3.781,
@@ -518,20 +619,20 @@
       "ceiling": false
     },
     {
-      "id": "wood_7",
+      "id": "wood_13",
       "minX": -4.938,
       "maxX": -4.062,
-      "minZ": -2.594,
+      "minZ": -2.844,
       "maxZ": 5.906,
       "floor": "parquet",
       "floorColor": "#c9a27a",
       "ceiling": false
     },
     {
-      "id": "paving_17",
+      "id": "paving_21",
       "minX": 2.438,
       "maxX": 2.938,
-      "minZ": 5.156,
+      "minZ": 5.281,
       "maxZ": 5.656,
       "floor": "pavers",
       "floorColor": "#b9b2a6",
@@ -548,7 +649,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_8",
+      "id": "wood_14",
       "minX": -10.438,
       "maxX": -10.312,
       "minZ": 2.531,
@@ -558,29 +659,19 @@
       "ceiling": false
     },
     {
-      "id": "wood_9",
+      "id": "wood_15",
       "minX": 0.062,
-      "maxX": 2.312,
-      "minZ": 3.906,
+      "maxX": 2.438,
+      "minZ": 3.781,
       "maxZ": 5.406,
       "floor": "parquet",
       "floorColor": "#c9a27a",
       "ceiling": false
     },
     {
-      "id": "paving_18",
-      "minX": 2.312,
-      "maxX": 2.438,
-      "minZ": 5.281,
-      "maxZ": 5.406,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_10",
-      "minX": 2.312,
-      "maxX": 2.438,
+      "id": "wood_16",
+      "minX": 2.438,
+      "maxX": 2.562,
       "minZ": 3.656,
       "maxZ": 5.281,
       "floor": "parquet",
@@ -588,9 +679,19 @@
       "ceiling": false
     },
     {
-      "id": "wood_11",
-      "minX": 2.438,
-      "maxX": 2.562,
+      "id": "paving_22",
+      "minX": 2.562,
+      "maxX": 2.938,
+      "minZ": 5.156,
+      "maxZ": 5.281,
+      "floor": "pavers",
+      "floorColor": "#b9b2a6",
+      "ceiling": false
+    },
+    {
+      "id": "wood_17",
+      "minX": 2.562,
+      "maxX": 2.688,
       "minZ": 3.656,
       "maxZ": 5.156,
       "floor": "parquet",
@@ -599,7 +700,7 @@
     },
     {
       "id": "deck_1",
-      "minX": 2.562,
+      "minX": 2.688,
       "maxX": 2.938,
       "minZ": 5.031,
       "maxZ": 5.156,
@@ -608,7 +709,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_19",
+      "id": "paving_23",
       "minX": 9.938,
       "maxX": 10.438,
       "minZ": 3.656,
@@ -618,10 +719,10 @@
       "ceiling": false
     },
     {
-      "id": "wood_12",
-      "minX": 2.562,
-      "maxX": 2.688,
-      "minZ": 3.656,
+      "id": "wood_18",
+      "minX": 2.688,
+      "maxX": 2.812,
+      "minZ": 3.781,
       "maxZ": 5.031,
       "floor": "parquet",
       "floorColor": "#c9a27a",
@@ -629,7 +730,7 @@
     },
     {
       "id": "deck_2",
-      "minX": 2.688,
+      "minX": 2.812,
       "maxX": 2.938,
       "minZ": 4.906,
       "maxZ": 5.031,
@@ -638,9 +739,9 @@
       "ceiling": false
     },
     {
-      "id": "wood_13",
-      "minX": 2.688,
-      "maxX": 2.812,
+      "id": "wood_19",
+      "minX": 2.812,
+      "maxX": 2.938,
       "minZ": 3.781,
       "maxZ": 4.906,
       "floor": "parquet",
@@ -648,19 +749,9 @@
       "ceiling": false
     },
     {
-      "id": "deck_3",
-      "minX": 2.812,
-      "maxX": 2.938,
-      "minZ": 4.781,
-      "maxZ": 4.906,
-      "floor": "wood_teak",
-      "floorColor": "#8a5d3b",
-      "ceiling": false
-    },
-    {
-      "id": "wood_14",
-      "minX": 2.812,
-      "maxX": 2.938,
+      "id": "wood_20",
+      "minX": 2.938,
+      "maxX": 3.062,
       "minZ": 3.781,
       "maxZ": 4.781,
       "floor": "parquet",
@@ -668,27 +759,17 @@
       "ceiling": false
     },
     {
-      "id": "wood_15",
-      "minX": 2.938,
-      "maxX": 3.062,
-      "minZ": 3.781,
-      "maxZ": 4.656,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_20",
+      "id": "paving_24",
       "minX": 3.062,
       "maxX": 3.438,
       "minZ": 4.531,
-      "maxZ": 4.656,
+      "maxZ": 4.781,
       "floor": "pavers",
       "floorColor": "#b9b2a6",
       "ceiling": false
     },
     {
-      "id": "paving_21",
+      "id": "paving_25",
       "minX": 10.438,
       "maxX": 10.938,
       "minZ": 2.656,
@@ -698,7 +779,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_16",
+      "id": "wood_21",
       "minX": 3.062,
       "maxX": 3.188,
       "minZ": 4.406,
@@ -708,7 +789,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_22",
+      "id": "paving_26",
       "minX": 3.188,
       "maxX": 3.438,
       "minZ": 3.781,
@@ -728,7 +809,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_17",
+      "id": "wood_22",
       "minX": -2.562,
       "maxX": -1.812,
       "minZ": 0.531,
@@ -738,37 +819,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_18",
-      "minX": 0.062,
-      "maxX": 0.438,
-      "minZ": 3.781,
-      "maxZ": 3.906,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_23",
-      "minX": 0.438,
-      "maxX": 0.562,
-      "minZ": 3.531,
-      "maxZ": 3.906,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_19",
-      "minX": 0.562,
-      "maxX": 2.312,
-      "minZ": 3.781,
-      "maxZ": 3.906,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_20",
+      "id": "wood_23",
       "minX": 3.062,
       "maxX": 3.188,
       "minZ": 3.781,
@@ -778,39 +829,49 @@
       "ceiling": false
     },
     {
-      "id": "wood_21",
-      "minX": 0.188,
-      "maxX": 0.312,
-      "minZ": 3.656,
-      "maxZ": 3.781,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
+      "id": "paving_27",
+      "minX": 4.438,
+      "maxX": 4.562,
+      "minZ": 3.781,
+      "maxZ": 3.906,
+      "floor": "pavers",
+      "floorColor": "#b9b2a6",
       "ceiling": false
     },
     {
-      "id": "paving_24",
-      "minX": 0.312,
+      "id": "garage_2",
+      "minX": 4.562,
+      "maxX": 9.438,
+      "minZ": -2.469,
+      "maxZ": 3.906,
+      "floor": "concrete",
+      "floorColor": "#a7a39b",
+      "ceiling": false
+    },
+    {
+      "id": "wood_24",
+      "minX": 0.188,
       "maxX": 0.438,
       "minZ": 3.656,
       "maxZ": 3.781,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
       "ceiling": false
     },
     {
-      "id": "paving_25",
-      "minX": 0.562,
-      "maxX": 0.688,
-      "minZ": 3.531,
+      "id": "tile_1",
+      "minX": 0.438,
+      "maxX": 0.562,
+      "minZ": 0.406,
       "maxZ": 3.781,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
+      "floor": "tile",
+      "floorColor": "#e8e4dc",
       "ceiling": false
     },
     {
-      "id": "wood_22",
-      "minX": 0.688,
-      "maxX": 2.312,
+      "id": "wood_25",
+      "minX": 0.562,
+      "maxX": 2.438,
       "minZ": 3.656,
       "maxZ": 3.781,
       "floor": "parquet",
@@ -818,7 +879,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_26",
+      "id": "paving_28",
       "minX": 3.812,
       "maxX": 3.938,
       "minZ": 3.656,
@@ -828,9 +889,9 @@
       "ceiling": false
     },
     {
-      "id": "garage_2",
+      "id": "garage_3",
       "minX": 4.438,
-      "maxX": 9.688,
+      "maxX": 4.562,
       "minZ": -2.469,
       "maxZ": 3.781,
       "floor": "concrete",
@@ -838,7 +899,17 @@
       "ceiling": false
     },
     {
-      "id": "paving_27",
+      "id": "garage_4",
+      "minX": 9.438,
+      "maxX": 9.688,
+      "minZ": -2.594,
+      "maxZ": 3.781,
+      "floor": "concrete",
+      "floorColor": "#a7a39b",
+      "ceiling": false
+    },
+    {
+      "id": "paving_29",
       "minX": 9.688,
       "maxX": 9.938,
       "minZ": 3.656,
@@ -848,7 +919,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_1",
+      "id": "tile_2",
       "minX": 0.188,
       "maxX": 0.438,
       "minZ": 0.406,
@@ -858,28 +929,8 @@
       "ceiling": false
     },
     {
-      "id": "tile_2",
-      "minX": 0.688,
-      "maxX": 0.938,
-      "minZ": 0.406,
-      "maxZ": 3.656,
-      "floor": "tile",
-      "floorColor": "#e8e4dc",
-      "ceiling": false
-    },
-    {
-      "id": "paving_28",
-      "minX": 0.938,
-      "maxX": 1.938,
-      "minZ": 3.531,
-      "maxZ": 3.656,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
       "id": "tile_3",
-      "minX": 1.938,
+      "minX": 0.562,
       "maxX": 2.688,
       "minZ": 0.406,
       "maxZ": 3.656,
@@ -888,7 +939,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_3",
+      "id": "garage_5",
       "minX": 3.812,
       "maxX": 4.438,
       "minZ": 1.281,
@@ -898,7 +949,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_4",
+      "id": "garage_6",
       "minX": 9.688,
       "maxX": 10.062,
       "minZ": -2.469,
@@ -908,7 +959,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_29",
+      "id": "paving_30",
       "minX": 10.062,
       "maxX": 10.438,
       "minZ": 3.531,
@@ -918,27 +969,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_4",
-      "minX": 0.438,
-      "maxX": 0.688,
-      "minZ": 0.406,
-      "maxZ": 3.531,
-      "floor": "tile",
-      "floorColor": "#e8e4dc",
-      "ceiling": false
-    },
-    {
-      "id": "tile_5",
-      "minX": 0.938,
-      "maxX": 1.938,
-      "minZ": 0.406,
-      "maxZ": 3.531,
-      "floor": "tile",
-      "floorColor": "#e8e4dc",
-      "ceiling": false
-    },
-    {
-      "id": "garage_5",
+      "id": "garage_7",
       "minX": 10.062,
       "maxX": 10.188,
       "minZ": 2.031,
@@ -948,7 +979,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_30",
+      "id": "paving_31",
       "minX": 10.188,
       "maxX": 10.438,
       "minZ": 2.156,
@@ -958,7 +989,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_6",
+      "id": "tile_4",
       "minX": 2.688,
       "maxX": 2.812,
       "minZ": 0.406,
@@ -968,7 +999,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_23",
+      "id": "wood_26",
       "minX": -1.812,
       "maxX": -0.188,
       "minZ": 1.656,
@@ -978,7 +1009,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_7",
+      "id": "tile_5",
       "minX": -0.188,
       "maxX": 0.188,
       "minZ": 0.406,
@@ -1028,7 +1059,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_24",
+      "id": "wood_27",
       "minX": -1.812,
       "maxX": -0.312,
       "minZ": 1.406,
@@ -1038,7 +1069,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_8",
+      "id": "tile_6",
       "minX": -0.312,
       "maxX": -0.188,
       "minZ": 0.406,
@@ -1048,7 +1079,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_31",
+      "id": "paving_32",
       "minX": 10.438,
       "maxX": 10.938,
       "minZ": -0.344,
@@ -1058,7 +1089,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_9",
+      "id": "tile_7",
       "minX": 2.812,
       "maxX": 3.812,
       "minZ": 0.531,
@@ -1068,7 +1099,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_25",
+      "id": "wood_28",
       "minX": -1.812,
       "maxX": -0.438,
       "minZ": 1.156,
@@ -1078,7 +1109,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_10",
+      "id": "tile_8",
       "minX": -0.438,
       "maxX": -0.312,
       "minZ": 0.531,
@@ -1088,7 +1119,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_11",
+      "id": "tile_9",
       "minX": 3.812,
       "maxX": 3.938,
       "minZ": 0.781,
@@ -1098,7 +1129,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_6",
+      "id": "garage_8",
       "minX": 3.938,
       "maxX": 4.438,
       "minZ": 1.156,
@@ -1108,7 +1139,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_7",
+      "id": "garage_9",
       "minX": 10.062,
       "maxX": 10.188,
       "minZ": -0.344,
@@ -1118,7 +1149,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_26",
+      "id": "wood_29",
       "minX": -1.812,
       "maxX": -0.562,
       "minZ": 1.031,
@@ -1128,7 +1159,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_12",
+      "id": "tile_10",
       "minX": -0.562,
       "maxX": -0.438,
       "minZ": 0.531,
@@ -1138,7 +1169,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_13",
+      "id": "tile_11",
       "minX": 3.938,
       "maxX": 4.062,
       "minZ": 0.906,
@@ -1148,7 +1179,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_8",
+      "id": "garage_10",
       "minX": 4.062,
       "maxX": 4.438,
       "minZ": -2.469,
@@ -1158,7 +1189,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_27",
+      "id": "wood_30",
       "minX": -1.812,
       "maxX": -0.688,
       "minZ": 0.906,
@@ -1168,7 +1199,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_14",
+      "id": "tile_12",
       "minX": -0.688,
       "maxX": -0.562,
       "minZ": 0.531,
@@ -1178,7 +1209,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_28",
+      "id": "wood_31",
       "minX": -1.812,
       "maxX": -0.812,
       "minZ": 0.781,
@@ -1188,7 +1219,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_15",
+      "id": "tile_13",
       "minX": -0.812,
       "maxX": -0.688,
       "minZ": 0.531,
@@ -1198,7 +1229,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_9",
+      "id": "garage_11",
       "minX": 3.938,
       "maxX": 4.062,
       "minZ": -2.594,
@@ -1208,7 +1239,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_29",
+      "id": "wood_32",
       "minX": -1.812,
       "maxX": -0.938,
       "minZ": 0.656,
@@ -1218,7 +1249,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_16",
+      "id": "tile_14",
       "minX": -0.938,
       "maxX": -0.812,
       "minZ": 0.531,
@@ -1228,7 +1259,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_10",
+      "id": "garage_12",
       "minX": 3.812,
       "maxX": 3.938,
       "minZ": -2.594,
@@ -1238,7 +1269,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_30",
+      "id": "wood_33",
       "minX": -10.438,
       "maxX": -10.312,
       "minZ": -1.094,
@@ -1248,7 +1279,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_31",
+      "id": "wood_34",
       "minX": -1.812,
       "maxX": -1.062,
       "minZ": 0.531,
@@ -1258,7 +1289,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_17",
+      "id": "tile_15",
       "minX": -1.062,
       "maxX": -0.938,
       "minZ": 0.531,
@@ -1268,7 +1299,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_32",
+      "id": "wood_35",
       "minX": -3.812,
       "maxX": -2.938,
       "minZ": 0.406,
@@ -1278,7 +1309,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_18",
+      "id": "tile_16",
       "minX": 2.812,
       "maxX": 3.688,
       "minZ": 0.406,
@@ -1288,7 +1319,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_11",
+      "id": "garage_13",
       "minX": 3.688,
       "maxX": 3.812,
       "minZ": -2.594,
@@ -1298,7 +1329,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_33",
+      "id": "wood_36",
       "minX": -3.812,
       "maxX": -3.062,
       "minZ": 0.281,
@@ -1308,7 +1339,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_12",
+      "id": "garage_14",
       "minX": -0.312,
       "maxX": 3.688,
       "minZ": -2.469,
@@ -1318,37 +1349,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_34",
-      "minX": -10.312,
-      "maxX": -5.938,
-      "minZ": -1.969,
-      "maxZ": 0.281,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_32",
-      "minX": -5.938,
-      "maxX": -5.812,
-      "minZ": 0.156,
-      "maxZ": 0.281,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_35",
-      "minX": -5.812,
-      "maxX": -4.938,
-      "minZ": 0.156,
-      "maxZ": 0.281,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_36",
+      "id": "wood_37",
       "minX": -3.812,
       "maxX": -3.188,
       "minZ": 0.156,
@@ -1358,37 +1359,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_37",
-      "minX": -5.938,
-      "maxX": -5.812,
-      "minZ": -1.969,
-      "maxZ": 0.156,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_33",
-      "minX": -5.812,
-      "maxX": -5.688,
-      "minZ": 0.031,
-      "maxZ": 0.156,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
       "id": "wood_38",
-      "minX": -5.688,
-      "maxX": -4.938,
-      "minZ": 0.031,
-      "maxZ": 0.156,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_39",
       "minX": -3.812,
       "maxX": -3.312,
       "minZ": 0.031,
@@ -1398,37 +1369,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_40",
-      "minX": -5.812,
-      "maxX": -5.688,
-      "minZ": -1.969,
-      "maxZ": 0.031,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_34",
-      "minX": -5.688,
-      "maxX": -5.562,
-      "minZ": -0.094,
-      "maxZ": 0.031,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_41",
-      "minX": -5.562,
-      "maxX": -4.938,
-      "minZ": -0.094,
-      "maxZ": 0.031,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_42",
+      "id": "wood_39",
       "minX": -3.812,
       "maxX": -3.438,
       "minZ": -0.094,
@@ -1438,101 +1379,11 @@
       "ceiling": false
     },
     {
-      "id": "wood_43",
-      "minX": -5.688,
-      "maxX": -5.562,
-      "minZ": -1.969,
-      "maxZ": -0.094,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_35",
-      "minX": -5.562,
-      "maxX": -5.438,
-      "minZ": -0.219,
-      "maxZ": -0.094,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_44",
-      "minX": -5.438,
-      "maxX": -4.938,
-      "minZ": -0.219,
-      "maxZ": -0.094,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_45",
+      "id": "wood_40",
       "minX": -3.812,
       "maxX": -3.562,
-      "minZ": -2.344,
+      "minZ": -6.094,
       "maxZ": -0.094,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_46",
-      "minX": -5.562,
-      "maxX": -5.438,
-      "minZ": -1.969,
-      "maxZ": -0.219,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_36",
-      "minX": -5.438,
-      "maxX": -5.312,
-      "minZ": -0.344,
-      "maxZ": -0.219,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_47",
-      "minX": -5.312,
-      "maxX": -4.938,
-      "minZ": -0.344,
-      "maxZ": -0.219,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_48",
-      "minX": -5.438,
-      "maxX": -5.312,
-      "minZ": -0.719,
-      "maxZ": -0.344,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_37",
-      "minX": -5.312,
-      "maxX": -5.188,
-      "minZ": -0.469,
-      "maxZ": -0.344,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_49",
-      "minX": -5.188,
-      "maxX": -4.938,
-      "minZ": -0.719,
-      "maxZ": -0.344,
       "floor": "parquet",
       "floorColor": "#c9a27a",
       "ceiling": false
@@ -1558,11 +1409,11 @@
       "ceiling": false
     },
     {
-      "id": "wood_50",
-      "minX": -5.312,
-      "maxX": -5.188,
-      "minZ": -0.719,
-      "maxZ": -0.469,
+      "id": "wood_41",
+      "minX": -6.562,
+      "maxX": -5.438,
+      "minZ": -1.969,
+      "maxZ": -0.719,
       "floor": "parquet",
       "floorColor": "#c9a27a",
       "ceiling": false
@@ -1578,7 +1429,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_13",
+      "id": "garage_15",
       "minX": 10.062,
       "maxX": 10.188,
       "minZ": -2.344,
@@ -1588,7 +1439,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_38",
+      "id": "paving_33",
       "minX": 10.188,
       "maxX": 10.438,
       "minZ": -3.844,
@@ -1598,10 +1449,10 @@
       "ceiling": false
     },
     {
-      "id": "wood_51",
-      "minX": -10.312,
+      "id": "wood_42",
+      "minX": -7.062,
       "maxX": -6.938,
-      "minZ": -2.094,
+      "minZ": -3.344,
       "maxZ": -1.969,
       "floor": "parquet",
       "floorColor": "#c9a27a",
@@ -1618,7 +1469,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_19",
+      "id": "tile_17",
       "minX": -10.188,
       "maxX": -8.438,
       "minZ": -2.719,
@@ -1628,9 +1479,9 @@
       "ceiling": false
     },
     {
-      "id": "wood_52",
+      "id": "wood_43",
       "minX": -8.438,
-      "maxX": -6.938,
+      "maxX": -7.938,
       "minZ": -3.344,
       "maxZ": -2.094,
       "floor": "parquet",
@@ -1638,67 +1489,17 @@
       "ceiling": false
     },
     {
-      "id": "wood_53",
+      "id": "wood_44",
       "minX": -5.312,
       "maxX": -4.938,
-      "minZ": -2.219,
+      "minZ": -2.469,
       "maxZ": -2.094,
       "floor": "parquet",
       "floorColor": "#c9a27a",
       "ceiling": false
     },
     {
-      "id": "paving_39",
-      "minX": -5.312,
-      "maxX": -5.188,
-      "minZ": -2.469,
-      "maxZ": -2.219,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_54",
-      "minX": -5.188,
-      "maxX": -4.938,
-      "minZ": -2.344,
-      "maxZ": -2.219,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_40",
-      "minX": -5.188,
-      "maxX": -5.062,
-      "minZ": -2.594,
-      "maxZ": -2.344,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_55",
-      "minX": -5.062,
-      "maxX": -4.938,
-      "minZ": -2.469,
-      "maxZ": -2.344,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_41",
-      "minX": -3.812,
-      "maxX": -3.562,
-      "minZ": -2.469,
-      "maxZ": -2.344,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_56",
+      "id": "wood_45",
       "minX": -3.562,
       "maxX": -3.438,
       "minZ": -6.094,
@@ -1708,7 +1509,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_42",
+      "id": "paving_34",
       "minX": 10.062,
       "maxX": 10.188,
       "minZ": -3.844,
@@ -1718,7 +1519,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_43",
+      "id": "paving_35",
       "minX": 10.438,
       "maxX": 10.938,
       "minZ": -3.344,
@@ -1728,19 +1529,9 @@
       "ceiling": false
     },
     {
-      "id": "paving_44",
-      "minX": -5.062,
+      "id": "wood_46",
+      "minX": -5.188,
       "maxX": -4.938,
-      "minZ": -2.719,
-      "maxZ": -2.469,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_57",
-      "minX": -4.062,
-      "maxX": -3.938,
       "minZ": -2.594,
       "maxZ": -2.469,
       "floor": "parquet",
@@ -1748,27 +1539,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_45",
-      "minX": -3.938,
-      "maxX": -3.688,
-      "minZ": -2.594,
-      "maxZ": -2.469,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_58",
-      "minX": -3.688,
-      "maxX": -3.562,
-      "minZ": -6.094,
-      "maxZ": -2.469,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_59",
+      "id": "wood_47",
       "minX": -3.438,
       "maxX": -3.312,
       "minZ": -6.094,
@@ -1778,7 +1549,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_46",
+      "id": "paving_36",
       "minX": -0.312,
       "maxX": -0.188,
       "minZ": -4.844,
@@ -1788,7 +1559,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_14",
+      "id": "garage_16",
       "minX": -0.188,
       "maxX": 3.688,
       "minZ": -2.594,
@@ -1798,7 +1569,7 @@
       "ceiling": false
     },
     {
-      "id": "garage_15",
+      "id": "garage_17",
       "minX": 4.062,
       "maxX": 4.188,
       "minZ": -2.594,
@@ -1818,7 +1589,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_47",
+      "id": "paving_37",
       "minX": 4.938,
       "maxX": 5.062,
       "minZ": -3.344,
@@ -1828,8 +1599,18 @@
       "ceiling": false
     },
     {
-      "id": "garage_16",
+      "id": "garage_18",
       "minX": 5.062,
+      "maxX": 9.438,
+      "minZ": -2.594,
+      "maxZ": -2.469,
+      "floor": "concrete",
+      "floorColor": "#a7a39b",
+      "ceiling": false
+    },
+    {
+      "id": "garage_19",
+      "minX": 9.688,
       "maxX": 9.938,
       "minZ": -2.594,
       "maxZ": -2.469,
@@ -1838,7 +1619,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_48",
+      "id": "paving_38",
       "minX": 9.938,
       "maxX": 10.062,
       "minZ": -3.844,
@@ -1848,19 +1629,9 @@
       "ceiling": false
     },
     {
-      "id": "paving_49",
-      "minX": -4.938,
-      "maxX": -4.812,
-      "minZ": -2.844,
-      "maxZ": -2.594,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_60",
-      "minX": -4.812,
-      "maxX": -4.062,
+      "id": "wood_48",
+      "minX": -5.062,
+      "maxX": -4.938,
       "minZ": -2.719,
       "maxZ": -2.594,
       "floor": "parquet",
@@ -1868,27 +1639,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_50",
-      "minX": -4.062,
-      "maxX": -3.812,
-      "minZ": -2.719,
-      "maxZ": -2.594,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_61",
-      "minX": -3.812,
-      "maxX": -3.688,
-      "minZ": -6.094,
-      "maxZ": -2.594,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_62",
+      "id": "wood_49",
       "minX": -3.312,
       "maxX": -0.562,
       "minZ": -3.469,
@@ -1898,7 +1649,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_51",
+      "id": "paving_39",
       "minX": -0.562,
       "maxX": -0.312,
       "minZ": -4.844,
@@ -1908,7 +1659,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_52",
+      "id": "paving_40",
       "minX": -0.188,
       "maxX": 3.938,
       "minZ": -3.344,
@@ -1928,7 +1679,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_53",
+      "id": "paving_41",
       "minX": 5.062,
       "maxX": 9.938,
       "minZ": -3.344,
@@ -1948,7 +1699,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_20",
+      "id": "tile_18",
       "minX": -10.062,
       "maxX": -8.438,
       "minZ": -5.969,
@@ -1958,87 +1709,17 @@
       "ceiling": false
     },
     {
-      "id": "paving_54",
+      "id": "wood_50",
       "minX": -4.812,
-      "maxX": -4.688,
-      "minZ": -2.969,
-      "maxZ": -2.719,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_63",
-      "minX": -4.688,
-      "maxX": -4.188,
-      "minZ": -2.844,
-      "maxZ": -2.719,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_55",
-      "minX": -4.188,
-      "maxX": -3.938,
-      "minZ": -2.844,
-      "maxZ": -2.719,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_64",
-      "minX": -3.938,
-      "maxX": -3.812,
-      "minZ": -6.094,
-      "maxZ": -2.719,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_56",
-      "minX": -4.688,
-      "maxX": -4.562,
-      "minZ": -3.094,
-      "maxZ": -2.844,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_65",
-      "minX": -4.562,
-      "maxX": -4.312,
-      "minZ": -2.969,
-      "maxZ": -2.844,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_57",
-      "minX": -4.312,
       "maxX": -4.062,
       "minZ": -2.969,
       "maxZ": -2.844,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_66",
-      "minX": -4.062,
-      "maxX": -3.938,
-      "minZ": -6.094,
-      "maxZ": -2.844,
       "floor": "parquet",
       "floorColor": "#c9a27a",
       "ceiling": false
     },
     {
-      "id": "paving_58",
+      "id": "paving_42",
       "minX": 3.938,
       "maxX": 4.938,
       "minZ": -3.344,
@@ -2048,57 +1729,27 @@
       "ceiling": false
     },
     {
-      "id": "paving_59",
-      "minX": -4.562,
-      "maxX": -4.188,
+      "id": "wood_51",
+      "minX": -4.688,
+      "maxX": -4.062,
       "minZ": -3.094,
       "maxZ": -2.969,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
       "ceiling": false
     },
     {
-      "id": "wood_67",
-      "minX": -4.188,
+      "id": "wood_52",
+      "minX": -4.438,
       "maxX": -4.062,
-      "minZ": -6.094,
-      "maxZ": -2.969,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "paving_60",
-      "minX": -4.438,
-      "maxX": -4.312,
-      "minZ": -3.219,
-      "maxZ": -3.094,
-      "floor": "pavers",
-      "floorColor": "#b9b2a6",
-      "ceiling": false
-    },
-    {
-      "id": "wood_68",
-      "minX": -4.312,
-      "maxX": -4.188,
-      "minZ": -6.094,
-      "maxZ": -3.094,
-      "floor": "parquet",
-      "floorColor": "#c9a27a",
-      "ceiling": false
-    },
-    {
-      "id": "wood_69",
-      "minX": -4.438,
-      "maxX": -4.312,
       "minZ": -5.969,
-      "maxZ": -3.219,
+      "maxZ": -3.094,
       "floor": "parquet",
       "floorColor": "#c9a27a",
       "ceiling": false
     },
     {
-      "id": "tile_21",
+      "id": "tile_19",
       "minX": -8.438,
       "maxX": -8.312,
       "minZ": -5.969,
@@ -2108,9 +1759,9 @@
       "ceiling": false
     },
     {
-      "id": "wood_70",
+      "id": "wood_53",
       "minX": -8.312,
-      "maxX": -7.062,
+      "maxX": -7.938,
       "minZ": -3.469,
       "maxZ": -3.344,
       "floor": "parquet",
@@ -2118,7 +1769,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_61",
+      "id": "paving_43",
       "minX": -0.188,
       "maxX": 1.938,
       "minZ": -3.844,
@@ -2138,7 +1789,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_62",
+      "id": "paving_44",
       "minX": 4.438,
       "maxX": 4.938,
       "minZ": -4.344,
@@ -2158,7 +1809,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_63",
+      "id": "paving_45",
       "minX": 5.938,
       "maxX": 9.938,
       "minZ": -3.844,
@@ -2178,7 +1829,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_22",
+      "id": "tile_20",
       "minX": -8.312,
       "maxX": -8.188,
       "minZ": -4.344,
@@ -2188,7 +1839,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_71",
+      "id": "wood_54",
       "minX": -3.312,
       "maxX": -0.688,
       "minZ": -5.969,
@@ -2198,7 +1849,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_64",
+      "id": "paving_46",
       "minX": -0.688,
       "maxX": -0.562,
       "minZ": -5.094,
@@ -2208,7 +1859,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_65",
+      "id": "paving_47",
       "minX": -0.188,
       "maxX": 0.438,
       "minZ": -4.844,
@@ -2248,7 +1899,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_23",
+      "id": "tile_21",
       "minX": -10.188,
       "maxX": -10.062,
       "minZ": -6.094,
@@ -2268,7 +1919,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_24",
+      "id": "tile_22",
       "minX": -10.562,
       "maxX": -10.188,
       "minZ": -5.969,
@@ -2288,7 +1939,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_72",
+      "id": "wood_55",
       "minX": -0.688,
       "maxX": -0.562,
       "minZ": -5.844,
@@ -2298,7 +1949,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_66",
+      "id": "paving_48",
       "minX": -0.688,
       "maxX": -0.562,
       "minZ": -8.344,
@@ -2318,7 +1969,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_25",
+      "id": "tile_23",
       "minX": -10.438,
       "maxX": -10.188,
       "minZ": -6.094,
@@ -2328,7 +1979,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_26",
+      "id": "tile_24",
       "minX": -10.062,
       "maxX": -9.438,
       "minZ": -6.094,
@@ -2348,7 +1999,7 @@
       "ceiling": false
     },
     {
-      "id": "tile_27",
+      "id": "tile_25",
       "minX": -8.562,
       "maxX": -8.438,
       "minZ": -6.094,
@@ -2378,7 +2029,17 @@
       "ceiling": false
     },
     {
-      "id": "wood_73",
+      "id": "wood_56",
+      "minX": -4.312,
+      "maxX": -4.062,
+      "minZ": -6.094,
+      "maxZ": -5.969,
+      "floor": "parquet",
+      "floorColor": "#c9a27a",
+      "ceiling": false
+    },
+    {
+      "id": "wood_57",
       "minX": -3.312,
       "maxX": -3.062,
       "minZ": -6.094,
@@ -2398,7 +2059,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_67",
+      "id": "paving_49",
       "minX": -1.562,
       "maxX": -1.312,
       "minZ": -8.469,
@@ -2408,7 +2069,7 @@
       "ceiling": false
     },
     {
-      "id": "wood_74",
+      "id": "wood_58",
       "minX": -1.312,
       "maxX": -0.812,
       "minZ": -6.094,
@@ -2418,7 +2079,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_68",
+      "id": "paving_50",
       "minX": -0.812,
       "maxX": -0.688,
       "minZ": -8.344,
@@ -2468,7 +2129,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_69",
+      "id": "paving_51",
       "minX": -1.312,
       "maxX": -0.812,
       "minZ": -8.344,
@@ -2478,7 +2139,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_70",
+      "id": "paving_52",
       "minX": -0.562,
       "maxX": -0.062,
       "minZ": -7.844,
@@ -2508,7 +2169,7 @@
       "ceiling": false
     },
     {
-      "id": "paving_71",
+      "id": "paving_53",
       "minX": -1.312,
       "maxX": -1.062,
       "minZ": -8.469,
@@ -2532,14 +2193,14 @@
     {
       "id": "wall_1",
       "pos": [
-        2.812,
+        2.8047,
         1.3,
         1.625
       ],
       "size": [
-        0.333,
+        0.3085,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -2552,14 +2213,14 @@
     {
       "id": "wall_2",
       "pos": [
-        2.406,
-        1.3,
-        3.539
+        2.4062,
+        1.3005,
+        3.5312
       ],
       "size": [
-        0.708,
-        2.6,
-        0.141
+        0.6835,
+        2.601,
+        0.125
       ],
       "rot": [
         0,
@@ -2573,13 +2234,13 @@
       "id": "wall_3",
       "pos": [
         -1.125,
-        1.3,
-        3.039
+        1.301,
+        3.0312
       ],
       "size": [
-        1.52,
-        2.6,
-        0.141
+        1.496,
+        2.602,
+        0.125
       ],
       "rot": [
         0,
@@ -2592,14 +2253,14 @@
     {
       "id": "wall_4",
       "pos": [
-        -1.859,
-        1.3,
-        3.188
+        -1.8672,
+        1.3015,
+        3.1875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.031
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -2612,14 +2273,14 @@
     {
       "id": "wall_5",
       "pos": [
-        -1.812,
-        1.3,
-        3.195
+        -1.8125,
+        1.302,
+        3.2031
       ],
       "size": [
-        0.145,
-        2.6,
-        0.047
+        0.121,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -2632,14 +2293,14 @@
     {
       "id": "wall_6",
       "pos": [
-        -1.062,
-        1.3,
+        -1.0703,
+        1.3025,
         3.25
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -2652,14 +2313,14 @@
     {
       "id": "wall_7",
       "pos": [
-        -1.844,
-        1.3,
-        3.062
+        -1.8516,
+        1.303,
+        3.0625
       ],
       "size": [
-        0.207,
-        2.6,
-        0.062
+        0.1835,
+        2.606,
+        0.0469
       ],
       "rot": [
         0,
@@ -2673,13 +2334,13 @@
       "id": "wall_8",
       "pos": [
         -2.125,
-        1.3,
-        0.453
+        1.3035,
+        0.4609
       ],
       "size": [
-        1.52,
-        2.6,
-        0.031
+        1.496,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -2693,13 +2354,13 @@
       "id": "wall_9",
       "pos": [
         -1.0,
-        1.3,
-        0.461
+        1.304,
+        0.4688
       ],
       "size": [
-        0.77,
-        2.6,
-        0.031
+        0.746,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -2712,14 +2373,14 @@
     {
       "id": "wall_10",
       "pos": [
-        1.688,
+        1.6875,
         1.3,
-        0.43
+        0.4375
       ],
       "size": [
-        4.145,
+        4.121,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -2732,14 +2393,14 @@
     {
       "id": "wall_11",
       "pos": [
-        -3.057,
-        1.3,
-        0.276
+        -3.0625,
+        1.3005,
+        0.2812
       ],
       "size": [
-        0.55,
-        2.6,
-        0.031
+        0.5263,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -2753,13 +2414,13 @@
       "id": "wall_12",
       "pos": [
         -0.5,
-        1.3,
-        0.406
+        1.301,
+        0.4141
       ],
       "size": [
-        0.27,
-        2.6,
-        0.125
+        0.246,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -2773,13 +2434,13 @@
       "id": "wall_13",
       "pos": [
         3.25,
-        1.3,
-        1.531
+        1.3015,
+        1.5234
       ],
       "size": [
-        1.02,
-        2.6,
-        0.125
+        0.996,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -2792,14 +2453,14 @@
     {
       "id": "wall_14",
       "pos": [
-        3.812,
-        1.3,
-        1.469
+        3.8125,
+        1.302,
+        1.4609
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -2812,14 +2473,14 @@
     {
       "id": "wall_15",
       "pos": [
-        -4.984,
-        1.3,
-        -0.688
+        -4.9766,
+        1.3025,
+        -0.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.219
+        0.0585,
+        2.605,
+        0.2031
       ],
       "rot": [
         0,
@@ -2832,14 +2493,14 @@
     {
       "id": "wall_16",
       "pos": [
-        -7.506,
-        1.3,
-        1.338
+        -7.5,
+        1.303,
+        1.3438
       ],
       "size": [
-        1.081,
-        2.6,
-        0.031
+        1.0567,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -2852,14 +2513,14 @@
     {
       "id": "wall_17",
       "pos": [
-        -10.289,
-        1.3,
-        6.266
+        -10.2812,
+        1.3035,
+        6.2656
       ],
       "size": [
-        0.739,
-        2.6,
-        0.078
+        0.7147,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -2872,14 +2533,14 @@
     {
       "id": "wall_18",
       "pos": [
-        -6.047,
-        1.3,
-        0.656
+        -6.0391,
+        1.304,
+        0.6562
       ],
       "size": [
-        0.395,
-        2.6,
-        0.062
+        0.371,
+        2.608,
+        0.0469
       ],
       "rot": [
         0,
@@ -2892,14 +2553,14 @@
     {
       "id": "wall_19",
       "pos": [
-        -10.289,
+        -10.2812,
         1.3,
-        2.641
+        2.6406
       ],
       "size": [
-        0.114,
+        0.0897,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -2912,14 +2573,14 @@
     {
       "id": "wall_20",
       "pos": [
-        -5.986,
-        1.3,
-        0.392
+        -5.9813,
+        1.3005,
+        0.3981
       ],
       "size": [
-        0.164,
-        2.6,
-        0.078
+        0.1401,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -2932,14 +2593,14 @@
     {
       "id": "wall_21",
       "pos": [
-        -1.438,
-        1.3,
-        3.344
+        -1.4375,
+        1.301,
+        3.3359
       ],
       "size": [
-        0.645,
-        2.6,
-        0.125
+        0.621,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -2952,14 +2613,14 @@
     {
       "id": "wall_22",
       "pos": [
-        -1.062,
-        1.3,
-        5.156
+        -1.0703,
+        1.3015,
+        5.1562
       ],
       "size": [
-        2.395,
-        2.6,
-        0.125
+        2.371,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -2972,14 +2633,14 @@
     {
       "id": "wall_23",
       "pos": [
-        -1.688,
-        1.3,
+        -1.6953,
+        1.302,
         3.625
       ],
       "size": [
-        0.708,
-        2.6,
-        0.125
+        0.6835,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -2992,14 +2653,14 @@
     {
       "id": "wall_24",
       "pos": [
-        -1.438,
-        1.3,
-        3.906
+        -1.4375,
+        1.3025,
+        3.9141
       ],
       "size": [
-        0.645,
-        2.6,
-        0.125
+        0.621,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -3012,14 +2673,14 @@
     {
       "id": "wall_25",
       "pos": [
-        -4.734,
-        1.3,
-        5.812
+        -4.7344,
+        1.303,
+        5.8125
       ],
       "size": [
-        0.083,
-        2.6,
-        0.094
+        0.0585,
+        2.606,
+        0.0938
       ],
       "rot": [
         0,
@@ -3032,14 +2693,14 @@
     {
       "id": "wall_26",
       "pos": [
-        -1.891,
-        1.3,
-        6.383
+        -1.8906,
+        1.3035,
+        6.375
       ],
       "size": [
-        1.551,
-        2.6,
-        0.078
+        1.5272,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -3052,14 +2713,14 @@
     {
       "id": "wall_27",
       "pos": [
-        -3.859,
-        1.3,
-        6.383
+        -3.8594,
+        1.304,
+        6.375
       ],
       "size": [
-        0.426,
-        2.6,
-        0.078
+        0.4022,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -3074,12 +2735,12 @@
       "pos": [
         -4.375,
         1.3,
-        5.906
+        5.8984
       ],
       "size": [
-        0.645,
+        0.621,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -3092,14 +2753,14 @@
     {
       "id": "wall_29",
       "pos": [
-        -4.812,
-        1.3,
-        6.266
+        -4.8203,
+        1.3005,
+        6.2656
       ],
       "size": [
-        0.739,
-        2.6,
-        0.125
+        0.7147,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -3112,14 +2773,14 @@
     {
       "id": "wall_30",
       "pos": [
-        -5.656,
-        1.3,
-        6.664
+        -5.6562,
+        1.301,
+        6.6562
       ],
       "size": [
-        1.583,
-        2.6,
-        0.078
+        1.5585,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -3132,14 +2793,14 @@
     {
       "id": "wall_31",
       "pos": [
-        -4.125,
-        1.3,
-        6.094
+        -4.1172,
+        1.3015,
+        6.0938
       ],
       "size": [
-        0.52,
-        2.6,
-        0.125
+        0.496,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -3152,14 +2813,14 @@
     {
       "id": "wall_32",
       "pos": [
-        -4.781,
-        1.3,
-        5.844
+        -4.7812,
+        1.302,
+        5.8359
       ],
       "size": [
-        0.207,
-        2.6,
-        0.125
+        0.1835,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -3172,14 +2833,14 @@
     {
       "id": "wall_33",
       "pos": [
-        -0.062,
-        1.3,
-        3.031
+        -0.0625,
+        1.3025,
+        3.0234
       ],
       "size": [
-        0.645,
-        2.6,
-        0.125
+        0.621,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -3192,14 +2853,14 @@
     {
       "id": "wall_34",
       "pos": [
-        0.188,
-        1.3,
-        3.219
+        0.1953,
+        1.303,
+        3.2188
       ],
       "size": [
-        0.52,
-        2.6,
-        0.125
+        0.496,
+        2.606,
+        0.1094
       ],
       "rot": [
         0,
@@ -3212,14 +2873,14 @@
     {
       "id": "wall_35",
       "pos": [
-        0.344,
-        1.3,
-        3.539
+        0.3438,
+        1.3035,
+        3.5312
       ],
       "size": [
-        0.207,
-        2.6,
-        0.141
+        0.1835,
+        2.607,
+        0.125
       ],
       "rot": [
         0,
@@ -3232,14 +2893,14 @@
     {
       "id": "wall_36",
       "pos": [
-        0.438,
-        1.3,
-        3.594
+        0.4453,
+        1.304,
+        3.5938
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -3252,14 +2913,14 @@
     {
       "id": "wall_37",
       "pos": [
-        0.898,
+        0.9062,
         1.3,
         3.5
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -3272,14 +2933,14 @@
     {
       "id": "wall_38",
       "pos": [
-        2.781,
-        1.3,
-        1.695
+        2.7812,
+        1.3005,
+        1.7031
       ],
       "size": [
-        0.083,
-        2.6,
-        0.172
+        0.0585,
+        2.601,
+        0.1562
       ],
       "rot": [
         0,
@@ -3292,14 +2953,14 @@
     {
       "id": "wall_39",
       "pos": [
-        2.812,
-        1.3,
-        3.312
+        2.8047,
+        1.301,
+        3.3125
       ],
       "size": [
-        0.333,
-        2.6,
-        0.125
+        0.3085,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -3312,14 +2973,14 @@
     {
       "id": "wall_40",
       "pos": [
-        0.852,
-        1.3,
+        0.8438,
+        1.3015,
         3.5
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -3332,14 +2993,14 @@
     {
       "id": "wall_41",
       "pos": [
-        -1.438,
-        1.3,
-        3.148
+        -1.4375,
+        1.302,
+        3.1562
       ],
       "size": [
-        0.645,
-        2.6,
-        0.141
+        0.621,
+        2.604,
+        0.125
       ],
       "rot": [
         0,
@@ -3352,14 +3013,14 @@
     {
       "id": "wall_42",
       "pos": [
-        -5.079,
-        1.3,
-        -0.673
+        -5.0737,
+        1.3025,
+        -0.6675
       ],
       "size": [
-        0.285,
-        2.6,
-        0.312
+        0.2612,
+        2.605,
+        0.2969
       ],
       "rot": [
         0,
@@ -3372,14 +3033,14 @@
     {
       "id": "wall_43",
       "pos": [
-        -5.108,
-        1.3,
-        -0.533
+        -5.1134,
+        1.303,
+        -0.5272
       ],
       "size": [
-        0.086,
-        2.6,
-        0.203
+        0.0623,
+        2.606,
+        0.1875
       ],
       "rot": [
         0,
@@ -3392,14 +3053,14 @@
     {
       "id": "wall_44",
       "pos": [
-        -9.062,
-        1.3,
-        1.703
+        -9.0625,
+        1.3035,
+        1.7188
       ],
       "size": [
-        2.395,
-        2.6,
-        0.031
+        2.371,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -3412,14 +3073,14 @@
     {
       "id": "wall_45",
       "pos": [
-        -6.656,
-        1.3,
-        0.961
+        -6.6562,
+        1.304,
+        0.9688
       ],
       "size": [
-        0.958,
-        2.6,
-        0.031
+        0.9335,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -3432,14 +3093,14 @@
     {
       "id": "wall_46",
       "pos": [
-        -10.258,
+        -10.25,
         1.3,
         5.625
       ],
       "size": [
-        0.583,
+        0.5585,
         2.6,
-        0.031
+        0.0312
       ],
       "rot": [
         0,
@@ -3452,14 +3113,14 @@
     {
       "id": "wall_47",
       "pos": [
-        -3.362,
-        1.3,
-        -0.107
+        -3.3676,
+        1.3005,
+        -0.1012
       ],
       "size": [
-        0.462,
-        2.6,
-        0.125
+        0.4379,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -3472,14 +3133,14 @@
     {
       "id": "wall_48",
       "pos": [
-        -3.547,
-        1.3,
-        -2.281
+        -3.5528,
+        1.301,
+        -2.2753
       ],
       "size": [
-        0.086,
-        2.6,
-        0.109
+        0.0623,
+        2.602,
+        0.0938
       ],
       "rot": [
         0,
@@ -3492,14 +3153,14 @@
     {
       "id": "wall_49",
       "pos": [
-        -3.5,
-        1.3,
+        -3.5078,
+        1.3015,
         -0.625
       ],
       "size": [
-        0.833,
-        2.6,
-        0.125
+        0.8085,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -3512,14 +3173,14 @@
     {
       "id": "wall_50",
       "pos": [
-        -5.105,
-        1.3,
-        -2.051
+        -5.0994,
+        1.302,
+        -2.0568
       ],
       "size": [
-        0.374,
-        2.6,
-        0.297
+        0.3496,
+        2.604,
+        0.2812
       ],
       "rot": [
         0,
@@ -3532,14 +3193,14 @@
     {
       "id": "wall_51",
       "pos": [
-        -4.325,
-        1.3,
-        -3.107
+        -4.3199,
+        1.3025,
+        -3.1012
       ],
       "size": [
-        0.108,
-        2.6,
-        0.125
+        0.0844,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -3552,14 +3213,14 @@
     {
       "id": "wall_52",
       "pos": [
-        -5.245,
-        1.3,
-        -2.287
+        -5.2391,
+        1.303,
+        -2.2921
       ],
       "size": [
-        0.108,
-        2.6,
-        0.25
+        0.0844,
+        2.606,
+        0.2344
       ],
       "rot": [
         0,
@@ -3572,14 +3233,14 @@
     {
       "id": "wall_53",
       "pos": [
-        -5.155,
-        1.3,
-        -0.499
+        -5.1608,
+        1.3035,
+        -0.5046
       ],
       "size": [
-        0.108,
-        2.6,
-        0.047
+        0.0844,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -3592,14 +3253,14 @@
     {
       "id": "wall_54",
       "pos": [
-        -5.937,
-        1.3,
-        0.282
+        -5.9421,
+        1.304,
+        0.2767
       ],
       "size": [
-        0.108,
-        2.6,
-        0.047
+        0.0844,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -3612,14 +3273,14 @@
     {
       "id": "wall_55",
       "pos": [
-        -8.219,
+        -8.2188,
         1.3,
-        -2.406
+        -2.4062
       ],
       "size": [
-        0.52,
+        0.496,
         2.6,
-        0.062
+        0.0625
       ],
       "rot": [
         0,
@@ -3632,14 +3293,14 @@
     {
       "id": "wall_56",
       "pos": [
-        -3.969,
-        1.3,
-        6.43
+        -3.9688,
+        1.3005,
+        6.4375
       ],
       "size": [
-        0.708,
-        2.6,
-        0.078
+        0.6835,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -3652,14 +3313,14 @@
     {
       "id": "wall_57",
       "pos": [
-        -3.438,
-        1.3,
-        -1.062
+        -3.4453,
+        1.301,
+        -1.0625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -3672,14 +3333,14 @@
     {
       "id": "wall_58",
       "pos": [
-        -3.477,
-        1.3,
-        -1.594
+        -3.4844,
+        1.3015,
+        -1.5938
       ],
       "size": [
-        1.02,
-        2.6,
-        0.047
+        0.996,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -3692,14 +3353,14 @@
     {
       "id": "wall_59",
       "pos": [
-        -3.438,
-        1.3,
+        -3.4453,
+        1.302,
         -2.125
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -3712,14 +3373,14 @@
     {
       "id": "wall_60",
       "pos": [
-        -3.531,
-        1.3,
-        -0.969
+        -3.5312,
+        1.3025,
+        -0.9766
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -3732,14 +3393,14 @@
     {
       "id": "wall_61",
       "pos": [
-        -3.579,
-        1.3,
-        -2.342
+        -3.585,
+        1.303,
+        -2.3369
       ],
       "size": [
-        0.086,
-        2.6,
-        0.062
+        0.0623,
+        2.606,
+        0.0469
       ],
       "rot": [
         0,
@@ -3752,14 +3413,14 @@
     {
       "id": "wall_62",
       "pos": [
-        -3.55,
-        1.3,
-        -2.331
+        -3.5551,
+        1.3035,
+        -2.3363
       ],
       "size": [
-        0.108,
-        2.6,
-        0.125
+        0.0844,
+        2.607,
+        0.1094
       ],
       "rot": [
         0,
@@ -3772,14 +3433,14 @@
     {
       "id": "wall_63",
       "pos": [
-        -4.425,
-        1.3,
-        -3.107
+        -4.4301,
+        1.304,
+        -3.1012
       ],
       "size": [
-        0.108,
-        2.6,
-        0.125
+        0.0844,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -3792,14 +3453,14 @@
     {
       "id": "wall_64",
       "pos": [
-        -5.923,
+        -5.9173,
         1.3,
-        0.296
+        0.3015
       ],
       "size": [
-        0.108,
+        0.0844,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -3812,14 +3473,14 @@
     {
       "id": "wall_65",
       "pos": [
-        -5.142,
-        1.3,
-        -0.485
+        -5.136,
+        1.3005,
+        -0.4798
       ],
       "size": [
-        0.108,
-        2.6,
-        0.047
+        0.0844,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -3832,14 +3493,14 @@
     {
       "id": "wall_66",
       "pos": [
-        -5.959,
-        1.3,
-        0.319
+        -5.9537,
+        1.301,
+        0.3131
       ],
       "size": [
-        0.086,
-        2.6,
-        0.172
+        0.0623,
+        2.602,
+        0.1562
       ],
       "rot": [
         0,
@@ -3852,14 +3513,14 @@
     {
       "id": "wall_67",
       "pos": [
-        -3.531,
-        1.3,
-        -2.219
+        -3.5312,
+        1.3015,
+        -2.2109
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -3872,14 +3533,14 @@
     {
       "id": "wall_68",
       "pos": [
-        -3.5,
-        1.3,
-        -2.188
+        -3.5078,
+        1.302,
+        -2.1875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -3892,14 +3553,14 @@
     {
       "id": "wall_69",
       "pos": [
-        -6.156,
-        1.3,
-        0.938
+        -6.1562,
+        1.3025,
+        0.9375
       ],
       "size": [
-        0.083,
-        2.6,
-        0.062
+        0.0585,
+        2.605,
+        0.0625
       ],
       "rot": [
         0,
@@ -3912,14 +3573,14 @@
     {
       "id": "wall_70",
       "pos": [
-        -3.594,
-        1.3,
-        6.398
+        -3.5938,
+        1.303,
+        6.3906
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -3932,14 +3593,14 @@
     {
       "id": "wall_71",
       "pos": [
-        -2.719,
-        1.3,
-        6.398
+        -2.7188,
+        1.3035,
+        6.3906
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -3952,14 +3613,14 @@
     {
       "id": "wall_72",
       "pos": [
-        -3.625,
-        1.3,
-        6.406
+        -3.6172,
+        1.304,
+        6.4062
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -3972,14 +3633,14 @@
     {
       "id": "wall_73",
       "pos": [
-        -2.688,
+        -2.6953,
         1.3,
-        6.406
+        6.4062
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -3992,14 +3653,14 @@
     {
       "id": "wall_74",
       "pos": [
-        0.375,
-        1.3,
-        3.688
+        0.3828,
+        1.3005,
+        3.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -4012,14 +3673,14 @@
     {
       "id": "wall_75",
       "pos": [
-        0.82,
-        1.3,
-        3.594
+        0.8125,
+        1.301,
+        3.5938
       ],
       "size": [
-        0.145,
-        2.6,
-        0.141
+        0.121,
+        2.602,
+        0.125
       ],
       "rot": [
         0,
@@ -4032,14 +3693,14 @@
     {
       "id": "wall_76",
       "pos": [
-        0.469,
-        1.3,
-        3.57
+        0.4688,
+        1.3015,
+        3.5625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -4052,14 +3713,14 @@
     {
       "id": "wall_77",
       "pos": [
-        0.375,
-        1.3,
+        0.3828,
+        1.302,
         3.5
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -4072,14 +3733,14 @@
     {
       "id": "wall_78",
       "pos": [
-        0.469,
-        1.3,
-        3.617
+        0.4688,
+        1.3025,
+        3.625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.605,
+        0.0625
       ],
       "rot": [
         0,
@@ -4092,14 +3753,14 @@
     {
       "id": "wall_79",
       "pos": [
-        0.781,
-        1.3,
-        3.57
+        0.7812,
+        1.303,
+        3.5625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -4112,14 +3773,14 @@
     {
       "id": "wall_80",
       "pos": [
-        0.781,
-        1.3,
-        3.617
+        0.7812,
+        1.3035,
+        3.625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -4132,14 +3793,14 @@
     {
       "id": "wall_81",
       "pos": [
-        0.852,
-        1.3,
-        3.688
+        0.8438,
+        1.304,
+        3.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -4154,12 +3815,12 @@
       "pos": [
         0.875,
         1.3,
-        3.539
+        3.5312
       ],
       "size": [
-        0.145,
+        0.121,
         2.6,
-        0.141
+        0.125
       ],
       "rot": [
         0,
@@ -4172,14 +3833,14 @@
     {
       "id": "wall_83",
       "pos": [
-        0.898,
-        1.3,
-        3.688
+        0.9062,
+        1.3005,
+        3.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -4192,14 +3853,14 @@
     {
       "id": "wall_84",
       "pos": [
-        0.969,
-        1.3,
-        3.57
+        0.9688,
+        1.301,
+        3.5625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -4212,14 +3873,14 @@
     {
       "id": "wall_85",
       "pos": [
-        0.969,
-        1.3,
-        3.617
+        0.9688,
+        1.3015,
+        3.625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -4232,14 +3893,14 @@
     {
       "id": "wall_86",
       "pos": [
-        2.031,
-        1.3,
-        3.617
+        2.0312,
+        1.302,
+        3.625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -4252,14 +3913,14 @@
     {
       "id": "wall_87",
       "pos": [
-        2.125,
-        1.3,
-        3.688
+        2.1172,
+        1.3025,
+        3.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -4272,14 +3933,14 @@
     {
       "id": "wall_88",
       "pos": [
-        2.125,
-        1.3,
+        2.1172,
+        1.303,
         3.5
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.606,
+        0.1094
       ],
       "rot": [
         0,
@@ -4292,14 +3953,14 @@
     {
       "id": "wall_89",
       "pos": [
-        2.031,
-        1.3,
-        3.57
+        2.0312,
+        1.3035,
+        3.5625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -4312,14 +3973,14 @@
     {
       "id": "wall_90",
       "pos": [
-        -10.312,
-        1.3,
-        5.25
+        -10.3125,
+        1.304,
+        5.2422
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -4332,14 +3993,14 @@
     {
       "id": "wall_91",
       "pos": [
-        -10.305,
+        -10.2969,
         1.3,
-        2.719
+        2.7188
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -4352,14 +4013,14 @@
     {
       "id": "wall_92",
       "pos": [
-        -10.312,
-        1.3,
-        2.688
+        -10.3125,
+        1.3005,
+        2.6953
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -4372,14 +4033,14 @@
     {
       "id": "wall_93",
       "pos": [
-        -10.32,
-        1.3,
-        5.219
+        -10.3281,
+        1.301,
+        5.2188
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -4392,14 +4053,14 @@
     {
       "id": "wall_94",
       "pos": [
-        -10.305,
-        1.3,
-        5.219
+        -10.2969,
+        1.3015,
+        5.2188
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -4412,14 +4073,14 @@
     {
       "id": "wall_95",
       "pos": [
-        -10.32,
-        1.3,
-        2.719
+        -10.3281,
+        1.302,
+        2.7188
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -4432,14 +4093,14 @@
     {
       "id": "wall_96",
       "pos": [
-        -10.312,
-        1.3,
-        3.961
+        -10.3125,
+        1.3025,
+        3.9531
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -4452,14 +4113,14 @@
     {
       "id": "wall_97",
       "pos": [
-        -10.305,
-        1.3,
-        3.969
+        -10.2969,
+        1.303,
+        3.9688
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -4472,14 +4133,14 @@
     {
       "id": "wall_98",
       "pos": [
-        -10.312,
-        1.3,
-        3.977
+        -10.3125,
+        1.3035,
+        3.9844
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -4492,14 +4153,14 @@
     {
       "id": "wall_99",
       "pos": [
-        -10.32,
-        1.3,
-        3.969
+        -10.3281,
+        1.304,
+        3.9688
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -4512,14 +4173,14 @@
     {
       "id": "wall_100",
       "pos": [
-        -10.312,
+        -10.3125,
         1.3,
-        3.352
+        3.3594
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -4532,14 +4193,14 @@
     {
       "id": "wall_101",
       "pos": [
-        -10.305,
-        1.3,
-        3.344
+        -10.2969,
+        1.3005,
+        3.3438
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -4552,14 +4213,14 @@
     {
       "id": "wall_102",
       "pos": [
-        -10.312,
-        1.3,
-        3.336
+        -10.3125,
+        1.301,
+        3.3281
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -4572,14 +4233,14 @@
     {
       "id": "wall_103",
       "pos": [
-        -10.32,
-        1.3,
-        3.344
+        -10.3281,
+        1.3015,
+        3.3438
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -4592,14 +4253,14 @@
     {
       "id": "wall_104",
       "pos": [
-        -10.312,
-        1.3,
-        4.586
+        -10.3125,
+        1.302,
+        4.5781
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -4612,14 +4273,14 @@
     {
       "id": "wall_105",
       "pos": [
-        -10.305,
-        1.3,
-        4.594
+        -10.2969,
+        1.3025,
+        4.5938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -4632,14 +4293,14 @@
     {
       "id": "wall_106",
       "pos": [
-        -10.312,
-        1.3,
-        4.602
+        -10.3125,
+        1.303,
+        4.6094
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -4652,14 +4313,14 @@
     {
       "id": "wall_107",
       "pos": [
-        -10.32,
-        1.3,
-        4.594
+        -10.3281,
+        1.3035,
+        4.5938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -4672,14 +4333,14 @@
     {
       "id": "wall_108",
       "pos": [
-        2.875,
-        1.3,
+        2.8672,
+        1.304,
         3.125
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -4692,14 +4353,14 @@
     {
       "id": "wall_109",
       "pos": [
-        2.875,
+        2.8672,
         1.3,
-        1.812
+        1.8125
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -4712,14 +4373,14 @@
     {
       "id": "wall_110",
       "pos": [
-        2.781,
-        1.3,
-        3.305
+        2.7812,
+        1.3005,
+        3.2969
       ],
       "size": [
-        0.083,
-        2.6,
-        0.297
+        0.0585,
+        2.601,
+        0.2812
       ],
       "rot": [
         0,
@@ -4732,14 +4393,14 @@
     {
       "id": "wall_111",
       "pos": [
-        2.062,
-        1.3,
-        3.594
+        2.0547,
+        1.301,
+        3.5938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -4752,14 +4413,14 @@
     {
       "id": "wall_112",
       "pos": [
-        0.93,
-        1.3,
-        3.594
+        0.9375,
+        1.3015,
+        3.5938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.141
+        0.0585,
+        2.603,
+        0.125
       ],
       "rot": [
         0,
@@ -4772,14 +4433,14 @@
     {
       "id": "wall_113",
       "pos": [
-        2.867,
-        1.3,
-        2.469
+        2.8594,
+        1.302,
+        2.4688
       ],
       "size": [
-        1.27,
-        2.6,
-        0.047
+        1.246,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -4792,14 +4453,14 @@
     {
       "id": "wall_114",
       "pos": [
-        -5.016,
-        1.3,
+        -5.0,
+        1.3025,
         -2.0
       ],
       "size": [
-        0.083,
-        2.6,
-        0.281
+        0.0585,
+        2.605,
+        0.25
       ],
       "rot": [
         0,
@@ -4812,14 +4473,14 @@
     {
       "id": "wall_115",
       "pos": [
-        -5.023,
-        1.3,
+        -5.0156,
+        1.303,
         -0.75
       ],
       "size": [
-        0.083,
-        2.6,
-        0.234
+        0.0585,
+        2.606,
+        0.2188
       ],
       "rot": [
         0,
@@ -4832,14 +4493,14 @@
     {
       "id": "wall_116",
       "pos": [
-        -4.938,
-        1.3,
-        -0.727
+        -4.9375,
+        1.3035,
+        -0.7344
       ],
       "size": [
-        0.083,
-        2.6,
-        0.109
+        0.0585,
+        2.607,
+        0.0938
       ],
       "rot": [
         0,
@@ -4852,13 +4513,13 @@
     {
       "id": "wall_117",
       "pos": [
-        -5.031,
-        1.3,
-        -1.938
+        -5.0312,
+        1.304,
+        -1.9375
       ],
       "size": [
-        0.083,
-        2.6,
+        0.0585,
+        2.608,
         0.25
       ],
       "rot": [
@@ -4872,14 +4533,14 @@
     {
       "id": "wall_118",
       "pos": [
-        -5.078,
+        -5.0781,
         1.3,
-        -1.344
+        -1.3438
       ],
       "size": [
-        1.145,
+        1.121,
         2.6,
-        0.219
+        0.2188
       ],
       "rot": [
         0,
@@ -4892,14 +4553,14 @@
     {
       "id": "wall_119",
       "pos": [
-        -4.938,
-        1.3,
-        -1.961
+        -4.9375,
+        1.3005,
+        -1.9531
       ],
       "size": [
-        0.083,
-        2.6,
-        0.109
+        0.0585,
+        2.601,
+        0.0938
       ],
       "rot": [
         0,
@@ -4912,14 +4573,14 @@
     {
       "id": "wall_120",
       "pos": [
-        -1.844,
-        1.3,
-        6.43
+        -1.8438,
+        1.301,
+        6.4375
       ],
       "size": [
-        1.708,
-        2.6,
-        0.078
+        1.6835,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -4932,14 +4593,14 @@
     {
       "id": "wall_121",
       "pos": [
-        -0.539,
-        1.3,
-        -5.547
+        -0.5312,
+        1.3015,
+        -5.5469
       ],
       "size": [
-        0.989,
-        2.6,
-        0.078
+        0.9647,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -4952,14 +4613,14 @@
     {
       "id": "wall_122",
       "pos": [
-        -6.07,
-        1.3,
-        0.805
+        -6.0703,
+        1.302,
+        0.8125
       ],
       "size": [
-        0.129,
-        2.6,
-        0.328
+        0.1054,
+        2.604,
+        0.3125
       ],
       "rot": [
         0,
@@ -4972,14 +4633,14 @@
     {
       "id": "wall_123",
       "pos": [
-        -6.078,
-        1.3,
-        0.906
+        -6.0703,
+        1.3025,
+        0.9062
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -4992,14 +4653,14 @@
     {
       "id": "wall_124",
       "pos": [
-        -9.406,
-        1.3,
-        6.664
+        -9.4062,
+        1.303,
+        6.6562
       ],
       "size": [
-        1.708,
-        2.6,
-        0.078
+        1.6835,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -5012,14 +4673,14 @@
     {
       "id": "wall_125",
       "pos": [
-        -10.289,
-        1.3,
-        5.297
+        -10.2812,
+        1.3035,
+        5.2969
       ],
       "size": [
-        0.114,
-        2.6,
-        0.078
+        0.0897,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -5032,14 +4693,14 @@
     {
       "id": "wall_126",
       "pos": [
-        -10.258,
-        1.3,
-        2.156
+        -10.25,
+        1.304,
+        2.1562
       ],
       "size": [
-        0.895,
-        2.6,
-        0.031
+        0.871,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -5052,14 +4713,14 @@
     {
       "id": "wall_127",
       "pos": [
-        -6.438,
+        -6.4453,
         1.3,
-        6.688
+        6.6875
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -5072,14 +4733,14 @@
     {
       "id": "wall_128",
       "pos": [
-        -8.531,
-        1.3,
-        6.68
+        -8.5312,
+        1.3005,
+        6.6719
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -5092,14 +4753,14 @@
     {
       "id": "wall_129",
       "pos": [
-        -8.562,
-        1.3,
-        6.688
+        -8.5547,
+        1.301,
+        6.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -5112,14 +4773,14 @@
     {
       "id": "wall_130",
       "pos": [
-        -6.469,
-        1.3,
-        6.695
+        -6.4688,
+        1.3015,
+        6.7031
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -5132,14 +4793,14 @@
     {
       "id": "wall_131",
       "pos": [
-        -8.531,
-        1.3,
-        6.695
+        -8.5312,
+        1.302,
+        6.7031
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -5152,14 +4813,14 @@
     {
       "id": "wall_132",
       "pos": [
-        -6.469,
-        1.3,
-        6.68
+        -6.4688,
+        1.3025,
+        6.6719
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -5172,14 +4833,14 @@
     {
       "id": "wall_133",
       "pos": [
-        -7.883,
-        1.3,
-        6.688
+        -7.8906,
+        1.303,
+        6.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -5193,13 +4854,13 @@
       "id": "wall_134",
       "pos": [
         -7.875,
-        1.3,
-        6.695
+        1.3035,
+        6.7031
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -5212,14 +4873,14 @@
     {
       "id": "wall_135",
       "pos": [
-        -7.867,
-        1.3,
-        6.688
+        -7.8594,
+        1.304,
+        6.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -5234,12 +4895,12 @@
       "pos": [
         -7.875,
         1.3,
-        6.68
+        6.6719
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -5252,14 +4913,14 @@
     {
       "id": "wall_137",
       "pos": [
-        -7.133,
-        1.3,
-        6.688
+        -7.1406,
+        1.3005,
+        6.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -5273,13 +4934,13 @@
       "id": "wall_138",
       "pos": [
         -7.125,
-        1.3,
-        6.695
+        1.301,
+        6.7031
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -5292,14 +4953,14 @@
     {
       "id": "wall_139",
       "pos": [
-        -7.117,
-        1.3,
-        6.688
+        -7.1094,
+        1.3015,
+        6.6875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -5313,13 +4974,13 @@
       "id": "wall_140",
       "pos": [
         -7.125,
-        1.3,
-        6.68
+        1.302,
+        6.6719
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -5332,14 +4993,14 @@
     {
       "id": "wall_141",
       "pos": [
-        -3.561,
-        1.3,
-        -2.361
+        -3.5556,
+        1.3025,
+        -2.3662
       ],
       "size": [
-        0.086,
-        2.6,
-        0.062
+        0.0623,
+        2.605,
+        0.0469
       ],
       "rot": [
         0,
@@ -5352,14 +5013,14 @@
     {
       "id": "wall_142",
       "pos": [
-        -4.296,
-        1.3,
-        -3.095
+        -4.29,
+        1.303,
+        -3.1006
       ],
       "size": [
-        0.086,
-        2.6,
-        0.062
+        0.0623,
+        2.606,
+        0.0469
       ],
       "rot": [
         0,
@@ -5372,14 +5033,14 @@
     {
       "id": "wall_143",
       "pos": [
-        -3.237,
-        1.3,
-        -2.456
+        -3.2426,
+        1.3035,
+        -2.4613
       ],
       "size": [
-        0.462,
-        2.6,
-        0.125
+        0.4379,
+        2.607,
+        0.1094
       ],
       "rot": [
         0,
@@ -5393,13 +5054,13 @@
       "id": "wall_144",
       "pos": [
         -1.875,
-        1.3,
-        -2.594
+        1.304,
+        -2.6016
       ],
       "size": [
-        2.52,
-        2.6,
-        0.125
+        2.496,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -5412,14 +5073,14 @@
     {
       "id": "wall_145",
       "pos": [
-        -0.586,
+        -0.5938,
         1.3,
-        -5.547
+        -5.5469
       ],
       "size": [
-        0.989,
+        0.9647,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -5432,14 +5093,14 @@
     {
       "id": "wall_146",
       "pos": [
-        -4.438,
-        1.3,
-        -5.969
+        -4.4297,
+        1.3005,
+        -5.9688
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -5452,14 +5113,14 @@
     {
       "id": "wall_147",
       "pos": [
-        -4.438,
-        1.3,
-        -4.062
+        -4.4297,
+        1.301,
+        -4.0625
       ],
       "size": [
-        1.583,
-        2.6,
-        0.125
+        1.5585,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -5472,14 +5133,14 @@
     {
       "id": "wall_148",
       "pos": [
-        -3.5,
-        1.3,
-        -2.329
+        -3.4941,
+        1.3015,
+        -2.334
       ],
       "size": [
-        0.086,
-        2.6,
-        0.109
+        0.0623,
+        2.603,
+        0.0938
       ],
       "rot": [
         0,
@@ -5492,14 +5153,14 @@
     {
       "id": "wall_149",
       "pos": [
-        -6.969,
-        1.3,
-        -3.422
+        -6.9688,
+        1.302,
+        -3.4062
       ],
       "size": [
-        0.207,
-        2.6,
-        0.031
+        0.1835,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -5512,14 +5173,14 @@
     {
       "id": "wall_150",
       "pos": [
-        -6.859,
-        1.3,
-        -2.719
+        -6.875,
+        1.3025,
+        -2.7188
       ],
       "size": [
-        1.395,
-        2.6,
-        0.031
+        1.371,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -5532,14 +5193,14 @@
     {
       "id": "wall_151",
       "pos": [
-        -6.141,
-        1.3,
-        -2.047
+        -6.1406,
+        1.303,
+        -2.0312
       ],
       "size": [
-        1.489,
-        2.6,
-        0.031
+        1.4647,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -5552,14 +5213,14 @@
     {
       "id": "wall_152",
       "pos": [
-        -5.391,
-        1.3,
-        -1.422
+        -5.4062,
+        1.3035,
+        -1.4219
       ],
       "size": [
-        1.239,
-        2.6,
-        0.031
+        1.2147,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -5572,14 +5233,14 @@
     {
       "id": "wall_153",
       "pos": [
-        -8.438,
-        1.3,
-        -4.57
+        -8.4375,
+        1.304,
+        -4.5625
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -5592,14 +5253,14 @@
     {
       "id": "wall_154",
       "pos": [
-        -8.141,
+        -8.125,
         1.3,
-        -2.344
+        -2.3438
       ],
       "size": [
-        0.645,
+        0.621,
         2.6,
-        0.031
+        0.0312
       ],
       "rot": [
         0,
@@ -5612,14 +5273,14 @@
     {
       "id": "wall_155",
       "pos": [
-        -10.32,
-        1.3,
-        0.438
+        -10.3281,
+        1.3005,
+        0.4375
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -5632,14 +5293,14 @@
     {
       "id": "wall_156",
       "pos": [
-        -6.059,
-        1.3,
-        0.331
+        -6.0648,
+        1.301,
+        0.3258
       ],
       "size": [
-        0.175,
-        2.6,
-        0.031
+        0.1507,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -5652,14 +5313,14 @@
     {
       "id": "wall_157",
       "pos": [
-        -6.109,
-        1.3,
-        0.609
+        -6.125,
+        1.3015,
+        0.6094
       ],
       "size": [
-        0.489,
-        2.6,
-        0.031
+        0.4647,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -5672,14 +5333,14 @@
     {
       "id": "wall_158",
       "pos": [
-        -6.656,
-        1.3,
-        0.859
+        -6.6562,
+        1.302,
+        0.8438
       ],
       "size": [
-        1.083,
-        2.6,
-        0.031
+        1.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -5692,14 +5353,14 @@
     {
       "id": "wall_159",
       "pos": [
-        -7.364,
-        1.3,
-        1.042
+        -7.3695,
+        1.3025,
+        1.0368
       ],
       "size": [
-        0.55,
-        2.6,
-        0.031
+        0.5263,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -5712,14 +5373,14 @@
     {
       "id": "wall_160",
       "pos": [
-        -9.094,
-        1.3,
-        1.609
+        -9.0938,
+        1.303,
+        1.5938
       ],
       "size": [
-        2.333,
-        2.6,
-        0.031
+        2.3085,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -5732,14 +5393,14 @@
     {
       "id": "wall_161",
       "pos": [
-        -9.188,
-        1.3,
-        -2.047
+        -9.1875,
+        1.3035,
+        -2.0312
       ],
       "size": [
-        2.145,
-        2.6,
-        0.031
+        2.121,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -5752,14 +5413,14 @@
     {
       "id": "wall_162",
       "pos": [
-        -10.289,
-        1.3,
-        -2.406
+        -10.2812,
+        1.304,
+        -2.4062
       ],
       "size": [
-        0.52,
-        2.6,
-        0.078
+        0.496,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -5772,14 +5433,14 @@
     {
       "id": "wall_163",
       "pos": [
-        -9.938,
+        -9.9375,
         1.3,
-        -4.57
+        -4.5625
       ],
       "size": [
-        1.145,
+        1.121,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -5792,14 +5453,14 @@
     {
       "id": "wall_164",
       "pos": [
-        -8.188,
-        1.3,
-        -2.648
+        -8.1875,
+        1.3005,
+        -2.6562
       ],
       "size": [
-        0.145,
-        2.6,
-        0.031
+        0.121,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -5812,14 +5473,14 @@
     {
       "id": "wall_165",
       "pos": [
-        -8.281,
-        1.3,
+        -8.2812,
+        1.301,
         -2.125
       ],
       "size": [
-        0.083,
-        2.6,
-        0.062
+        0.0585,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -5832,14 +5493,14 @@
     {
       "id": "wall_166",
       "pos": [
-        -4.919,
-        1.3,
-        -2.825
+        -4.9137,
+        1.3015,
+        -2.8199
       ],
       "size": [
-        1.081,
-        2.6,
-        0.125
+        1.0567,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -5853,13 +5514,13 @@
       "id": "wall_167",
       "pos": [
         -8.875,
-        1.3,
-        -2.117
+        1.302,
+        -2.1016
       ],
       "size": [
-        1.067,
-        2.6,
-        0.031
+        1.0429,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -5873,13 +5534,13 @@
       "id": "wall_168",
       "pos": [
         -8.875,
-        1.3,
-        -2.102
+        1.3025,
+        -2.1172
       ],
       "size": [
-        1.067,
-        2.6,
-        0.031
+        1.0429,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -5892,14 +5553,14 @@
     {
       "id": "wall_169",
       "pos": [
-        -4.469,
-        1.3,
+        -4.4609,
+        1.303,
         -4.875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.606,
+        0.1094
       ],
       "rot": [
         0,
@@ -5912,14 +5573,14 @@
     {
       "id": "wall_170",
       "pos": [
-        -4.43,
-        1.3,
+        -4.4219,
+        1.3035,
         -5.375
       ],
       "size": [
-        0.958,
-        2.6,
-        0.047
+        0.9335,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -5932,14 +5593,14 @@
     {
       "id": "wall_171",
       "pos": [
-        -4.469,
-        1.3,
+        -4.4609,
+        1.304,
         -5.875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -5952,14 +5613,14 @@
     {
       "id": "wall_172",
       "pos": [
-        3.812,
+        3.8125,
         1.3,
-        0.398
+        0.3906
       ],
       "size": [
-        0.145,
+        0.121,
         2.6,
-        0.109
+        0.0938
       ],
       "rot": [
         0,
@@ -5972,14 +5633,14 @@
     {
       "id": "wall_173",
       "pos": [
-        10.164,
-        1.3,
-        2.812
+        10.1562,
+        1.3005,
+        2.8125
       ],
       "size": [
-        1.583,
-        2.6,
-        0.078
+        1.5585,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -5992,14 +5653,14 @@
     {
       "id": "wall_174",
       "pos": [
-        10.164,
-        1.3,
-        0.469
+        10.1562,
+        1.301,
+        0.4688
       ],
       "size": [
-        1.895,
-        2.6,
-        0.078
+        1.871,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -6012,14 +5673,14 @@
     {
       "id": "wall_175",
       "pos": [
-        4.242,
-        1.3,
-        3.633
+        4.2422,
+        1.3015,
+        3.625
       ],
       "size": [
-        0.754,
-        2.6,
-        0.078
+        0.7304,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -6033,13 +5694,13 @@
       "id": "wall_176",
       "pos": [
         -3.625,
-        1.3,
-        -6.07
+        1.302,
+        -6.0625
       ],
       "size": [
-        1.52,
-        2.6,
-        0.078
+        1.496,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -6052,14 +5713,14 @@
     {
       "id": "wall_177",
       "pos": [
-        -5.206,
-        1.3,
-        -0.778
+        -5.2117,
+        1.3025,
+        -0.7727
       ],
       "size": [
-        0.351,
-        2.6,
-        0.234
+        0.3275,
+        2.605,
+        0.2188
       ],
       "rot": [
         0,
@@ -6072,14 +5733,14 @@
     {
       "id": "wall_178",
       "pos": [
-        -8.359,
-        1.3,
-        -4.438
+        -8.375,
+        1.303,
+        -4.4375
       ],
       "size": [
-        0.207,
-        2.6,
-        0.031
+        0.1835,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -6092,14 +5753,14 @@
     {
       "id": "wall_179",
       "pos": [
-        -7.906,
-        1.3,
-        -3.5
+        -7.9062,
+        1.3035,
+        -3.4922
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.607,
+        0.1094
       ],
       "rot": [
         0,
@@ -6113,13 +5774,13 @@
       "id": "wall_180",
       "pos": [
         -7.5,
-        1.3,
-        -3.461
+        1.304,
+        -3.4531
       ],
       "size": [
-        0.77,
-        2.6,
-        0.047
+        0.746,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -6132,14 +5793,14 @@
     {
       "id": "wall_181",
       "pos": [
-        -7.094,
+        -7.0938,
         1.3,
-        -3.5
+        -3.4922
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -6152,14 +5813,14 @@
     {
       "id": "wall_182",
       "pos": [
-        -8.156,
-        1.3,
-        -3.422
+        -8.1562,
+        1.3005,
+        -3.4062
       ],
       "size": [
-        0.458,
-        2.6,
-        0.031
+        0.4335,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -6173,13 +5834,13 @@
       "id": "wall_183",
       "pos": [
         -10.375,
-        1.3,
-        -2.617
+        1.301,
+        -2.625
       ],
       "size": [
-        0.27,
-        2.6,
-        0.078
+        0.246,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -6193,13 +5854,13 @@
       "id": "wall_184",
       "pos": [
         -8.875,
-        1.3,
-        -2.078
+        1.3015,
+        -2.0781
       ],
       "size": [
-        1.083,
-        2.6,
-        0.031
+        1.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -6212,14 +5873,14 @@
     {
       "id": "wall_185",
       "pos": [
-        -9.844,
-        1.3,
+        -9.8438,
+        1.302,
         -2.125
       ],
       "size": [
-        0.833,
-        2.6,
-        0.062
+        0.8085,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -6232,14 +5893,14 @@
     {
       "id": "wall_186",
       "pos": [
-        -9.312,
-        1.3,
-        -4.539
+        -9.3125,
+        1.3025,
+        -4.5312
       ],
       "size": [
-        0.145,
-        2.6,
-        0.031
+        0.121,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -6252,14 +5913,14 @@
     {
       "id": "wall_187",
       "pos": [
-        -10.539,
-        1.3,
+        -10.5312,
+        1.303,
         -2.75
       ],
       "size": [
-        0.207,
-        2.6,
-        0.078
+        0.1835,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -6272,14 +5933,14 @@
     {
       "id": "wall_188",
       "pos": [
-        -10.539,
-        1.3,
-        -4.453
+        -10.5312,
+        1.3035,
+        -4.4531
       ],
       "size": [
-        0.176,
-        2.6,
-        0.078
+        0.1522,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -6292,14 +5953,14 @@
     {
       "id": "wall_189",
       "pos": [
-        -10.562,
-        1.3,
-        -4.375
+        -10.5625,
+        1.304,
+        -4.3672
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -6312,14 +5973,14 @@
     {
       "id": "wall_190",
       "pos": [
-        -10.57,
+        -10.5781,
         1.3,
         -2.875
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -6332,14 +5993,14 @@
     {
       "id": "wall_191",
       "pos": [
-        -10.562,
-        1.3,
-        -2.805
+        -10.5625,
+        1.3005,
+        -2.8125
       ],
       "size": [
-        0.083,
-        2.6,
-        0.203
+        0.0585,
+        2.601,
+        0.1875
       ],
       "rot": [
         0,
@@ -6352,14 +6013,14 @@
     {
       "id": "wall_192",
       "pos": [
-        -10.555,
-        1.3,
-        -4.344
+        -10.5469,
+        1.301,
+        -4.3438
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -6372,14 +6033,14 @@
     {
       "id": "wall_193",
       "pos": [
-        -10.555,
-        1.3,
+        -10.5469,
+        1.3015,
         -2.875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -6392,14 +6053,14 @@
     {
       "id": "wall_194",
       "pos": [
-        -10.57,
-        1.3,
-        -4.344
+        -10.5781,
+        1.302,
+        -4.3438
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -6412,14 +6073,14 @@
     {
       "id": "wall_195",
       "pos": [
-        -10.562,
-        1.3,
-        -3.18
+        -10.5625,
+        1.3025,
+        -3.1719
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -6432,14 +6093,14 @@
     {
       "id": "wall_196",
       "pos": [
-        -10.555,
-        1.3,
-        -3.188
+        -10.5469,
+        1.303,
+        -3.1875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -6452,14 +6113,14 @@
     {
       "id": "wall_197",
       "pos": [
-        -10.562,
-        1.3,
-        -3.195
+        -10.5625,
+        1.3035,
+        -3.2031
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -6472,14 +6133,14 @@
     {
       "id": "wall_198",
       "pos": [
-        -10.57,
-        1.3,
-        -3.188
+        -10.5781,
+        1.304,
+        -3.1875
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -6492,14 +6153,14 @@
     {
       "id": "wall_199",
       "pos": [
-        -10.562,
+        -10.5625,
         1.3,
-        -4.039
+        -4.0469
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -6512,14 +6173,14 @@
     {
       "id": "wall_200",
       "pos": [
-        -10.57,
-        1.3,
-        -4.031
+        -10.5781,
+        1.3005,
+        -4.0312
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -6532,14 +6193,14 @@
     {
       "id": "wall_201",
       "pos": [
-        -10.562,
-        1.3,
-        -4.023
+        -10.5625,
+        1.301,
+        -4.0156
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -6552,14 +6213,14 @@
     {
       "id": "wall_202",
       "pos": [
-        -10.555,
-        1.3,
-        -4.031
+        -10.5469,
+        1.3015,
+        -4.0312
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -6573,13 +6234,13 @@
       "id": "wall_203",
       "pos": [
         -8.375,
-        1.3,
-        -4.617
+        1.302,
+        -4.625
       ],
       "size": [
-        0.27,
-        2.6,
-        0.078
+        0.246,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -6592,14 +6253,14 @@
     {
       "id": "wall_204",
       "pos": [
-        -8.188,
-        1.3,
-        -5.344
+        -8.1953,
+        1.3025,
+        -5.3438
       ],
       "size": [
-        1.395,
-        2.6,
-        0.125
+        1.371,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -6612,14 +6273,14 @@
     {
       "id": "wall_205",
       "pos": [
-        -9.906,
-        1.3,
-        -6.07
+        -9.9062,
+        1.303,
+        -6.0625
       ],
       "size": [
-        1.208,
-        2.6,
-        0.078
+        1.1835,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -6632,14 +6293,14 @@
     {
       "id": "wall_206",
       "pos": [
-        -10.539,
-        1.3,
-        -5.344
+        -10.5312,
+        1.3035,
+        -5.3438
       ],
       "size": [
-        1.395,
-        2.6,
-        0.078
+        1.371,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -6653,13 +6314,13 @@
       "id": "wall_207",
       "pos": [
         -9.875,
-        1.3,
-        -4.617
+        1.304,
+        -4.625
       ],
       "size": [
-        1.27,
-        2.6,
-        0.078
+        1.246,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -6672,14 +6333,14 @@
     {
       "id": "wall_208",
       "pos": [
-        -8.719,
+        -8.7188,
         1.3,
-        -6.086
+        -6.0781
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -6692,14 +6353,14 @@
     {
       "id": "wall_209",
       "pos": [
-        -8.469,
-        1.3,
-        -6.07
+        -8.4688,
+        1.3005,
+        -6.0625
       ],
       "size": [
-        0.458,
-        2.6,
-        0.078
+        0.4335,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -6712,14 +6373,14 @@
     {
       "id": "wall_210",
       "pos": [
-        -9.312,
-        1.3,
-        -6.094
+        -9.3047,
+        1.301,
+        -6.0938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -6732,14 +6393,14 @@
     {
       "id": "wall_211",
       "pos": [
-        -8.688,
-        1.3,
-        -6.094
+        -8.6953,
+        1.3015,
+        -6.0938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -6752,14 +6413,14 @@
     {
       "id": "wall_212",
       "pos": [
-        -9.281,
-        1.3,
-        -6.102
+        -9.2812,
+        1.302,
+        -6.1094
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -6772,14 +6433,14 @@
     {
       "id": "wall_213",
       "pos": [
-        -9.281,
-        1.3,
-        -6.086
+        -9.2812,
+        1.3025,
+        -6.0781
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -6792,14 +6453,14 @@
     {
       "id": "wall_214",
       "pos": [
-        -8.719,
-        1.3,
-        -6.102
+        -8.7188,
+        1.303,
+        -6.1094
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -6812,14 +6473,14 @@
     {
       "id": "wall_215",
       "pos": [
-        -3.594,
-        1.3,
-        6.414
+        -3.5938,
+        1.3035,
+        6.4219
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -6832,14 +6493,14 @@
     {
       "id": "wall_216",
       "pos": [
-        -2.719,
-        1.3,
-        6.414
+        -2.7188,
+        1.304,
+        6.4219
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -6852,14 +6513,14 @@
     {
       "id": "wall_217",
       "pos": [
-        10.164,
+        10.1562,
         1.3,
-        -1.812
+        -1.8125
       ],
       "size": [
-        1.458,
+        1.4335,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -6872,14 +6533,14 @@
     {
       "id": "wall_218",
       "pos": [
-        9.883,
-        1.3,
-        3.633
+        9.8828,
+        1.3005,
+        3.625
       ],
       "size": [
-        0.504,
-        2.6,
-        0.078
+        0.4804,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -6892,14 +6553,14 @@
     {
       "id": "wall_219",
       "pos": [
-        3.812,
-        1.3,
-        2.531
+        3.8203,
+        1.301,
+        2.5312
       ],
       "size": [
-        2.145,
-        2.6,
-        0.125
+        2.121,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -6912,14 +6573,14 @@
     {
       "id": "wall_220",
       "pos": [
-        3.812,
-        1.3,
-        0.406
+        3.8203,
+        1.3015,
+        0.4062
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -6933,13 +6594,13 @@
       "id": "wall_221",
       "pos": [
         7.625,
-        1.3,
-        -2.57
+        1.302,
+        -2.5625
       ],
       "size": [
-        5.02,
-        2.6,
-        0.078
+        4.996,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -6952,14 +6613,14 @@
     {
       "id": "wall_222",
       "pos": [
-        -4.365,
-        1.3,
-        -3.182
+        -4.359,
+        1.3025,
+        -3.1879
       ],
       "size": [
-        0.175,
-        2.6,
-        0.125
+        0.1507,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -6972,14 +6633,14 @@
     {
       "id": "wall_223",
       "pos": [
-        -10.258,
-        1.3,
-        1.062
+        -10.25,
+        1.303,
+        1.0625
       ],
       "size": [
-        1.083,
-        2.6,
-        0.031
+        1.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -6992,14 +6653,14 @@
     {
       "id": "wall_224",
       "pos": [
-        -10.289,
-        1.3,
-        -1.062
+        -10.2812,
+        1.3035,
+        -1.0625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -7012,14 +6673,14 @@
     {
       "id": "wall_225",
       "pos": [
-        -7.744,
-        1.3,
-        1.412
+        -7.75,
+        1.304,
+        1.4062
       ],
       "size": [
-        0.55,
-        2.6,
-        0.031
+        0.5263,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -7032,14 +6693,14 @@
     {
       "id": "wall_226",
       "pos": [
-        -8.438,
+        -8.4453,
         1.3,
-        -4.594
+        -4.5938
       ],
       "size": [
-        0.114,
+        0.0897,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -7052,14 +6713,14 @@
     {
       "id": "wall_227",
       "pos": [
-        -10.312,
-        1.3,
-        0.469
+        -10.3125,
+        1.3005,
+        0.4609
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -7072,14 +6733,14 @@
     {
       "id": "wall_228",
       "pos": [
-        -10.305,
-        1.3,
-        0.438
+        -10.2969,
+        1.301,
+        0.4375
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -7092,14 +6753,14 @@
     {
       "id": "wall_229",
       "pos": [
-        -10.305,
-        1.3,
+        -10.2969,
+        1.3015,
         -1.0
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -7112,14 +6773,14 @@
     {
       "id": "wall_230",
       "pos": [
-        -10.312,
-        1.3,
-        -1.031
+        -10.3125,
+        1.302,
+        -1.0234
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -7132,14 +6793,14 @@
     {
       "id": "wall_231",
       "pos": [
-        -10.32,
-        1.3,
+        -10.3281,
+        1.3025,
         -1.0
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -7152,14 +6813,14 @@
     {
       "id": "wall_232",
       "pos": [
-        -10.312,
-        1.3,
-        -0.289
+        -10.3125,
+        1.303,
+        -0.2969
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -7172,14 +6833,14 @@
     {
       "id": "wall_233",
       "pos": [
-        -10.32,
-        1.3,
-        -0.281
+        -10.3281,
+        1.3035,
+        -0.2812
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -7192,14 +6853,14 @@
     {
       "id": "wall_234",
       "pos": [
-        -10.312,
-        1.3,
-        -0.273
+        -10.3125,
+        1.304,
+        -0.2656
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -7212,14 +6873,14 @@
     {
       "id": "wall_235",
       "pos": [
-        -10.305,
+        -10.2969,
         1.3,
-        -0.281
+        -0.2812
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -7232,14 +6893,14 @@
     {
       "id": "wall_236",
       "pos": [
-        -10.258,
-        1.3,
-        -1.562
+        -10.25,
+        1.3005,
+        -1.5625
       ],
       "size": [
-        0.958,
-        2.6,
-        0.031
+        0.9335,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -7252,14 +6913,14 @@
     {
       "id": "wall_237",
       "pos": [
-        -10.289,
-        1.3,
+        -10.2812,
+        1.301,
         0.5
       ],
       "size": [
-        0.083,
-        2.6,
-        0.078
+        0.0585,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -7272,14 +6933,14 @@
     {
       "id": "wall_238",
       "pos": [
-        10.195,
-        1.3,
+        10.2031,
+        1.3015,
         2.0
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -7292,14 +6953,14 @@
     {
       "id": "wall_239",
       "pos": [
-        10.188,
-        1.3,
-        -1.094
+        10.1875,
+        1.302,
+        -1.0859
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -7312,14 +6973,14 @@
     {
       "id": "wall_240",
       "pos": [
-        10.195,
-        1.3,
-        -1.062
+        10.2031,
+        1.3025,
+        -1.0625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -7332,14 +6993,14 @@
     {
       "id": "wall_241",
       "pos": [
-        10.18,
-        1.3,
+        10.1719,
+        1.303,
         -0.5
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -7352,14 +7013,14 @@
     {
       "id": "wall_242",
       "pos": [
-        10.18,
-        1.3,
+        10.1719,
+        1.3035,
         2.0
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -7372,14 +7033,14 @@
     {
       "id": "wall_243",
       "pos": [
-        10.195,
-        1.3,
-        1.438
+        10.2031,
+        1.304,
+        1.4375
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -7392,14 +7053,14 @@
     {
       "id": "wall_244",
       "pos": [
-        -2.844,
+        -2.8438,
         1.3,
-        -6.102
+        -6.1094
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -7412,14 +7073,14 @@
     {
       "id": "wall_245",
       "pos": [
-        -2.875,
-        1.3,
-        -6.094
+        -2.8672,
+        1.3005,
+        -6.0938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -7432,14 +7093,14 @@
     {
       "id": "wall_246",
       "pos": [
-        -2.844,
-        1.3,
-        -6.086
+        -2.8438,
+        1.301,
+        -6.0781
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -7452,14 +7113,14 @@
     {
       "id": "wall_247",
       "pos": [
-        -1.406,
-        1.3,
-        -6.086
+        -1.4062,
+        1.3015,
+        -6.0781
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -7472,14 +7133,14 @@
     {
       "id": "wall_248",
       "pos": [
-        -1.375,
-        1.3,
-        -6.094
+        -1.3828,
+        1.302,
+        -6.0938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -7492,14 +7153,14 @@
     {
       "id": "wall_249",
       "pos": [
-        -1.406,
-        1.3,
-        -6.102
+        -1.4062,
+        1.3025,
+        -6.1094
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -7512,14 +7173,14 @@
     {
       "id": "wall_250",
       "pos": [
-        -2.117,
-        1.3,
-        -6.094
+        -2.1094,
+        1.303,
+        -6.0938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -7533,13 +7194,13 @@
       "id": "wall_251",
       "pos": [
         -2.125,
-        1.3,
-        -6.102
+        1.3035,
+        -6.1094
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -7552,14 +7213,14 @@
     {
       "id": "wall_252",
       "pos": [
-        -2.133,
-        1.3,
-        -6.094
+        -2.1406,
+        1.304,
+        -6.0938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -7574,12 +7235,12 @@
       "pos": [
         -2.125,
         1.3,
-        -6.086
+        -6.0781
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -7593,13 +7254,13 @@
       "id": "wall_254",
       "pos": [
         -1.0,
-        1.3,
-        -6.07
+        1.3005,
+        -6.0625
       ],
       "size": [
-        0.77,
-        2.6,
-        0.078
+        0.746,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -7612,14 +7273,14 @@
     {
       "id": "wall_255",
       "pos": [
-        -0.555,
-        1.3,
-        -5.031
+        -0.5469,
+        1.301,
+        -5.0312
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -7632,14 +7293,14 @@
     {
       "id": "wall_256",
       "pos": [
-        -0.562,
-        1.3,
-        -5.062
+        -0.5625,
+        1.3015,
+        -5.0547
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -7652,14 +7313,14 @@
     {
       "id": "wall_257",
       "pos": [
-        -0.57,
-        1.3,
-        -5.031
+        -0.5781,
+        1.302,
+        -5.0312
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -7672,14 +7333,14 @@
     {
       "id": "wall_258",
       "pos": [
-        -0.57,
-        1.3,
-        -3.594
+        -0.5781,
+        1.3025,
+        -3.5938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -7692,14 +7353,14 @@
     {
       "id": "wall_259",
       "pos": [
-        -0.562,
-        1.3,
-        -3.562
+        -0.5625,
+        1.303,
+        -3.5703
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.606,
+        0.1094
       ],
       "rot": [
         0,
@@ -7712,14 +7373,14 @@
     {
       "id": "wall_260",
       "pos": [
-        -0.555,
-        1.3,
-        -3.594
+        -0.5469,
+        1.3035,
+        -3.5938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -7732,14 +7393,14 @@
     {
       "id": "wall_261",
       "pos": [
-        -0.562,
-        1.3,
-        -4.305
+        -0.5625,
+        1.304,
+        -4.2969
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -7752,14 +7413,14 @@
     {
       "id": "wall_262",
       "pos": [
-        -0.555,
+        -0.5469,
         1.3,
-        -4.312
+        -4.3125
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -7772,14 +7433,14 @@
     {
       "id": "wall_263",
       "pos": [
-        -0.562,
-        1.3,
-        -4.32
+        -0.5625,
+        1.3005,
+        -4.3281
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -7792,14 +7453,14 @@
     {
       "id": "wall_264",
       "pos": [
-        -0.57,
-        1.3,
-        -4.312
+        -0.5781,
+        1.301,
+        -4.3125
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.602,
+        0.0312
       ],
       "rot": [
         0,
@@ -7812,14 +7473,14 @@
     {
       "id": "wall_265",
       "pos": [
-        -0.586,
-        1.3,
-        -3.109
+        -0.5938,
+        1.3015,
+        -3.1094
       ],
       "size": [
-        0.926,
-        2.6,
-        0.078
+        0.9022,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -7832,14 +7493,14 @@
     {
       "id": "wall_266",
       "pos": [
-        3.805,
-        1.3,
+        3.7969,
+        1.302,
         0.5
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -7852,14 +7513,14 @@
     {
       "id": "wall_267",
       "pos": [
-        4.281,
-        1.3,
-        -2.586
+        4.2812,
+        1.3025,
+        -2.5781
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -7872,14 +7533,14 @@
     {
       "id": "wall_268",
       "pos": [
-        5.125,
-        1.3,
-        -2.594
+        5.1172,
+        1.303,
+        -2.5938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.606,
+        0.1094
       ],
       "rot": [
         0,
@@ -7892,14 +7553,14 @@
     {
       "id": "wall_269",
       "pos": [
-        4.25,
-        1.3,
-        -2.594
+        4.2578,
+        1.3035,
+        -2.5938
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.607,
+        0.1094
       ],
       "rot": [
         0,
@@ -7912,14 +7573,14 @@
     {
       "id": "wall_270",
       "pos": [
-        5.094,
-        1.3,
-        -2.586
+        5.0938,
+        1.304,
+        -2.5781
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.608,
+        0.0312
       ],
       "rot": [
         0,
@@ -7932,14 +7593,14 @@
     {
       "id": "wall_271",
       "pos": [
-        4.281,
+        4.2812,
         1.3,
-        -2.602
+        -2.6094
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.047
+        0.0312
       ],
       "rot": [
         0,
@@ -7952,14 +7613,14 @@
     {
       "id": "wall_272",
       "pos": [
-        5.094,
-        1.3,
-        -2.602
+        5.0938,
+        1.3005,
+        -2.6094
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.601,
+        0.0312
       ],
       "rot": [
         0,
@@ -7972,14 +7633,14 @@
     {
       "id": "wall_273",
       "pos": [
-        4.562,
-        1.3,
-        3.656
+        4.5703,
+        1.301,
+        3.6562
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -7992,14 +7653,14 @@
     {
       "id": "wall_274",
       "pos": [
-        9.688,
-        1.3,
-        3.656
+        9.6797,
+        1.3015,
+        3.6562
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -8012,14 +7673,14 @@
     {
       "id": "wall_275",
       "pos": [
-        10.195,
-        1.3,
+        10.2031,
+        1.302,
         -0.5
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -8032,14 +7693,14 @@
     {
       "id": "wall_276",
       "pos": [
-        10.18,
-        1.3,
-        -1.062
+        10.1719,
+        1.3025,
+        -1.0625
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -8052,14 +7713,14 @@
     {
       "id": "wall_277",
       "pos": [
-        10.188,
-        1.3,
-        2.031
+        10.1875,
+        1.303,
+        2.0234
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.606,
+        0.1094
       ],
       "rot": [
         0,
@@ -8072,14 +7733,14 @@
     {
       "id": "wall_278",
       "pos": [
-        10.18,
-        1.3,
-        1.438
+        10.1719,
+        1.3035,
+        1.4375
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -8092,14 +7753,14 @@
     {
       "id": "wall_279",
       "pos": [
-        10.188,
-        1.3,
-        -0.469
+        10.1875,
+        1.304,
+        -0.4766
       ],
       "size": [
-        0.083,
-        2.6,
-        0.125
+        0.0585,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -8114,12 +7775,12 @@
       "pos": [
         1.75,
         1.3,
-        0.383
+        0.375
       ],
       "size": [
-        4.02,
+        3.996,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -8133,13 +7794,13 @@
       "id": "wall_281",
       "pos": [
         2.0,
-        1.3,
-        -2.57
+        1.3005,
+        -2.5625
       ],
       "size": [
-        4.52,
-        2.6,
-        0.078
+        4.496,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -8152,14 +7813,14 @@
     {
       "id": "wall_282",
       "pos": [
-        3.812,
-        1.3,
-        0.477
+        3.8125,
+        1.301,
+        0.4844
       ],
       "size": [
-        0.083,
-        2.6,
-        0.109
+        0.0585,
+        2.602,
+        0.0938
       ],
       "rot": [
         0,
@@ -8172,14 +7833,14 @@
     {
       "id": "wall_283",
       "pos": [
-        3.805,
-        1.3,
-        1.438
+        3.7969,
+        1.3015,
+        1.4375
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.603,
+        0.0312
       ],
       "rot": [
         0,
@@ -8192,14 +7853,14 @@
     {
       "id": "wall_284",
       "pos": [
-        3.82,
-        1.3,
+        3.8281,
+        1.302,
         0.5
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.604,
+        0.0312
       ],
       "rot": [
         0,
@@ -8212,14 +7873,14 @@
     {
       "id": "wall_285",
       "pos": [
-        3.82,
-        1.3,
-        1.438
+        3.8281,
+        1.3025,
+        1.4375
       ],
       "size": [
-        0.083,
-        2.6,
-        0.047
+        0.0585,
+        2.605,
+        0.0312
       ],
       "rot": [
         0,
@@ -8232,14 +7893,14 @@
     {
       "id": "wall_286",
       "pos": [
-        -4.859,
-        1.3,
-        5.844
+        -4.8672,
+        1.303,
+        5.8438
       ],
       "size": [
-        0.145,
-        2.6,
-        0.031
+        0.121,
+        2.606,
+        0.0312
       ],
       "rot": [
         0,
@@ -8252,14 +7913,14 @@
     {
       "id": "wall_287",
       "pos": [
-        -0.312,
-        1.3,
-        -1.047
+        -0.3047,
+        1.3035,
+        -1.0469
       ],
       "size": [
-        0.739,
-        2.6,
-        0.125
+        0.7147,
+        2.607,
+        0.1094
       ],
       "rot": [
         0,
@@ -8272,14 +7933,14 @@
     {
       "id": "wall_288",
       "pos": [
-        -0.344,
-        1.3,
-        -0.156
+        -0.3359,
+        1.304,
+        -0.1562
       ],
       "size": [
-        1.02,
-        2.6,
-        0.125
+        0.996,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -8292,14 +7953,14 @@
     {
       "id": "wall_289",
       "pos": [
-        -0.312,
+        -0.3047,
         1.3,
-        -2.469
+        -2.4688
       ],
       "size": [
-        0.145,
+        0.121,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -8312,14 +7973,14 @@
     {
       "id": "wall_290",
       "pos": [
-        -0.316,
-        1.3,
-        -2.157
+        -0.3086,
+        1.3005,
+        -2.1571
       ],
       "size": [
-        0.52,
-        2.6,
-        0.125
+        0.4961,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -8332,14 +7993,14 @@
     {
       "id": "wall_291",
       "pos": [
-        -0.316,
-        1.3,
-        -1.655
+        -0.3086,
+        1.301,
+        -1.6554
       ],
       "size": [
-        0.52,
-        2.6,
-        0.125
+        0.4961,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -8352,14 +8013,14 @@
     {
       "id": "wall_292",
       "pos": [
-        -0.562,
-        1.3,
-        -6.094
+        -0.5547,
+        1.3015,
+        -6.0938
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.603,
+        0.1094
       ],
       "rot": [
         0,
@@ -8372,14 +8033,14 @@
     {
       "id": "wall_293",
       "pos": [
-        -8.258,
-        1.3,
-        -3.703
+        -8.2578,
+        1.302,
+        -3.7188
       ],
       "size": [
-        0.223,
-        2.6,
-        0.219
+        0.1991,
+        2.604,
+        0.1875
       ],
       "rot": [
         0,
@@ -8392,14 +8053,14 @@
     {
       "id": "wall_294",
       "pos": [
-        -8.094,
-        1.3,
-        -4.062
+        -8.1016,
+        1.3025,
+        -4.0625
       ],
       "size": [
-        0.52,
-        2.6,
-        0.125
+        0.496,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -8412,14 +8073,14 @@
     {
       "id": "wall_295",
       "pos": [
-        -8.258,
-        1.3,
-        -4.406
+        -8.2578,
+        1.303,
+        -4.3984
       ],
       "size": [
-        0.223,
-        2.6,
-        0.188
+        0.1991,
+        2.606,
+        0.1719
       ],
       "rot": [
         0,
@@ -8432,14 +8093,14 @@
     {
       "id": "wall_296",
       "pos": [
-        -8.359,
-        1.3,
-        -3.594
+        -8.375,
+        1.3035,
+        -3.5938
       ],
       "size": [
-        0.395,
-        2.6,
-        0.031
+        0.371,
+        2.607,
+        0.0312
       ],
       "rot": [
         0,
@@ -8452,14 +8113,14 @@
     {
       "id": "wall_297",
       "pos": [
-        0.062,
-        1.3,
-        4.469
+        0.0703,
+        1.304,
+        4.4688
       ],
       "size": [
-        1.52,
-        2.6,
-        0.125
+        1.496,
+        2.608,
+        0.1094
       ],
       "rot": [
         0,
@@ -8472,14 +8133,14 @@
     {
       "id": "wall_298",
       "pos": [
-        0.062,
+        0.0703,
         1.3,
-        5.906
+        5.9062
       ],
       "size": [
-        1.145,
+        1.121,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -8492,14 +8153,14 @@
     {
       "id": "wall_299",
       "pos": [
-        0.281,
-        1.3,
-        3.648
+        0.2812,
+        1.3005,
+        3.6562
       ],
       "size": [
-        0.333,
-        2.6,
-        0.141
+        0.3085,
+        2.601,
+        0.125
       ],
       "rot": [
         0,
@@ -8512,14 +8173,14 @@
     {
       "id": "wall_300",
       "pos": [
-        2.312,
-        1.3,
-        5.258
+        2.3125,
+        1.301,
+        5.25
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -8532,14 +8193,14 @@
     {
       "id": "wall_301",
       "pos": [
-        3.164,
-        1.3,
-        3.781
+        3.1562,
+        1.3015,
+        3.7812
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -8552,14 +8213,14 @@
     {
       "id": "wall_302",
       "pos": [
-        2.336,
-        1.3,
-        5.281
+        2.3438,
+        1.302,
+        5.2812
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -8572,14 +8233,14 @@
     {
       "id": "wall_303",
       "pos": [
-        2.289,
-        1.3,
-        5.281
+        2.2812,
+        1.3025,
+        5.2812
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.605,
+        0.0625
       ],
       "rot": [
         0,
@@ -8592,14 +8253,14 @@
     {
       "id": "wall_304",
       "pos": [
-        3.188,
-        1.3,
-        4.43
+        3.1875,
+        1.303,
+        4.4375
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -8612,14 +8273,14 @@
     {
       "id": "wall_305",
       "pos": [
-        3.211,
-        1.3,
-        4.406
+        3.2188,
+        1.3035,
+        4.4062
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -8632,14 +8293,14 @@
     {
       "id": "wall_306",
       "pos": [
-        3.188,
-        1.3,
-        4.383
+        3.1875,
+        1.304,
+        4.375
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -8652,14 +8313,14 @@
     {
       "id": "wall_307",
       "pos": [
-        3.164,
+        3.1562,
         1.3,
-        4.406
+        4.4062
       ],
       "size": [
-        0.145,
+        0.121,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -8672,14 +8333,14 @@
     {
       "id": "wall_308",
       "pos": [
-        0.188,
-        1.3,
-        5.305
+        0.1875,
+        1.3005,
+        5.3125
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -8692,14 +8353,14 @@
     {
       "id": "wall_309",
       "pos": [
-        0.188,
-        1.3,
-        5.281
+        0.1953,
+        1.301,
+        5.2812
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -8713,13 +8374,13 @@
       "id": "wall_310",
       "pos": [
         1.25,
-        1.3,
-        5.258
+        1.3015,
+        5.25
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -8732,14 +8393,14 @@
     {
       "id": "wall_311",
       "pos": [
-        0.188,
-        1.3,
-        5.258
+        0.1875,
+        1.302,
+        5.25
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -8752,14 +8413,14 @@
     {
       "id": "wall_312",
       "pos": [
-        3.188,
-        1.3,
-        3.781
+        3.1875,
+        1.3025,
+        3.7891
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.605,
+        0.1094
       ],
       "rot": [
         0,
@@ -8772,14 +8433,14 @@
     {
       "id": "wall_313",
       "pos": [
-        3.211,
-        1.3,
-        3.781
+        3.2188,
+        1.303,
+        3.7812
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -8792,14 +8453,14 @@
     {
       "id": "wall_314",
       "pos": [
-        3.562,
-        1.3,
-        3.656
+        3.5625,
+        1.3035,
+        3.6641
       ],
       "size": [
-        0.645,
-        2.6,
-        0.125
+        0.621,
+        2.607,
+        0.1094
       ],
       "rot": [
         0,
@@ -8812,14 +8473,14 @@
     {
       "id": "wall_315",
       "pos": [
-        1.227,
-        1.3,
-        5.281
+        1.2188,
+        1.304,
+        5.2812
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -8832,14 +8493,14 @@
     {
       "id": "wall_316",
       "pos": [
-        1.273,
+        1.2812,
         1.3,
-        5.281
+        5.2812
       ],
       "size": [
-        0.145,
+        0.121,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -8852,14 +8513,14 @@
     {
       "id": "wall_317",
       "pos": [
-        -0.562,
-        1.3,
-        -6.094
+        -0.5625,
+        1.3005,
+        -6.1016
       ],
       "size": [
-        0.145,
-        2.6,
-        0.125
+        0.121,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -8873,13 +8534,13 @@
       "id": "wall_318",
       "pos": [
         0.875,
-        1.3,
-        3.648
+        1.301,
+        3.6562
       ],
       "size": [
-        0.145,
-        2.6,
-        0.141
+        0.121,
+        2.602,
+        0.125
       ],
       "rot": [
         0,
@@ -8892,14 +8553,14 @@
     {
       "id": "wall_319",
       "pos": [
-        2.594,
-        1.3,
-        3.648
+        2.5938,
+        1.3015,
+        3.6562
       ],
       "size": [
-        1.083,
-        2.6,
-        0.141
+        1.0585,
+        2.603,
+        0.125
       ],
       "rot": [
         0,
@@ -8912,14 +8573,14 @@
     {
       "id": "wall_320",
       "pos": [
-        -10.336,
-        1.3,
-        1.578
+        -10.3438,
+        1.302,
+        1.5781
       ],
       "size": [
-        2.239,
-        2.6,
-        0.078
+        2.2147,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -8932,14 +8593,14 @@
     {
       "id": "wall_321",
       "pos": [
-        -10.508,
-        1.3,
-        -2.617
+        -10.5078,
+        1.3025,
+        -2.6094
       ],
       "size": [
-        0.254,
-        2.6,
-        0.172
+        0.2304,
+        2.605,
+        0.1562
       ],
       "rot": [
         0,
@@ -8952,14 +8613,14 @@
     {
       "id": "wall_322",
       "pos": [
-        -10.586,
-        1.3,
-        -5.266
+        -10.5938,
+        1.303,
+        -5.2656
       ],
       "size": [
-        1.801,
-        2.6,
-        0.078
+        1.7772,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -8972,14 +8633,14 @@
     {
       "id": "wall_323",
       "pos": [
-        -10.586,
-        1.3,
-        -2.688
+        -10.5938,
+        1.3035,
+        -2.6875
       ],
       "size": [
-        0.333,
-        2.6,
-        0.078
+        0.3085,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -8992,14 +8653,14 @@
     {
       "id": "wall_324",
       "pos": [
-        10.211,
-        1.3,
+        10.2188,
+        1.304,
         -1.875
       ],
       "size": [
-        1.583,
-        2.6,
-        0.078
+        1.5585,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -9012,14 +8673,14 @@
     {
       "id": "wall_325",
       "pos": [
-        7.688,
+        7.6875,
         1.3,
-        -2.617
+        -2.625
       ],
       "size": [
-        5.145,
+        5.121,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -9032,14 +8693,14 @@
     {
       "id": "wall_326",
       "pos": [
-        -0.438,
-        1.3,
-        6.406
+        -0.4375,
+        1.3005,
+        6.4141
       ],
       "size": [
-        1.145,
-        2.6,
-        0.125
+        1.121,
+        2.601,
+        0.1094
       ],
       "rot": [
         0,
@@ -9052,14 +8713,14 @@
     {
       "id": "wall_327",
       "pos": [
-        -9.312,
-        1.3,
-        -4.594
+        -9.3047,
+        1.301,
+        -4.5938
       ],
       "size": [
-        0.114,
-        2.6,
-        0.125
+        0.0897,
+        2.602,
+        0.1094
       ],
       "rot": [
         0,
@@ -9072,14 +8733,14 @@
     {
       "id": "wall_328",
       "pos": [
-        -10.336,
-        1.3,
-        -1.781
+        -10.3438,
+        1.3015,
+        -1.7812
       ],
       "size": [
-        1.52,
-        2.6,
-        0.078
+        1.496,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -9093,13 +8754,13 @@
       "id": "wall_329",
       "pos": [
         -4.5,
-        1.3,
-        6.406
+        1.302,
+        6.4141
       ],
       "size": [
-        0.395,
-        2.6,
-        0.125
+        0.371,
+        2.604,
+        0.1094
       ],
       "rot": [
         0,
@@ -9113,13 +8774,13 @@
       "id": "wall_330",
       "pos": [
         4.25,
-        1.3,
-        3.68
+        1.3025,
+        3.6875
       ],
       "size": [
-        0.77,
-        2.6,
-        0.078
+        0.746,
+        2.605,
+        0.0625
       ],
       "rot": [
         0,
@@ -9132,14 +8793,14 @@
     {
       "id": "wall_331",
       "pos": [
-        -0.539,
-        1.3,
-        -3.109
+        -0.5312,
+        1.303,
+        -3.1094
       ],
       "size": [
-        0.926,
-        2.6,
-        0.078
+        0.9022,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -9153,13 +8814,13 @@
       "id": "wall_332",
       "pos": [
         1.875,
-        1.3,
-        -2.617
+        1.3035,
+        -2.625
       ],
       "size": [
-        4.77,
-        2.6,
-        0.078
+        4.746,
+        2.607,
+        0.0625
       ],
       "rot": [
         0,
@@ -9173,13 +8834,13 @@
       "id": "wall_333",
       "pos": [
         1.25,
-        1.3,
-        5.305
+        1.304,
+        5.3125
       ],
       "size": [
-        0.145,
-        2.6,
-        0.078
+        0.121,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -9192,14 +8853,14 @@
     {
       "id": "wall_334",
       "pos": [
-        2.312,
+        2.3125,
         1.3,
-        5.305
+        5.3125
       ],
       "size": [
-        0.145,
+        0.121,
         2.6,
-        0.078
+        0.0625
       ],
       "rot": [
         0,
@@ -9212,14 +8873,14 @@
     {
       "id": "wall_335",
       "pos": [
-        10.211,
-        1.3,
+        10.2188,
+        1.3005,
         2.875
       ],
       "size": [
-        1.708,
-        2.6,
-        0.078
+        1.6835,
+        2.601,
+        0.0625
       ],
       "rot": [
         0,
@@ -9232,14 +8893,14 @@
     {
       "id": "wall_336",
       "pos": [
-        -4.062,
-        1.3,
-        -6.117
+        -4.0625,
+        1.301,
+        -6.125
       ],
       "size": [
-        2.395,
-        2.6,
-        0.078
+        2.371,
+        2.602,
+        0.0625
       ],
       "rot": [
         0,
@@ -9253,13 +8914,13 @@
       "id": "wall_337",
       "pos": [
         -1.0,
-        1.3,
-        -6.117
+        1.3015,
+        -6.125
       ],
       "size": [
-        0.77,
-        2.6,
-        0.078
+        0.746,
+        2.603,
+        0.0625
       ],
       "rot": [
         0,
@@ -9272,14 +8933,14 @@
     {
       "id": "wall_338",
       "pos": [
-        -9.969,
-        1.3,
-        -6.117
+        -9.9688,
+        1.302,
+        -6.125
       ],
       "size": [
-        1.333,
-        2.6,
-        0.078
+        1.3085,
+        2.604,
+        0.0625
       ],
       "rot": [
         0,
@@ -9292,14 +8953,14 @@
     {
       "id": "wall_339",
       "pos": [
-        -10.336,
-        1.3,
-        5.734
+        -10.3438,
+        1.3025,
+        5.7344
       ],
       "size": [
-        0.989,
-        2.6,
-        0.078
+        0.9647,
+        2.605,
+        0.0625
       ],
       "rot": [
         0,
@@ -9312,14 +8973,14 @@
     {
       "id": "wall_340",
       "pos": [
-        9.938,
-        1.3,
-        3.68
+        9.9375,
+        1.303,
+        3.6875
       ],
       "size": [
-        0.645,
-        2.6,
-        0.078
+        0.621,
+        2.606,
+        0.0625
       ],
       "rot": [
         0,
@@ -9332,14 +8993,14 @@
     {
       "id": "wall_341",
       "pos": [
-        -6.969,
-        1.3,
-        -6.094
+        -6.9688,
+        1.3035,
+        -6.1016
       ],
       "size": [
-        3.458,
-        2.6,
-        0.125
+        3.4335,
+        2.607,
+        0.1094
       ],
       "rot": [
         0,
@@ -9352,14 +9013,14 @@
     {
       "id": "wall_342",
       "pos": [
-        10.211,
-        1.3,
-        0.469
+        10.2188,
+        1.304,
+        0.4688
       ],
       "size": [
-        1.895,
-        2.6,
-        0.078
+        1.871,
+        2.608,
+        0.0625
       ],
       "rot": [
         0,
@@ -9372,14 +9033,14 @@
     {
       "id": "wall_343",
       "pos": [
-        10.188,
+        10.1875,
         1.3,
-        1.406
+        1.4141
       ],
       "size": [
-        0.083,
+        0.0585,
         2.6,
-        0.125
+        0.1094
       ],
       "rot": [
         0,
@@ -9392,14 +9053,14 @@
     {
       "id": "window_sill_344",
       "pos": [
-        -3.156,
-        0.51,
+        -3.1562,
+        0.5105,
         6.375
       ],
       "size": [
-        0.833,
+        0.8085,
         1.021,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9412,14 +9073,14 @@
     {
       "id": "window_header_345",
       "pos": [
-        -3.156,
-        2.275,
+        -3.1562,
+        2.276,
         6.375
       ],
       "size": [
-        0.833,
-        0.65,
-        0.094
+        0.8085,
+        0.652,
+        0.0938
       ],
       "rot": [
         0,
@@ -9432,14 +9093,14 @@
     {
       "id": "window_glass_346",
       "pos": [
-        -3.156,
-        1.486,
+        -3.1562,
+        1.4855,
         6.375
       ],
       "size": [
-        0.833,
+        0.8085,
         0.929,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9455,13 +9116,13 @@
       "id": "window_header_347",
       "pos": [
         0.625,
-        1.997,
-        3.531
+        1.9985,
+        3.5312
       ],
       "size": [
-        0.27,
-        1.207,
-        0.094
+        0.246,
+        1.211,
+        0.0938
       ],
       "rot": [
         0,
@@ -9475,13 +9136,13 @@
       "id": "window_glass_348",
       "pos": [
         0.625,
-        0.697,
-        3.531
+        0.6965,
+        3.5312
       ],
       "size": [
-        0.27,
+        0.246,
         1.393,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9496,14 +9157,14 @@
     {
       "id": "window_header_349",
       "pos": [
-        -10.281,
-        2.368,
-        3.031
+        -10.2812,
+        2.371,
+        3.0312
       ],
       "size": [
-        0.583,
-        0.464,
-        0.094
+        0.5585,
+        0.47,
+        0.0938
       ],
       "rot": [
         0,
@@ -9516,14 +9177,14 @@
     {
       "id": "window_glass_350",
       "pos": [
-        -10.281,
-        1.115,
-        3.031
+        -10.2812,
+        1.1145,
+        3.0312
       ],
       "size": [
-        0.583,
+        0.5585,
         2.043,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9538,14 +9199,14 @@
     {
       "id": "window_header_351",
       "pos": [
-        -10.281,
-        2.368,
-        3.656
+        -10.2812,
+        2.372,
+        3.6562
       ],
       "size": [
-        0.583,
-        0.464,
-        0.094
+        0.5585,
+        0.472,
+        0.0938
       ],
       "rot": [
         0,
@@ -9558,14 +9219,14 @@
     {
       "id": "window_glass_352",
       "pos": [
-        -10.281,
-        1.115,
-        3.656
+        -10.2812,
+        1.1145,
+        3.6562
       ],
       "size": [
-        0.583,
+        0.5585,
         2.043,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9580,14 +9241,14 @@
     {
       "id": "window_header_353",
       "pos": [
-        -10.281,
-        2.368,
-        4.281
+        -10.2812,
+        2.3685,
+        4.2812
       ],
       "size": [
-        0.583,
-        0.464,
-        0.094
+        0.5585,
+        0.465,
+        0.0938
       ],
       "rot": [
         0,
@@ -9600,14 +9261,14 @@
     {
       "id": "window_glass_354",
       "pos": [
-        -10.281,
-        1.115,
-        4.281
+        -10.2812,
+        1.1145,
+        4.2812
       ],
       "size": [
-        0.583,
+        0.5585,
         2.043,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9622,14 +9283,14 @@
     {
       "id": "window_header_355",
       "pos": [
-        -10.281,
-        2.368,
-        4.906
+        -10.2812,
+        2.3695,
+        4.9062
       ],
       "size": [
-        0.583,
-        0.464,
-        0.094
+        0.5585,
+        0.467,
+        0.0938
       ],
       "rot": [
         0,
@@ -9642,14 +9303,14 @@
     {
       "id": "window_glass_356",
       "pos": [
-        -10.281,
-        1.115,
-        4.906
+        -10.2812,
+        1.1145,
+        4.9062
       ],
       "size": [
-        0.583,
+        0.5585,
         2.043,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9664,14 +9325,14 @@
     {
       "id": "window_sill_357",
       "pos": [
-        -8.203,
+        -8.2031,
         0.418,
-        6.656
+        6.6562
       ],
       "size": [
-        0.614,
+        0.5897,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9684,14 +9345,14 @@
     {
       "id": "window_header_358",
       "pos": [
-        -8.203,
-        2.368,
-        6.656
+        -8.2031,
+        2.371,
+        6.6562
       ],
       "size": [
-        0.614,
-        0.464,
-        0.094
+        0.5897,
+        0.47,
+        0.0938
       ],
       "rot": [
         0,
@@ -9704,14 +9365,14 @@
     {
       "id": "window_glass_359",
       "pos": [
-        -8.203,
+        -8.2031,
         1.486,
-        6.656
+        6.6562
       ],
       "size": [
-        0.614,
+        0.5897,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9728,12 +9389,12 @@
       "pos": [
         -7.5,
         0.418,
-        6.656
+        6.6562
       ],
       "size": [
-        0.708,
+        0.6835,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9748,12 +9409,12 @@
       "pos": [
         -7.5,
         2.368,
-        6.656
+        6.6562
       ],
       "size": [
-        0.708,
+        0.6835,
         0.464,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9768,12 +9429,12 @@
       "pos": [
         -7.5,
         1.486,
-        6.656
+        6.6562
       ],
       "size": [
-        0.708,
+        0.6835,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9788,14 +9449,14 @@
     {
       "id": "window_sill_363",
       "pos": [
-        -6.797,
+        -6.7969,
         0.418,
-        6.656
+        6.6562
       ],
       "size": [
-        0.614,
+        0.5897,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9808,14 +9469,14 @@
     {
       "id": "window_header_364",
       "pos": [
-        -6.797,
-        2.368,
-        6.656
+        -6.7969,
+        2.3695,
+        6.6562
       ],
       "size": [
-        0.614,
-        0.464,
-        0.094
+        0.5897,
+        0.467,
+        0.0938
       ],
       "rot": [
         0,
@@ -9828,14 +9489,14 @@
     {
       "id": "window_glass_365",
       "pos": [
-        -6.797,
+        -6.7969,
         1.486,
-        6.656
+        6.6562
       ],
       "size": [
-        0.614,
+        0.5897,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9850,14 +9511,14 @@
     {
       "id": "window_sill_366",
       "pos": [
-        -10.531,
-        0.371,
-        -3.031
+        -10.5312,
+        0.3715,
+        -3.0312
       ],
       "size": [
-        0.27,
+        0.246,
         0.743,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9870,14 +9531,14 @@
     {
       "id": "window_header_367",
       "pos": [
-        -10.531,
-        2.09,
-        -3.031
+        -10.5312,
+        2.0925,
+        -3.0312
       ],
       "size": [
-        0.27,
-        1.021,
-        0.094
+        0.246,
+        1.027,
+        0.0938
       ],
       "rot": [
         0,
@@ -9890,14 +9551,14 @@
     {
       "id": "window_glass_368",
       "pos": [
-        -10.531,
+        -10.5312,
         1.161,
-        -3.031
+        -3.0312
       ],
       "size": [
-        0.27,
+        0.246,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9912,14 +9573,14 @@
     {
       "id": "window_sill_369",
       "pos": [
-        -10.531,
-        0.371,
-        -3.609
+        -10.5312,
+        0.3715,
+        -3.6094
       ],
       "size": [
-        0.801,
+        0.7772,
         0.743,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9932,14 +9593,14 @@
     {
       "id": "window_header_370",
       "pos": [
-        -10.531,
+        -10.5312,
         2.275,
-        -3.609
+        -3.6094
       ],
       "size": [
-        0.801,
+        0.7772,
         0.65,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9952,14 +9613,14 @@
     {
       "id": "window_glass_371",
       "pos": [
-        -10.531,
-        1.347,
-        -3.609
+        -10.5312,
+        1.3465,
+        -3.6094
       ],
       "size": [
-        0.801,
+        0.7772,
         1.207,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9976,12 +9637,12 @@
       "pos": [
         -9.0,
         0.418,
-        -6.062
+        -6.0625
       ],
       "size": [
-        0.52,
+        0.496,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -9995,13 +9656,13 @@
       "id": "window_header_373",
       "pos": [
         -9.0,
-        2.368,
-        -6.062
+        2.3695,
+        -6.0625
       ],
       "size": [
-        0.52,
-        0.464,
-        0.094
+        0.496,
+        0.467,
+        0.0938
       ],
       "rot": [
         0,
@@ -10016,12 +9677,12 @@
       "pos": [
         -9.0,
         1.486,
-        -6.062
+        -6.0625
       ],
       "size": [
-        0.52,
+        0.496,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10036,14 +9697,14 @@
     {
       "id": "window_header_375",
       "pos": [
-        10.156,
-        1.579,
-        1.719
+        10.1562,
+        1.581,
+        1.7188
       ],
       "size": [
-        0.52,
-        2.043,
-        0.094
+        0.496,
+        2.048,
+        0.0938
       ],
       "rot": [
         0,
@@ -10056,14 +9717,14 @@
     {
       "id": "window_glass_376",
       "pos": [
-        10.156,
-        0.279,
-        1.719
+        10.1562,
+        0.2785,
+        1.7188
       ],
       "size": [
-        0.52,
+        0.496,
         0.557,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10078,14 +9739,14 @@
     {
       "id": "window_sill_377",
       "pos": [
-        -10.531,
-        0.371,
-        -4.188
+        -10.5312,
+        0.3715,
+        -4.1875
       ],
       "size": [
-        0.27,
+        0.246,
         0.743,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10098,14 +9759,14 @@
     {
       "id": "window_header_378",
       "pos": [
-        -10.531,
-        2.09,
-        -4.188
+        -10.5312,
+        2.0935,
+        -4.1875
       ],
       "size": [
-        0.27,
-        1.021,
-        0.094
+        0.246,
+        1.029,
+        0.0938
       ],
       "rot": [
         0,
@@ -10118,14 +9779,14 @@
     {
       "id": "window_glass_379",
       "pos": [
-        -10.531,
+        -10.5312,
         1.161,
-        -4.188
+        -4.1875
       ],
       "size": [
-        0.27,
+        0.246,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10142,12 +9803,12 @@
       "pos": [
         -9.75,
         0.116,
-        -5.422
+        -5.4219
       ],
       "size": [
-        0.551,
+        0.5272,
         0.232,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10161,13 +9822,13 @@
       "id": "window_glass_381",
       "pos": [
         -9.75,
-        1.416,
-        -5.422
+        1.417,
+        -5.4219
       ],
       "size": [
-        0.551,
-        2.368,
-        0.094
+        0.5272,
+        2.37,
+        0.0938
       ],
       "rot": [
         0,
@@ -10182,14 +9843,14 @@
     {
       "id": "window_sill_382",
       "pos": [
-        -9.719,
+        -9.7188,
         0.116,
-        -5.078
+        -5.0781
       ],
       "size": [
-        0.551,
+        0.5272,
         0.232,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10202,14 +9863,14 @@
     {
       "id": "window_glass_383",
       "pos": [
-        -9.719,
-        1.416,
-        -5.078
+        -9.7188,
+        1.418,
+        -5.0781
       ],
       "size": [
-        0.551,
-        2.368,
-        0.094
+        0.5272,
+        2.372,
+        0.0938
       ],
       "rot": [
         0,
@@ -10224,14 +9885,14 @@
     {
       "id": "window_sill_384",
       "pos": [
-        -10.281,
+        -10.2812,
         0.418,
-        -0.641
+        -0.6406
       ],
       "size": [
-        0.676,
+        0.6522,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10244,14 +9905,14 @@
     {
       "id": "window_header_385",
       "pos": [
-        -10.281,
-        2.368,
-        -0.641
+        -10.2812,
+        2.371,
+        -0.6406
       ],
       "size": [
-        0.676,
-        0.464,
-        0.094
+        0.6522,
+        0.47,
+        0.0938
       ],
       "rot": [
         0,
@@ -10264,14 +9925,14 @@
     {
       "id": "window_glass_386",
       "pos": [
-        -10.281,
+        -10.2812,
         1.486,
-        -0.641
+        -0.6406
       ],
       "size": [
-        0.676,
+        0.6522,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10286,14 +9947,14 @@
     {
       "id": "window_sill_387",
       "pos": [
-        -10.281,
+        -10.2812,
         0.418,
-        0.078
+        0.0781
       ],
       "size": [
-        0.676,
+        0.6522,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10306,14 +9967,14 @@
     {
       "id": "window_header_388",
       "pos": [
-        -10.281,
+        -10.2812,
         2.368,
-        0.078
+        0.0781
       ],
       "size": [
-        0.676,
+        0.6522,
         0.464,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10326,14 +9987,14 @@
     {
       "id": "window_glass_389",
       "pos": [
-        -10.281,
+        -10.2812,
         1.486,
-        0.078
+        0.0781
       ],
       "size": [
-        0.676,
+        0.6522,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10348,14 +10009,14 @@
     {
       "id": "window_sill_390",
       "pos": [
-        -1.766,
+        -1.7656,
         0.418,
-        -6.062
+        -6.0625
       ],
       "size": [
-        0.676,
+        0.6522,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10368,14 +10029,14 @@
     {
       "id": "window_header_391",
       "pos": [
-        -1.766,
-        2.368,
-        -6.062
+        -1.7656,
+        2.3695,
+        -6.0625
       ],
       "size": [
-        0.676,
-        0.464,
-        0.094
+        0.6522,
+        0.467,
+        0.0938
       ],
       "rot": [
         0,
@@ -10388,14 +10049,14 @@
     {
       "id": "window_glass_392",
       "pos": [
-        -1.766,
+        -1.7656,
         1.486,
-        -6.062
+        -6.0625
       ],
       "size": [
-        0.676,
+        0.6522,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10410,14 +10071,14 @@
     {
       "id": "window_sill_393",
       "pos": [
-        -2.484,
+        -2.4844,
         0.418,
-        -6.062
+        -6.0625
       ],
       "size": [
-        0.676,
+        0.6522,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10430,14 +10091,14 @@
     {
       "id": "window_header_394",
       "pos": [
-        -2.484,
-        2.368,
-        -6.062
+        -2.4844,
+        2.371,
+        -6.0625
       ],
       "size": [
-        0.676,
-        0.464,
-        0.094
+        0.6522,
+        0.47,
+        0.0938
       ],
       "rot": [
         0,
@@ -10450,14 +10111,14 @@
     {
       "id": "window_glass_395",
       "pos": [
-        -2.484,
+        -2.4844,
         1.486,
-        -6.062
+        -6.0625
       ],
       "size": [
-        0.676,
+        0.6522,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10472,14 +10133,14 @@
     {
       "id": "window_sill_396",
       "pos": [
-        -0.594,
+        -0.5938,
         0.418,
-        -3.953
+        -3.9531
       ],
       "size": [
-        0.676,
+        0.6522,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10492,14 +10153,14 @@
     {
       "id": "window_header_397",
       "pos": [
-        -0.594,
+        -0.5938,
         2.368,
-        -3.953
+        -3.9531
       ],
       "size": [
-        0.676,
+        0.6522,
         0.464,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10512,14 +10173,14 @@
     {
       "id": "window_glass_398",
       "pos": [
-        -0.594,
+        -0.5938,
         1.486,
-        -3.953
+        -3.9531
       ],
       "size": [
-        0.676,
+        0.6522,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10534,14 +10195,14 @@
     {
       "id": "window_sill_399",
       "pos": [
-        -0.594,
+        -0.5938,
         0.418,
-        -4.672
+        -4.6719
       ],
       "size": [
-        0.676,
+        0.6522,
         0.836,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10554,14 +10215,14 @@
     {
       "id": "window_header_400",
       "pos": [
-        -0.594,
-        2.368,
-        -4.672
+        -0.5938,
+        2.3695,
+        -4.6719
       ],
       "size": [
-        0.676,
-        0.464,
-        0.094
+        0.6522,
+        0.467,
+        0.0938
       ],
       "rot": [
         0,
@@ -10574,14 +10235,14 @@
     {
       "id": "window_glass_401",
       "pos": [
-        -0.594,
+        -0.5938,
         1.486,
-        -4.672
+        -4.6719
       ],
       "size": [
-        0.676,
+        0.6522,
         1.3,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10596,14 +10257,14 @@
     {
       "id": "window_header_402",
       "pos": [
-        10.156,
-        1.579,
-        -0.781
+        10.1562,
+        1.581,
+        -0.7812
       ],
       "size": [
-        0.52,
-        2.043,
-        0.094
+        0.496,
+        2.048,
+        0.0938
       ],
       "rot": [
         0,
@@ -10616,14 +10277,14 @@
     {
       "id": "window_glass_403",
       "pos": [
-        10.156,
-        0.279,
-        -0.781
+        10.1562,
+        0.2785,
+        -0.7812
       ],
       "size": [
-        0.52,
+        0.496,
         0.557,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -10638,14 +10299,14 @@
     {
       "id": "door_header_404",
       "pos": [
-        2.781,
-        2.217,
+        2.7812,
+        2.2205,
         4.875
       ],
       "size": [
-        1.257,
-        0.766,
-        0.088
+        1.2334,
+        0.773,
+        0.0884
       ],
       "rot": [
         0,
@@ -10658,13 +10319,13 @@
     {
       "id": "door_header_405",
       "pos": [
-        0.719,
-        2.217,
-        5.281
+        0.7188,
+        2.221,
+        5.2812
       ],
       "size": [
-        0.958,
-        0.766,
+        0.9335,
+        0.774,
         0.125
       ],
       "rot": [
@@ -10678,12 +10339,12 @@
     {
       "id": "door_header_406",
       "pos": [
-        1.781,
+        1.7812,
         2.217,
-        5.281
+        5.2812
       ],
       "size": [
-        0.958,
+        0.9335,
         0.766,
         0.125
       ],
@@ -10698,13 +10359,13 @@
     {
       "id": "door_header_407",
       "pos": [
-        3.188,
-        2.217,
-        4.094
+        3.1875,
+        2.2175,
+        4.0938
       ],
       "size": [
-        0.52,
-        0.766,
+        0.496,
+        0.767,
         0.125
       ],
       "rot": [
@@ -10718,14 +10379,14 @@
     {
       "id": "door_header_408",
       "pos": [
-        2.77,
-        2.35,
-        2.469
+        2.7656,
+        2.351,
+        2.4688
       ],
       "size": [
-        1.395,
-        0.5,
-        0.039
+        1.371,
+        0.502,
+        0.0312
       ],
       "rot": [
         0,
@@ -10738,14 +10399,14 @@
     {
       "id": "door_header_409",
       "pos": [
-        -5.548,
-        2.35,
-        -0.111
+        -5.5508,
+        2.3515,
+        -0.1133
       ],
       "size": [
-        1.036,
-        0.5,
-        0.041
+        1.0125,
+        0.503,
+        0.0331
       ],
       "rot": [
         0,
@@ -10758,14 +10419,14 @@
     {
       "id": "door_header_410",
       "pos": [
-        -4.1,
-        2.35,
-        -2.907
+        -4.0977,
+        2.352,
+        -2.9102
       ],
       "size": [
-        0.495,
-        0.5,
-        0.052
+        0.4711,
+        0.504,
+        0.0442
       ],
       "rot": [
         0,
@@ -10778,14 +10439,14 @@
     {
       "id": "door_header_411",
       "pos": [
-        -4.997,
-        2.35,
-        -2.56
+        -5.0,
+        2.3525,
+        -2.5625
       ],
       "size": [
-        0.506,
-        0.5,
-        0.052
+        0.4821,
+        0.505,
+        0.0442
       ],
       "rot": [
         0,
@@ -10798,14 +10459,14 @@
     {
       "id": "door_header_412",
       "pos": [
-        -3.778,
-        2.35,
-        -2.534
+        -3.7812,
+        2.353,
+        -2.5312
       ],
       "size": [
+        0.4821,
         0.506,
-        0.5,
-        0.052
+        0.0442
       ],
       "rot": [
         0,
@@ -10818,14 +10479,14 @@
     {
       "id": "door_header_413",
       "pos": [
-        -4.628,
-        2.35,
-        -2.878
+        -4.625,
+        2.3535,
+        -2.875
       ],
       "size": [
-        0.506,
-        0.5,
-        0.052
+        0.4821,
+        0.507,
+        0.0442
       ],
       "rot": [
         0,
@@ -10838,14 +10499,14 @@
     {
       "id": "door_header_414",
       "pos": [
-        -5.53,
-        2.35,
-        -0.093
+        -5.5273,
+        2.354,
+        -0.0898
       ],
       "size": [
-        1.036,
-        0.5,
-        0.041
+        1.0125,
+        0.508,
+        0.0331
       ],
       "rot": [
         0,
@@ -10858,14 +10519,14 @@
     {
       "id": "door_header_415",
       "pos": [
-        2.793,
+        2.7969,
         2.35,
-        2.469
+        2.4688
       ],
       "size": [
-        1.27,
+        1.246,
         0.5,
-        0.039
+        0.0312
       ],
       "rot": [
         0,
@@ -10879,13 +10540,13 @@
       "id": "door_header_416",
       "pos": [
         1.5,
-        2.35,
-        3.582
+        2.3505,
+        3.5781
       ],
       "size": [
-        1.02,
-        0.5,
-        0.039
+        0.996,
+        0.501,
+        0.0312
       ],
       "rot": [
         0,
@@ -10899,13 +10560,13 @@
       "id": "door_header_417",
       "pos": [
         1.5,
-        2.35,
-        3.605
+        2.351,
+        3.6094
       ],
       "size": [
-        1.02,
-        0.5,
-        0.039
+        0.996,
+        0.502,
+        0.0312
       ],
       "rot": [
         0,
@@ -10918,14 +10579,14 @@
     {
       "id": "door_header_418",
       "pos": [
-        -4.887,
-        2.35,
-        -1.344
+        -4.8828,
+        2.3515,
+        -1.3438
       ],
       "size": [
-        1.27,
-        0.5,
-        0.031
+        1.246,
+        0.503,
+        0.0312
       ],
       "rot": [
         0,
@@ -10938,14 +10599,14 @@
     {
       "id": "door_header_419",
       "pos": [
-        -4.895,
-        2.35,
-        -1.344
+        -4.8984,
+        2.352,
+        -1.3438
       ],
       "size": [
-        1.145,
-        0.5,
-        0.031
+        1.121,
+        0.504,
+        0.0312
       ],
       "rot": [
         0,
@@ -10958,14 +10619,14 @@
     {
       "id": "door_header_420",
       "pos": [
-        -8.688,
-        2.35,
-        -4.613
+        -8.6875,
+        2.3525,
+        -4.6172
       ],
       "size": [
-        0.395,
-        0.5,
-        0.055
+        0.371,
+        0.505,
+        0.0469
       ],
       "rot": [
         0,
@@ -10979,13 +10640,13 @@
       "id": "door_header_421",
       "pos": [
         4.875,
-        2.35,
-        -2.582
+        2.353,
+        -2.5781
       ],
       "size": [
-        0.395,
-        0.5,
-        0.039
+        0.371,
+        0.506,
+        0.0312
       ],
       "rot": [
         0,
@@ -10999,13 +10660,13 @@
       "id": "door_header_422",
       "pos": [
         4.5,
-        2.35,
-        -2.605
+        2.3535,
+        -2.6094
       ],
       "size": [
-        0.395,
-        0.5,
-        0.039
+        0.371,
+        0.507,
+        0.0312
       ],
       "rot": [
         0,
@@ -11019,13 +10680,13 @@
       "id": "door_header_423",
       "pos": [
         4.5,
-        2.35,
-        -2.582
+        2.354,
+        -2.5781
       ],
       "size": [
-        0.395,
-        0.5,
-        0.039
+        0.371,
+        0.508,
+        0.0312
       ],
       "rot": [
         0,
@@ -11040,12 +10701,12 @@
       "pos": [
         4.875,
         2.35,
-        -2.605
+        -2.6094
       ],
       "size": [
-        0.395,
+        0.371,
         0.5,
-        0.039
+        0.0312
       ],
       "rot": [
         0,
@@ -11058,14 +10719,14 @@
     {
       "id": "door_header_425",
       "pos": [
-        3.801,
-        2.35,
+        3.7969,
+        2.3505,
         0.75
       ],
       "size": [
-        0.458,
-        0.5,
-        0.039
+        0.4335,
+        0.501,
+        0.0312
       ],
       "rot": [
         0,
@@ -11078,14 +10739,14 @@
     {
       "id": "door_header_426",
       "pos": [
-        3.824,
-        2.35,
+        3.8281,
+        2.351,
         0.75
       ],
       "size": [
-        0.458,
-        0.5,
-        0.039
+        0.4335,
+        0.502,
+        0.0312
       ],
       "rot": [
         0,
@@ -11098,14 +10759,14 @@
     {
       "id": "door_header_427",
       "pos": [
-        -4.653,
-        2.35,
-        -2.903
+        -4.6562,
+        2.3515,
+        -2.9062
       ],
       "size": [
-        0.506,
-        0.5,
-        0.052
+        0.4821,
+        0.503,
+        0.0442
       ],
       "rot": [
         0,
@@ -11118,14 +10779,14 @@
     {
       "id": "door_header_428",
       "pos": [
-        -4.972,
-        2.35,
-        -2.534
+        -4.9688,
+        2.352,
+        -2.5312
       ],
       "size": [
-        0.506,
-        0.5,
-        0.052
+        0.4821,
+        0.504,
+        0.0442
       ],
       "rot": [
         0,
@@ -11138,14 +10799,14 @@
     {
       "id": "door_header_429",
       "pos": [
-        3.801,
-        2.35,
-        1.188
+        3.7969,
+        2.3525,
+        1.1875
       ],
       "size": [
-        0.458,
-        0.5,
-        0.039
+        0.4335,
+        0.505,
+        0.0312
       ],
       "rot": [
         0,
@@ -11158,14 +10819,14 @@
     {
       "id": "door_header_430",
       "pos": [
-        3.824,
-        2.35,
-        1.188
+        3.8281,
+        2.353,
+        1.1875
       ],
       "size": [
-        0.458,
-        0.5,
-        0.039
+        0.4335,
+        0.506,
+        0.0312
       ],
       "rot": [
         0,
@@ -11178,14 +10839,14 @@
     {
       "id": "door_header_431",
       "pos": [
-        -3.757,
-        2.35,
-        -2.564
+        -3.7539,
+        2.3535,
+        -2.5664
       ],
       "size": [
-        0.517,
-        0.5,
-        0.052
+        0.4932,
+        0.507,
+        0.0442
       ],
       "rot": [
         0,
@@ -11198,14 +10859,14 @@
     {
       "id": "door_header_432",
       "pos": [
-        -4.122,
-        2.35,
-        -2.878
+        -4.125,
+        2.354,
+        -2.875
       ],
       "size": [
-        0.506,
-        0.5,
-        0.052
+        0.4821,
+        0.508,
+        0.0442
       ],
       "rot": [
         0,
@@ -11218,14 +10879,14 @@
     {
       "id": "door_header_433",
       "pos": [
-        -9.062,
+        -9.0625,
         2.35,
-        -4.613
+        -4.6172
       ],
       "size": [
-        0.395,
+        0.371,
         0.5,
-        0.055
+        0.0469
       ],
       "rot": [
         0,
@@ -11238,14 +10899,14 @@
     {
       "id": "door_header_434",
       "pos": [
-        -8.688,
-        2.35,
-        -4.574
+        -8.6875,
+        2.3505,
+        -4.5703
       ],
       "size": [
-        0.395,
-        0.5,
-        0.055
+        0.371,
+        0.501,
+        0.0469
       ],
       "rot": [
         0,
@@ -11258,14 +10919,14 @@
     {
       "id": "door_header_435",
       "pos": [
-        -9.062,
-        2.35,
-        -4.574
+        -9.0625,
+        2.351,
+        -4.5703
       ],
       "size": [
-        0.395,
-        0.5,
-        0.055
+        0.371,
+        0.502,
+        0.0469
       ],
       "rot": [
         0,
@@ -11280,12 +10941,12 @@
       "pos": [
         0.125,
         0.6,
-        10.016
+        10.0156
       ],
       "size": [
-        26.02,
+        25.996,
         1.2,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -11298,14 +10959,14 @@
     {
       "id": "fence_437",
       "pos": [
-        13.172,
+        13.1719,
         0.6,
-        0.719
+        0.7188
       ],
       "size": [
-        18.52,
+        18.496,
         1.2,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -11320,12 +10981,12 @@
       "pos": [
         0.125,
         0.6,
-        -8.578
+        -8.5781
       ],
       "size": [
-        26.02,
+        25.996,
         1.2,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -11338,14 +10999,14 @@
     {
       "id": "fence_439",
       "pos": [
-        -12.922,
+        -12.9219,
         0.6,
-        0.719
+        0.7188
       ],
       "size": [
-        18.52,
+        18.496,
         1.2,
-        0.094
+        0.0938
       ],
       "rot": [
         0,
@@ -11362,13 +11023,13 @@
       "label": "Wall Mass",
       "pos": [
         -4.5,
-        1.3,
+        1.2985,
         6.219
       ],
       "size": [
-        0.875,
-        2.6,
-        0.625
+        0.865,
+        2.597,
+        0.615
       ],
       "rot": [
         0,
@@ -11385,13 +11046,13 @@
       "label": "Wall Mass",
       "pos": [
         -0.562,
-        1.3,
+        1.2985,
         4.781
       ],
       "size": [
-        1.25,
-        2.6,
-        3.5
+        1.24,
+        2.597,
+        3.49
       ],
       "rot": [
         0,
@@ -11408,13 +11069,13 @@
       "label": "Wall Mass",
       "pos": [
         -1.5,
-        1.3,
+        1.2985,
         3.531
       ],
       "size": [
-        0.625,
-        2.6,
-        1.0
+        0.615,
+        2.597,
+        0.99
       ],
       "rot": [
         0,
@@ -11431,13 +11092,13 @@
       "label": "Wall Mass",
       "pos": [
         0.125,
-        1.3,
+        1.2985,
         3.406
       ],
       "size": [
-        0.125,
-        2.6,
-        0.75
+        0.115,
+        2.597,
+        0.74
       ],
       "rot": [
         0,
@@ -11454,13 +11115,13 @@
       "label": "Wall Mass",
       "pos": [
         3.25,
-        1.3,
+        1.2985,
         3.469
       ],
       "size": [
-        1.125,
-        2.6,
-        0.625
+        1.115,
+        2.597,
+        0.615
       ],
       "rot": [
         0,
@@ -11477,13 +11138,13 @@
       "label": "Wall Mass",
       "pos": [
         3.312,
-        1.3,
+        1.2985,
         2.344
       ],
       "size": [
-        1.0,
-        2.6,
-        1.625
+        0.99,
+        2.597,
+        1.615
       ],
       "rot": [
         0,
@@ -11500,13 +11161,13 @@
       "label": "Wall Mass",
       "pos": [
         -1.625,
-        1.3,
+        1.2985,
         -1.031
       ],
       "size": [
-        2.625,
-        2.6,
-        3.125
+        2.615,
+        2.597,
+        3.115
       ],
       "rot": [
         0,
@@ -11523,13 +11184,13 @@
       "label": "Wall Mass",
       "pos": [
         -3.0,
-        1.3,
+        1.2985,
         -1.094
       ],
       "size": [
-        0.125,
-        2.6,
-        3.0
+        0.115,
+        2.597,
+        2.99
       ],
       "rot": [
         0,
@@ -11546,13 +11207,13 @@
       "label": "Wall Mass",
       "pos": [
         -3.125,
-        1.3,
+        1.2985,
         -1.156
       ],
       "size": [
-        0.125,
-        2.6,
-        2.875
+        0.115,
+        2.597,
+        2.865
       ],
       "rot": [
         0,
@@ -11569,13 +11230,13 @@
       "label": "Wall Mass",
       "pos": [
         -3.25,
-        1.3,
+        1.2985,
         -1.219
       ],
       "size": [
-        0.125,
-        2.6,
-        2.75
+        0.115,
+        2.597,
+        2.74
       ],
       "rot": [
         0,
@@ -11592,13 +11253,13 @@
       "label": "Wall Mass",
       "pos": [
         -3.375,
-        1.3,
+        1.2985,
         -1.219
       ],
       "size": [
-        0.125,
-        2.6,
-        2.5
+        0.115,
+        2.597,
+        2.49
       ],
       "rot": [
         0,
@@ -11615,13 +11276,13 @@
       "label": "Wall Mass",
       "pos": [
         -3.5,
-        1.3,
+        1.2985,
         -1.219
       ],
       "size": [
-        0.125,
-        2.6,
-        2.25
+        0.115,
+        2.597,
+        2.24
       ],
       "rot": [
         0,
@@ -11638,13 +11299,13 @@
       "label": "Wall Mass",
       "pos": [
         -5.188,
-        1.3,
+        1.2985,
         -1.406
       ],
       "size": [
-        0.5,
-        2.6,
-        1.375
+        0.49,
+        2.597,
+        1.365
       ],
       "rot": [
         0,
@@ -11661,13 +11322,13 @@
       "label": "Wall Mass",
       "pos": [
         -6.188,
-        1.3,
+        1.2985,
         -4.031
       ],
       "size": [
-        1.5,
-        2.6,
-        4.125
+        1.49,
+        2.597,
+        4.115
       ],
       "rot": [
         0,
@@ -11684,13 +11345,13 @@
       "label": "Wall Mass",
       "pos": [
         -5.375,
-        1.3,
+        1.2985,
         -4.094
       ],
       "size": [
-        0.125,
-        2.6,
-        4.0
+        0.115,
+        2.597,
+        3.99
       ],
       "rot": [
         0,
@@ -11707,13 +11368,13 @@
       "label": "Wall Mass",
       "pos": [
         -5.25,
-        1.3,
+        1.2985,
         -4.281
       ],
       "size": [
-        0.125,
-        2.6,
-        3.625
+        0.115,
+        2.597,
+        3.615
       ],
       "rot": [
         0,
@@ -11730,13 +11391,13 @@
       "label": "Wall Mass",
       "pos": [
         -5.125,
-        1.3,
+        1.2985,
         -4.344
       ],
       "size": [
-        0.125,
-        2.6,
-        3.5
+        0.115,
+        2.597,
+        3.49
       ],
       "rot": [
         0,
@@ -11753,13 +11414,13 @@
       "label": "Wall Mass",
       "pos": [
         -5.0,
-        1.3,
+        1.2985,
         -4.406
       ],
       "size": [
-        0.125,
-        2.6,
-        3.375
+        0.115,
+        2.597,
+        3.365
       ],
       "rot": [
         0,
@@ -11776,13 +11437,13 @@
       "label": "Wall Mass",
       "pos": [
         -4.875,
-        1.3,
+        1.2985,
         -4.469
       ],
       "size": [
-        0.125,
-        2.6,
-        3.25
+        0.115,
+        2.597,
+        3.24
       ],
       "rot": [
         0,
@@ -11799,13 +11460,13 @@
       "label": "Wall Mass",
       "pos": [
         -4.75,
-        1.3,
+        1.2985,
         -4.531
       ],
       "size": [
-        0.125,
-        2.6,
-        3.125
+        0.115,
+        2.597,
+        3.115
       ],
       "rot": [
         0,
@@ -11822,13 +11483,13 @@
       "label": "Wall Mass",
       "pos": [
         -4.562,
-        1.3,
+        1.2985,
         -4.594
       ],
       "size": [
-        0.25,
-        2.6,
-        3.0
+        0.24,
+        2.597,
+        2.99
       ],
       "rot": [
         0,
@@ -11845,13 +11506,13 @@
       "label": "Wall Mass",
       "pos": [
         -7.0,
-        1.3,
+        1.2985,
         -4.719
       ],
       "size": [
-        0.125,
-        2.6,
-        2.75
+        0.115,
+        2.597,
+        2.74
       ],
       "rot": [
         0,
@@ -11868,13 +11529,13 @@
       "label": "Wall Mass",
       "pos": [
         -7.625,
-        1.3,
+        1.2985,
         -4.781
       ],
       "size": [
-        1.125,
-        2.6,
-        2.625
+        1.115,
+        2.597,
+        2.615
       ],
       "rot": [
         0,
@@ -11891,13 +11552,13 @@
       "label": "Wall Mass",
       "pos": [
         -8.25,
-        1.3,
+        1.2985,
         -5.219
       ],
       "size": [
-        0.125,
-        2.6,
-        1.75
+        0.115,
+        2.597,
+        1.74
       ],
       "rot": [
         0,
