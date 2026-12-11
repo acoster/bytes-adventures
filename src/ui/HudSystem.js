@@ -1,5 +1,13 @@
 import * as THREE from 'three';
-import { LEVELS, LEVEL_ORDER, DEFAULT_LEVEL_ID } from '../core/constants.js';
+import {
+  LEVELS,
+  LEVEL_ORDER,
+  DEFAULT_LEVEL_ID,
+  CAT_SPECS,
+  CAT_ORDER,
+  DEFAULT_CAT_ID,
+} from '../core/constants.js';
+import { getCatAvatarSvg, getNextCharacterId } from '../characters/index.js';
 import { getBestScore, recordRoundScore } from '../core/saveData.js';
 
 const COMBO_DECAY_SECONDS = 6.5;
@@ -11,73 +19,6 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[c]);
-}
-
-function getByteSvg() {
-  return `
-    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="40" cy="42" r="34" fill="#272b2f" stroke="#78b37d" stroke-width="2"/>
-      <!-- Greenish collar with reflective stripe & lime buckle -->
-      <path d="M24 61 Q40 69 56 61 L54 67 Q40 74 26 67 Z" fill="#4f8355"/>
-      <path d="M28 63.5 Q40 69.5 52 63.5" stroke="#dff5e3" stroke-width="2.1" stroke-linecap="round"/>
-      <rect x="24" y="60.5" width="5.5" height="5.5" rx="1.4" transform="rotate(16 24 60.5)" fill="#c2e83a"/>
-      <!-- Sleek pointed silver-grey Russian Blue ears -->
-      <polygon points="16,34 19,10 35,24" fill="#7c8086" stroke="#a5a9af" stroke-width="1.5" stroke-linejoin="round"/>
-      <polygon points="64,34 61,10 45,24" fill="#7c8086" stroke="#a5a9af" stroke-width="1.5" stroke-linejoin="round"/>
-      <polygon points="20,30 22,15 32,25" fill="#ab9a9e"/>
-      <polygon points="60,30 58,15 48,25" fill="#ab9a9e"/>
-      <!-- Sleek silver-grey angular head -->
-      <ellipse cx="40" cy="44.5" rx="23" ry="19.5" fill="#8a8e94"/>
-      <ellipse cx="40" cy="48.5" rx="14" ry="10.5" fill="#9ea2a8"/>
-      <!-- Subtle silver brow sheen -->
-      <path d="M31 31 L36 36 M49 31 L44 36" stroke="#bcbec4" stroke-width="2" stroke-linecap="round"/>
-      <!-- Pale sage-lime Russian Blue eyes -->
-      <ellipse cx="30.5" cy="41.5" rx="6" ry="5.2" fill="#9ed670" transform="rotate(-8 30.5 41.5)"/>
-      <ellipse cx="49.5" cy="41.5" rx="6" ry="5.2" fill="#9ed670" transform="rotate(8 49.5 41.5)"/>
-      <ellipse cx="30.5" cy="41.5" rx="1.7" ry="4.1" fill="#12181f"/>
-      <ellipse cx="49.5" cy="41.5" rx="1.7" ry="4.1" fill="#12181f"/>
-      <circle cx="32.2" cy="39.6" r="1.3" fill="#f6efe4"/>
-      <circle cx="51.2" cy="39.6" r="1.3" fill="#f6efe4"/>
-      <!-- Charcoal nose & sly smile -->
-      <polygon points="37,48.5 43,48.5 40,52.3" fill="#32353b"/>
-      <path d="M40 52.1 Q36.5 56 33 54 M40 52.1 Q43.5 56 47 54" stroke="#32353b" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-      <!-- Silver whiskers -->
-      <path d="M12 46.5 L25 48.5 M11 51.5 L25 51.5 M68 46.5 L55 48.5 M69 51.5 L55 51.5" stroke="#e4e7ec" stroke-width="1.4" stroke-linecap="round"/>
-    </svg>
-  `;
-}
-
-function getOrangeSvg() {
-  return `
-    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="40" cy="42" r="34" fill="#2c2119" stroke="#e87a24" stroke-width="2"/>
-      <!-- Rounded tabby ears -->
-      <polygon points="15,36 20,13 36,25" fill="#d96b18" stroke="#e87a24" stroke-width="1.5" stroke-linejoin="round"/>
-      <polygon points="65,36 60,13 44,25" fill="#d96b18" stroke="#e87a24" stroke-width="1.5" stroke-linejoin="round"/>
-      <polygon points="19,32 22,18 33,26" fill="#eda398"/>
-      <polygon points="61,32 58,18 47,26" fill="#eda398"/>
-      <!-- Chonky round marmalade head -->
-      <ellipse cx="40" cy="46" rx="25.5" ry="21.5" fill="#e87a24"/>
-      <!-- Tabby cheek stripes -->
-      <path d="M16 44 Q21 43 23 45 M17 49 Q21 48 24 50 M64 44 Q59 43 57 45 M63 49 Q59 48 56 50" stroke="#9e3d06" stroke-width="2.2" stroke-linecap="round"/>
-      <!-- Classic Tabby Forehead 'M' -->
-      <path d="M31 32 L34 26 L40 31 L46 26 L49 32" stroke="#9e3d06" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <!-- Fluffy cream muzzle & chin -->
-      <ellipse cx="40" cy="53" rx="13.5" ry="9.5" fill="#f6efe4"/>
-      <!-- Wide chaotic amber-gold eyes -->
-      <circle cx="30" cy="42.5" r="5.8" fill="#f59e0b"/>
-      <circle cx="50" cy="42.5" r="5.8" fill="#f59e0b"/>
-      <ellipse cx="30" cy="42.5" rx="2.5" ry="4.3" fill="#1a1410"/>
-      <ellipse cx="50" cy="42.5" rx="2.5" ry="4.3" fill="#1a1410"/>
-      <circle cx="31.8" cy="40.5" r="1.5" fill="#ffffff"/>
-      <circle cx="51.8" cy="40.5" r="1.5" fill="#ffffff"/>
-      <!-- Pink nose & mischievous grin -->
-      <polygon points="36.8,49.5 43.2,49.5 40,53.2" fill="#e07373"/>
-      <path d="M40 53 Q36 57 32.5 54.8 M40 53 Q44 57 47.5 54.8" stroke="#6b3410" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-      <!-- Cream whiskers -->
-      <path d="M10 49 L25 51 M11 54 L25 53.5 M70 49 L55 51 M69 54 L55 53.5" stroke="#f6efe4" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-  `;
 }
 
 function formatClock(seconds) {
@@ -151,8 +92,8 @@ export class HudSystem {
       (window.innerWidth <= 840 || window.innerHeight <= 540);
 
     // UI state
-    this.selectedStartCat = 'byte';
-    this.activeCatId = 'byte';
+    this.selectedStartCat = CAT_SPECS[DEFAULT_CAT_ID] ? DEFAULT_CAT_ID : CAT_ORDER[0];
+    this.activeCatId = this.selectedStartCat;
     this.mode = 'rush';
     this.buddyAIEnabled = true;
     this.soundMuted = false;
@@ -173,6 +114,44 @@ export class HudSystem {
     this._bindDomActions();
     this._bindGameEvents();
     this.showStartScreen();
+  }
+
+  _renderCatRosterMarkup() {
+    return CAT_ORDER.map((id) => {
+      const spec = CAT_SPECS[id];
+      const active = id === this.activeCatId;
+      const style = `--cat-accent:${spec.ui.accentColor};--cat-accent-soft:${spec.ui.accentSoft};`;
+      return `
+        <button type="button" class="bc-cat-pill ${active ? 'is-active' : ''}" data-cat="${escapeHtml(id)}" id="btn-pill-${escapeHtml(id)}" style="${style}">
+          <div class="bc-cat-mini-avatar">${getCatAvatarSvg(spec)}</div>
+          <div class="bc-cat-pill-meta">
+            <span class="bc-cat-pill-name">${escapeHtml(spec.name)}</span>
+            <span class="bc-cat-pill-status" data-status-cat="${escapeHtml(id)}" id="status-cat-${escapeHtml(id)}">${active ? 'ACTIVE' : 'BUDDY AI'}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  _renderCatPickerMarkup() {
+    return CAT_ORDER.map((id) => {
+      const spec = CAT_SPECS[id];
+      const selected = id === this.selectedStartCat;
+      const style = `--cat-accent:${spec.ui.accentColor};--cat-accent-soft:${spec.ui.accentSoft};--cat-perk-color:${spec.ui.perkColor};`;
+      return `
+        <button type="button" class="bc-cat-choice ${selected ? 'is-selected' : ''}" data-cat="${escapeHtml(id)}" id="select-cat-${escapeHtml(id)}" role="radio" aria-checked="${selected}" style="${style}">
+          <div class="bc-cat-portrait">${getCatAvatarSvg(spec)}</div>
+          <div class="bc-cat-info">
+            <div class="bc-cat-name-row">
+              <span class="bc-cat-name">${escapeHtml(spec.name)}</span>
+              <span class="bc-cat-selected-tag" data-tag-cat="${escapeHtml(id)}" id="tag-select-${escapeHtml(id)}">${selected ? 'Selected' : 'Pick Me'}</span>
+            </div>
+            <span class="bc-cat-breed">${escapeHtml(spec.breed)}</span>
+            <span class="bc-cat-perk">${escapeHtml(spec.perk || spec.tagline)}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
   }
 
   _renderLevelPickerMarkup() {
@@ -308,21 +287,8 @@ export class HudSystem {
         <!-- Bottom-Left: Active Cat Tag-Team Switcher -->
         <section class="bc-bottom-left bc-interactive" aria-label="Cat Tag-Team Switcher">
           <div class="bc-panel bc-tagteam-panel">
-            <div class="bc-cat-roster">
-              <button type="button" class="bc-cat-pill is-active" data-cat="byte" id="btn-pill-byte">
-                <div class="bc-cat-mini-avatar">${getByteSvg()}</div>
-                <div class="bc-cat-pill-meta">
-                  <span class="bc-cat-pill-name">Byte</span>
-                  <span class="bc-cat-pill-status" id="status-cat-byte">ACTIVE</span>
-                </div>
-              </button>
-              <button type="button" class="bc-cat-pill" data-cat="orange" id="btn-pill-orange">
-                <div class="bc-cat-mini-avatar">${getOrangeSvg()}</div>
-                <div class="bc-cat-pill-meta">
-                  <span class="bc-cat-pill-name">Orange</span>
-                  <span class="bc-cat-pill-status" id="status-cat-orange">BUDDY</span>
-                </div>
-              </button>
+            <div class="bc-cat-roster" id="hud-cat-roster">
+              ${this._renderCatRosterMarkup()}
             </div>
             <div class="bc-tagteam-actions">
               <button type="button" class="bc-mini-action-btn" id="btn-swap-cat">
@@ -375,7 +341,7 @@ export class HudSystem {
       <div class="bc-modal-backdrop" id="modal-start-screen" role="dialog" aria-modal="true" aria-labelledby="start-modal-title">
         <div class="bc-modal-dialog">
           <div>
-            <h1 class="bc-title-heading" id="start-modal-title">BYTE &amp; ORANGE: CAT CATASTROPHE</h1>
+            <h1 class="bc-title-heading" id="start-modal-title">BYTE &amp; FRIENDS: CAT CATASTROPHE</h1>
             <p class="bc-title-subtitle" id="start-modal-subtitle">
               ${escapeHtml(LEVELS[this.selectedLevelId].description)}
             </p>
@@ -390,30 +356,8 @@ export class HudSystem {
 
           <div>
             <p class="bc-section-label">Choose Starting Cat (Swap Anytime with Tab or LB/RB)</p>
-            <div class="bc-cat-picker-grid" role="radiogroup" aria-label="Choose Starting Cat">
-              <button type="button" class="bc-cat-choice is-selected" data-cat="byte" id="select-cat-byte" role="radio" aria-checked="true">
-                <div class="bc-cat-portrait">${getByteSvg()}</div>
-                <div class="bc-cat-info">
-                  <div class="bc-cat-name-row">
-                    <span class="bc-cat-name">Byte</span>
-                    <span class="bc-cat-selected-tag" id="tag-select-byte">Selected</span>
-                  </div>
-                  <span class="bc-cat-breed">Russian Blue</span>
-                  <span class="bc-cat-perk">High Jump &amp; Speed · Shelf Stalker</span>
-                </div>
-              </button>
-
-              <button type="button" class="bc-cat-choice" data-cat="orange" id="select-cat-orange" role="radio" aria-checked="false">
-                <div class="bc-cat-portrait">${getOrangeSvg()}</div>
-                <div class="bc-cat-info">
-                  <div class="bc-cat-name-row">
-                    <span class="bc-cat-name">Orange</span>
-                    <span class="bc-cat-selected-tag" id="tag-select-orange">Pick Me</span>
-                  </div>
-                  <span class="bc-cat-breed">Orange Tabby</span>
-                  <span class="bc-cat-perk">Heavy Knockback Slam · Power Wrecker</span>
-                </div>
-              </button>
+            <div class="bc-cat-picker-grid" id="hud-cat-picker" role="radiogroup" aria-label="Choose Starting Cat">
+              ${this._renderCatPickerMarkup()}
             </div>
           </div>
 
@@ -534,10 +478,7 @@ export class HudSystem {
       lblSound: this.root.querySelector('#lbl-sound'),
       btnToggleMusic: this.root.querySelector('#btn-toggle-music'),
       lblMusic: this.root.querySelector('#lbl-music'),
-      pillByte: this.root.querySelector('#btn-pill-byte'),
-      pillOrange: this.root.querySelector('#btn-pill-orange'),
-      statusByte: this.root.querySelector('#status-cat-byte'),
-      statusOrange: this.root.querySelector('#status-cat-orange'),
+      catRoster: this.root.querySelector('#hud-cat-roster'),
       btnSwapCat: this.root.querySelector('#btn-swap-cat'),
       btnCallBuddy: this.root.querySelector('#btn-call-buddy'),
       interactPrompt: this.root.querySelector('#hud-interact-prompt'),
@@ -555,12 +496,9 @@ export class HudSystem {
       startModal: this.root.querySelector('#modal-start-screen'),
       startSubtitle: this.root.querySelector('#start-modal-subtitle'),
       levelPicker: this.root.querySelector('#hud-level-picker'),
+      catPicker: this.root.querySelector('#hud-cat-picker'),
       gameOverTitle: this.root.querySelector('#gameover-modal-title'),
       gameOverSubtitle: this.root.querySelector('#gameover-modal-subtitle'),
-      selectByte: this.root.querySelector('#select-cat-byte'),
-      selectOrange: this.root.querySelector('#select-cat-orange'),
-      tagSelectByte: this.root.querySelector('#tag-select-byte'),
-      tagSelectOrange: this.root.querySelector('#tag-select-orange'),
       btnStartToggleBuddy: this.root.querySelector('#btn-start-toggle-buddy'),
       lblStartBuddyAi: this.root.querySelector('#lbl-start-buddy-ai'),
       btnStartRush: this.root.querySelector('#btn-start-rush'),
@@ -636,15 +574,19 @@ export class HudSystem {
   }
 
   setStartCat(catId) {
-    this.selectedStartCat = catId === 'orange' ? 'orange' : 'byte';
-    const isByte = this.selectedStartCat === 'byte';
-    this.els.selectByte.classList.toggle('is-selected', isByte);
-    this.els.selectByte.setAttribute('aria-checked', String(isByte));
-    this.els.tagSelectByte.textContent = isByte ? 'Selected' : 'Pick Me';
-
-    this.els.selectOrange.classList.toggle('is-selected', !isByte);
-    this.els.selectOrange.setAttribute('aria-checked', String(!isByte));
-    this.els.tagSelectOrange.textContent = !isByte ? 'Selected' : 'Pick Me';
+    this.selectedStartCat =
+      catId && CAT_SPECS[catId]
+        ? catId
+        : CAT_SPECS[DEFAULT_CAT_ID]
+          ? DEFAULT_CAT_ID
+          : CAT_ORDER[0];
+    this.els.catPicker?.querySelectorAll('.bc-cat-choice').forEach((btn) => {
+      const isSelected = btn.dataset.cat === this.selectedStartCat;
+      btn.classList.toggle('is-selected', isSelected);
+      btn.setAttribute('aria-checked', String(isSelected));
+      const tag = btn.querySelector('.bc-cat-selected-tag');
+      if (tag) tag.textContent = isSelected ? 'Selected' : 'Pick Me';
+    });
   }
 
   /** Restores toggles and the starting cat saved from an earlier visit. */
@@ -702,8 +644,9 @@ export class HudSystem {
     });
 
     // Start Screen character selection
-    this.els.selectByte.addEventListener('click', () => this.setStartCat('byte'));
-    this.els.selectOrange.addEventListener('click', () => this.setStartCat('orange'));
+    this.els.catPicker?.querySelectorAll('.bc-cat-choice').forEach((btn) => {
+      btn.addEventListener('click', () => this.setStartCat(btn.dataset.cat));
+    });
 
     // Pause
     this.els.btnPause?.addEventListener('click', () => this.callbacks.onPause?.());
@@ -828,20 +771,18 @@ export class HudSystem {
     });
 
     // Bottom-left Tag-Team Switcher
-    this.els.pillByte.addEventListener('click', () => {
-      this.activeCatId = 'byte';
-      this._syncActiveCatUi();
-      this.callbacks.onSwitchCat?.('byte');
-    });
-
-    this.els.pillOrange.addEventListener('click', () => {
-      this.activeCatId = 'orange';
-      this._syncActiveCatUi();
-      this.callbacks.onSwitchCat?.('orange');
+    this.els.catRoster?.querySelectorAll('.bc-cat-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const catId = btn.dataset.cat;
+        if (!catId || !CAT_SPECS[catId]) return;
+        this.activeCatId = catId;
+        this._syncActiveCatUi();
+        this.callbacks.onSwitchCat?.(catId);
+      });
     });
 
     this.els.btnSwapCat.addEventListener('click', () => {
-      const target = this.activeCatId === 'byte' ? 'orange' : 'byte';
+      const target = getNextCharacterId(this.activeCatId);
       this.activeCatId = target;
       this._syncActiveCatUi();
       this.callbacks.onSwitchCat?.(target);
@@ -1118,26 +1059,27 @@ export class HudSystem {
   }
 
   _syncActiveCatUi() {
-    const isByte = this.activeCatId === 'byte';
-    if (this.coopActive) {
-      this.els.pillByte.classList.add('is-active');
-      this.els.pillOrange.classList.add('is-active');
-      this.els.statusByte.textContent = isByte ? 'PLAYER 1' : 'PLAYER 2';
-      this.els.statusOrange.textContent = !isByte ? 'PLAYER 1' : 'PLAYER 2';
-      return;
-    }
-    this.els.pillByte.classList.toggle('is-active', isByte);
-    this.els.pillOrange.classList.toggle('is-active', !isByte);
-    this.els.statusByte.textContent = isByte
-      ? 'ACTIVE'
-      : this.buddyAIEnabled
-      ? 'BUDDY AI'
-      : 'RESTING';
-    this.els.statusOrange.textContent = !isByte
-      ? 'ACTIVE'
-      : this.buddyAIEnabled
-      ? 'BUDDY AI'
-      : 'RESTING';
+    const coopCatId = this.coopActive ? getNextCharacterId(this.activeCatId) : null;
+    this.els.catRoster?.querySelectorAll('.bc-cat-pill').forEach((pill) => {
+      const id = pill.dataset.cat;
+      const statusEl = pill.querySelector('.bc-cat-pill-status');
+      const isPrimary = id === this.activeCatId;
+      const isCoopSecond = Boolean(this.coopActive && id === coopCatId && !isPrimary);
+
+      pill.classList.toggle('is-active', isPrimary || isCoopSecond);
+      if (!statusEl) return;
+      if (this.coopActive) {
+        if (isPrimary) statusEl.textContent = 'PLAYER 1';
+        else if (isCoopSecond) statusEl.textContent = 'PLAYER 2';
+        else statusEl.textContent = this.buddyAIEnabled ? 'BUDDY AI' : 'RESTING';
+      } else {
+        statusEl.textContent = isPrimary
+          ? 'ACTIVE'
+          : this.buddyAIEnabled
+            ? 'BUDDY AI'
+            : 'RESTING';
+      }
+    });
   }
 
   _syncGamepadUi(gamepadActive, coopActive) {
@@ -1195,10 +1137,10 @@ export class HudSystem {
     if (!action) return;
     switch (action) {
       case 'select_byte':
-        this.els.selectByte?.click();
+        this.setStartCat(getNextCharacterId(this.selectedStartCat, -1));
         break;
       case 'select_orange':
-        this.els.selectOrange?.click();
+        this.setStartCat(getNextCharacterId(this.selectedStartCat, 1));
         break;
       case 'start_rush':
         this.els.btnStartRush?.click();

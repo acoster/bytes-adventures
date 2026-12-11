@@ -1,0 +1,62 @@
+{
+  "id": "pixy",
+  "name": "Pixy",
+  "breed": "Russian Blue",
+  "tagline": "Tiny Turbo Acrobat & High-Shelf Sprinter",
+  "perk": "Tiny Frame · Highest Jump & Fastest Zoomies",
+  "physics": {
+    "mass": 3.1,
+    "moveSpeed": 6.8,
+    "sprintSpeed": 10.0,
+    "jumpImpulse": 7.8,
+    "swipeForce": 5.6,
+    "scale": [0.78, 0.80, 0.82],
+    "startPos": [0.0, 0.35, 1.35],
+    "startYawOffset": 0.0
+  },
+  "appearance": {
+    "coatStyle": "russian_blue",
+    "bodyBuild": "sleek",
+    "coatPrimary": "#9aa0aa",
+    "coatSecondary": "#7d8490",
+    "coatBelly": "#b4bac4",
+    "eyeColor": "#7ee8a2",
+    "noseColor": "#3a3e47",
+    "innerEarColor": "#b49fa5",
+    "whiskerColor": "#e4ecfa",
+    "hasSocks": false,
+    "hasTabbyM": false,
+    "hasFluffyBib": false,
+    "tailStyle": "solid_tip",
+    "meowHeadTiltSign": 1,
+    "collar": null
+  },
+  "vfx": {
+    "indicatorColor": "#5eead4",
+    "slashColor": "#a5f3fc",
+    "swipeAccentColor": "#5eead4",
+    "meowNoteColor": "#67e8f9",
+    "meowRingColor": "#a78bfa"
+  },
+  "audio": {
+    "meowBaseHz": 760,
+    "meowDuration": 0.28,
+    "meowVibratoHz": 8.5,
+    "meowVibratoEndHz": null,
+    "meowVibratoDepth": 5,
+    "meowFormant1": [780, 1460, 860],
+    "meowFormant2": [1950, 2850, 1820],
+    "swipeHeavy": false,
+    "swipePitchScale": 1.18,
+    "jumpHz": [320, 680],
+    "switchChirpHz": [587.33, 783.99]
+  },
+  "ui": {
+    "accentColor": "#5eead4",
+    "accentSoft": "rgba(94, 234, 212, 0.20)",
+    "perkColor": "#7dd3fc",
+    "avatarBg": "#242a32",
+    "avatarStroke": "#5eead4",
+    "editorColor": "#2dd4bf"
+  }
+}

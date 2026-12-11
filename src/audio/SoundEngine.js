@@ -1,4 +1,4 @@
-import { CAT_SPECS } from '../core/constants.js';
+import { getCharacterSpec } from '../characters/index.js';
 
 // Sneaky pizzicato upright-bass walking groove (MIDI notes, null = rest)
 // D2=38, F2=41, G2=43, Ab2=44, A2=45, Bb2=46, C3=48, D3=50
@@ -262,20 +262,18 @@ export class SoundEngine {
   }
 
   /**
-   * Expressive multi-formant frequency-swept meow:
-   * - 'byte': sleek higher Russian Blue chirp/meow (~620Hz)
-   * - 'orange': rounder deeper Orange Tabby "mrrrow!" (~420Hz with purr-trill vibrato)
+   * Expressive multi-formant frequency-swept meow driven by character audio descriptor.
    */
   _playMeow(catId = 'byte') {
     if (!this._canPlay()) return;
     try {
       const ctx = this.ctx;
       const now = ctx.currentTime;
-      const isOrange = catId === 'orange';
-      const baseHz =
-        (isOrange ? CAT_SPECS.orange?.meowBaseHz || 420 : CAT_SPECS.byte?.meowBaseHz || 620) *
-        (0.95 + Math.random() * 0.1);
-      const dur = isOrange ? 0.48 : 0.34;
+      const audio = getCharacterSpec(catId)?.audio || {};
+      const baseHz = (audio.meowBaseHz || 620) * (0.95 + Math.random() * 0.1);
+      const dur = audio.meowDuration || 0.34;
+      const [f1a, f1b, f1c] = audio.meowFormant1 || [680, 1280, 740];
+      const [f2a, f2b, f2c] = audio.meowFormant2 || [1750, 2550, 1600];
 
       const osc = ctx.createOscillator();
       osc.type = 'sawtooth';
@@ -292,14 +290,14 @@ export class SoundEngine {
       subOsc.frequency.exponentialRampToValueAtTime(baseHz * 1.24, now + dur * 0.32);
       subOsc.frequency.exponentialRampToValueAtTime(baseHz * 0.78, now + dur);
 
-      // Vibrato / purr-trill LFO (stronger rolling "mrrr-" on Orange)
+      // Vibrato / purr-trill LFO
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
-      lfo.frequency.setValueAtTime(isOrange ? 24 : 7.5, now);
-      if (isOrange) {
-        lfo.frequency.exponentialRampToValueAtTime(6.2, now + dur * 0.45);
+      lfo.frequency.setValueAtTime(audio.meowVibratoHz || 7.5, now);
+      if (typeof audio.meowVibratoEndHz === 'number') {
+        lfo.frequency.exponentialRampToValueAtTime(audio.meowVibratoEndHz, now + dur * 0.45);
       }
-      lfoGain.gain.setValueAtTime(isOrange ? 18 : 6, now);
+      lfoGain.gain.setValueAtTime(audio.meowVibratoDepth || 6, now);
       lfo.connect(lfoGain);
       lfoGain.connect(osc.frequency);
       lfoGain.connect(subOsc.frequency);
@@ -308,16 +306,16 @@ export class SoundEngine {
       const formant1 = ctx.createBiquadFilter();
       formant1.type = 'bandpass';
       formant1.Q.value = 3.8;
-      formant1.frequency.setValueAtTime(isOrange ? 520 : 680, now);
-      formant1.frequency.exponentialRampToValueAtTime(isOrange ? 980 : 1280, now + dur * 0.36);
-      formant1.frequency.exponentialRampToValueAtTime(isOrange ? 580 : 740, now + dur);
+      formant1.frequency.setValueAtTime(f1a, now);
+      formant1.frequency.exponentialRampToValueAtTime(f1b, now + dur * 0.36);
+      formant1.frequency.exponentialRampToValueAtTime(f1c, now + dur);
 
       const formant2 = ctx.createBiquadFilter();
       formant2.type = 'bandpass';
       formant2.Q.value = 4.5;
-      formant2.frequency.setValueAtTime(isOrange ? 1350 : 1750, now);
-      formant2.frequency.exponentialRampToValueAtTime(isOrange ? 2050 : 2550, now + dur * 0.35);
-      formant2.frequency.exponentialRampToValueAtTime(isOrange ? 1250 : 1600, now + dur);
+      formant2.frequency.setValueAtTime(f2a, now);
+      formant2.frequency.exponentialRampToValueAtTime(f2b, now + dur * 0.35);
+      formant2.frequency.exponentialRampToValueAtTime(f2c, now + dur);
 
       const env = ctx.createGain();
       env.gain.setValueAtTime(0.0001, now);
@@ -355,7 +353,9 @@ export class SoundEngine {
     try {
       const ctx = this.ctx;
       const now = ctx.currentTime;
-      const heavy = catId === 'orange';
+      const audio = getCharacterSpec(catId)?.audio || {};
+      const heavy = Boolean(audio.swipeHeavy);
+      const pitchScale = audio.swipePitchScale || 1.0;
 
       // 1. Airy paw whoosh (filtered noise sweep)
       if (this.noiseBuffer) {
@@ -365,8 +365,8 @@ export class SoundEngine {
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
         filter.Q.value = 1.8;
-        filter.frequency.setValueAtTime(heavy ? 1150 : 1550, now);
-        filter.frequency.exponentialRampToValueAtTime(heavy ? 320 : 460, now + 0.13);
+        filter.frequency.setValueAtTime((heavy ? 1150 : 1550) * pitchScale, now);
+        filter.frequency.exponentialRampToValueAtTime((heavy ? 320 : 460) * pitchScale, now + 0.13);
 
         const nGain = ctx.createGain();
         nGain.gain.setValueAtTime(0.001, now);
@@ -384,8 +384,8 @@ export class SoundEngine {
       // 2. Soft paw-pad thwack
       const osc = ctx.createOscillator();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(heavy ? 175 : 225, now + 0.015);
-      osc.frequency.exponentialRampToValueAtTime(heavy ? 58 : 78, now + 0.095);
+      osc.frequency.setValueAtTime((heavy ? 175 : 225) * pitchScale, now + 0.015);
+      osc.frequency.exponentialRampToValueAtTime((heavy ? 58 : 78) * pitchScale, now + 0.095);
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.001, now);
@@ -409,8 +409,7 @@ export class SoundEngine {
     try {
       const ctx = this.ctx;
       const now = ctx.currentTime;
-      const startHz = catId === 'orange' ? 210 : 265;
-      const endHz = catId === 'orange' ? 430 : 545;
+      const [startHz, endHz] = getCharacterSpec(catId)?.audio?.jumpHz || [265, 545];
 
       const osc = ctx.createOscillator();
       osc.type = 'sine';
@@ -921,8 +920,7 @@ export class SoundEngine {
     try {
       const ctx = this.ctx;
       const now = ctx.currentTime;
-      const f1 = catId === 'orange' ? 392 : 523.25;
-      const f2 = catId === 'orange' ? 493.88 : 659.25;
+      const [f1, f2] = getCharacterSpec(catId)?.audio?.switchChirpHz || [523.25, 659.25];
 
       [f1, f2].forEach((freq, idx) => {
         const t = now + idx * 0.055;

@@ -150,7 +150,7 @@ export class CatController {
     this.body.wakeUp();
 
     // Face slightly inward toward the action (-Z)
-    this.yaw = Math.PI + (this.id === 'byte' ? -0.18 : 0.18);
+    this.yaw = Math.PI + (this.spec.startYawOffset || 0);
     this.turnRate = 0;
     this.position.set(sx, sy, sz);
     this.forward.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
@@ -281,8 +281,10 @@ export class CatController {
       const heightAboveCat = topY - by;
       const heightAboveFeet = topY - footY;
 
-      // Support ledges from low steps (+0.16m above feet) up to +0.62m above cat body (~+0.82m above feet)
-      if (heightAboveFeet < 0.16 || heightAboveCat > 0.62) continue;
+      // Support ledges from low steps (+0.16m above feet) up to ~+0.62m above cat body (higher for high jumpers!)
+      const jumpScale = Math.max(1.0, (this.spec.jumpImpulse / 6.7) ** 1.35);
+      const maxHeightAboveCat = 0.62 * jumpScale;
+      if (heightAboveFeet < 0.16 || heightAboveCat > maxHeightAboveCat) continue;
 
       const halfW = climb.size[0] * 0.5;
       const halfD = climb.size[2] * 0.5;
@@ -586,13 +588,14 @@ export class CatController {
     return true;
   }
 
-  summonToPartner(partnerCat) {
+  summonToPartner(partnerCat, buddySlot = 0) {
     this.meow();
     this.ai.mode = 'summoned';
     this.ai.modeTimer = 6.5;
     this.ai.wantSprint = true;
     this.ai.pounceTimer = 0;
     this.ai.stuckAccum = 0;
+    this.ai.summonSlot = buddySlot;
     if (partnerCat) {
       this.ai.targetPos.copy(partnerCat.position);
     }
@@ -703,9 +706,10 @@ export class CatController {
 
     // Update dynamic targets
     if (ai.mode === 'summoned' && partnerCat) {
-      // Aim slightly beside the player cat so they don't collide nose-to-nose
-      const sideX = Math.cos(partnerCat.yaw) * 0.65;
-      const sideZ = -Math.sin(partnerCat.yaw) * 0.65;
+      // Aim slightly beside the player cat so multiple buddies don't collide nose-to-nose
+      const sideSign = (ai.summonSlot || 0) % 2 === 0 ? 1 : -1;
+      const sideX = Math.cos(partnerCat.yaw) * 0.65 * sideSign;
+      const sideZ = -Math.sin(partnerCat.yaw) * 0.65 * sideSign;
       ai.targetPos.set(
         THREE.MathUtils.clamp(partnerCat.position.x + sideX, this.bounds.minX + 0.6, this.bounds.maxX - 0.6),
         partnerCat.position.y,

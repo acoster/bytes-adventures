@@ -65,7 +65,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 
-import { LEVELS, LEVEL_ORDER } from '../src/core/constants.js';
+import { LEVELS, LEVEL_ORDER, CAT_SPECS, CAT_ORDER } from '../src/core/constants.js';
+import { getCatAvatarSvg } from '../src/characters/index.js';
 import { EventBus } from '../src/core/events.js';
 import { WorldRegistry } from '../src/core/registry.js';
 import { buildLevel } from '../src/levels/index.js';
@@ -127,7 +128,9 @@ let simElapsed = 0;
 
 function loadLevel(levelId) {
   const cats = catSystem.getCats();
-  registry.clearLevel({ keepBodies: new Set([cats.byte.body, cats.orange.body]) });
+  registry.clearLevel({
+    keepBodies: new Set(Object.values(cats).map((c) => c.body)),
+  });
   vfx.reset();
   scores.length = 0;
   simElapsed = 0;
@@ -570,6 +573,87 @@ const batchCounts = {};
   );
 }
 
+// 7. Data-driven character descriptors & Pixy verification
+{
+  assert(CAT_ORDER.length >= 3, `Expected >=3 registered characters, got ${CAT_ORDER.length}`);
+  assert(CAT_ORDER.includes('byte') && CAT_ORDER.includes('orange') && CAT_ORDER.includes('pixy'));
+
+  for (const id of CAT_ORDER) {
+    const spec = CAT_SPECS[id];
+    assert(spec && spec.id === id, `Missing CAT_SPECS.${id}`);
+    assert(spec.name && spec.breed, `Character ${id} missing name/breed`);
+    assert(spec.mass > 0 && spec.moveSpeed > 0 && spec.sprintSpeed > spec.moveSpeed && spec.jumpImpulse > 0);
+    const ctrl = catSystem.controllers[id];
+    assert(ctrl, `Missing CatController for ${id}`);
+    ctrl.mesh.traverse((o) => {
+      assert(
+        !(o.isMesh && o.material?.type === 'MeshPhysicalMaterial'),
+        `Character ${id}: MeshPhysicalMaterial on ${o.name || o.uuid}`
+      );
+    });
+    const svg = getCatAvatarSvg(spec);
+    assert(svg.includes('<svg') && svg.includes('</svg>'), `Character ${id}: invalid avatar SVG`);
+  }
+
+  // Pixy: Russian Blue, smaller than Byte, no collar, jumps higher & runs faster
+  const byteSpec = CAT_SPECS.byte;
+  const pixySpec = CAT_SPECS.pixy;
+  assert.equal(pixySpec.breed, 'Russian Blue');
+  assert.equal(pixySpec.appearance.coatStyle, 'russian_blue');
+  assert.equal(pixySpec.appearance.collar, null, 'Pixy must not have a collar');
+  assert(
+    !catSystem.controllers.pixy.mesh.getObjectByName('cat_collar'),
+    'Pixy 3D model must not include a collar mesh'
+  );
+  assert(
+    catSystem.controllers.byte.mesh.getObjectByName('cat_collar'),
+    'Byte 3D model should include a collar mesh'
+  );
+  for (let i = 0; i < 3; i++) {
+    assert(
+      pixySpec.scale[i] < byteSpec.scale[i],
+      `Pixy scale[${i}] (${pixySpec.scale[i]}) should be smaller than Byte (${byteSpec.scale[i]})`
+    );
+  }
+  assert(pixySpec.moveSpeed > byteSpec.moveSpeed, 'Pixy should run faster than Byte');
+  assert(pixySpec.sprintSpeed > byteSpec.sprintSpeed, 'Pixy should sprint faster than Byte');
+  assert(pixySpec.jumpImpulse > byteSpec.jumpImpulse, 'Pixy should jump higher than Byte');
+
+  // Verify Tab/switchCat cycles cleanly through all registered characters
+  catSystem.switchCat(CAT_ORDER[0]);
+  const visited = [catSystem.activeCatId];
+  for (let i = 1; i < CAT_ORDER.length; i++) {
+    catSystem.switchCat();
+    visited.push(catSystem.activeCatId);
+  }
+  assert.deepEqual(visited, CAT_ORDER, 'switchCat() should cycle through CAT_ORDER');
+  catSystem.switchCat();
+  assert.equal(catSystem.activeCatId, CAT_ORDER[0], 'switchCat() should wrap around to first cat');
+
+  // Physics check: Pixy reaches a higher jump peak than Byte from the same open floor spot
+  loadLevel('basement');
+  const measurePeakY = (catId) => {
+    const ctrl = catSystem.controllers[catId];
+    ctrl.body.position.set(0, 0.25, 0.8);
+    ctrl.body.velocity.set(0, 0, 0);
+    stepSimulation(20);
+    ctrl.jumpCooldown = 0;
+    ctrl.requestJump();
+    let peakY = ctrl.body.position.y;
+    for (let f = 0; f < 45; f++) {
+      stepSimulation(1);
+      if (ctrl.body.position.y > peakY) peakY = ctrl.body.position.y;
+    }
+    return peakY;
+  };
+  const bytePeak = measurePeakY('byte');
+  const pixyPeak = measurePeakY('pixy');
+  assert(
+    pixyPeak > bytePeak + 0.15,
+    `Pixy jump peak (${pixyPeak.toFixed(2)}m) should be higher than Byte (${bytePeak.toFixed(2)}m)`
+  );
+}
+
 console.log(
-  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(", ")} — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified, net snapshots round-trip, drawn meshes after batching: ${Object.entries(batchCounts).map(([k, v]) => `${k} ${v}`).join(', ')}.`
+  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(', ')} — characters: ${CAT_ORDER.join(', ')} — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified, net snapshots round-trip, drawn meshes after batching: ${Object.entries(batchCounts).map(([k, v]) => `${k} ${v}`).join(', ')}.`
 );

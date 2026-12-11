@@ -3,7 +3,9 @@ import './net.css';
 import { NetSync } from './NetSync.js';
 import { normalizeRoomCode, isValidRoomCode } from './transport.js';
 
-const CAT_NAMES = { byte: 'Byte', orange: 'Orange' };
+import { CAT_SPECS } from '../core/constants.js';
+import '../characters/index.js';
+const catDisplayName = (id, fallback) => CAT_SPECS[id]?.name || fallback;
 
 function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag);
@@ -205,7 +207,7 @@ export class NetLobby {
     qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
 
     const joined = this.net.connected;
-    const guestCat = CAT_NAMES[this.net._clientCatId] || 'the other cat';
+    const guestCat = catDisplayName(this.net._clientCatId, 'the other cat');
     const doneBtn = el('button', {
       type: 'button',
       class: joined ? 'bc-btn-primary' : 'bc-btn-secondary',
@@ -271,7 +273,7 @@ export class NetLobby {
         if (!this.overlay.classList.contains('is-hidden')) this._renderHosting();
         break;
       case 'waiting': {
-        const cat = CAT_NAMES[this.net._clientCatId] || 'the second cat';
+        const cat = catDisplayName(this.net._clientCatId, 'the second cat');
         this.overlay.classList.remove('is-hidden');
         this._render([
           this._heading('Connected'),

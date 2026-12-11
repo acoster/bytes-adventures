@@ -40,7 +40,7 @@ function read() {
       soundMuted: parsed.soundMuted === true,
       musicEnabled: parsed.musicEnabled !== false,
       buddyAIEnabled: parsed.buddyAIEnabled !== false,
-      lastCat: parsed.lastCat === 'orange' ? 'orange' : 'byte',
+      lastCat: typeof parsed.lastCat === 'string' && parsed.lastCat ? parsed.lastCat : 'byte',
       lastLevel: typeof parsed.lastLevel === 'string' ? parsed.lastLevel : null,
       bestScores,
     };

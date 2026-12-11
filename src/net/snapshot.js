@@ -11,12 +11,15 @@
  * 9 KB, under the 16 KB that every browser's data channel accepts in one message.
  */
 
+import { CAT_ORDER } from '../core/constants.js';
+import '../characters/index.js';
+
 export const SNAPSHOT_MAGIC = 7337;
 const HEADER = 5;
 const CAT_STRIDE = 12;
 const PROP_STRIDE = 15;
 export const MAX_PROPS_PER_SNAPSHOT = 220;
-export const CAT_ORDER = ['byte', 'orange'];
+export { CAT_ORDER };
 
 const MODE_CODES = { menu: 0, rush: 1, sandbox: 2, gameover: 3 };
 const MODE_NAMES = ['menu', 'rush', 'sandbox', 'gameover'];

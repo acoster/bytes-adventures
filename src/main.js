@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import './styles/main.css';
 
-import { LEVELS, DEFAULT_LEVEL_ID } from './core/constants.js';
+import { LEVELS, DEFAULT_LEVEL_ID, CAT_SPECS, DEFAULT_CAT_ID } from './core/constants.js';
 import { EventBus } from './core/events.js';
 import { WorldRegistry } from './core/registry.js';
 import { buildLevel } from './levels/index.js';
+import './characters/index.js';
 import { LOW_GFX } from './core/gfxQuality.js';
 import { MeshBatcher } from './core/MeshBatcher.js';
 
@@ -195,8 +196,9 @@ class BasementCatastropheGame {
     const catBodies = new Set();
     if (this.catSystem) {
       const cats = this.catSystem.getCats();
-      if (cats.byte?.body) catBodies.add(cats.byte.body);
-      if (cats.orange?.body) catBodies.add(cats.orange.body);
+      for (const cat of Object.values(cats)) {
+        if (cat?.body) catBodies.add(cat.body);
+      }
     }
 
     this.batcher.clear();
@@ -276,7 +278,10 @@ class BasementCatastropheGame {
         onStartGame: (selectedMode, startingCat, levelId) => {
           this.sound.unlock();
           this.startGame(selectedMode, startingCat, levelId);
-          updateSave({ lastCat: startingCat === 'orange' ? 'orange' : 'byte', lastLevel: this.currentLevelId });
+          updateSave({
+            lastCat: CAT_SPECS[startingCat] ? startingCat : DEFAULT_CAT_ID,
+            lastLevel: this.currentLevelId,
+          });
         },
         onSwitchCat: (catId) => {
           this.sound.unlock();
@@ -357,7 +362,7 @@ class BasementCatastropheGame {
     }
   }
 
-  startGame(selectedMode = 'rush', startingCat = 'byte', levelId = null) {
+  startGame(selectedMode = 'rush', startingCat = DEFAULT_CAT_ID, levelId = null) {
     if (levelId && levelId !== this.currentLevelId) {
       this.loadLevel(levelId);
     } else {
@@ -546,7 +551,7 @@ class BasementCatastropheGame {
     this.hud.update(dt, {
       timeRemaining: this.timeRemaining,
       mode: this.mode,
-      activeCatId: activeCat ? activeCat.id : 'byte',
+      activeCatId: activeCat ? activeCat.id : DEFAULT_CAT_ID,
       nearbyInteractable,
       buddyAIEnabled: this.buddyAIEnabled,
       gamepadActive: gpFrame.gamepadActive,

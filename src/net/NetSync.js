@@ -1,3 +1,5 @@
+import { DEFAULT_CAT_ID } from '../core/constants.js';
+import { getNextCharacterId } from '../characters/index.js';
 import { hostRoom, joinRoom } from './transport.js';
 import {
   encodeSnapshot,
@@ -20,7 +22,7 @@ const LINK_SILENCE_TIMEOUT_SEC = 5.0;
 const OWN_CAT_SNAP_DIST = 1.2;
 const OWN_CAT_DRIFT_DIST = 0.35;
 
-const otherCat = (id) => (id === 'byte' ? 'orange' : 'byte');
+const otherCat = (id) => getNextCharacterId(id);
 
 function plainVec(v) {
   return v ? { x: Number(v.x) || 0, y: Number(v.y) || 0, z: Number(v.z) || 0 } : null;
@@ -300,7 +302,7 @@ export class NetSync {
       hud.mode = mode;
       hud.resetScore();
       hud._syncModeUi?.();
-      const startCat = game.mode === 'menu' ? hud.selectedStartCat || 'byte' : game.catSystem.activeCatId;
+      const startCat = game.mode === 'menu' ? hud.selectedStartCat || DEFAULT_CAT_ID : game.catSystem.activeCatId;
       game.startGame(mode, startCat, game.currentLevelId);
     } else if (msg.what === 'reset') {
       game.resetRoom();
