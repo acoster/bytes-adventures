@@ -7,7 +7,7 @@ import { EventBus } from './core/events.js';
 import { WorldRegistry } from './core/registry.js';
 import { buildLevel } from './levels/index.js';
 import './characters/index.js';
-import { LOW_GFX } from './core/gfxQuality.js';
+import { LOW_GFX, shouldDisableShadows, getWebGLRendererName } from './core/gfxQuality.js';
 import { MeshBatcher } from './core/MeshBatcher.js';
 
 import { CatSystem } from './cats/CatSystem.js';
@@ -154,7 +154,9 @@ class BasementCatastropheGame {
     this.renderer.setPixelRatio(this._getSafeRenderScale());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.shadowMap.enabled = !LOW_GFX;
+    const gl = this.renderer.getContext();
+    const shadowsDisabled = shouldDisableShadows(gl);
+    this.renderer.shadowMap.enabled = !shadowsDisabled;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = LEVELS[DEFAULT_LEVEL_ID].exposure;
@@ -164,14 +166,20 @@ class BasementCatastropheGame {
       'webglcontextlost',
       (e) => {
         e.preventDefault();
-        console.warn('[WebGL] Context lost — attempting automatic restore');
+        const gpu = getWebGLRendererName(this.renderer.getContext());
+        if (this.renderer.shadowMap.enabled) {
+          this.renderer.shadowMap.enabled = false;
+        }
+        console.warn('[WebGL] Context lost — attempting automatic restore (shadows disabled)', gpu);
       },
       false
     );
     canvas.addEventListener(
       'webglcontextrestored',
       () => {
-        this.renderer.shadowMap.needsUpdate = true;
+        if (this.renderer.shadowMap.enabled) {
+          this.renderer.shadowMap.needsUpdate = true;
+        }
       },
       false
     );

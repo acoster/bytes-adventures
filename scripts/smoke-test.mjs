@@ -83,6 +83,7 @@ import {
 } from '../src/net/snapshot.js';
 import { MeshBatcher } from '../src/core/MeshBatcher.js';
 import { finalizeCanvasTexture } from '../src/core/gfxUtils.js';
+import { isPowerVrDSeriesRenderer, shouldDisableShadows } from '../src/core/gfxQuality.js';
 
 // Deterministic Math.random so paw-swipe spin kicks (and any other randomness) replay identically
 function mulberry32(seed) {
@@ -669,6 +670,41 @@ const batchCounts = {};
   catSystem.setPartnerCat('orange');
   assert.deepEqual(catSystem.getRosterIds(), ['byte', 'orange']);
   assert.equal(Object.keys(catSystem.getCats()).length, 2);
+}
+
+// 8. GPU driver workaround: Pixel 10 (PowerVR D-Series) disables shadow maps, others keep them
+{
+  const mockGl = (rendererStr) => ({
+    RENDERER: 0x1f01,
+    getExtension: (name) =>
+      name === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 0x9246 } : null,
+    getParameter: (p) => (p === 0x9246 || p === 0x1f01 ? rendererStr : ''),
+  });
+  assert.equal(
+    shouldDisableShadows(mockGl('ANGLE (Imagination Technologies, PowerVR D-Series DXT-48-1536, OpenGL ES 3.2)')),
+    true,
+    'PowerVR D-Series OpenGL ES should disable shadow maps'
+  );
+  assert.equal(
+    shouldDisableShadows(mockGl('ANGLE (Imagination Technologies, Vulkan 1.4 (PowerVR D-Series DXT-48-1536))')),
+    true,
+    'PowerVR D-Series Vulkan should disable shadow maps'
+  );
+  assert.equal(
+    isPowerVrDSeriesRenderer('', 'Mozilla/5.0 (Linux; Android 17; Pixel 10 Pro)'),
+    true,
+    'Pixel 10 UA fallback should disable shadow maps'
+  );
+  assert.equal(
+    shouldDisableShadows(mockGl('ANGLE (ARM, Mali-G715, OpenGL ES 3.2)')),
+    false,
+    'Non-PowerVR mobile GPUs should keep shadow maps'
+  );
+  assert.equal(
+    shouldDisableShadows(mockGl('Apple GPU')),
+    false,
+    'Apple GPUs should keep shadow maps'
+  );
 }
 
 console.log(
