@@ -573,26 +573,40 @@ const batchCounts = {};
   );
 }
 
-// 7. Data-driven character descriptors & Pixy verification
+// 7. Data-driven character descriptors, 2-cat Byte + Partner roster, & Pixy verification
 {
   assert(CAT_ORDER.length >= 3, `Expected >=3 registered characters, got ${CAT_ORDER.length}`);
   assert(CAT_ORDER.includes('byte') && CAT_ORDER.includes('orange') && CAT_ORDER.includes('pixy'));
+
+  // Default roster has exactly 2 cats: Byte + Orange
+  assert.deepEqual(catSystem.getRosterIds(), ['byte', 'orange'], 'Default roster should be Byte + Orange');
+  assert.equal(Object.keys(catSystem.getCats()).length, 2, 'Only 2 cats should be active in the room');
 
   for (const id of CAT_ORDER) {
     const spec = CAT_SPECS[id];
     assert(spec && spec.id === id, `Missing CAT_SPECS.${id}`);
     assert(spec.name && spec.breed, `Character ${id} missing name/breed`);
     assert(spec.mass > 0 && spec.moveSpeed > 0 && spec.sprintSpeed > spec.moveSpeed && spec.jumpImpulse > 0);
-    const ctrl = catSystem.controllers[id];
-    assert(ctrl, `Missing CatController for ${id}`);
-    ctrl.mesh.traverse((o) => {
+    const svg = getCatAvatarSvg(spec);
+    assert(svg.includes('<svg') && svg.includes('</svg>'), `Character ${id}: invalid avatar SVG`);
+  }
+
+  // Swap partner to Pixy: still exactly 2 cats (Byte + Pixy), Orange removed cleanly
+  const oldOrangeBody = catSystem.controllers.orange.body;
+  catSystem.setPartnerCat('pixy');
+  assert.deepEqual(catSystem.getRosterIds(), ['byte', 'pixy'], 'Roster should be Byte + Pixy after partner switch');
+  assert.equal(Object.keys(catSystem.getCats()).length, 2, 'Only 2 cats should be active after partner switch');
+  assert(!catSystem.controllers.orange, 'Orange controller should be removed when Pixy is selected');
+  assert(!world.bodies.includes(oldOrangeBody), 'Orange physics body should be removed from world');
+  assert(world.bodies.includes(catSystem.controllers.pixy.body), 'Pixy physics body should be in world');
+
+  for (const id of catSystem.getRosterIds()) {
+    catSystem.controllers[id].mesh.traverse((o) => {
       assert(
         !(o.isMesh && o.material?.type === 'MeshPhysicalMaterial'),
         `Character ${id}: MeshPhysicalMaterial on ${o.name || o.uuid}`
       );
     });
-    const svg = getCatAvatarSvg(spec);
-    assert(svg.includes('<svg') && svg.includes('</svg>'), `Character ${id}: invalid avatar SVG`);
   }
 
   // Pixy: Russian Blue, smaller than Byte, no collar, jumps higher & runs faster
@@ -619,20 +633,18 @@ const batchCounts = {};
   assert(pixySpec.sprintSpeed > byteSpec.sprintSpeed, 'Pixy should sprint faster than Byte');
   assert(pixySpec.jumpImpulse > byteSpec.jumpImpulse, 'Pixy should jump higher than Byte');
 
-  // Verify Tab/switchCat cycles cleanly through all registered characters
-  catSystem.switchCat(CAT_ORDER[0]);
-  const visited = [catSystem.activeCatId];
-  for (let i = 1; i < CAT_ORDER.length; i++) {
-    catSystem.switchCat();
-    visited.push(catSystem.activeCatId);
-  }
-  assert.deepEqual(visited, CAT_ORDER, 'switchCat() should cycle through CAT_ORDER');
+  // Verify Tab/switchCat toggles cleanly between Byte and Pixy
+  catSystem.switchCat('byte');
+  assert.equal(catSystem.activeCatId, 'byte');
   catSystem.switchCat();
-  assert.equal(catSystem.activeCatId, CAT_ORDER[0], 'switchCat() should wrap around to first cat');
+  assert.equal(catSystem.activeCatId, 'pixy', 'switchCat() should swap from Byte to Pixy');
+  catSystem.switchCat();
+  assert.equal(catSystem.activeCatId, 'byte', 'switchCat() should swap back from Pixy to Byte');
 
   // Physics check: Pixy reaches a higher jump peak than Byte from the same open floor spot
   loadLevel('basement');
   const measurePeakY = (catId) => {
+    catSystem.reset();
     const ctrl = catSystem.controllers[catId];
     ctrl.body.position.set(0, 0.25, 0.8);
     ctrl.body.velocity.set(0, 0, 0);
@@ -652,8 +664,13 @@ const batchCounts = {};
     pixyPeak > bytePeak + 0.15,
     `Pixy jump peak (${pixyPeak.toFixed(2)}m) should be higher than Byte (${bytePeak.toFixed(2)}m)`
   );
+
+  // Swap partner back to Orange and verify clean round-trip
+  catSystem.setPartnerCat('orange');
+  assert.deepEqual(catSystem.getRosterIds(), ['byte', 'orange']);
+  assert.equal(Object.keys(catSystem.getCats()).length, 2);
 }
 
 console.log(
-  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(', ')} — characters: ${CAT_ORDER.join(', ')} — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified, net snapshots round-trip, drawn meshes after batching: ${Object.entries(batchCounts).map(([k, v]) => `${k} ${v}`).join(', ')}.`
+  `[smoke-test] PASS — levels: ${LEVEL_ORDER.join(', ')} — characters: ${CAT_ORDER.join(', ')} (2-cat Byte + partner roster verified) — Flat: ${flatPropCount} props, Basement: ${basementPropCount} props, 0 settle glitches, round-trip level switch verified, net snapshots round-trip, drawn meshes after batching: ${Object.entries(batchCounts).map(([k, v]) => `${k} ${v}`).join(', ')}.`
 );

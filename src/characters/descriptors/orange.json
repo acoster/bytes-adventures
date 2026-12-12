@@ -1,6 +1,7 @@
 {
   "id": "orange",
   "name": "Orange",
+  "role": "partner",
   "breed": "Orange Tabby",
   "tagline": "One Shared Braincell, Maximum Knockback",
   "perk": "Heavy Knockback Slam · Power Wrecker",

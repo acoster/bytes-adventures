@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { ROOM, COLLISION_GROUPS } from '../core/constants.js';
+import { disposeHierarchy } from '../core/gfxUtils.js';
 import { createCatModel, CAT_FOOT_OFFSET_Y, CAT_COLLIDER_RADIUS } from './CatModel.js';
 
 const _tmpVecA = new THREE.Vector3();
@@ -1128,6 +1129,18 @@ export class CatController {
       if (this.body.velocity.y < 0.8) {
         this.body.velocity.y = 0.8;
       }
+    }
+  }
+
+  dispose() {
+    if (this.mesh) {
+      this.scene?.remove(this.mesh);
+      disposeHierarchy(this.mesh);
+      this.mesh = null;
+    }
+    if (this.body) {
+      this.world?.removeBody(this.body);
+      this.body = null;
     }
   }
 }

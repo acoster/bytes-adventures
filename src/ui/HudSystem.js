@@ -4,10 +4,13 @@ import {
   LEVEL_ORDER,
   DEFAULT_LEVEL_ID,
   CAT_SPECS,
-  CAT_ORDER,
-  DEFAULT_CAT_ID,
 } from '../core/constants.js';
-import { getCatAvatarSvg, getNextCharacterId } from '../characters/index.js';
+import {
+  getCatAvatarSvg,
+  getPrimaryCharacterId,
+  getPartnerCharacterIds,
+  getNextPartnerId,
+} from '../characters/index.js';
 import { getBestScore, recordRoundScore } from '../core/saveData.js';
 
 const COMBO_DECAY_SECONDS = 6.5;
@@ -91,9 +94,12 @@ export class HudSystem {
       typeof window !== 'undefined' &&
       (window.innerWidth <= 840 || window.innerHeight <= 540);
 
-    // UI state
-    this.selectedStartCat = CAT_SPECS[DEFAULT_CAT_ID] ? DEFAULT_CAT_ID : CAT_ORDER[0];
-    this.activeCatId = this.selectedStartCat;
+    // UI state (Byte is always playable; player chooses partner cat: Orange or Pixy)
+    const partners = getPartnerCharacterIds();
+    this.primaryCatId = getPrimaryCharacterId();
+    this.selectedPartnerCat = partners[0];
+    this.selectedStartCat = this.primaryCatId;
+    this.activeCatId = this.primaryCatId;
     this.mode = 'rush';
     this.buddyAIEnabled = true;
     this.soundMuted = false;
@@ -116,8 +122,16 @@ export class HudSystem {
     this.showStartScreen();
   }
 
+  _getRosterIds() {
+    return [this.primaryCatId, this.selectedPartnerCat];
+  }
+
+  _getOtherRosterCatId(catId = this.activeCatId) {
+    return catId === this.primaryCatId ? this.selectedPartnerCat : this.primaryCatId;
+  }
+
   _renderCatRosterMarkup() {
-    return CAT_ORDER.map((id) => {
+    return this._getRosterIds().map((id) => {
       const spec = CAT_SPECS[id];
       const active = id === this.activeCatId;
       const style = `--cat-accent:${spec.ui.accentColor};--cat-accent-soft:${spec.ui.accentSoft};`;
@@ -134,9 +148,9 @@ export class HudSystem {
   }
 
   _renderCatPickerMarkup() {
-    return CAT_ORDER.map((id) => {
+    return getPartnerCharacterIds().map((id) => {
       const spec = CAT_SPECS[id];
-      const selected = id === this.selectedStartCat;
+      const selected = id === this.selectedPartnerCat;
       const style = `--cat-accent:${spec.ui.accentColor};--cat-accent-soft:${spec.ui.accentSoft};--cat-perk-color:${spec.ui.perkColor};`;
       return `
         <button type="button" class="bc-cat-choice ${selected ? 'is-selected' : ''}" data-cat="${escapeHtml(id)}" id="select-cat-${escapeHtml(id)}" role="radio" aria-checked="${selected}" style="${style}">
@@ -144,7 +158,7 @@ export class HudSystem {
           <div class="bc-cat-info">
             <div class="bc-cat-name-row">
               <span class="bc-cat-name">${escapeHtml(spec.name)}</span>
-              <span class="bc-cat-selected-tag" data-tag-cat="${escapeHtml(id)}" id="tag-select-${escapeHtml(id)}">${selected ? 'Selected' : 'Pick Me'}</span>
+              <span class="bc-cat-selected-tag" data-tag-cat="${escapeHtml(id)}" id="tag-select-${escapeHtml(id)}">${selected ? 'Partner' : 'Choose'}</span>
             </div>
             <span class="bc-cat-breed">${escapeHtml(spec.breed)}</span>
             <span class="bc-cat-perk">${escapeHtml(spec.perk || spec.tagline)}</span>
@@ -355,8 +369,8 @@ export class HudSystem {
           </div>
 
           <div>
-            <p class="bc-section-label">Choose Starting Cat (Swap Anytime with Tab or LB/RB)</p>
-            <div class="bc-cat-picker-grid" id="hud-cat-picker" role="radiogroup" aria-label="Choose Starting Cat">
+            <p class="bc-section-label">Choose Byte&apos;s Partner (Swap Anytime with Tab or LB/RB)</p>
+            <div class="bc-cat-picker-grid" id="hud-cat-picker" role="radiogroup" aria-label="Choose Byte's Partner">
               ${this._renderCatPickerMarkup()}
             </div>
           </div>
@@ -573,30 +587,40 @@ export class HudSystem {
     }
   }
 
-  setStartCat(catId) {
-    this.selectedStartCat =
-      catId && CAT_SPECS[catId]
-        ? catId
-        : CAT_SPECS[DEFAULT_CAT_ID]
-          ? DEFAULT_CAT_ID
-          : CAT_ORDER[0];
+  setPartnerCat(partnerId) {
+    const partners = getPartnerCharacterIds();
+    this.selectedPartnerCat =
+      partnerId && partners.includes(partnerId) ? partnerId : partners[0];
     this.els.catPicker?.querySelectorAll('.bc-cat-choice').forEach((btn) => {
-      const isSelected = btn.dataset.cat === this.selectedStartCat;
+      const isSelected = btn.dataset.cat === this.selectedPartnerCat;
       btn.classList.toggle('is-selected', isSelected);
       btn.setAttribute('aria-checked', String(isSelected));
       const tag = btn.querySelector('.bc-cat-selected-tag');
-      if (tag) tag.textContent = isSelected ? 'Selected' : 'Pick Me';
+      if (tag) tag.textContent = isSelected ? 'Partner' : 'Choose';
     });
+    if (this.activeCatId !== this.primaryCatId && this.activeCatId !== this.selectedPartnerCat) {
+      this.activeCatId = this.primaryCatId;
+    }
+    if (this.els.catRoster) {
+      this.els.catRoster.innerHTML = this._renderCatRosterMarkup();
+      this._bindRosterPills();
+      this._syncActiveCatUi();
+    }
   }
 
-  /** Restores toggles and the starting cat saved from an earlier visit. */
-  applySavedSettings({ soundMuted, musicEnabled, buddyAIEnabled, startCat } = {}) {
+  setStartCat(catId) {
+    if (catId && getPartnerCharacterIds().includes(catId)) {
+      this.setPartnerCat(catId);
+    }
+  }
+
+  /** Restores toggles and the partner cat saved from an earlier visit. */
+  applySavedSettings({ soundMuted, musicEnabled, buddyAIEnabled, partnerCat } = {}) {
     if (typeof soundMuted === 'boolean') this.soundMuted = soundMuted;
     if (typeof musicEnabled === 'boolean') this.musicEnabled = musicEnabled;
     if (typeof buddyAIEnabled === 'boolean') this.buddyAIEnabled = buddyAIEnabled;
-    if (startCat) {
-      this.setStartCat(startCat);
-      this.activeCatId = this.selectedStartCat;
+    if (partnerCat) {
+      this.setPartnerCat(partnerCat);
     }
     this._syncToolbarToggles();
   }
@@ -618,6 +642,18 @@ export class HudSystem {
   hidePause() {
     this.pauseVisible = false;
     this.els.pauseModal?.classList.add('is-hidden');
+  }
+
+  _bindRosterPills() {
+    this.els.catRoster?.querySelectorAll('.bc-cat-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const catId = btn.dataset.cat;
+        if (!catId || !CAT_SPECS[catId]) return;
+        this.activeCatId = catId;
+        this._syncActiveCatUi();
+        this.callbacks.onSwitchCat?.(catId);
+      });
+    });
   }
 
   _bindDomActions() {
@@ -643,9 +679,13 @@ export class HudSystem {
       btn.addEventListener('click', () => chooseLevel(btn.dataset.level));
     });
 
-    // Start Screen character selection
+    // Start Screen partner selection (previews Byte + chosen partner live behind modal!)
     this.els.catPicker?.querySelectorAll('.bc-cat-choice').forEach((btn) => {
-      btn.addEventListener('click', () => this.setStartCat(btn.dataset.cat));
+      btn.addEventListener('click', () => {
+        const partnerId = btn.dataset.cat;
+        this.setPartnerCat(partnerId);
+        this.callbacks.onSelectPartnerCat?.(this.selectedPartnerCat);
+      });
     });
 
     // Pause
@@ -653,25 +693,25 @@ export class HudSystem {
     this.els.btnResume?.addEventListener('click', () => this.callbacks.onResume?.());
     this.els.btnPauseRestart?.addEventListener('click', () => this.callbacks.onRestartRound?.());
 
-    // Start Game buttons
+    // Start Game buttons (Byte is always playable + chosen partner)
     this.els.btnStartRush.addEventListener('click', () => {
       this.mode = 'rush';
-      this.activeCatId = this.selectedStartCat;
+      this.activeCatId = this.primaryCatId;
       this.resetScore();
       this.hideStartScreen();
       this._syncModeUi();
       this._syncActiveCatUi();
-      this.callbacks.onStartGame?.('rush', this.selectedStartCat, this.selectedLevelId);
+      this.callbacks.onStartGame?.('rush', this.primaryCatId, this.selectedLevelId, this.selectedPartnerCat);
     });
 
     this.els.btnStartSandbox.addEventListener('click', () => {
       this.mode = 'sandbox';
-      this.activeCatId = this.selectedStartCat;
+      this.activeCatId = this.primaryCatId;
       this.resetScore();
       this.hideStartScreen();
       this._syncModeUi();
       this._syncActiveCatUi();
-      this.callbacks.onStartGame?.('sandbox', this.selectedStartCat, this.selectedLevelId);
+      this.callbacks.onStartGame?.('sandbox', this.primaryCatId, this.selectedLevelId, this.selectedPartnerCat);
     });
 
     // Collapsible Chaos Checklist
@@ -770,19 +810,11 @@ export class HudSystem {
       this._syncToolbarToggles();
     });
 
-    // Bottom-left Tag-Team Switcher
-    this.els.catRoster?.querySelectorAll('.bc-cat-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const catId = btn.dataset.cat;
-        if (!catId || !CAT_SPECS[catId]) return;
-        this.activeCatId = catId;
-        this._syncActiveCatUi();
-        this.callbacks.onSwitchCat?.(catId);
-      });
-    });
+    // Bottom-left Tag-Team Switcher (Byte + chosen partner)
+    this._bindRosterPills();
 
     this.els.btnSwapCat.addEventListener('click', () => {
-      const target = getNextCharacterId(this.activeCatId);
+      const target = this._getOtherRosterCatId(this.activeCatId);
       this.activeCatId = target;
       this._syncActiveCatUi();
       this.callbacks.onSwitchCat?.(target);
@@ -1059,19 +1091,17 @@ export class HudSystem {
   }
 
   _syncActiveCatUi() {
-    const coopCatId = this.coopActive ? getNextCharacterId(this.activeCatId) : null;
+    const otherCatId = this._getOtherRosterCatId(this.activeCatId);
     this.els.catRoster?.querySelectorAll('.bc-cat-pill').forEach((pill) => {
       const id = pill.dataset.cat;
       const statusEl = pill.querySelector('.bc-cat-pill-status');
       const isPrimary = id === this.activeCatId;
-      const isCoopSecond = Boolean(this.coopActive && id === coopCatId && !isPrimary);
+      const isCoopSecond = Boolean(this.coopActive && id === otherCatId && !isPrimary);
 
       pill.classList.toggle('is-active', isPrimary || isCoopSecond);
       if (!statusEl) return;
       if (this.coopActive) {
-        if (isPrimary) statusEl.textContent = 'PLAYER 1';
-        else if (isCoopSecond) statusEl.textContent = 'PLAYER 2';
-        else statusEl.textContent = this.buddyAIEnabled ? 'BUDDY AI' : 'RESTING';
+        statusEl.textContent = isPrimary ? 'PLAYER 1' : 'PLAYER 2';
       } else {
         statusEl.textContent = isPrimary
           ? 'ACTIVE'
@@ -1137,10 +1167,12 @@ export class HudSystem {
     if (!action) return;
     switch (action) {
       case 'select_byte':
-        this.setStartCat(getNextCharacterId(this.selectedStartCat, -1));
+        this.setPartnerCat(getNextPartnerId(this.selectedPartnerCat, -1));
+        this.callbacks.onSelectPartnerCat?.(this.selectedPartnerCat);
         break;
       case 'select_orange':
-        this.setStartCat(getNextCharacterId(this.selectedStartCat, 1));
+        this.setPartnerCat(getNextPartnerId(this.selectedPartnerCat, 1));
+        this.callbacks.onSelectPartnerCat?.(this.selectedPartnerCat);
         break;
       case 'start_rush':
         this.els.btnStartRush?.click();

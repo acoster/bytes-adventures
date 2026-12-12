@@ -170,6 +170,7 @@ export function normalizeCharacterDescriptor(raw) {
   return {
     id,
     name: String(raw.name || id),
+    role: raw.role === 'primary' ? 'primary' : 'partner',
     breed: String(raw.breed || 'House Cat'),
     tagline: String(raw.tagline || ''),
     perk: String(raw.perk || raw.tagline || ''),
@@ -221,12 +222,29 @@ export function listCharacterIds() {
   return [...CAT_ORDER];
 }
 
-export function getNextCharacterId(currentId, step = 1) {
-  if (CAT_ORDER.length === 0) return DEFAULT_CAT_ID;
-  const idx = CAT_ORDER.indexOf(currentId);
+export function getPrimaryCharacterId() {
+  return CAT_ORDER.find((id) => CAT_SPECS[id]?.role === 'primary') || DEFAULT_CAT_ID;
+}
+
+export function getPartnerCharacterIds() {
+  const primaryId = getPrimaryCharacterId();
+  return CAT_ORDER.filter((id) => id !== primaryId);
+}
+
+export function getNextPartnerId(currentId, step = 1) {
+  const partners = getPartnerCharacterIds();
+  if (partners.length === 0) return getPrimaryCharacterId();
+  const idx = partners.indexOf(currentId);
   const start = idx >= 0 ? idx : 0;
-  const nextIdx = (start + step + CAT_ORDER.length) % CAT_ORDER.length;
-  return CAT_ORDER[nextIdx];
+  return partners[(start + step + partners.length) % partners.length];
+}
+
+export function getNextCharacterId(currentId, step = 1, order = CAT_ORDER) {
+  if (!order || order.length === 0) return DEFAULT_CAT_ID;
+  const idx = order.indexOf(currentId);
+  const start = idx >= 0 ? idx : 0;
+  const nextIdx = (start + step + order.length) % order.length;
+  return order[nextIdx];
 }
 
 /**

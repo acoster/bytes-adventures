@@ -67,6 +67,7 @@ class BasementCatastropheGame {
       events: this.events,
     });
 
+    this._initialPartnerCat = save.lastPartnerCat;
     this._initSystems();
     this.sound.setMuted(save.soundMuted);
     this.sound.setMusicEnabled(save.musicEnabled);
@@ -74,7 +75,7 @@ class BasementCatastropheGame {
       soundMuted: save.soundMuted,
       musicEnabled: save.musicEnabled,
       buddyAIEnabled: save.buddyAIEnabled,
-      startCat: save.lastCat,
+      partnerCat: this.catSystem.partnerCatId,
     });
     this.loadLevel(this.currentLevelId);
     this._bindPauseControls();
@@ -238,6 +239,7 @@ class BasementCatastropheGame {
       events: this.events,
       camera: this.camera,
       domElement: this.renderer.domElement,
+      partnerCatId: this._initialPartnerCat,
     });
     this.catSystem.setInputEnabled(false);
     this.catSystem.setMenuCameraMode(true);
@@ -267,6 +269,11 @@ class BasementCatastropheGame {
           }
           updateSave({ lastLevel: levelId });
         },
+        onSelectPartnerCat: (partnerId) => {
+          this.sound.unlock();
+          const chosen = this.catSystem.setPartnerCat(partnerId);
+          updateSave({ lastPartnerCat: chosen });
+        },
         onSwitchLevel: (levelId) => {
           this.sound.unlock();
           this.loadLevel(levelId);
@@ -275,11 +282,12 @@ class BasementCatastropheGame {
           }
           updateSave({ lastLevel: levelId });
         },
-        onStartGame: (selectedMode, startingCat, levelId) => {
+        onStartGame: (selectedMode, startingCat, levelId, partnerCat = null) => {
           this.sound.unlock();
-          this.startGame(selectedMode, startingCat, levelId);
+          this.startGame(selectedMode, startingCat, levelId, partnerCat);
           updateSave({
             lastCat: CAT_SPECS[startingCat] ? startingCat : DEFAULT_CAT_ID,
+            lastPartnerCat: this.catSystem.partnerCatId,
             lastLevel: this.currentLevelId,
           });
         },
@@ -362,7 +370,11 @@ class BasementCatastropheGame {
     }
   }
 
-  startGame(selectedMode = 'rush', startingCat = DEFAULT_CAT_ID, levelId = null) {
+  startGame(selectedMode = 'rush', startingCat = DEFAULT_CAT_ID, levelId = null, partnerCat = null) {
+    if (partnerCat) {
+      this.catSystem.setPartnerCat(partnerCat);
+      this.hud.setPartnerCat(this.catSystem.partnerCatId);
+    }
     if (levelId && levelId !== this.currentLevelId) {
       this.loadLevel(levelId);
     } else {

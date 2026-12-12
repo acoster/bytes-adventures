@@ -1,6 +1,7 @@
 {
   "id": "byte",
   "name": "Byte",
+  "role": "primary",
   "breed": "Russian Blue",
   "tagline": "Agile Shelf-Stalker & Cable Menace",
   "perk": "Balanced Agility & Speed · Shelf Stalker",

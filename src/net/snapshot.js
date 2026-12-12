@@ -11,15 +11,14 @@
  * 9 KB, under the 16 KB that every browser's data channel accepts in one message.
  */
 
-import { CAT_ORDER } from '../core/constants.js';
-import '../characters/index.js';
+import { getPrimaryCharacterId, getPartnerCharacterIds } from '../characters/index.js';
 
 export const SNAPSHOT_MAGIC = 7337;
 const HEADER = 5;
 const CAT_STRIDE = 12;
 const PROP_STRIDE = 15;
 export const MAX_PROPS_PER_SNAPSHOT = 220;
-export { CAT_ORDER };
+export const CAT_ORDER = [getPrimaryCharacterId(), getPartnerCharacterIds()[0]];
 
 const MODE_CODES = { menu: 0, rush: 1, sandbox: 2, gameover: 3 };
 const MODE_NAMES = ['menu', 'rush', 'sandbox', 'gameover'];
@@ -30,15 +29,16 @@ const CAT_CROUCH = 4;
 const PROP_SLEEPING = 1;
 const PROP_VISIBLE = 2;
 
-export function encodeSnapshot({ seq, timeRemaining, mode, cats, props }) {
-  const buf = new Float32Array(HEADER + CAT_ORDER.length * CAT_STRIDE + props.length * PROP_STRIDE);
+export function encodeSnapshot({ seq, timeRemaining, mode, cats, props, catOrder = null }) {
+  const order = Array.isArray(catOrder) && catOrder.length > 0 ? catOrder : Object.keys(cats);
+  const buf = new Float32Array(HEADER + order.length * CAT_STRIDE + props.length * PROP_STRIDE);
   buf[0] = SNAPSHOT_MAGIC;
   buf[1] = seq;
   buf[2] = timeRemaining;
   buf[3] = MODE_CODES[mode] ?? 0;
   buf[4] = props.length;
   let o = HEADER;
-  for (const id of CAT_ORDER) {
+  for (const id of order) {
     const c = cats[id];
     const b = c.body;
     const s = c.getNetState();
@@ -87,12 +87,12 @@ export function isSnapshot(data) {
  * Decodes a snapshot. Calls onCat(id, state) for each cat and onProp(index, view, offset)
  * for each prop so the caller can write straight into physics bodies.
  */
-export function decodeSnapshot(data, { onHeader, onCat, onProp }) {
+export function decodeSnapshot(data, { onHeader, onCat, onProp, catOrder = CAT_ORDER }) {
   const buf = new Float32Array(data);
   const count = buf[4] | 0;
   onHeader?.({ seq: buf[1], timeRemaining: buf[2], mode: MODE_NAMES[buf[3] | 0] || 'menu', count });
   let o = HEADER;
-  for (const id of CAT_ORDER) {
+  for (const id of catOrder) {
     const flags = buf[o + 7] | 0;
     onCat?.(id, {
       px: buf[o], py: buf[o + 1], pz: buf[o + 2],
