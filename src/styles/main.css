@@ -608,15 +608,9 @@ canvas {
   background: rgba(246, 239, 228, 0.09);
 }
 
-.bc-cat-pill.is-active[data-cat='byte'] {
-  background: var(--bc-steel-soft);
-  border-color: var(--bc-steel);
-  color: var(--bc-cream);
-}
-
-.bc-cat-pill.is-active[data-cat='orange'] {
-  background: var(--bc-marmalade-soft);
-  border-color: var(--bc-marmalade);
+.bc-cat-pill.is-active {
+  background: var(--cat-accent-soft, var(--bc-steel-soft));
+  border-color: var(--cat-accent, var(--bc-steel));
   color: var(--bc-cream);
 }
 
@@ -980,8 +974,8 @@ canvas {
 /* Character Picker Grid */
 .bc-cat-picker-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 10px;
 }
 
 .bc-cat-choice {
@@ -989,14 +983,14 @@ canvas {
   background: rgba(246, 239, 228, 0.035);
   border: 1.5px solid var(--bc-border);
   border-radius: var(--bc-radius-md);
-  padding: 14px;
+  padding: 12px;
   text-align: left;
   color: var(--bc-cream);
   font-family: var(--bc-font-sans);
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 11px;
   transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
@@ -1005,19 +999,14 @@ canvas {
   transform: translateY(-1px);
 }
 
-.bc-cat-choice[data-cat='byte'].is-selected {
-  background: var(--bc-steel-soft);
-  border-color: var(--bc-steel);
-}
-
-.bc-cat-choice[data-cat='orange'].is-selected {
-  background: var(--bc-marmalade-soft);
-  border-color: var(--bc-marmalade);
+.bc-cat-choice.is-selected {
+  background: var(--cat-accent-soft, var(--bc-steel-soft));
+  border-color: var(--cat-accent, var(--bc-steel));
 }
 
 .bc-cat-portrait {
-  width: 68px;
-  height: 68px;
+  width: 60px;
+  height: 60px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1076,12 +1065,8 @@ canvas {
 .bc-cat-perk {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--bc-amber);
+  color: var(--cat-perk-color, var(--bc-amber));
   margin-top: 2px;
-}
-
-.bc-cat-choice[data-cat='byte'] .bc-cat-perk {
-  color: #8eb6d4;
 }
 
 /* Start Screen Buddy AI Toggle */

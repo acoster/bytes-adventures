@@ -11,6 +11,7 @@ const DEFAULTS = {
   musicEnabled: true,
   buddyAIEnabled: true,
   lastCat: 'byte',
+  lastPartnerCat: 'orange',
   lastLevel: null,
   bestScores: {}, // levelId -> best 3:00 Rush score
 };
@@ -40,7 +41,11 @@ function read() {
       soundMuted: parsed.soundMuted === true,
       musicEnabled: parsed.musicEnabled !== false,
       buddyAIEnabled: parsed.buddyAIEnabled !== false,
-      lastCat: parsed.lastCat === 'orange' ? 'orange' : 'byte',
+      lastCat: typeof parsed.lastCat === 'string' && parsed.lastCat ? parsed.lastCat : 'byte',
+      lastPartnerCat:
+        typeof parsed.lastPartnerCat === 'string' && parsed.lastPartnerCat
+          ? parsed.lastPartnerCat
+          : 'orange',
       lastLevel: typeof parsed.lastLevel === 'string' ? parsed.lastLevel : null,
       bestScores,
     };

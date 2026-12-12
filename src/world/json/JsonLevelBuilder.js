@@ -208,6 +208,15 @@ export function normalizeJsonMap(raw) {
       exposure: typeof m.exposure === 'number' ? m.exposure : 0.94,
       byteStart: Array.isArray(m.byteStart) ? [...m.byteStart] : [-0.9, 0.35, 1.2],
       orangeStart: Array.isArray(m.orangeStart) ? [...m.orangeStart] : [0.9, 0.35, 1.2],
+      ...(m.catStarts && typeof m.catStarts === 'object'
+        ? {
+            catStarts: Object.fromEntries(
+              Object.entries(m.catStarts)
+                .filter(([, pos]) => Array.isArray(pos) && pos.length >= 3)
+                .map(([cid, pos]) => [cid, [...pos]])
+            ),
+          }
+        : {}),
       menuOrbitCenter: Array.isArray(m.menuOrbitCenter) ? [...m.menuOrbitCenter] : [0, 0.7, 0],
       menuOrbitRadius: typeof m.menuOrbitRadius === 'number' ? m.menuOrbitRadius : 5.0,
       menuOrbitHeight: typeof m.menuOrbitHeight === 'number' ? m.menuOrbitHeight : 2.2,
@@ -319,6 +328,13 @@ export function toLevelConfig(rawMap) {
     exposure: meta.exposure,
     byteStart: [...meta.byteStart],
     orangeStart: [...meta.orangeStart],
+    ...(meta.catStarts
+      ? {
+          catStarts: Object.fromEntries(
+            Object.entries(meta.catStarts).map(([cid, pos]) => [cid, [...pos]])
+          ),
+        }
+      : {}),
     menuOrbitCenter: [...meta.menuOrbitCenter],
     menuOrbitRadius: meta.menuOrbitRadius,
     menuOrbitHeight: meta.menuOrbitHeight,

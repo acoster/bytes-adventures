@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getCharacterSpec } from '../characters/index.js';
 import { disposeHierarchy } from '../core/gfxUtils.js';
 
 const _lookTarget = new THREE.Vector3();
@@ -646,7 +647,7 @@ export class VfxSystem {
    * Cat 'swipe': crisp white/amber impact puff!
    */
   _spawnSwipePuff(origin, catId) {
-    const accent = catId === 'orange' ? 0xe87a24 : 0xf59e0b;
+    const accent = getCharacterSpec(catId)?.vfx?.swipeAccentColor ?? 0xf59e0b;
     const count = 9;
     for (let i = 0; i < count; i++) {
       const isSpark = i < 4;
@@ -740,8 +741,9 @@ export class VfxSystem {
    * Cat 'meow': floating tiny 3D musical note / speech ring rising from the cat!
    */
   _spawnMeowNote(origin, catId) {
-    const noteHex = catId === 'orange' ? 0xe87a24 : 0x34d399;
-    const ringHex = catId === 'orange' ? 0xf59e0b : 0x6d8fa8;
+    const vfx = getCharacterSpec(catId)?.vfx;
+    const noteHex = vfx?.meowNoteColor ?? 0x34d399;
+    const ringHex = vfx?.meowRingColor ?? 0x6d8fa8;
 
     const noteMat = new THREE.MeshBasicMaterial({
       color: noteHex,

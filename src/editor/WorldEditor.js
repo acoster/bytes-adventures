@@ -3,7 +3,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import './editor.css';
 
-import { LEVELS, LEVEL_ORDER } from '../core/constants.js';
+import { LEVELS, LEVEL_ORDER, CAT_SPECS, CAT_ORDER, DEFAULT_CAT_ID } from '../core/constants.js';
+import '../characters/index.js';
 import {
   getJsonMap,
   isJsonLevel,
@@ -96,12 +97,15 @@ export class WorldEditor {
     this.placeMarker.renderOrder = 999;
     this.helpersGroup.add(this.placeMarker);
 
-    // Spawn markers (Byte & Orange)
+    // Spawn markers for all registered characters
     this.spawnMarkers = new THREE.Group();
     this.helpersGroup.add(this.spawnMarkers);
-    this.byteMarker = this._makeSpawnMarker('byte', 0x60a5fa);
-    this.orangeMarker = this._makeSpawnMarker('orange', 0xf97316);
-    this.spawnMarkers.add(this.byteMarker, this.orangeMarker);
+    this.spawnMarkerById = new Map();
+    for (const id of CAT_ORDER) {
+      const marker = this._makeSpawnMarker(id, CAT_SPECS[id]?.ui?.editorColor ?? 0x60a5fa);
+      this.spawnMarkerById.set(id, marker);
+      this.spawnMarkers.add(marker);
+    }
 
     // Collider wireframe overlay group
     this.colliderGroup = new THREE.Group();
@@ -438,13 +442,34 @@ export class WorldEditor {
     this.renderUI();
   }
 
+  _getCatSpawnPos(map, catId) {
+    const cfg = LEVELS[this.game.currentLevelId];
+    const explicit =
+      map?.meta?.catStarts?.[catId] ||
+      map?.meta?.[`${catId}Start`] ||
+      cfg?.catStarts?.[catId] ||
+      cfg?.[`${catId}Start`];
+    if (Array.isArray(explicit) && explicit.length >= 3) return explicit;
+    const ctrl = this.game.catSystem?.controllers?.[catId];
+    if (ctrl && Array.isArray(ctrl.startPos)) return ctrl.startPos;
+    return CAT_SPECS[catId]?.startPos || [0, 0.35, 1.0];
+  }
+
+  _setCatSpawnPos(map, catId, pos) {
+    if (catId === 'byte' || catId === 'orange') {
+      map.meta[`${catId}Start`] = [...pos];
+    } else {
+      map.meta.catStarts ||= {};
+      map.meta.catStarts[catId] = [...pos];
+    }
+  }
+
   _syncSpawnMarkers() {
     const map = this.currentMap;
-    const cfg = LEVELS[this.game.currentLevelId];
-    const b = map?.meta?.byteStart || cfg?.byteStart || [-0.8, 0.35, 0.8];
-    const o = map?.meta?.orangeStart || cfg?.orangeStart || [0.8, 0.35, 0.8];
-    this.byteMarker.position.set(b[0], 0.02, b[2]);
-    this.orangeMarker.position.set(o[0], 0.02, o[2]);
+    for (const [id, marker] of this.spawnMarkerById) {
+      const p = this._getCatSpawnPos(map, id);
+      marker.position.set(p[0], 0.02, p[2]);
+    }
     this.spawnMarkers.visible = Boolean(map);
   }
 
@@ -497,7 +522,7 @@ export class WorldEditor {
   _findObjectForRef(ref) {
     if (!ref) return null;
     if (ref.kind === 'spawn') {
-      return ref.id === 'byte' ? this.byteMarker : this.orangeMarker;
+      return this.spawnMarkerById.get(ref.id) || null;
     }
     if (ref.kind === 'prop' || ref.kind === 'override') {
       return this.game.registry.propById.get(ref.id)?.mesh || null;
@@ -596,8 +621,7 @@ export class WorldEditor {
 
     const next = cloneJson(map);
     if (this.selected.kind === 'spawn') {
-      const key = this.selected.id === 'byte' ? 'byteStart' : 'orangeStart';
-      next.meta[key] = [round3(obj.position.x), 0.35, round3(obj.position.z)];
+      this._setCatSpawnPos(next, this.selected.id, [round3(obj.position.x), 0.35, round3(obj.position.z)]);
       this._applyMapAndRebuild(next, false);
       return;
     }
@@ -1238,12 +1262,12 @@ export class WorldEditor {
     return `
       <div>
         <div class="we-section-title">Cat Spawns</div>
-        <div class="we-outliner-item ${isSel('spawn', 'byte')}" data-action="select-item" data-kind="spawn" data-id="byte">
-          <span>Byte Spawn</span><span class="we-badge">cat</span>
-        </div>
-        <div class="we-outliner-item ${isSel('spawn', 'orange')}" data-action="select-item" data-kind="spawn" data-id="orange">
-          <span>Orange Spawn</span><span class="we-badge">cat</span>
-        </div>
+        ${CAT_ORDER.map(
+          (id) => `
+          <div class="we-outliner-item ${isSel('spawn', id)}" data-action="select-item" data-kind="spawn" data-id="${escapeHtml(id)}">
+            <span>${escapeHtml(CAT_SPECS[id]?.name || id)} Spawn</span><span class="we-badge">cat</span>
+          </div>`
+        ).join('')}
       </div>
       ${renderList('Scripted Anchors', 'anchor', map.anchors || [], (a) => a.type)}
       ${renderList('Rooms', 'room', map.rooms, (r) => r.floor || 'floor')}
@@ -1320,10 +1344,10 @@ export class WorldEditor {
 
     const { kind, id } = this.selected;
     if (kind === 'spawn') {
-      const key = id === 'byte' ? 'byteStart' : 'orangeStart';
-      const pos = map.meta[key];
+      const pos = this._getCatSpawnPos(map, id);
+      const label = CAT_SPECS[id]?.name || id;
       return `
-        <div class="we-section-title">${id === 'byte' ? 'Byte' : 'Orange'} Spawn Point</div>
+        <div class="we-section-title">${escapeHtml(label)} Spawn Point</div>
         <div class="we-row">
           <label>Position [X, Y, Z]</label>
           <div class="we-vec3">
@@ -1825,8 +1849,9 @@ export class WorldEditor {
         const map = this.currentMap;
         if (!map || this.selected?.kind !== 'spawn') return;
         const next = cloneJson(map);
-        const key = this.selected.id === 'byte' ? 'byteStart' : 'orangeStart';
-        next.meta[key][Number(el.dataset.spawnAxis)] = Number(el.value) || 0;
+        const pos = [...this._getCatSpawnPos(next, this.selected.id)];
+        pos[Number(el.dataset.spawnAxis)] = Number(el.value) || 0;
+        this._setCatSpawnPos(next, this.selected.id, pos);
         this._applyMapAndRebuild(next, true);
       });
     });

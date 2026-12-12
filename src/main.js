@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import './styles/main.css';
 
-import { LEVELS, DEFAULT_LEVEL_ID } from './core/constants.js';
+import { LEVELS, DEFAULT_LEVEL_ID, CAT_SPECS, DEFAULT_CAT_ID } from './core/constants.js';
 import { EventBus } from './core/events.js';
 import { WorldRegistry } from './core/registry.js';
 import { buildLevel } from './levels/index.js';
-import { LOW_GFX } from './core/gfxQuality.js';
+import './characters/index.js';
+import { LOW_GFX, shouldDisableShadows, getWebGLRendererName } from './core/gfxQuality.js';
 import { MeshBatcher } from './core/MeshBatcher.js';
 
 import { CatSystem } from './cats/CatSystem.js';
@@ -66,6 +67,7 @@ class BasementCatastropheGame {
       events: this.events,
     });
 
+    this._initialPartnerCat = save.lastPartnerCat;
     this._initSystems();
     this.sound.setMuted(save.soundMuted);
     this.sound.setMusicEnabled(save.musicEnabled);
@@ -73,7 +75,7 @@ class BasementCatastropheGame {
       soundMuted: save.soundMuted,
       musicEnabled: save.musicEnabled,
       buddyAIEnabled: save.buddyAIEnabled,
-      startCat: save.lastCat,
+      partnerCat: this.catSystem.partnerCatId,
     });
     this.loadLevel(this.currentLevelId);
     this._bindPauseControls();
@@ -152,7 +154,9 @@ class BasementCatastropheGame {
     this.renderer.setPixelRatio(this._getSafeRenderScale());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.shadowMap.enabled = !LOW_GFX;
+    const gl = this.renderer.getContext();
+    const shadowsDisabled = shouldDisableShadows(gl);
+    this.renderer.shadowMap.enabled = !shadowsDisabled;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = LEVELS[DEFAULT_LEVEL_ID].exposure;
@@ -162,14 +166,20 @@ class BasementCatastropheGame {
       'webglcontextlost',
       (e) => {
         e.preventDefault();
-        console.warn('[WebGL] Context lost — attempting automatic restore');
+        const gpu = getWebGLRendererName(this.renderer.getContext());
+        if (this.renderer.shadowMap.enabled) {
+          this.renderer.shadowMap.enabled = false;
+        }
+        console.warn('[WebGL] Context lost — attempting automatic restore (shadows disabled)', gpu);
       },
       false
     );
     canvas.addEventListener(
       'webglcontextrestored',
       () => {
-        this.renderer.shadowMap.needsUpdate = true;
+        if (this.renderer.shadowMap.enabled) {
+          this.renderer.shadowMap.needsUpdate = true;
+        }
       },
       false
     );
@@ -195,8 +205,9 @@ class BasementCatastropheGame {
     const catBodies = new Set();
     if (this.catSystem) {
       const cats = this.catSystem.getCats();
-      if (cats.byte?.body) catBodies.add(cats.byte.body);
-      if (cats.orange?.body) catBodies.add(cats.orange.body);
+      for (const cat of Object.values(cats)) {
+        if (cat?.body) catBodies.add(cat.body);
+      }
     }
 
     this.batcher.clear();
@@ -236,6 +247,7 @@ class BasementCatastropheGame {
       events: this.events,
       camera: this.camera,
       domElement: this.renderer.domElement,
+      partnerCatId: this._initialPartnerCat,
     });
     this.catSystem.setInputEnabled(false);
     this.catSystem.setMenuCameraMode(true);
@@ -265,6 +277,11 @@ class BasementCatastropheGame {
           }
           updateSave({ lastLevel: levelId });
         },
+        onSelectPartnerCat: (partnerId) => {
+          this.sound.unlock();
+          const chosen = this.catSystem.setPartnerCat(partnerId);
+          updateSave({ lastPartnerCat: chosen });
+        },
         onSwitchLevel: (levelId) => {
           this.sound.unlock();
           this.loadLevel(levelId);
@@ -273,10 +290,14 @@ class BasementCatastropheGame {
           }
           updateSave({ lastLevel: levelId });
         },
-        onStartGame: (selectedMode, startingCat, levelId) => {
+        onStartGame: (selectedMode, startingCat, levelId, partnerCat = null) => {
           this.sound.unlock();
-          this.startGame(selectedMode, startingCat, levelId);
-          updateSave({ lastCat: startingCat === 'orange' ? 'orange' : 'byte', lastLevel: this.currentLevelId });
+          this.startGame(selectedMode, startingCat, levelId, partnerCat);
+          updateSave({
+            lastCat: CAT_SPECS[startingCat] ? startingCat : DEFAULT_CAT_ID,
+            lastPartnerCat: this.catSystem.partnerCatId,
+            lastLevel: this.currentLevelId,
+          });
         },
         onSwitchCat: (catId) => {
           this.sound.unlock();
@@ -357,7 +378,11 @@ class BasementCatastropheGame {
     }
   }
 
-  startGame(selectedMode = 'rush', startingCat = 'byte', levelId = null) {
+  startGame(selectedMode = 'rush', startingCat = DEFAULT_CAT_ID, levelId = null, partnerCat = null) {
+    if (partnerCat) {
+      this.catSystem.setPartnerCat(partnerCat);
+      this.hud.setPartnerCat(this.catSystem.partnerCatId);
+    }
     if (levelId && levelId !== this.currentLevelId) {
       this.loadLevel(levelId);
     } else {
@@ -546,7 +571,7 @@ class BasementCatastropheGame {
     this.hud.update(dt, {
       timeRemaining: this.timeRemaining,
       mode: this.mode,
-      activeCatId: activeCat ? activeCat.id : 'byte',
+      activeCatId: activeCat ? activeCat.id : DEFAULT_CAT_ID,
       nearbyInteractable,
       buddyAIEnabled: this.buddyAIEnabled,
       gamepadActive: gpFrame.gamepadActive,

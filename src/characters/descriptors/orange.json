@@ -1,0 +1,63 @@
+{
+  "id": "orange",
+  "name": "Orange",
+  "role": "partner",
+  "breed": "Orange Tabby",
+  "tagline": "One Shared Braincell, Maximum Knockback",
+  "perk": "Heavy Knockback Slam · Power Wrecker",
+  "physics": {
+    "mass": 6.0,
+    "moveSpeed": 5.1,
+    "sprintSpeed": 7.8,
+    "jumpImpulse": 6.0,
+    "swipeForce": 9.4,
+    "scale": [1.14, 1.04, 1.08],
+    "startPos": [0.8, 0.35, 0.8],
+    "startYawOffset": 0.18
+  },
+  "appearance": {
+    "coatStyle": "tabby",
+    "bodyBuild": "chonky",
+    "coatPrimary": "#e67e22",
+    "coatSecondary": "#b84b0b",
+    "coatBelly": "#f7dfc2",
+    "eyeColor": "#f5b935",
+    "noseColor": "#e07a7a",
+    "innerEarColor": "#f2a7a0",
+    "whiskerColor": "#fff8ee",
+    "hasSocks": true,
+    "hasTabbyM": true,
+    "hasFluffyBib": true,
+    "tailStyle": "ringed",
+    "meowHeadTiltSign": -1,
+    "collar": null
+  },
+  "vfx": {
+    "indicatorColor": "#ffa630",
+    "slashColor": "#ffcf70",
+    "swipeAccentColor": "#e87a24",
+    "meowNoteColor": "#e87a24",
+    "meowRingColor": "#f59e0b"
+  },
+  "audio": {
+    "meowBaseHz": 430,
+    "meowDuration": 0.48,
+    "meowVibratoHz": 24,
+    "meowVibratoEndHz": 6.2,
+    "meowVibratoDepth": 18,
+    "meowFormant1": [520, 980, 580],
+    "meowFormant2": [1350, 2050, 1250],
+    "swipeHeavy": true,
+    "swipePitchScale": 1.0,
+    "jumpHz": [210, 430],
+    "switchChirpHz": [392, 493.88]
+  },
+  "ui": {
+    "accentColor": "#e87a24",
+    "accentSoft": "rgba(232, 122, 36, 0.22)",
+    "perkColor": "#f59e0b",
+    "avatarBg": "#2c2119",
+    "avatarStroke": "#e87a24",
+    "editorColor": "#f97316"
+  }
+}

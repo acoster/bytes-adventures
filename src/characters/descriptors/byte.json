@@ -1,0 +1,69 @@
+{
+  "id": "byte",
+  "name": "Byte",
+  "role": "primary",
+  "breed": "Russian Blue",
+  "tagline": "Agile Shelf-Stalker & Cable Menace",
+  "perk": "Balanced Agility & Speed · Shelf Stalker",
+  "physics": {
+    "mass": 4.2,
+    "moveSpeed": 5.8,
+    "sprintSpeed": 8.6,
+    "jumpImpulse": 6.7,
+    "swipeForce": 6.8,
+    "scale": [0.95, 1.0, 1.02],
+    "startPos": [-0.8, 0.35, 0.8],
+    "startYawOffset": -0.18
+  },
+  "appearance": {
+    "coatStyle": "russian_blue",
+    "bodyBuild": "sleek",
+    "coatPrimary": "#969a9f",
+    "coatSecondary": "#83878d",
+    "coatBelly": "#acafb5",
+    "eyeColor": "#9ed670",
+    "noseColor": "#3b3e44",
+    "innerEarColor": "#ab9a9e",
+    "whiskerColor": "#dde7f5",
+    "hasSocks": false,
+    "hasTabbyM": false,
+    "hasFluffyBib": false,
+    "tailStyle": "solid_tip",
+    "meowHeadTiltSign": 1,
+    "collar": {
+      "color": "#568a5a",
+      "trimColor": "#dcf2df",
+      "trimEmissive": "#79c98b",
+      "claspColor": "#c2e83a",
+      "claspEmissive": "#8eb81d"
+    }
+  },
+  "vfx": {
+    "indicatorColor": "#38e58c",
+    "slashColor": "#9ef7d4",
+    "swipeAccentColor": "#f59e0b",
+    "meowNoteColor": "#34d399",
+    "meowRingColor": "#6d8fa8"
+  },
+  "audio": {
+    "meowBaseHz": 620,
+    "meowDuration": 0.34,
+    "meowVibratoHz": 7.5,
+    "meowVibratoEndHz": null,
+    "meowVibratoDepth": 6,
+    "meowFormant1": [680, 1280, 740],
+    "meowFormant2": [1750, 2550, 1600],
+    "swipeHeavy": false,
+    "swipePitchScale": 1.0,
+    "jumpHz": [265, 545],
+    "switchChirpHz": [523.25, 659.25]
+  },
+  "ui": {
+    "accentColor": "#6d8fa8",
+    "accentSoft": "rgba(109, 143, 168, 0.22)",
+    "perkColor": "#8eb6d4",
+    "avatarBg": "#272b2f",
+    "avatarStroke": "#78b37d",
+    "editorColor": "#60a5fa"
+  }
+}

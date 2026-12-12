@@ -226,48 +226,57 @@ function enableShadows(obj) {
 }
 
 /**
- * Builds an articulated, expressive 3D cat rig for either Byte (Russian Blue)
- * or Orange (Orange Tabby).
+ * Builds an articulated, expressive 3D cat rig from a normalized character descriptor.
  *
  * Coordinate alignment:
  * - Returned `THREE.Group` origin `(0, 0, 0)` sits at the physics collider center.
- * - Paws rest cleanly at local `y = -0.20` (`CAT_FOOT_OFFSET_Y`) for BOTH cats.
+ * - Paws rest cleanly at local `y = -0.20` (`CAT_FOOT_OFFSET_Y`) for all cats.
  * - Forward direction is `+Z`.
  * - Approximate base length ~0.52m, shoulder height ~0.28m above paws, scaled by `spec.scale`.
  */
 export function createCatModel(spec) {
-  const isOrange = spec.id === 'orange';
+  const app = spec.appearance || {};
+  const vfx = spec.vfx || {};
+  const isTabbyCoat = app.coatStyle === 'tabby';
+  const isChonky = app.bodyBuild === 'chonky';
+  const hasFluffyBib = Boolean(app.hasFluffyBib);
+  const hasTabbyM = Boolean(app.hasTabbyM);
+  const hasSocks = Boolean(app.hasSocks);
+  const tailStyle = app.tailStyle || 'solid_tip';
+  const collar = app.collar || null;
+  const meowHeadTiltSign = app.meowHeadTiltSign === -1 ? -1 : 1;
+
   const root = new THREE.Group();
   root.name = `cat_${spec.id}`;
 
   // Shared materials per cat instance (white multiplier preserves true sRGB texture brightness)
-  const coatMap = isOrange ? getTabbyBodyTexture() : getRussianBlueTexture();
-  const headMap = isOrange ? getTabbyHeadTexture() : coatMap;
+  const coatMap = isTabbyCoat ? getTabbyBodyTexture() : getRussianBlueTexture();
+  const headMap = isTabbyCoat ? getTabbyHeadTexture() : coatMap;
 
   const coatMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: coatMap,
-    roughness: isOrange ? 0.62 : 0.56,
-    metalness: isOrange ? 0.04 : 0.06,
+    roughness: isTabbyCoat ? 0.62 : 0.56,
+    metalness: isTabbyCoat ? 0.04 : 0.06,
   });
 
   const headMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: headMap,
-    roughness: isOrange ? 0.6 : 0.54,
-    metalness: isOrange ? 0.04 : 0.06,
+    roughness: isTabbyCoat ? 0.6 : 0.54,
+    metalness: isTabbyCoat ? 0.04 : 0.06,
   });
 
   const stripeDarkMat = new THREE.MeshStandardMaterial({
     color: spec.coatSecondary,
-    roughness: isOrange ? 0.65 : 0.54,
-    metalness: isOrange ? 0.03 : 0.06,
+    roughness: isTabbyCoat ? 0.65 : 0.54,
+    metalness: isTabbyCoat ? 0.03 : 0.06,
   });
 
   const creamOrBellyMat = new THREE.MeshStandardMaterial({
     color: spec.coatBelly,
-    roughness: isOrange ? 0.72 : 0.48,
-    metalness: isOrange ? 0.02 : 0.1,
+    roughness: isTabbyCoat ? 0.72 : 0.48,
+    metalness: isTabbyCoat ? 0.02 : 0.1,
   });
 
   const innerEarMat = new THREE.MeshStandardMaterial({
@@ -299,7 +308,7 @@ export function createCatModel(spec) {
   });
 
   const whiskerMat = new THREE.MeshStandardMaterial({
-    color: isOrange ? 0xfff8ee : 0xdde7f5,
+    color: spec.whiskerColor ?? (isTabbyCoat ? 0xfff8ee : 0xdde7f5),
     roughness: 0.35,
     metalness: 0.1,
   });
@@ -309,7 +318,7 @@ export function createCatModel(spec) {
   // =========================================================================
   const indicatorGroup = new THREE.Group();
   indicatorGroup.position.set(0, CAT_FOOT_OFFSET_Y + 0.007, 0.01);
-  const indicatorColor = isOrange ? 0xffa630 : 0x38e58c;
+  const indicatorColor = vfx.indicatorColor ?? 0x38e58c;
 
   const ringMat = new THREE.MeshBasicMaterial({
     color: indicatorColor,
@@ -353,7 +362,7 @@ export function createCatModel(spec) {
   swipeArcGroup.visible = false;
 
   const slashMat = new THREE.MeshBasicMaterial({
-    color: isOrange ? 0xffcf70 : 0x9ef7d4,
+    color: vfx.slashColor ?? 0x9ef7d4,
     map: getSwipeSlashTexture(),
     transparent: true,
     opacity: 0.0,
@@ -416,19 +425,19 @@ export function createCatModel(spec) {
   const torsoGroup = new THREE.Group();
   bodyGroup.add(torsoGroup);
 
-  const torsoRadius = isOrange ? 0.098 : 0.082;
+  const torsoRadius = isChonky ? 0.098 : 0.082;
   const mainTorso = new THREE.Mesh(
     new THREE.CapsuleGeometry(torsoRadius, 0.23, 10, 18),
     coatMat
   );
   mainTorso.rotation.x = Math.PI * 0.5;
-  mainTorso.scale.set(isOrange ? 1.06 : 0.94, 1.0, 1.02);
+  mainTorso.scale.set(isChonky ? 1.06 : 0.94, 1.0, 1.02);
   mainTorso.position.set(0, 0.012, 0.0);
   torsoGroup.add(mainTorso);
 
   // Chest / front ribcage fullness
   const chestMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(isOrange ? 0.102 : 0.086, 16, 14),
+    new THREE.SphereGeometry(isChonky ? 0.102 : 0.086, 16, 14),
     coatMat
   );
   chestMesh.scale.set(0.96, 1.04, 1.08);
@@ -437,21 +446,21 @@ export function createCatModel(spec) {
 
   // Rounded feline haunches / rump
   const rumpMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(isOrange ? 0.104 : 0.086, 16, 14),
+    new THREE.SphereGeometry(isChonky ? 0.104 : 0.086, 16, 14),
     coatMat
   );
   rumpMesh.scale.set(1.0, 1.05, 1.1);
   rumpMesh.position.set(0, 0.022, -0.13);
   torsoGroup.add(rumpMesh);
 
-  // Underbelly (soft slate sheen on Byte, plump cream belly on Orange!)
+  // Underbelly
   const bellyMesh = new THREE.Mesh(
-    new THREE.CapsuleGeometry(isOrange ? 0.082 : 0.064, 0.19, 8, 14),
+    new THREE.CapsuleGeometry(isChonky ? 0.082 : 0.064, 0.19, 8, 14),
     creamOrBellyMat
   );
   bellyMesh.rotation.x = Math.PI * 0.5;
   bellyMesh.scale.set(1.02, 0.72, 1.0);
-  bellyMesh.position.set(0, isOrange ? -0.036 : -0.024, -0.005);
+  bellyMesh.position.set(0, isChonky ? -0.036 : -0.024, -0.005);
   torsoGroup.add(bellyMesh);
 
   // Subtle shoulder blades that give feline poise
@@ -463,8 +472,8 @@ export function createCatModel(spec) {
   scapulaR.position.x = -0.058;
   torsoGroup.add(scapulaL, scapulaR);
 
-  if (isOrange) {
-    // Fluffy cream chest bib / tuxedo-tabby ruff!
+  if (hasFluffyBib) {
+    // Fluffy chest bib / ruff
     const bibMain = new THREE.Mesh(
       new THREE.SphereGeometry(0.078, 14, 12),
       creamOrBellyMat
@@ -481,7 +490,7 @@ export function createCatModel(spec) {
     bibLower.position.set(0, -0.042, 0.212);
     torsoGroup.add(bibLower);
   } else {
-    // Sleek Russian Blue silver-slate chest crest
+    // Sleek chest crest
     const sleekBib = new THREE.Mesh(
       new THREE.SphereGeometry(0.064, 12, 12),
       creamOrBellyMat
@@ -500,8 +509,8 @@ export function createCatModel(spec) {
 
   const neckMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(
-      isOrange ? 0.062 : 0.048,
-      isOrange ? 0.076 : 0.058,
+      isChonky ? 0.062 : 0.048,
+      isChonky ? 0.076 : 0.058,
       0.085,
       14
     ),
@@ -511,14 +520,15 @@ export function createCatModel(spec) {
   neckMesh.position.set(0, 0.025, 0.02);
   neckPivot.add(neckMesh);
 
-  // Byte's signature greenish outdoor collar with reflective front trim & lime side clasp
-  if (!isOrange) {
+  // Optional collar (rendered only when descriptor defines `appearance.collar`)
+  if (collar) {
     const collarGroup = new THREE.Group();
+    collarGroup.name = 'cat_collar';
     collarGroup.position.set(0, 0.016, 0.017);
     collarGroup.rotation.x = 0.42;
 
     const collarBandMat = new THREE.MeshStandardMaterial({
-      color: spec.collarColor || 0x568a5a,
+      color: collar.color,
       roughness: 0.56,
       metalness: 0.08,
     });
@@ -529,10 +539,10 @@ export function createCatModel(spec) {
     collarBand.rotation.x = Math.PI * 0.5;
     collarGroup.add(collarBand);
 
-    // Pale mint-silver reflective trim across the front arc (+Z)
+    // Reflective trim across the front arc (+Z)
     const trimMat = new THREE.MeshStandardMaterial({
-      color: 0xdcf2df,
-      emissive: 0x79c98b,
+      color: collar.trimColor,
+      emissive: collar.trimEmissive,
       emissiveIntensity: 0.24,
       roughness: 0.28,
       metalness: 0.22,
@@ -545,10 +555,10 @@ export function createCatModel(spec) {
     frontTrim.rotation.z = Math.PI * 0.11;
     collarGroup.add(frontTrim);
 
-    // Chartreuse / lime-green side buckle clasp (visible on Byte's right neck side, matching photo)
+    // Side buckle clasp
     const claspMat = new THREE.MeshStandardMaterial({
-      color: spec.collarClaspColor || 0xc2e83a,
-      emissive: 0x8eb81d,
+      color: collar.claspColor,
+      emissive: collar.claspEmissive,
       emissiveIntensity: 0.18,
       roughness: 0.36,
       metalness: 0.06,
@@ -569,28 +579,28 @@ export function createCatModel(spec) {
   neckPivot.add(headGroup);
 
   // Main cranium
-  const headRadius = isOrange ? 0.092 : 0.081;
+  const headRadius = isChonky ? 0.092 : 0.081;
   const cranium = new THREE.Mesh(
     new THREE.SphereGeometry(headRadius, 20, 18),
     headMat
   );
   // Rotate Y by -PI/2 so UV center (u=0.5) faces directly forward (+Z) showing the tabby "M"!
   cranium.rotation.y = -Math.PI * 0.5;
-  cranium.scale.set(1.04, 0.94, isOrange ? 1.08 : 0.96);
+  cranium.scale.set(1.04, 0.94, isChonky ? 1.08 : 0.96);
   headGroup.add(cranium);
 
-  // Cheek tufts (extra chonky round cheeks on Orange, angular wedge cheekbones on Byte)
-  const cheekGeom = new THREE.SphereGeometry(isOrange ? 0.052 : 0.038, 12, 10);
-  const cheekMat = isOrange ? creamOrBellyMat : coatMat;
+  // Cheek tufts (extra chonky round cheeks vs angular wedge cheekbones)
+  const cheekGeom = new THREE.SphereGeometry(isChonky ? 0.052 : 0.038, 12, 10);
+  const cheekMat = isChonky ? creamOrBellyMat : coatMat;
   const cheekL = new THREE.Mesh(cheekGeom, cheekMat);
   cheekL.scale.set(1.12, 0.84, 0.92);
-  cheekL.position.set(isOrange ? 0.056 : 0.046, -0.018, 0.028);
+  cheekL.position.set(isChonky ? 0.056 : 0.046, -0.018, 0.028);
   const cheekR = cheekL.clone();
   cheekR.position.x = -cheekL.position.x;
   headGroup.add(cheekL, cheekR);
 
-  // Forehead M 3D subtle fur ridge accent on Orange so it reads clearly from every lighting angle
-  if (isOrange) {
+  // Forehead M 3D subtle fur ridge accent for tabby characters
+  if (hasTabbyM) {
     const mStrokeGeom = new THREE.BoxGeometry(0.008, 0.026, 0.008);
     const strokes = [
       { x: -0.024, y: 0.048, z: 0.079, rz: -0.26 },
@@ -608,8 +618,8 @@ export function createCatModel(spec) {
   }
 
   // Muzzle & peanut whisker pads
-  const muzzleMat = isOrange ? creamOrBellyMat : stripeDarkMat;
-  const padGeom = new THREE.SphereGeometry(isOrange ? 0.029 : 0.024, 12, 10);
+  const muzzleMat = isChonky ? creamOrBellyMat : stripeDarkMat;
+  const padGeom = new THREE.SphereGeometry(isChonky ? 0.029 : 0.024, 12, 10);
   const muzzleL = new THREE.Mesh(padGeom, muzzleMat);
   muzzleL.scale.set(1.05, 0.85, 1.05);
   muzzleL.position.set(0.021, -0.022, headRadius * 0.86);
@@ -643,7 +653,7 @@ export function createCatModel(spec) {
   headGroup.add(jawPivot);
 
   const chinMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(isOrange ? 0.024 : 0.020, 10, 10),
+    new THREE.SphereGeometry(isChonky ? 0.024 : 0.020, 10, 10),
     creamOrBellyMat
   );
   chinMesh.scale.set(1.1, 0.65, 1.25);
@@ -659,10 +669,10 @@ export function createCatModel(spec) {
   mouthPink.userData.noShadow = true;
   jawPivot.add(mouthPink);
 
-  // --- Expressive Eyes (Emerald Green for Byte, Bright Amber-Gold for Orange) ---
+  // --- Expressive Eyes ---
   function createEye(sideSign) {
     const eyeSocket = new THREE.Group();
-    const ex = sideSign * (isOrange ? 0.038 : 0.034);
+    const ex = sideSign * (isChonky ? 0.038 : 0.034);
     const ey = 0.012;
     const ez = headRadius * 0.83;
     eyeSocket.position.set(ex, ey, ez);
@@ -693,7 +703,7 @@ export function createCatModel(spec) {
       new THREE.SphereGeometry(0.015, 12, 12),
       pupilMat
     );
-    pupil.scale.set(isOrange ? 0.36 : 0.28, 0.88, 0.35);
+    pupil.scale.set(isChonky ? 0.36 : 0.28, 0.88, 0.35);
     pupil.position.set(0, 0, 0.0125);
     pupil.userData.noShadow = true;
     eyeSocket.add(pupil);
@@ -735,10 +745,10 @@ export function createCatModel(spec) {
   // --- Pointed Articulated Ears with Inner Triangles ---
   function createEar(sideSign) {
     const earPivot = new THREE.Group();
-    const earH = isOrange ? 0.072 : 0.086; // Russian Blue has tall graceful pointed ears!
-    const earR = isOrange ? 0.038 : 0.036;
+    const earH = isChonky ? 0.072 : 0.086; // Sleek builds have tall graceful pointed ears
+    const earR = isChonky ? 0.038 : 0.036;
     earPivot.position.set(sideSign * 0.048, headRadius * 0.68, -0.006);
-    earPivot.rotation.z = -sideSign * (isOrange ? 0.28 : 0.20);
+    earPivot.rotation.z = -sideSign * (isChonky ? 0.28 : 0.20);
     earPivot.rotation.x = 0.16;
     earPivot.rotation.y = sideSign * 0.22;
 
@@ -778,7 +788,7 @@ export function createCatModel(spec) {
     const cluster = new THREE.Group();
     cluster.position.set(sideSign * 0.032, -0.020, headRadius * 0.88);
     const angles = [0.16, -0.02, -0.18];
-    const whiskerLen = isOrange ? 0.095 : 0.088;
+    const whiskerLen = isChonky ? 0.095 : 0.088;
     const whiskerGeom = new THREE.CylinderGeometry(0.0007, 0.0016, whiskerLen, 5);
 
     for (let i = 0; i < angles.length; i++) {
@@ -805,7 +815,7 @@ export function createCatModel(spec) {
   // =========================================================================
   function createLeg({ isFront, sideSign }) {
     const upperPivot = new THREE.Group();
-    const xPos = sideSign * (isFront ? 0.066 : 0.072) * (isOrange ? 1.06 : 0.96);
+    const xPos = sideSign * (isFront ? 0.066 : 0.072) * (isChonky ? 1.06 : 0.96);
     const yPos = isFront ? 0.015 : 0.020; // -> 0.220 (front) / 0.225 (hind) above ground
     const zPos = isFront ? 0.150 : -0.148;
     upperPivot.position.set(xPos, yPos, zPos);
@@ -814,7 +824,7 @@ export function createCatModel(spec) {
     if (!isFront) {
       // Sculpted feline thigh / haunch muscle
       const haunch = new THREE.Mesh(
-        new THREE.SphereGeometry(isOrange ? 0.052 : 0.043, 12, 10),
+        new THREE.SphereGeometry(isChonky ? 0.052 : 0.043, 12, 10),
         coatMat
       );
       haunch.scale.set(0.76, 1.25, 1.18);
@@ -835,8 +845,8 @@ export function createCatModel(spec) {
     lowerPivot.position.set(0, isFront ? -0.105 : -0.108, isFront ? 0.004 : 0.020);
     upperPivot.add(lowerPivot);
 
-    // Orange gets adorable white/cream socks on lower legs & paws!
-    const lowerMat = isOrange ? creamOrBellyMat : coatMat;
+    // Optional socks on lower legs & paws
+    const lowerMat = hasSocks ? creamOrBellyMat : coatMat;
     const lowerMesh = new THREE.Mesh(
       new THREE.CapsuleGeometry(isFront ? 0.022 : 0.023, 0.064, 7, 10),
       lowerMat
@@ -850,12 +860,12 @@ export function createCatModel(spec) {
     pawPivot.position.set(0, isFront ? -0.098 : -0.100, isFront ? 0.012 : -0.004);
     lowerPivot.add(pawPivot);
 
-    const pawMat = isOrange ? creamOrBellyMat : stripeDarkMat;
+    const pawMat = hasSocks ? creamOrBellyMat : stripeDarkMat;
     const pawMain = new THREE.Mesh(
       new THREE.SphereGeometry(0.025, 12, 10),
       pawMat
     );
-    pawMain.scale.set(isOrange ? 1.12 : 0.98, 0.68, 1.26);
+    pawMain.scale.set(isChonky ? 1.12 : 0.98, 0.68, 1.26);
     pawPivot.add(pawMain);
 
     const toeGeom = new THREE.SphereGeometry(0.0088, 8, 8);
@@ -898,14 +908,14 @@ export function createCatModel(spec) {
     parentTailNode.add(segPivot);
 
     const t = i / 4;
-    const baseR = isOrange ? 0.027 : 0.020;
-    const tipR = isOrange ? 0.019 : 0.011;
+    const baseR = isChonky ? 0.027 : 0.020;
+    const tipR = isChonky ? 0.019 : 0.011;
     const r0 = THREE.MathUtils.lerp(baseR, tipR, t);
     const r1 = THREE.MathUtils.lerp(baseR, tipR, Math.min(1, t + 0.25));
 
-    // Orange gets alternating marmalade/dark-ginger tail rings + fluffy cream tip!
+    // Ringed tail (alternating bands + light tip) vs solid tail with darker tip
     let segMat = coatMat;
-    if (isOrange) {
+    if (tailStyle === 'ringed') {
       if (i === 4) segMat = creamOrBellyMat;
       else if (i % 2 === 1) segMat = stripeDarkMat;
     } else if (i === 4) {
@@ -1042,7 +1052,7 @@ export function createCatModel(spec) {
       excited,
       lerpMed
     );
-    const baseSlit = isOrange ? 0.36 : 0.27;
+    const baseSlit = isChonky ? 0.36 : 0.27;
     const slitWidth = THREE.MathUtils.lerp(baseSlit, 0.72, animInternal.pupilDilate);
     eyeL.pupil.scale.x = slitWidth;
     eyeR.pupil.scale.x = slitWidth;
@@ -1122,7 +1132,7 @@ export function createCatModel(spec) {
     // Cute Meow head tilt + two-part "mew!" jaw movement
     if (meowProgress > 0) {
       const meowEnv = Math.sin(meowProgress * Math.PI);
-      headRoll += 0.28 * meowEnv * (isOrange ? -1 : 1);
+      headRoll += 0.28 * meowEnv * meowHeadTiltSign;
       headPitch -= 0.10 * meowEnv;
       jawOpen = Math.max(
         jawOpen,

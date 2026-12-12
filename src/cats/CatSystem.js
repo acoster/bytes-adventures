@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { ROOM, CAT_SPECS, COLLISION_GROUPS } from '../core/constants.js';
+import {
+  getPrimaryCharacterId,
+  getPartnerCharacterIds,
+} from '../characters/index.js';
 import { CatController } from './CatController.js';
 
 const _camFwd = new THREE.Vector3();
@@ -13,12 +17,12 @@ const _camRayFrom = new CANNON.Vec3();
 const _camRayTo = new CANNON.Vec3();
 
 /**
- * Coordinates Byte & Orange physics/models, responsive player input,
- * Chaos Buddy AI, cat switching, and the room-clamped third-person / overview
- * orbit camera.
+ * Coordinates the active two-cat duo (Byte + chosen partner, e.g. Orange or Pixy),
+ * responsive player input, Chaos Buddy AI, cat switching, and the room-clamped
+ * third-person / overview orbit camera.
  */
 export class CatSystem {
-  constructor({ scene, world, registry, events, camera, domElement }) {
+  constructor({ scene, world, registry, events, camera, domElement, partnerCatId = null }) {
     this.scene = scene;
     this.world = world;
     this.registry = registry;
@@ -29,7 +33,13 @@ export class CatSystem {
     this.inputEnabled = true;
     this.buddyAIEnabled = true;
     this.menuCameraMode = false;
-    this.activeCatId = 'byte';
+
+    const partners = getPartnerCharacterIds();
+    this.primaryCatId = getPrimaryCharacterId();
+    this.partnerCatId =
+      partnerCatId && partners.includes(partnerCatId) ? partnerCatId : partners[0];
+    this.rosterIds = [this.primaryCatId, this.partnerCatId];
+    this.activeCatId = this.primaryCatId;
 
     // Network play (src/net/). null = local only. 'host' simulates both cats and drives
     // remoteCatId from remoteInput. 'client' predicts its own cat and puppets the other.
@@ -46,27 +56,28 @@ export class CatSystem {
       minY: 0.35,
       maxY: ROOM.height - 0.3,
     };
+    this._catWalkBounds = {
+      minX: this.levelBounds.minX - 0.15,
+      maxX: this.levelBounds.maxX + 0.15,
+      minZ: this.levelBounds.minZ - 0.15,
+      maxZ: this.levelBounds.maxZ + 0.15,
+    };
+    this._lastLevelCfg = null;
     this.menuOrbitCenter = new THREE.Vector3(0, 0.52, -0.35);
     this.menuOrbitRadius = 4.9;
     this.menuOrbitHeight = 2.05;
 
-    // Create Byte & Orange controllers
-    this.controllers = {
-      byte: new CatController({
-        spec: CAT_SPECS.byte,
+    // Create controllers for the two active cats: primary (Byte) + chosen partner
+    this.controllers = {};
+    for (const id of this.rosterIds) {
+      this.controllers[id] = new CatController({
+        spec: CAT_SPECS[id],
         scene,
         world,
         registry,
         events,
-      }),
-      orange: new CatController({
-        spec: CAT_SPECS.orange,
-        scene,
-        world,
-        registry,
-        events,
-      }),
-    };
+      });
+    }
 
     this._syncActiveFlags();
 
@@ -105,11 +116,79 @@ export class CatSystem {
     this._updateCamera(0.016, 0, true);
   }
 
+  getOtherCatId(catId = this.activeCatId) {
+    return catId === this.primaryCatId ? this.partnerCatId : this.primaryCatId;
+  }
+
+  getRosterIds() {
+    return [...this.rosterIds];
+  }
+
+  _resolveSpawnPos(catId, levelCfg) {
+    if (!levelCfg) return CAT_SPECS[catId]?.startPos || [0, 0.35, 1.0];
+    const explicit = levelCfg.catStarts?.[catId] || levelCfg[`${catId}Start`];
+    if (Array.isArray(explicit) && explicit.length >= 3) return explicit;
+    if (catId === this.primaryCatId && Array.isArray(levelCfg.byteStart)) {
+      return levelCfg.byteStart;
+    }
+    if (Array.isArray(levelCfg.orangeStart)) {
+      return levelCfg.orangeStart;
+    }
+    return CAT_SPECS[catId]?.startPos || [0.8, 0.35, 0.8];
+  }
+
+  /**
+   * Swaps the second (partner) cat in the 2-cat roster (e.g. Orange <-> Pixy),
+   * keeping Byte always playable.
+   */
+  setPartnerCat(partnerId) {
+    const partners = getPartnerCharacterIds();
+    const nextId = partners.includes(partnerId) ? partnerId : partners[0];
+    if (!nextId || nextId === this.partnerCatId) return this.partnerCatId;
+
+    const oldPartnerId = this.partnerCatId;
+    const oldCtrl = this.controllers[oldPartnerId];
+    if (oldCtrl) {
+      oldCtrl.dispose();
+      delete this.controllers[oldPartnerId];
+    }
+
+    this.partnerCatId = nextId;
+    this.rosterIds = [this.primaryCatId, this.partnerCatId];
+
+    const newCtrl = new CatController({
+      spec: CAT_SPECS[this.partnerCatId],
+      scene: this.scene,
+      world: this.world,
+      registry: this.registry,
+      events: this.events,
+    });
+    const spawnPos = this._resolveSpawnPos(this.partnerCatId, this._lastLevelCfg);
+    newCtrl.setLevelConfig(this._catWalkBounds, spawnPos);
+    newCtrl.reset();
+    this.controllers[this.partnerCatId] = newCtrl;
+
+    if (this.activeCatId === oldPartnerId) {
+      this.activeCatId = this.partnerCatId;
+    }
+    if (this.netLocalCatId === oldPartnerId) {
+      this.netLocalCatId = this.partnerCatId;
+    }
+    if (this.remoteCatId === oldPartnerId) {
+      this.remoteCatId = this.partnerCatId;
+    }
+
+    this._syncActiveFlags();
+    return this.partnerCatId;
+  }
+
   _syncActiveFlags() {
-    for (const id of ['byte', 'orange']) {
+    for (const id of this.rosterIds) {
       const ctrl = this.controllers[id];
+      if (!ctrl) continue;
       const active =
-        (id === this.activeCatId || Boolean(this.netRole)) && !this.menuCameraMode;
+        !this.menuCameraMode &&
+        (id === this.activeCatId || Boolean(this.netRole) || Boolean(this._coopActive));
       ctrl.isActive = active;
       ctrl.mesh.setActiveIndicator(active);
     }
@@ -330,9 +409,13 @@ export class CatSystem {
   // =========================================================================
   reset() {
     this.keys.clear();
-    this.controllers.byte.reset();
-    this.controllers.orange.reset();
-    this.activeCatId = this.netRole && this.netLocalCatId ? this.netLocalCatId : 'byte';
+    for (const id of this.rosterIds) {
+      this.controllers[id]?.reset();
+    }
+    this.activeCatId =
+      this.netRole && this.netLocalCatId && this.controllers[this.netLocalCatId]
+        ? this.netLocalCatId
+        : this.primaryCatId;
     this._syncActiveFlags();
 
     this.camYaw = 0.0;
@@ -351,11 +434,11 @@ export class CatSystem {
   }
 
   /** Assigns cats for network play; bypasses the swap lock that switchCat applies then. */
-  setNetRole(role, localCatId = 'byte') {
+  setNetRole(role, localCatId = this.primaryCatId) {
     this.netRole = role || null;
     this.netLocalCatId = this.netRole ? localCatId : null;
     this.remoteInput = null;
-    const otherId = localCatId === 'byte' ? 'orange' : 'byte';
+    const otherId = this.getOtherCatId(localCatId);
     this.remoteCatId = this.netRole ? otherId : null;
     if (this.netRole) {
       this._netForceSwitch = true;
@@ -389,9 +472,7 @@ export class CatSystem {
     const nextId =
       targetId && this.controllers[targetId]
         ? targetId
-        : this.activeCatId === 'byte'
-          ? 'orange'
-          : 'byte';
+        : this.getOtherCatId(this.activeCatId);
 
     if (nextId !== this.activeCatId) {
       // Clear movement on the cat we're leaving so it transitions cleanly to AI
@@ -417,11 +498,12 @@ export class CatSystem {
   setBuddyAI(enabled) {
     this.buddyAIEnabled = Boolean(enabled);
     if (!this.buddyAIEnabled) {
-      const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
-      const buddy = this.controllers[buddyId];
-      buddy.moveIntent.set(0, 0, 0);
-      buddy.isSprinting = false;
-      buddy.isCrouching = false;
+      const buddy = this.controllers[this.getOtherCatId(this.activeCatId)];
+      if (buddy) {
+        buddy.moveIntent.set(0, 0, 0);
+        buddy.isSprinting = false;
+        buddy.isCrouching = false;
+      }
     }
   }
 
@@ -464,18 +546,21 @@ export class CatSystem {
   }
 
   getCats() {
-    return {
-      byte: this.controllers.byte.getPublicInfo(),
-      orange: this.controllers.orange.getPublicInfo(),
-    };
+    const out = {};
+    for (const id of this.rosterIds) {
+      if (this.controllers[id]) {
+        out[id] = this.controllers[id].getPublicInfo();
+      }
+    }
+    return out;
   }
 
   getNearbyInteractable() {
     const active = this.controllers[this.activeCatId];
     const primary = this.registry.findNearestInteractable(active.position, 0.25);
     if (primary || !this._coopActive) return primary;
-    const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
-    return this.registry.findNearestInteractable(this.controllers[buddyId].position, 0.25);
+    const buddy = this.controllers[this.getOtherCatId(this.activeCatId)];
+    return buddy ? this.registry.findNearestInteractable(buddy.position, 0.25) : null;
   }
 
   triggerJump() {
@@ -501,9 +586,9 @@ export class CatSystem {
   callBuddy() {
     if (this.netRole) return false;
     const active = this.controllers[this.activeCatId];
-    const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
-    const buddy = this.controllers[buddyId];
-    buddy.summonToPartner(active);
+    const buddy = this.controllers[this.getOtherCatId(this.activeCatId)];
+    if (!buddy) return false;
+    buddy.summonToPartner(active, 0);
     return true;
   }
 
@@ -513,7 +598,7 @@ export class CatSystem {
   update(dt, elapsed, gamepadFrame = null, touchFrame = null) {
     const clampedDt = Math.min(0.05, Math.max(0.0001, dt));
     const active = this.controllers[this.activeCatId];
-    const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
+    const buddyId = this.getOtherCatId(this.activeCatId);
     const buddy = this.controllers[buddyId];
 
     if (touchFrame && touchFrame.touchActive) {
@@ -531,13 +616,7 @@ export class CatSystem {
       p2 && this.inputEnabled && !this.menuCameraMode && !this.netRole
     );
     if (prevCoop !== this._coopActive) {
-      for (const id of ['byte', 'orange']) {
-        const ctrl = this.controllers[id];
-        const showRing =
-          !this.menuCameraMode && (id === this.activeCatId || this._coopActive);
-        ctrl.isActive = showRing;
-        ctrl.mesh.setActiveIndicator(showRing);
-      }
+      this._syncActiveFlags();
     }
 
     // Apply Right-Stick analog camera orbit & D-Pad zoom from Controller 1
@@ -602,36 +681,39 @@ export class CatSystem {
       active.isCrouching = false;
     }
 
-    // 2. Player 2 Couch Co-Op OR Autonomous Chaos Buddy AI on Second Cat
-    if (this.netRole === 'client') {
-      // The other cat is simulated on the host; snapshots move it here
-    } else if (this.netRole === 'host' && this.remoteInput && buddyId === this.remoteCatId) {
-      this._applyRemoteInput(buddy, this.remoteInput);
-    } else if (this.netRole === 'host' && buddyId === this.remoteCatId) {
-      buddy.moveIntent.set(0, 0, 0);
-      buddy.isSprinting = false;
-      buddy.isCrouching = false;
-    } else if (this._coopActive && p2) {
-      if (p2.jumpJust) buddy.requestJump();
-      if (p2.swipeJust) buddy.swipe();
-      if (p2.interactJust) buddy.interact();
-      if (p2.meowJust) buddy.meow();
-      this._applyGamepadMovementOnly(buddy, p2);
-    } else if (this.buddyAIEnabled && !this.menuCameraMode) {
-      buddy.updateBuddyAI(clampedDt, elapsed, active);
-    } else {
-      buddy.moveIntent.set(0, 0, 0);
-      buddy.isSprinting = false;
-      buddy.isCrouching = false;
+    // 2. Player 2 Couch Co-Op, Remote Net Player, OR Autonomous Chaos Buddy AI on Second Cat
+    if (buddy) {
+      if (this.netRole === 'client') {
+        // The other cat is simulated on the host; snapshots move it here
+      } else if (this.netRole === 'host' && this.remoteInput && buddyId === this.remoteCatId) {
+        this._applyRemoteInput(buddy, this.remoteInput);
+      } else if (this.netRole === 'host' && buddyId === this.remoteCatId) {
+        buddy.moveIntent.set(0, 0, 0);
+        buddy.isSprinting = false;
+        buddy.isCrouching = false;
+      } else if (this._coopActive && p2) {
+        if (p2.jumpJust) buddy.requestJump();
+        if (p2.swipeJust) buddy.swipe();
+        if (p2.interactJust) buddy.interact();
+        if (p2.meowJust) buddy.meow();
+        this._applyGamepadMovementOnly(buddy, p2);
+      } else if (this.buddyAIEnabled && !this.menuCameraMode) {
+        buddy.updateBuddyAI(clampedDt, elapsed, active);
+      } else {
+        buddy.moveIntent.set(0, 0, 0);
+        buddy.isSprinting = false;
+        buddy.isCrouching = false;
+      }
     }
 
     // 3. Step both cats' locomotion & visual animations
     if (this.netRole === 'client') {
       active.update(clampedDt, elapsed);
-      buddy.updatePuppet(clampedDt, elapsed);
+      buddy?.updatePuppet(clampedDt, elapsed);
     } else {
-      this.controllers.byte.update(clampedDt, elapsed);
-      this.controllers.orange.update(clampedDt, elapsed);
+      for (const id of this.rosterIds) {
+        this.controllers[id]?.update(clampedDt, elapsed);
+      }
     }
 
     // 4. Update Third-Person / Co-Op / Menu Overview Camera
@@ -729,6 +811,7 @@ export class CatSystem {
 
   setLevelConfig(levelCfg) {
     if (!levelCfg) return;
+    this._lastLevelCfg = levelCfg;
     if (levelCfg.bounds) {
       this.levelBounds = { ...levelCfg.bounds };
     }
@@ -742,14 +825,18 @@ export class CatSystem {
       this.menuOrbitHeight = levelCfg.menuOrbitHeight;
     }
 
-    const catWalkBounds = {
+    this._catWalkBounds = {
       minX: this.levelBounds.minX - 0.15,
       maxX: this.levelBounds.maxX + 0.15,
       minZ: this.levelBounds.minZ - 0.15,
       maxZ: this.levelBounds.maxZ + 0.15,
     };
-    this.controllers.byte.setLevelConfig(catWalkBounds, levelCfg.byteStart);
-    this.controllers.orange.setLevelConfig(catWalkBounds, levelCfg.orangeStart);
+
+    for (const id of this.rosterIds) {
+      const ctrl = this.controllers[id];
+      if (!ctrl) continue;
+      ctrl.setLevelConfig(this._catWalkBounds, this._resolveSpawnPos(id, levelCfg));
+    }
     this.reset();
   }
 
@@ -829,8 +916,7 @@ export class CatSystem {
 
     // Gameplay third-person orbit camera (frames both cats smoothly in 2P Co-Op!)
     const active = this.controllers[this.activeCatId];
-    const buddyId = this.activeCatId === 'byte' ? 'orange' : 'byte';
-    const buddy = this.controllers[buddyId];
+    const buddy = this.controllers[this.getOtherCatId(this.activeCatId)] || active;
 
     let coopExtraDist = 0;
     if (this._coopActive) {

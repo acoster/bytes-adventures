@@ -1,3 +1,5 @@
+import { DEFAULT_CAT_ID } from '../core/constants.js';
+import { getNextCharacterId } from '../characters/index.js';
 import { hostRoom, joinRoom } from './transport.js';
 import {
   encodeSnapshot,
@@ -20,7 +22,7 @@ const LINK_SILENCE_TIMEOUT_SEC = 5.0;
 const OWN_CAT_SNAP_DIST = 1.2;
 const OWN_CAT_DRIFT_DIST = 0.35;
 
-const otherCat = (id) => (id === 'byte' ? 'orange' : 'byte');
+const otherCat = (id) => getNextCharacterId(id);
 
 function plainVec(v) {
   return v ? { x: Number(v.x) || 0, y: Number(v.y) || 0, z: Number(v.z) || 0 } : null;
@@ -134,13 +136,14 @@ export class NetSync {
 
   onGameStarted(startingCat) {
     if (this.role !== 'host' || !this.connected) return;
-    this._clientCatId = otherCat(startingCat);
+    this._clientCatId = this.game.catSystem.getOtherCatId(startingCat);
     this.game.catSystem.setNetRole('host', startingCat);
     this._keyframeAccum = KEYFRAME_SEC;
     this._send({
       t: 'start',
       mode: this.game.mode,
       level: this.game.currentLevelId,
+      partnerCat: this.game.catSystem.partnerCatId,
       clientCat: this._clientCatId,
     });
   }
@@ -232,8 +235,10 @@ export class NetSync {
     if (started) {
       // Guest arriving mid-round takes over the cat the host is not playing
       const hostCat = game.catSystem.activeCatId;
-      this._clientCatId = otherCat(hostCat);
+      this._clientCatId = game.catSystem.getOtherCatId(hostCat);
       game.catSystem.setNetRole('host', hostCat);
+    } else {
+      this._clientCatId = game.catSystem.partnerCatId;
     }
     this._send({
       t: 'hello',
@@ -241,6 +246,7 @@ export class NetSync {
       level: game.currentLevelId,
       mode: game.mode,
       started,
+      partnerCat: game.catSystem.partnerCatId,
       clientCat: this._clientCatId,
       propCount: game.registry.dynamicProps.length,
       interactCount: game.registry.interactables.length,
@@ -300,7 +306,7 @@ export class NetSync {
       hud.mode = mode;
       hud.resetScore();
       hud._syncModeUi?.();
-      const startCat = game.mode === 'menu' ? hud.selectedStartCat || 'byte' : game.catSystem.activeCatId;
+      const startCat = game.mode === 'menu' ? hud.selectedStartCat || DEFAULT_CAT_ID : game.catSystem.activeCatId;
       game.startGame(mode, startCat, game.currentLevelId);
     } else if (msg.what === 'reset') {
       game.resetRoom();
@@ -343,6 +349,7 @@ export class NetSync {
       timeRemaining: this.game.timeRemaining,
       mode: this.game.mode,
       cats,
+      catOrder: cs.getRosterIds(),
     };
     for (let i = 0; i === 0 || i < list.length; i += MAX_PROPS_PER_SNAPSHOT) {
       this._send(
@@ -425,14 +432,18 @@ export class NetSync {
           return;
         }
         if (msg.level !== game.currentLevelId) game.loadLevel(msg.level);
-        this._clientCatId = msg.clientCat || 'orange';
+        if (msg.partnerCat) {
+          cs.setPartnerCat(msg.partnerCat);
+          game.hud.setPartnerCat?.(cs.partnerCatId);
+        }
+        this._clientCatId = msg.clientCat || cs.partnerCatId;
         cs.setNetRole('client', this._clientCatId);
         if (game.registry.dynamicProps.length !== msg.propCount ||
             game.registry.interactables.length !== msg.interactCount) {
           this.onStatus?.({ kind: 'warn', text: 'The two phones built the level differently; objects may not match.' });
         }
         if (msg.started) {
-          this._clientStart(msg.mode === 'gameover' ? 'rush' : msg.mode, msg.level, this._clientCatId);
+          this._clientStart(msg.mode === 'gameover' ? 'rush' : msg.mode, msg.level, this._clientCatId, msg.partnerCat);
           if (msg.mode === 'gameover') this._clientGameOver();
         }
         else this.onStatus?.({ kind: 'waiting', text: 'Connected. Waiting for the host to start.' });
@@ -442,7 +453,7 @@ export class NetSync {
         this.onStatus?.({ kind: 'error', text: 'That game already has two players.' });
         break;
       case 'start':
-        this._clientStart(msg.mode, msg.level, msg.clientCat);
+        this._clientStart(msg.mode, msg.level, msg.clientCat, msg.partnerCat);
         break;
       case 'level':
         if (msg.id !== game.currentLevelId) {
@@ -491,12 +502,16 @@ export class NetSync {
     }
   }
 
-  _clientStart(mode, level, clientCat) {
+  _clientStart(mode, level, clientCat, partnerCat = null) {
     const { game } = this;
     const { hud } = game;
+    if (partnerCat) {
+      game.catSystem.setPartnerCat(partnerCat);
+      hud.setPartnerCat?.(game.catSystem.partnerCatId);
+    }
     this._clientCatId = clientCat || this._clientCatId;
     game.catSystem.setNetRole('client', this._clientCatId);
-    game.startGame(mode, this._clientCatId, level);
+    game.startGame(mode, this._clientCatId, level, game.catSystem.partnerCatId);
     game.catSystem.setNetRole('client', this._clientCatId);
     hud.hideGameOver?.();
     hud.hideStartScreen();
@@ -521,6 +536,7 @@ export class NetSync {
     const cs = game.catSystem;
     const props = game.registry.dynamicProps;
     decodeSnapshot(buf, {
+      catOrder: cs.getRosterIds(),
       onHeader: (h) => {
         if (h.seq < (this._lastSeq ?? -1) && this._lastSeq - h.seq < 1e6) return;
         this._lastSeq = h.seq;
